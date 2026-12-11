@@ -1,0 +1,1 @@
+**The application is ready for goal-word boards.** It carries the children's word lists, can make and play a goal-word board at a level and a size, and keeps the level and the words found in a new file, `goals.sns`, beside your saved progress, which is not changed. The two resets clear it too. No screen offers it yet.

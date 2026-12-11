@@ -207,6 +207,18 @@ if(SNS_BUILD_APP)
     if(TARGET Qt6::TextToSpeech)
         set(SNS_QT_HAS_TEXTTOSPEECH ON)
     endif()
+    # A goal-word board is made on a thread where the Qt kit has threads, and in
+    # slices on the one thread where it has none (the web;
+    # apps/app/src/goal/goal_board_job.hpp).
+    get_target_property(_sns_qt_features Qt6::Core QT_ENABLED_PUBLIC_FEATURES)
+    if("thread" IN_LIST _sns_qt_features)
+        set(SNS_BOARD_MAKER_VARIANT_DIR
+            "${PROJECT_SOURCE_DIR}/apps/app/src/variants/board-maker-thread")
+    else()
+        set(SNS_BOARD_MAKER_VARIANT_DIR
+            "${PROJECT_SOURCE_DIR}/apps/app/src/variants/board-maker-sliced")
+    endif()
+    unset(_sns_qt_features)
     # clang-cl under the Visual Studio generator (the coverage preset) does not
     # treat Qt's headers as system headers by itself (cmake/CompilerWarnings.cmake).
     sns_treat_qt_headers_as_system()

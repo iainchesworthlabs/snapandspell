@@ -91,6 +91,8 @@ public:
     // Assistant's words too: the program's Mode A maker is made from the same
     // list (main.cpp).
     [[nodiscard]] const sns::Dictionary& dictionary() const noexcept { return dictionary_; }
+    // The standard board's dice, which a goal-word board is made with too.
+    [[nodiscard]] const sns::DiceSets& dice() const noexcept { return dice_; }
     // Every phase of the directory, which the parent area chooses among. Empty
     // when no phase directory was given.
     [[nodiscard]] const sns::PhaseSet& phases() const noexcept { return phases_; }

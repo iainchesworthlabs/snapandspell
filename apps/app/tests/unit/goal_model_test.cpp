@@ -1,0 +1,375 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Goal-word play as the screens drive it (apps/app/src/goal): a whole board
+// through GoalModel over the library and a progress file, the two ways of making
+// a board, and what the parent area reads of it.
+#include <QModelIndex>
+#include <QVariantList>
+#include <QVariantMap>
+#include <algorithm>
+#include <catch2/catch_test_macros.hpp>
+#include <filesystem>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "goal_model.hpp"
+#include "parent_controller.hpp"
+#include "test_support.hpp"
+
+namespace {
+
+using sns::app::GoalModel;
+using sns::app::GoalSlotModel;
+using sns::app::test::CoreApplication;
+using sns::app::test::spin_until;
+using sns::app::test::TempDirectory;
+
+// The shipped lists and dice, with the lists' words as the dictionary: a Debug
+// build takes a while to load the English one, and no case here is about it.
+struct Data {
+    sns::Lexicon lexicon;
+    sns::DiceSets dice;
+    sns::Dictionary dictionary;
+};
+
+const Data& data() {
+    static const Data loaded = [] {
+        const std::filesystem::path root{SNS_DATA_DIRECTORY};
+        auto lexicon = sns::Lexicon::load_directory(root / "lexicon");
+        REQUIRE(lexicon.has_value());
+        auto dice = sns::DiceSets::load_directory(root / "dice");
+        REQUIRE(dice.has_value());
+        sns::Dictionary dictionary;
+        for (const sns::LexiconWord& entry : lexicon->words()) {
+            REQUIRE(dictionary.insert(entry.word));
+        }
+        return Data{*std::move(lexicon), *std::move(dice), std::move(dictionary)};
+    }();
+    return loaded;
+}
+
+sns::GoalSources sources() {
+    return {data().dictionary, data().lexicon, data().dice};
+}
+
+// A seed whose 4x4 starter board has a bonus word to find.
+std::uint32_t seed_with_a_bonus() {
+    std::uint32_t with_one = 0;
+    for (std::uint32_t seed = 1; seed < 50 && with_one == 0; ++seed) {
+        const auto board = sns::make_goal_board(sources(), 4, sns::Level::starter, seed);
+        REQUIRE(board.has_value());
+        if (board->words.size() > board->targets.size()) {
+            with_one = seed;
+        }
+    }
+    REQUIRE(with_one != 0);
+    return with_one;
+}
+
+struct Fixture {
+    CoreApplication application;
+    TempDirectory directory;
+    sns::Store store = sns::Store::in_memory();
+    sns::GoalOpenResult goals = sns::GoalStore::open(directory.path() / "goals.sns");
+
+    [[nodiscard]] sns::app::GoalContext context(std::uint32_t seed) {
+        return {.dictionary = &data().dictionary,
+                .lexicon = &data().lexicon,
+                .dice = &data().dice,
+                .progress = &goals.store,
+                .store = &store,
+                .today = [] { return sns::Day{20800}; },
+                .seed = seed};
+    }
+};
+
+void trace(GoalModel& model, const std::vector<sns::Position>& path) {
+    for (const sns::Position& position : path) {
+        model.tapTile(static_cast<int>(position.row) * model.columns() +
+                      static_cast<int>(position.column));
+    }
+    model.done();
+}
+
+void deal(GoalModel& model) {
+    model.start();
+    CHECK(model.state() == "making");
+    REQUIRE(spin_until([&model] { return model.state() != "making"; }));
+    REQUIRE(model.state() == "shaking");
+    model.sceneSettled();
+    REQUIRE(model.state() == "playing");
+}
+
+QVariant slot_value(GoalModel& model, int row, GoalSlotModel::Role role) {
+    return model.goalSlots()->data(model.goalSlots()->index(row), role);
+}
+
+std::string board_text(const sns::GoalBoard& board) {
+    std::string text;
+    for (std::size_t row = 0; row < board.board.rows(); ++row) {
+        for (std::size_t column = 0; column < board.board.columns(); ++column) {
+            text += board.board.tile({row, column});
+        }
+    }
+    return text;
+}
+
+}  // namespace
+
+TEST_CASE("a goal board is played from the box to cleared through the model", "[app][goal]") {
+    Fixture fixture;
+    const std::uint32_t seed = seed_with_a_bonus();
+    const auto expected = sns::make_goal_board(sources(), 4, sns::Level::starter, seed);
+    REQUIRE(expected.has_value());
+
+    GoalModel model(fixture.context(seed));
+    int goals_found = 0;
+    int bonuses = 0;
+    int again = 0;
+    int refused = 0;
+    bool last_cleared = false;
+    QObject::connect(&model, &GoalModel::goalFound, &model,
+                     [&](int, const QString&, const QString&, const QVariantList&, bool cleared) {
+                         ++goals_found;
+                         last_cleared = cleared;
+                     });
+    QObject::connect(&model, &GoalModel::bonusFound, &model, [&] { ++bonuses; });
+    QObject::connect(&model, &GoalModel::alreadyFound, &model, [&] { ++again; });
+    QObject::connect(&model, &GoalModel::notAWord, &model, [&] { ++refused; });
+
+    REQUIRE(model.available());
+    CHECK(model.state() == "box");
+    CHECK(model.level() == "starter");
+    model.chooseSize(4);
+    CHECK(fixture.store.settings().board_size == 4);
+    deal(model);
+
+    CHECK(model.rows() == 4);
+    CHECK(model.tiles().size() == 16);
+    CHECK(model.boardLevel() == "starter");
+    const int targets = static_cast<int>(expected->targets.size());
+    REQUIRE(model.targetCount() == targets);
+    REQUIRE(model.goalSlots()->count() == targets);
+
+    // Empty slots say how long the word is and its family, never the word.
+    for (int row = 0; row < targets; ++row) {
+        const sns::GoalTarget& target = expected->targets[static_cast<std::size_t>(row)];
+        CHECK(slot_value(model, row, GoalSlotModel::lettersRole).toInt() ==
+              static_cast<int>(target.word.size()));
+        CHECK(slot_value(model, row, GoalSlotModel::foundRole).toBool() == false);
+        CHECK(slot_value(model, row, GoalSlotModel::wordRole).toString().isEmpty());
+    }
+
+    // Two letters are not a word.
+    trace(model, {expected->targets[0].path[0], expected->targets[0].path[1]});
+    CHECK(refused == 1);
+
+    const auto bonus = std::ranges::find_if(expected->words, [&](const sns::FoundWord& found) {
+        return std::ranges::find(expected->targets, found.word, &sns::GoalTarget::word) ==
+               expected->targets.end();
+    });
+    REQUIRE(bonus != expected->words.end());
+    trace(model, bonus->path);
+    CHECK(bonuses == 1);
+    CHECK(model.stars() == 1);
+    CHECK(model.jewels() == 0);
+    CHECK(model.bonusWords().size() == 1);
+
+    for (int row = 0; row < targets; ++row) {
+        CHECK(model.state() == "playing");
+        const sns::GoalTarget& target = expected->targets[static_cast<std::size_t>(row)];
+        trace(model, target.path);
+        CHECK(slot_value(model, row, GoalSlotModel::foundRole).toBool());
+        CHECK(slot_value(model, row, GoalSlotModel::justFoundRole).toBool());
+        CHECK(slot_value(model, row, GoalSlotModel::wordRole).toString() ==
+              QString::fromStdString(target.word).toLower());
+        if (row == 0 && targets > 1) {
+            trace(model, target.path);
+            CHECK(again == 1);
+        }
+    }
+    CHECK(goals_found == targets);
+    CHECK(last_cleared);
+    CHECK(model.state() == "cleared");
+    CHECK(model.foundCount() == targets);
+    CHECK(model.jewels() == targets);
+    CHECK(model.totalJewels() == targets);
+    CHECK(model.totalStars() == 1);
+    CHECK(model.collectionBonus().size() == 1);
+    int on_shelves = 0;
+    for (const QVariant& shelf : model.collection()) {
+        on_shelves += static_cast<int>(shelf.toMap().value("words").toStringList().size());
+    }
+    CHECK(on_shelves == targets);
+
+    model.celebrated();
+    CHECK(model.state() == "resting");
+    model.again();
+    CHECK(model.state() == "box");
+
+    // All of it is on disk for the next run.
+    const auto reopened = sns::GoalStore::open(fixture.directory.path() / "goals.sns");
+    CHECK(reopened.store.data().jewels == static_cast<std::uint64_t>(targets));
+    CHECK(reopened.store.data().stars == 1);
+    CHECK(reopened.store.data().boards_cleared == 1);
+}
+
+TEST_CASE("the level chosen is the next run's", "[app][goal]") {
+    Fixture fixture;
+    {
+        GoalModel model(fixture.context(1));
+        model.setLevel("explorer");
+        model.setLevel("nonsense");
+        CHECK(model.level() == "explorer");
+    }
+    fixture.goals = sns::GoalStore::open(fixture.directory.path() / "goals.sns");
+    GoalModel model(fixture.context(1));
+    CHECK(model.level() == "explorer");
+}
+
+TEST_CASE("a goal board's faces are real dice that show it, or none", "[app][goal]") {
+    Fixture fixture;
+    GoalModel model(fixture.context(3));
+    deal(model);
+    const QVariantList faces = model.faces();
+    if (!faces.isEmpty()) {
+        REQUIRE(faces.size() == model.tiles().size());
+        REQUIRE(model.up().size() == model.tiles().size());
+        for (qsizetype tile = 0; tile < faces.size(); ++tile) {
+            CHECK(faces[tile].toStringList().at(model.up()[tile].toInt()) == model.tiles()[tile]);
+        }
+    } else {
+        CHECK(model.up().isEmpty());
+    }
+    // An open board is a roll, which the dice can always show.
+    model.back();
+    model.setLevel("open");
+    deal(model);
+    CHECK(model.faces().size() == model.tiles().size());
+    CHECK(model.targetCount() == 0);
+    CHECK(model.goalSlots()->count() == 0);
+}
+
+TEST_CASE("goal help goes a rung at a time and then away", "[app][goal]") {
+    Fixture fixture;
+    GoalModel model(fixture.context(5));
+    deal(model);
+
+    model.askHelp();
+    CHECK(model.hintLevel() == 1);
+    CHECK(model.hintTiles().size() == 1);
+    CHECK(model.hintSlot() >= 0);
+    CHECK(model.hintLetters() == 3);
+    CHECK(slot_value(model, model.hintSlot(), GoalSlotModel::hintedRole).toBool());
+    model.askHelp();
+    CHECK(model.hintLevel() == 2);
+    CHECK(model.hintTiles().size() == 2);
+    model.askHelp();
+    CHECK(model.hintLevel() == 0);
+    CHECK(model.hintTiles().isEmpty());
+
+    model.setHelpLevel("start");
+    model.askAbout(1);
+    CHECK(model.hintSlot() == 1);
+    model.askHelp();
+    CHECK(model.hintLevel() == 0);
+
+    model.setHelpLevel("off");
+    CHECK_FALSE(model.helpAllowed());
+    model.askHelp();
+    model.askAbout(0);
+    CHECK(model.hintLevel() == 0);
+}
+
+TEST_CASE("leaving while a board is being made gives it up", "[app][goal]") {
+    Fixture fixture;
+    GoalModel model(fixture.context(1));
+    model.chooseSize(6);
+    model.start();
+    model.back();
+    CHECK(model.state() == "box");
+    sns::app::test::pause(200);
+    CHECK(model.state() == "box");
+    CHECK(model.rows() == 0);
+    // And the next one is made.
+    model.chooseSize(3);
+    deal(model);
+    CHECK(model.rows() == 3);
+}
+
+TEST_CASE("a board made on a thread and one made in slices are the same board", "[app][goal]") {
+    const CoreApplication application;
+    const auto expected = sns::make_goal_board(sources(), 5, sns::Level::explorer, 11);
+    REQUIRE(expected.has_value());
+    const sns::app::GoalBoardRequest request{
+        .sources = sources(), .size = 5, .level = sns::Level::explorer, .seed = 11, .recent = {}};
+
+    std::optional<std::string> platform;
+    std::optional<std::string> sliced;
+    const auto first = sns::app::start_goal_board_job(
+        request, [&](sns::app::GoalBoardResult result) { platform = board_text(result.value()); });
+    const auto second = sns::app::start_sliced_goal_board_job(
+        request, [&](sns::app::GoalBoardResult result) { sliced = board_text(result.value()); }, 1);
+    // Neither answers from inside the call that started it.
+    CHECK_FALSE(platform.has_value());
+    CHECK_FALSE(sliced.has_value());
+    REQUIRE(spin_until([&] { return platform && sliced; }));
+    CHECK(*platform == board_text(*expected));
+    CHECK(*sliced == board_text(*expected));
+}
+
+TEST_CASE("a model with nothing to play with is not available", "[app][goal]") {
+    const CoreApplication application;
+    GoalModel model(sns::app::GoalContext{});
+    CHECK_FALSE(model.available());
+    model.start();
+    model.setLevel("open");
+    model.chooseSize(5);
+    model.storeEdited();
+    CHECK(model.state() == "box");
+    CHECK(model.collection().isEmpty());
+    CHECK(model.totalJewels() == 0);
+}
+
+TEST_CASE("the parent area sets the goal level, reads the families and resets them",
+          "[app][goal][parent]") {
+    Fixture fixture;
+    fixture.goals.store.record_goal("cat", true, 20800);
+    fixture.goals.store.record_bonus("tin", 20800);
+    fixture.goals.store.record_cleared(20800);
+
+    sns::app::ParentController parent;
+    parent.useCalendar([] { return sns::Day{20800}; }, 1);
+    CHECK_FALSE(parent.goalsAvailable());
+    CHECK_FALSE(parent.setGoalLevel("open"));
+    parent.useGoalProgress(&fixture.goals.store, &data().lexicon);
+    REQUIRE(parent.goalsAvailable());
+    CHECK(parent.goalLevel() == "starter");
+
+    int edits = 0;
+    QObject::connect(&parent, &sns::app::ParentController::storeEdited, &parent, [&] { ++edits; });
+    CHECK(parent.setGoalLevel("explorer"));
+    CHECK_FALSE(parent.setGoalLevel("harder"));
+    CHECK(edits == 1);
+    CHECK(fixture.goals.store.data().level == sns::Level::explorer);
+
+    const QVariantMap animals = parent.goalFamilies().constFirst().toMap();
+    CHECK(animals.value("family").toString() == "animals");
+    CHECK(animals.value("count").toInt() == 1);
+    CHECK(animals.value("examples").toStringList() == QStringList{"cat"});
+    const QVariantMap week = parent.goalWeek();
+    CHECK(week.value("boardsCleared").toInt() == 1);
+    CHECK(week.value("jewels").toInt() == 1);
+    CHECK(week.value("stars").toInt() == 1);
+    CHECK(week.value("helped").toInt() == 1);
+    CHECK(week.value("newWords").toInt() == 2);
+
+    parent.resetBoardsAndFinds();
+    CHECK(parent.goalWeek().value("boardsCleared").toInt() == 0);
+    CHECK(fixture.goals.store.data().jewels == 1);
+    parent.resetStarsAndStickers();
+    CHECK(fixture.goals.store.data().jewels == 0);
+    CHECK(parent.goalLevel() == "explorer");
+}

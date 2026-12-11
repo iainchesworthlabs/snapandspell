@@ -21,6 +21,8 @@ add_library(sns_lib STATIC
     src/game_rules.cpp
     src/game_session.cpp
     src/goal_board.cpp
+    src/goal_session.cpp
+    src/goal_store.cpp
     src/grapheme_binder.cpp
     src/language_choice.cpp
     src/level.cpp

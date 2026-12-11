@@ -139,9 +139,10 @@ function(sns_platform_configure_app target)
     target_sources(${target} PRIVATE "${PROJECT_SOURCE_DIR}/libs/platforms/web/qml_plugins_web.cpp")
     target_link_libraries(${target} PRIVATE ${SNS_WEB_QML_PLUGIN_TARGETS})
 
-    # The dictionary and the dice, as one resource tree. Listed here, once, with the files
+    # The dictionary, the dice and the children's lists, as one resource tree. Listed here, once, with the files
     # apps/app/CMakeLists.txt copies beside a desktop executable and the Android resources.
     set(_data "${PROJECT_SOURCE_DIR}/data")
+    file(GLOB_RECURSE _lexicon CONFIGURE_DEPENDS "${_data}/lexicon/*.txt")
     qt_add_resources(${target} sns_web_data
         PREFIX "${SNS_WEB_DATA_RESOURCE_PREFIX}"
         BASE "${_data}"
@@ -150,7 +151,8 @@ function(sns_platform_configure_app target)
             "${_data}/dice/3x3.txt"
             "${_data}/dice/4x4.txt"
             "${_data}/dice/5x5.txt"
-            "${_data}/dice/6x6.txt")
+            "${_data}/dice/6x6.txt"
+            ${_lexicon})
 
     # The bundle: the page, the boot script, the manifest and icons from packaging/ and the
     # program the link made, in one directory that a static web server can serve as it is.

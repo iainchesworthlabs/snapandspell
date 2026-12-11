@@ -21,9 +21,10 @@
 //
 //   - Small. A few kilobytes to begin with, and never more than max_store_bytes:
 //     every list in it has a bound, so a file that large is damaged.
-//   - Local. The library opens one file, named by the caller, and writes
-//     nothing else. There is no function here that writes to another path, and
-//     none that sends or shares: the file is read by this program only.
+//   - Local. The store opens one file, named by the caller, and writes
+//     nothing else. Beside it the library keeps one other, the goal-word
+//     progress (sns/goal_store.hpp), by the same rules. Neither sends or shares
+//     anything: the files are read by this program only.
 //   - Versioned and migrated. The first line says which version wrote the file.
 //     An older file is migrated up a step at a time and the file it came from is
 //     kept beside it; a newer file is left alone and read by nobody.

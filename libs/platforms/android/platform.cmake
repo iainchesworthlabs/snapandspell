@@ -130,9 +130,10 @@ function(sns_platform_configure_app target)
         QT_ANDROID_TARGET_SDK_VERSION "${SNS_ANDROID_TARGET_SDK}"
         QT_ANDROID_COMPILE_SDK_VERSION "${SNS_ANDROID_TARGET_SDK}")
 
-    # The dictionary and the dice, as one resource tree. Listed here, once, with the
+    # The dictionary, the dice and the children's lists, as one resource tree. Listed here, once, with the
     # files apps/app/CMakeLists.txt copies beside a desktop executable.
     set(_data "${PROJECT_SOURCE_DIR}/data")
+    file(GLOB_RECURSE _lexicon CONFIGURE_DEPENDS "${_data}/lexicon/*.txt")
     qt_add_resources(${target} sns_android_data
         PREFIX "${SNS_ANDROID_DATA_RESOURCE_PREFIX}"
         BASE "${_data}"
@@ -141,7 +142,8 @@ function(sns_platform_configure_app target)
             "${_data}/dice/3x3.txt"
             "${_data}/dice/4x4.txt"
             "${_data}/dice/5x5.txt"
-            "${_data}/dice/6x6.txt")
+            "${_data}/dice/6x6.txt"
+            ${_lexicon})
 endfunction()
 
 # androiddeployqt bundles Qt's runtime, plugins and QML modules into the package from

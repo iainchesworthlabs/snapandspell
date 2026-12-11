@@ -169,10 +169,11 @@ the block list does not touch it, and the
 stands there. The list is short on purpose and is not a promise that no word a
 parent would dislike can appear.
 
-**As built (the library only, `sns/goal_board.hpp`).** The board is made, a trace
-is classified, the cleared condition and the clue are answered, and `sns-cli
---goal` prints a board with its targets. **Not built:** every screen, the
-parent's level setting, saving a goal board, and the app loading the lists.
+**As built.** The library makes and plays the board (`sns/goal_board.hpp`,
+`sns/goal_session.hpp`), `sns-cli --goal` prints one, and the application carries
+the lists, keeps the level and what has been found, and exposes goal-word play to
+QML ([architecture](../architecture.md#goal-word-play)). **Not built:** every
+screen, and saving a goal board in progress.
 
 ## Stars, tiers and stickers
 
