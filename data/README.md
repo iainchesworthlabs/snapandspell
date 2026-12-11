@@ -53,7 +53,10 @@ a word of the dictionary, and the standard (Open) board does not read the list.
 These are a starting set. They have **not been reviewed** by a teacher or a
 parent, they hold base forms only (no plurals), and a word can be in more than
 one category (`star` is in `nature` and `shapes`). The library reads them
-(`libs/core/include/sns/lexicon.hpp`: the tier, the categories and a category hint) and no screen does yet; the [roadmap](../docs/roadmap.md) (M2) says how they are to be used.
+(`libs/core/include/sns/lexicon.hpp`: the tier, the categories and a category hint). The
+application carries the whole directory, as `lexicon/` beside the program (in the resources on
+Android and the web), and makes goal-word boards from it; no screen plays them yet. They are the
+project's own work, under its licence.
 
 ## `dice/`: the standard board's dice
 

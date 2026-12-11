@@ -16,18 +16,13 @@
 
 #include "sns/board.hpp"
 #include "sns/profiling.hpp"
+#include "store_files.hpp"
 
 namespace sns {
 
-namespace {
+namespace detail {
 
-// ---- the files ------------------------------------------------------------
-
-// A name beside `file` that nothing has, made from `file`'s name and a suffix:
-// store.sns.unreadable, then store.sns.unreadable.1, and so on. Empty if the
-// first hundred are taken, in which case the caller leaves the file where it is.
-[[nodiscard]] std::filesystem::path unused_sibling(const std::filesystem::path& file,
-                                                   const std::string& suffix) {
+std::filesystem::path unused_sibling(const std::filesystem::path& file, const std::string& suffix) {
     for (int attempt = 0; attempt < 100; ++attempt) {
         // concat appends to the path's own native characters. Going through
         // filename().string() would narrow them to the legacy code page on
@@ -45,7 +40,7 @@ namespace {
     return {};
 }
 
-[[nodiscard]] std::optional<std::string> read_file(const std::filesystem::path& file) {
+std::optional<std::string> read_file(const std::filesystem::path& file) {
     std::ifstream in(file, std::ios::binary);
     if (!in) {
         return std::nullopt;
@@ -56,6 +51,58 @@ namespace {
     }
     return text;
 }
+
+bool set_aside(const std::filesystem::path& file, const std::filesystem::path& to) {
+    std::error_code error;
+    std::filesystem::rename(file, to, error);
+    return !error;
+}
+
+std::expected<void, SaveError> write_whole(const std::filesystem::path& file,
+                                           std::string_view text) {
+    std::error_code error;
+    if (file.has_parent_path()) {
+        std::filesystem::create_directories(file.parent_path(), error);
+        if (error) {
+            return std::unexpected(SaveError::cannot_write);
+        }
+    }
+
+    // Whole, then swapped in: a program stopped half way leaves the old file or
+    // the new one, not half of either. The bytes are handed to the operating
+    // system (flush, then close, whose failure is a failed write too) but not
+    // forced to the disk: the library has no way to ask for that without an
+    // operating system call, and it includes none (see the header's note on
+    // power cuts). A file that does not come out whole fails its checksum and is
+    // set aside, never read.
+    std::filesystem::path temporary = file;
+    temporary.concat(".tmp");
+    {
+        std::ofstream out(temporary, std::ios::binary | std::ios::trunc);
+        out.write(text.data(), static_cast<std::streamsize>(text.size()));
+        out.flush();
+        out.close();
+        if (!out) {
+            std::filesystem::remove(temporary, error);
+            return std::unexpected(SaveError::cannot_write);
+        }
+    }
+    std::filesystem::rename(temporary, file, error);
+    if (error) {
+        std::filesystem::remove(temporary, error);
+        return std::unexpected(SaveError::cannot_write);
+    }
+    return {};
+}
+
+}  // namespace detail
+
+using detail::read_file;
+using detail::unused_sibling;
+
+namespace {
+
+// ---- the files ------------------------------------------------------------
 
 // ---- the records ----------------------------------------------------------
 
@@ -303,39 +350,7 @@ std::expected<void, SaveError> Store::save() {
     const std::string text = serialize_store(data_, format_version_);
     zone.Value(text.size());
 
-    std::error_code error;
-    if (file_.has_parent_path()) {
-        std::filesystem::create_directories(file_.parent_path(), error);
-        if (error) {
-            return std::unexpected(SaveError::cannot_write);
-        }
-    }
-
-    // Whole, then swapped in: a program stopped half way leaves the old file or
-    // the new one, not half of either. The bytes are handed to the operating
-    // system (flush, then close, whose failure is a failed write too) but not
-    // forced to the disk: the library has no way to ask for that without an
-    // operating system call, and it includes none (see the header's note on
-    // power cuts). A file that does not come out whole fails its checksum and is
-    // set aside, never read.
-    std::filesystem::path temporary = file_;
-    temporary.concat(".tmp");
-    {
-        std::ofstream out(temporary, std::ios::binary | std::ios::trunc);
-        out.write(text.data(), static_cast<std::streamsize>(text.size()));
-        out.flush();
-        out.close();
-        if (!out) {
-            std::filesystem::remove(temporary, error);
-            return std::unexpected(SaveError::cannot_write);
-        }
-    }
-    std::filesystem::rename(temporary, file_, error);
-    if (error) {
-        std::filesystem::remove(temporary, error);
-        return std::unexpected(SaveError::cannot_write);
-    }
-    return {};
+    return detail::write_whole(file_, text);
 }
 
 void Store::persist() {

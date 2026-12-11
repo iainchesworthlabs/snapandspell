@@ -8,6 +8,7 @@ add_executable(sns_app_tests
     camera_test.cpp
     fake_solo_game_test.cpp
     feedback_engine_test.cpp
+    goal_model_test.cpp
     language_test.cpp
     motion_source_test.cpp
     parent_controller_test.cpp
@@ -23,6 +24,11 @@ add_executable(sns_app_tests
     system_motion_test.cpp
     "${PROJECT_SOURCE_DIR}/apps/app/src/camera/camera_source.cpp"
     "${PROJECT_SOURCE_DIR}/apps/app/src/camera/frame_conversion.cpp"
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal/goal_context.cpp"
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal/goal_model.cpp"
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal/goal_slot_model.cpp"
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal/sliced_goal_board_job.cpp"
+    "${SNS_BOARD_MAKER_VARIANT_DIR}/sns/app/board_maker.cpp"
     "${SNS_CAMERA_VARIANT_DIR}/sns/app/camera_backend.cpp"
     "${PROJECT_SOURCE_DIR}/apps/app/src/parent/parent_controller.cpp"
     "${PROJECT_SOURCE_DIR}/apps/app/src/scan/assist_game.cpp"
@@ -44,6 +50,7 @@ set_target_properties(sns_app_tests PROPERTIES AUTOMOC ON)
 target_include_directories(sns_app_tests PRIVATE
     "${PROJECT_SOURCE_DIR}/apps/app/src"
     "${PROJECT_SOURCE_DIR}/apps/app/src/camera"
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal"
     "${PROJECT_SOURCE_DIR}/apps/app/src/parent"
     "${PROJECT_SOURCE_DIR}/apps/app/src/scan"
     "${PROJECT_SOURCE_DIR}/apps/app/src/solo"

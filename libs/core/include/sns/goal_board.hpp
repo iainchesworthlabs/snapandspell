@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -97,6 +98,33 @@ enum class GoalError {
                                                                   std::size_t size, Level level,
                                                                   std::uint32_t seed,
                                                                   const RecentTargets& recent = {});
+
+// make_goal_board a piece at a time, for a caller that may not hold its thread
+// for as long as a whole board takes: the web build has one thread, and a
+// thread making a board has to be able to stop. Each step() does a small piece
+// (at most a few solves of the board), and the board made by stepping to the
+// end is the one make_goal_board makes from the same arguments.
+class GoalBoardMaker {
+public:
+    // The sources must outlive the maker; `recent` is copied.
+    GoalBoardMaker(const GoalSources& sources, std::size_t size, Level level, std::uint32_t seed,
+                   const RecentTargets& recent = {});
+    GoalBoardMaker(GoalBoardMaker&&) noexcept;
+    GoalBoardMaker& operator=(GoalBoardMaker&&) noexcept;
+    ~GoalBoardMaker();
+
+    // One piece of the work. True once the board is made, or cannot be; calling
+    // it again does nothing.
+    [[nodiscard]] bool step();
+
+    // The board, or why there is none. Steps to the end first if need be, and
+    // hands the result over: call it once.
+    [[nodiscard]] std::expected<GoalBoard, GoalError> take();
+
+private:
+    struct Work;
+    std::unique_ptr<Work> work_;
+};
 
 // ---------------------------------------------------------------------------
 // What a traced path is

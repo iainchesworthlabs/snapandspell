@@ -6,6 +6,7 @@
 #include <expected>
 #include <filesystem>
 #include <istream>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -94,6 +95,17 @@ struct RolledBoard {
 // is the same board and the same placements on every compiler.
 [[nodiscard]] std::expected<RolledBoard, DiceError> roll_with_placements(const DiceSet& dice,
                                                                          std::uint32_t seed);
+
+// Dice of the set laid so that they show this board: one placement for each
+// tile, row-major, every die used once, and `die(p.die)[p.face]` the letters of
+// the tile. For a board that was not rolled (a goal-word board), so that the
+// scene can tumble real dice onto it. Nullopt when the set cannot show the
+// board: it has not one die a tile, or its letters cannot all be shown at once.
+// The seed varies which of the possible layings it is. A pure function, the
+// same on every compiler.
+[[nodiscard]] std::optional<std::vector<Placement>> place_dice(const DiceSet& dice,
+                                                               const Board& board,
+                                                               std::uint32_t seed);
 
 // The board of roll_with_placements, for a caller that does not draw the dice:
 // for a seed, the same board as roll_with_placements(dice, seed)->board.

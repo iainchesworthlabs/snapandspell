@@ -455,8 +455,33 @@ application's to word and translate. The next clue is chosen in the start tile's
 order. What was measured of the share and cost is in
 [Testing](testing.md#goal-word-boards-what-was-measured).
 
-A goal board is not a roll of dice, so it has no `Placement`s for a scene that
-draws the dice tumbling; and `GameSession` does not play one yet.
+`GoalBoardMaker` makes the same board a step at a time, a step being about one
+solve, so that making it can be shared out or given up.
+
+A goal board is not a roll of dice. `place_dice(dice, board, seed)`
+(`sns/dice.hpp`) finds a die for every tile that has the tile's letters, each die
+once (a matching), so a scene can tumble real dice onto the board; when there is
+none it says so, and the board is drawn as letters.
+
+### Goal-word play
+
+`GoalSession` (`sns/goal_session.hpp`) is one goal board being played: which
+targets are found, the bonus words, a jewel a target and a star a bonus, the help
+and the cleared condition. It is apart from `GameSession`, which plays free play
+as before.
+
+`GoalStore` (`sns/goal_store.hpp`) keeps the level and what has been found in
+`goals.sns`, beside the store ([format](design/parent-area.md#goal-word-progress)).
+
+In the application, `apps/app/src/goal/` has what a screen binds to: `GoalModel`
+(a QML element) with `GoalSlotModel` for the slot row. The program loads the
+lists from `lexicon/`, opens `goals.sns` and installs both (`GoalContext`) before
+the engine loads; without the lists `GoalModel.available` is false and the rest
+of the program is unchanged. A board is made off the interface's thread:
+`apps/app/src/variants/board-maker-thread` where the Qt kit has threads,
+`board-maker-sliced` (about 8 ms of work between frames) where it has none, the
+choice being CMake's. The parent area reads the level, the families and the
+week's figures through `ParentController`.
 
 ### Grapheme blocks
 

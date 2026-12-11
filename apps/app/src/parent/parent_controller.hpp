@@ -14,6 +14,8 @@
 #include <optional>
 
 #include "sns/calendar.hpp"
+#include "sns/goal_store.hpp"
+#include "sns/lexicon.hpp"
 #include "sns/parent_gate.hpp"
 #include "sns/phase_data.hpp"
 #include "sns/store.hpp"
@@ -25,8 +27,9 @@ namespace sns::app {
 // library's (sns/parent_gate.hpp, sns/store.hpp, sns/dashboard.hpp); this is
 // the shape Qt Quick wants, and the clock, which the library does not have.
 //
-// It shows the person nothing but what the store holds. It starts nothing and
-// sends nothing, and its one file is the store the library writes.
+// It shows the person nothing but what the store holds, and the goal-word
+// progress kept beside it. It starts nothing and sends nothing, and writes only
+// through the library.
 //
 // Who holds the store: the program's one store is shared with the game (so the
 // two never write the same file separately), and handed in with useStore(). A
@@ -75,6 +78,19 @@ class ParentController : public QObject {
     // version: left alone, and nothing is saved this time) or "unsaved" (the disk
     // refused, or there is nowhere to save). For the parent only.
     Q_PROPERTY(QString storeNote READ storeNote NOTIFY storeNoteChanged)
+
+    // --- goal-word play -----------------------------------------------------------
+    // False until useGoalProgress is called; the rest are then empty.
+    Q_PROPERTY(bool goalsAvailable READ goalsAvailable NOTIFY goalsChanged)
+    // The level goal-word boards are made at: "starter", "explorer" or "open".
+    Q_PROPERTY(QString goalLevel READ goalLevel NOTIFY goalsChanged)
+    // One map for each family, in the library's order: `family` ("animals", ...),
+    // `count` (goal words found in it) and `examples` (up to three of them). A
+    // last one with family "" counts the goal words in none.
+    Q_PROPERTY(QVariantList goalFamilies READ goalFamilies NOTIFY goalsChanged)
+    // This week: boardsCleared, jewels, stars, helped (goal words found with the
+    // help shown) and newWords (words found for the first time).
+    Q_PROPERTY(QVariantMap goalWeek READ goalWeek NOTIFY goalsChanged)
 
     // --- what the program applies from the settings -----------------------------
     // The Motion setting, "system" or "reduced". Only the window knows what the
@@ -125,6 +141,10 @@ public:
     // The program's store, shared and not owned: it must outlive this. `status`
     // is how it was opened, which the note says.
     void useStore(sns::Store* store, sns::LoadStatus status = sns::LoadStatus::loaded);
+
+    // The goal-word progress and the lists that name its families, not owned:
+    // both must outlive this. The resets then clear it too.
+    void useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon);
 
     // Phase data, not owned; null for none.
     void usePhases(const sns::PhaseSet* phases);
@@ -177,6 +197,10 @@ public:
     // Ticks or unticks one of focusChoices. False for a sound the phase lacks.
     Q_INVOKABLE bool toggleFocusSound(const QString& sound);
 
+    // Sets goalLevel. False for a name that is not a level, or with no
+    // goal-word progress.
+    Q_INVOKABLE bool setGoalLevel(const QString& level);
+
     // The two resets of the design, each its own step.
     Q_INVOKABLE void resetBoardsAndFinds();
     Q_INVOKABLE void resetStarsAndStickers();
@@ -193,6 +217,10 @@ public:
     [[nodiscard]] QString longestWord() const;
     [[nodiscard]] QVariantList recentBoards() const;
     [[nodiscard]] QVariantMap settings() const { return settings_; }
+    [[nodiscard]] bool goalsAvailable() const noexcept { return goals_ != nullptr; }
+    [[nodiscard]] QString goalLevel() const;
+    [[nodiscard]] QVariantList goalFamilies() const;
+    [[nodiscard]] QVariantMap goalWeek() const;
     [[nodiscard]] QStringList focusChoices() const;
     [[nodiscard]] QStringList phases() const;
     [[nodiscard]] bool phonicsAvailable() const noexcept { return phases_ != nullptr; }
@@ -224,6 +252,7 @@ signals:
     void dashboardChanged();
     void settingsChanged();
     void storeNoteChanged();
+    void goalsChanged();
     void languageDetailsChanged();
 
     // The parent changed something the game reads from the store: a setting (one
@@ -243,6 +272,8 @@ private:
     sns::Store* store_ = nullptr;
     sns::LoadStatus status_ = sns::LoadStatus::loaded;
     const sns::PhaseSet* phases_ = nullptr;
+    sns::GoalStore* goals_ = nullptr;
+    const sns::Lexicon* lexicon_ = nullptr;
 
     std::function<sns::Day()> today_;
     int first_day_of_week_ = 0;  // 0: ask the locale

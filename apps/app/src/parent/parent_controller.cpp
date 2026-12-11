@@ -199,6 +199,85 @@ void ParentController::useStore(sns::Store* store, sns::LoadStatus status) {
     refresh();
 }
 
+void ParentController::useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon) {
+    goals_ = lexicon != nullptr ? progress : nullptr;
+    lexicon_ = lexicon;
+    emit goalsChanged();
+}
+
+QString ParentController::goalLevel() const {
+    return goals_ != nullptr ? to_qstring(sns::to_string(goals_->data().level)) : QString{};
+}
+
+bool ParentController::setGoalLevel(const QString& level) {
+    const auto parsed = sns::level_from_string(to_utf8(level));
+    if (!parsed || goals_ == nullptr) {
+        return false;
+    }
+    if (*parsed != goals_->data().level) {
+        const EditScope edit_scope;
+        goals_->set_level(*parsed);
+        emit goalsChanged();
+        emit storeEdited();
+    }
+    return true;
+}
+
+QVariantList ParentController::goalFamilies() const {
+    QVariantList list;
+    if (goals_ == nullptr) {
+        return list;
+    }
+    for (const sns::GoalShelf& shelf : sns::goal_shelves(goals_->data(), *lexicon_)) {
+        QStringList examples;
+        for (std::size_t i = 0; i < shelf.words.size() && i < 3; ++i) {
+            examples.append(to_qstring(shelf.words[i]));
+        }
+        QVariantMap map;
+        map.insert(QStringLiteral("family"),
+                   shelf.category ? to_qstring(sns::to_string(*shelf.category)) : QString{});
+        map.insert(QStringLiteral("count"), static_cast<int>(shelf.words.size()));
+        map.insert(QStringLiteral("examples"), examples);
+        list.append(map);
+    }
+    return list;
+}
+
+QVariantMap ParentController::goalWeek() const {
+    if (goals_ == nullptr) {
+        return {};
+    }
+    const sns::Day today =
+        today_ ? today_() : static_cast<sns::Day>(QDate::currentDate().toJulianDay() - 2440588);
+    const int first_day =
+        first_day_of_week_ > 0 ? first_day_of_week_ : static_cast<int>(QLocale().firstDayOfWeek());
+    const sns::Day start = sns::week_start(today, first_day);
+    const auto this_week = [start](sns::Day day) { return day >= start && day < start + 7; };
+
+    int boards = 0;
+    int jewels = 0;
+    int stars = 0;
+    int helped = 0;
+    for (const sns::GoalDay& day : goals_->data().days) {
+        if (this_week(day.day)) {
+            boards += static_cast<int>(day.boards_cleared);
+            jewels += static_cast<int>(day.jewels);
+            stars += static_cast<int>(day.stars);
+            helped += static_cast<int>(day.helped);
+        }
+    }
+    const auto new_words = std::ranges::count_if(
+        goals_->data().words, [&](const sns::GoalWord& word) { return this_week(word.first_day); });
+
+    QVariantMap map;
+    map.insert(QStringLiteral("boardsCleared"), boards);
+    map.insert(QStringLiteral("jewels"), jewels);
+    map.insert(QStringLiteral("stars"), stars);
+    map.insert(QStringLiteral("helped"), helped);
+    map.insert(QStringLiteral("newWords"), static_cast<int>(new_words));
+    return map;
+}
+
 void ParentController::usePhases(const sns::PhaseSet* phases) {
     phases_ = phases;
     refresh();
@@ -344,6 +423,7 @@ void ParentController::refresh() {
     settings_ = settings_map(store_->settings());
     emit dashboardChanged();
     emit settingsChanged();
+    emit goalsChanged();
     updateNote();
 }
 
@@ -664,6 +744,9 @@ bool ParentController::toggleFocusSound(const QString& sound) {
 void ParentController::resetBoardsAndFinds() {
     const EditScope edit_scope;
     store_->reset_boards_and_finds();
+    if (goals_ != nullptr) {
+        goals_->reset_boards();
+    }
     refresh();
     emit storeEdited();
 }
@@ -671,6 +754,9 @@ void ParentController::resetBoardsAndFinds() {
 void ParentController::resetStarsAndStickers() {
     const EditScope edit_scope;
     store_->reset_stars_and_stickers();
+    if (goals_ != nullptr) {
+        goals_->reset_collection();
+    }
     refresh();
     emit storeEdited();
 }

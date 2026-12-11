@@ -187,4 +187,84 @@ std::expected<Board, DiceError> roll(const DiceSet& dice, std::uint32_t seed) {
     return std::move(rolled->board);
 }
 
+namespace {
+
+// A bipartite matching of tiles to dice (Kuhn's augmenting paths): a tile may
+// have a die that shows its letters. At most 256 tiles and as many dice, 36 of
+// each for the boards played.
+class Layer {
+public:
+    Layer(const DiceSet& dice, const Board& board, std::span<const std::size_t> order)
+        : dice_(dice), board_(board), order_(order), tile_of_(dice.size()), seen_(dice.size()) {}
+
+    // Gives `tile` a die, moving other tiles to other dice if that is what it
+    // takes. False when there is no way to.
+    [[nodiscard]] bool give(std::size_t tile) {
+        std::fill(seen_.begin(), seen_.end(), false);
+        return reach(tile);
+    }
+
+    // The face of die `die` that shows the letters of `tile`.
+    [[nodiscard]] std::optional<std::size_t> face(std::size_t die, std::size_t tile) const {
+        const std::string& letters =
+            board_.tile({tile / board_.columns(), tile % board_.columns()});
+        const auto& faces = dice_.die(die);
+        const auto found = std::ranges::find(faces, letters);
+        if (found == faces.end()) {
+            return std::nullopt;
+        }
+        return static_cast<std::size_t>(found - faces.begin());
+    }
+
+    [[nodiscard]] const std::vector<std::optional<std::size_t>>& tiles() const { return tile_of_; }
+
+private:
+    [[nodiscard]] bool reach(std::size_t tile) {
+        for (const std::size_t die : order_) {
+            if (seen_[die] || !face(die, tile)) {
+                continue;
+            }
+            seen_[die] = true;
+            if (!tile_of_[die] || reach(*tile_of_[die])) {
+                tile_of_[die] = tile;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    const DiceSet& dice_;
+    const Board& board_;
+    std::span<const std::size_t> order_;
+    std::vector<std::optional<std::size_t>> tile_of_;  // by die
+    std::vector<bool> seen_;
+};
+
+}  // namespace
+
+std::optional<std::vector<Placement>> place_dice(const DiceSet& dice, const Board& board,
+                                                 std::uint32_t seed) {
+    const std::size_t tiles = board.rows() * board.columns();
+    if (dice.size() != tiles) {
+        return std::nullopt;
+    }
+    detail::Draw draw(seed);
+    std::vector<std::size_t> order(dice.size());
+    std::iota(order.begin(), order.end(), std::size_t{0});
+    draw.shuffle(std::span(order));
+
+    Layer layer(dice, board, order);
+    for (std::size_t tile = 0; tile < tiles; ++tile) {
+        if (!layer.give(tile)) {
+            return std::nullopt;
+        }
+    }
+    std::vector<Placement> placements(tiles);
+    for (std::size_t die = 0; die < dice.size(); ++die) {
+        const std::size_t tile = *layer.tiles()[die];
+        placements[tile] = {die, *layer.face(die, tile)};
+    }
+    return placements;
+}
+
 }  // namespace sns

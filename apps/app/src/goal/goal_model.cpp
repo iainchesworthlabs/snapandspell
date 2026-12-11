@@ -1,0 +1,596 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "goal_model.hpp"
+
+#include <QVariantMap>
+#include <algorithm>
+#include <cctype>
+#include <random>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "qt_text.hpp"
+#include "sns/deal.hpp"
+#include "sns/dice.hpp"
+
+namespace sns::app {
+namespace {
+
+// A word as the screens show it: the library's are upper-case.
+[[nodiscard]] QString shown(std::string_view word) {
+    return to_qstring(word).toLower();
+}
+
+[[nodiscard]] QString family_key(const std::optional<sns::Category>& category) {
+    return category ? to_qstring(sns::to_string(*category)) : QString{};
+}
+
+[[nodiscard]] QStringList string_list(const std::vector<std::string>& words) {
+    QStringList list;
+    list.reserve(static_cast<qsizetype>(words.size()));
+    for (const std::string& word : words) {
+        list.append(to_qstring(word));
+    }
+    return list;
+}
+
+}  // namespace
+
+GoalModel::GoalModel(QObject* parent) : GoalModel(installed_goal_context(), parent) {}
+
+GoalModel::GoalModel(GoalContext context, QObject* parent)
+    : QObject(parent), context_(std::move(context)) {
+    if (!available()) {
+        return;
+    }
+    next_seed_ = context_.seed ? *context_.seed : std::random_device{}();
+    readStores();
+}
+
+GoalModel::~GoalModel() = default;
+
+sns::GoalSources GoalModel::sources() const {
+    return {*context_.dictionary, *context_.lexicon, *context_.dice};
+}
+
+QString GoalModel::state() const {
+    switch (state_) {
+        case State::box:
+            return QStringLiteral("box");
+        case State::making:
+            return QStringLiteral("making");
+        case State::shaking:
+            return QStringLiteral("shaking");
+        case State::playing:
+            return QStringLiteral("playing");
+        case State::cleared:
+            return QStringLiteral("cleared");
+        case State::resting:
+            return QStringLiteral("resting");
+    }
+    return QStringLiteral("box");
+}
+
+void GoalModel::setState(State state) {
+    if (state != state_) {
+        state_ = state;
+        emit stateChanged();
+    }
+}
+
+void GoalModel::readStores() {
+    const sns::Level level = context_.progress->data().level;
+    if (level != level_) {
+        level_ = level;
+        emit levelChanged();
+    }
+    const sns::Settings& settings = context_.store->settings();
+    const int size = std::clamp(settings.board_size, static_cast<int>(sns::smallest_goal_size),
+                                static_cast<int>(sns::largest_goal_size));
+    if (size != size_) {
+        size_ = size;
+        emit sizeChanged();
+    }
+    if (settings.help != help_level_) {
+        help_level_ = settings.help;
+        if (help_level_ == sns::HelpLevel::off) {
+            clearHelp();
+        }
+        emit helpChanged();
+    }
+}
+
+void GoalModel::storeEdited() {
+    if (!available()) {
+        return;
+    }
+    readStores();
+    emit collectionChanged();
+    refreshSaveStatus();
+}
+
+QString GoalModel::level() const {
+    return to_qstring(sns::to_string(level_));
+}
+
+void GoalModel::setLevel(const QString& level) {
+    const auto parsed = sns::level_from_string(to_utf8(level));
+    if (!parsed || *parsed == level_ || !available()) {
+        return;
+    }
+    level_ = *parsed;
+    context_.progress->set_level(level_);
+    emit levelChanged();
+    refreshSaveStatus();
+}
+
+QStringList GoalModel::levels() const {
+    return {to_qstring(sns::to_string(sns::Level::starter)),
+            to_qstring(sns::to_string(sns::Level::explorer)),
+            to_qstring(sns::to_string(sns::Level::open))};
+}
+
+QVariantList GoalModel::sizes() const {
+    QVariantList list;
+    for (std::size_t size = sns::smallest_goal_size; size <= sns::largest_goal_size; ++size) {
+        list.append(static_cast<int>(size));
+    }
+    return list;
+}
+
+void GoalModel::chooseSize(int size) {
+    if (!available() || state_ != State::box || size == size_ ||
+        size < static_cast<int>(sns::smallest_goal_size) ||
+        size > static_cast<int>(sns::largest_goal_size)) {
+        return;
+    }
+    size_ = size;
+    sns::Settings settings = context_.store->settings();
+    settings.board_size = size;
+    context_.store->update_settings(settings);
+    emit sizeChanged();
+    refreshSaveStatus();
+}
+
+// --- making a board -----------------------------------------------------------
+
+void GoalModel::start() {
+    if (!available() || (state_ != State::box && state_ != State::resting)) {
+        return;
+    }
+    clearHelp();
+    clearPath();
+    board_seed_ = next_seed_;
+    next_seed_ = sns::next_deal_seed(next_seed_);
+    const std::uint64_t serial = ++job_serial_;
+    job_ = start_goal_board_job({.sources = sources(),
+                                 .size = static_cast<std::size_t>(size_),
+                                 .level = level_,
+                                 .seed = board_seed_,
+                                 .recent = recent_},
+                                [this, serial](GoalBoardResult result) {
+                                    if (serial == job_serial_) {
+                                        boardMade(std::move(result));
+                                    }
+                                });
+    setState(State::making);
+}
+
+void GoalModel::boardMade(GoalBoardResult result) {
+    // The job is not destroyed here, from inside its own call; the next start
+    // or the model's end does that.
+    if (state_ != State::making) {
+        return;
+    }
+    if (!result) {
+        setState(State::box);
+        emit boardFailed();
+        return;
+    }
+    session_.emplace(sources(), *std::move(result));
+    const sns::GoalBoard& made = session_->board();
+
+    std::vector<std::string> targets;
+    std::vector<GoalSlotModel::Slot> slots_made;
+    for (const sns::GoalTarget& target : made.targets) {
+        targets.push_back(target.word);
+        slots_made.push_back({shown(target.word), family_key(target.category), false});
+    }
+    recent_.record(targets);
+
+    tiles_.clear();
+    for (std::size_t row = 0; row < made.board.rows(); ++row) {
+        for (std::size_t column = 0; column < made.board.columns(); ++column) {
+            tiles_.append(to_qstring(made.board.tile({row, column})));
+        }
+    }
+    // The dice that show this board, for the scene to tumble. A goal board was
+    // not rolled, and not every one can be shown by the dice: then there are no
+    // faces, and none are made up.
+    faces_.clear();
+    up_.clear();
+    if (const sns::DiceSet* dice = context_.dice->find(made.board.rows())) {
+        if (const auto placements = sns::place_dice(*dice, made.board, board_seed_)) {
+            for (const sns::Placement& placement : *placements) {
+                faces_.append(QVariant(string_list(dice->die(placement.die))));
+                up_.append(static_cast<int>(placement.face));
+            }
+        }
+    }
+
+    ++board_version_;
+    resetTracer();
+    slot_model_.reset(std::move(slots_made));
+    emit boardChanged();
+    emit progressChanged();
+    setState(State::shaking);
+    emit boardReady();
+    emit cue(QStringLiteral("rattle"), {});
+}
+
+void GoalModel::sceneSettled() {
+    if (state_ == State::shaking) {
+        setState(State::playing);
+    }
+}
+
+int GoalModel::rows() const {
+    return session_ ? static_cast<int>(session_->board().board.rows()) : 0;
+}
+
+int GoalModel::columns() const {
+    return session_ ? static_cast<int>(session_->board().board.columns()) : 0;
+}
+
+QString GoalModel::boardLevel() const {
+    return session_ ? to_qstring(sns::to_string(session_->board().level)) : QString{};
+}
+
+// --- making a word ------------------------------------------------------------
+
+QVariantList GoalModel::indices(std::span<const Position> path) const {
+    QVariantList list;
+    const auto width = static_cast<std::size_t>(columns());
+    for (const Position& position : path) {
+        list.append(static_cast<int>(position.row * width + position.column));
+    }
+    return list;
+}
+
+QString GoalModel::lettersAt(Position position) const {
+    if (!session_ || !session_->board().board.contains(position)) {
+        return {};
+    }
+    return to_qstring(session_->board().board.tile(position));
+}
+
+QVariantList GoalModel::path() const {
+    return indices(tracer_.path());
+}
+
+void GoalModel::resetTracer() {
+    const auto height = static_cast<std::size_t>(rows());
+    const auto width = static_cast<std::size_t>(columns());
+    tracer_.setBoard(height, width, std::vector<bool>(height * width, true));
+    last_path_size_ = 0;
+    emit pathChanged();
+}
+
+void GoalModel::setGeometry(qreal tile, qreal gap) {
+    tracer_.setGeometry(tile, gap);
+}
+
+void GoalModel::applyEvent(PathTracer::Event event) {
+    switch (event) {
+        case PathTracer::Event::none:
+            return;
+        case PathTracer::Event::changed:
+        case PathTracer::Event::cancelled: {
+            // Each tile that joined sounds its letter.
+            const std::size_t length = tracer_.path().size();
+            for (std::size_t i = last_path_size_; i < length; ++i) {
+                emit cue(QStringLiteral("tile"), lettersAt(tracer_.path()[i]));
+            }
+            last_path_size_ = length;
+            emit pathChanged();
+            return;
+        }
+        case PathTracer::Event::submit:
+            submitPath();
+            return;
+    }
+}
+
+void GoalModel::submitPath() {
+    const std::vector<Position> path = tracer_.path();
+    const QVariantList traced = indices(path);
+    tracer_.clear();
+    last_path_size_ = 0;
+    emit pathChanged();
+    if (!session_) {
+        return;
+    }
+
+    const sns::GoalPlay play = session_->trace(path);
+    const QString word = shown(play.word);
+    const int slot = play.target ? static_cast<int>(*play.target) : -1;
+    switch (play.find) {
+        case sns::GoalFind::not_a_word:
+            emit notAWord(traced);
+            return;
+        case sns::GoalFind::already_found:
+            emit alreadyFound(word, slot, traced);
+            return;
+        case sns::GoalFind::target:
+        case sns::GoalFind::bonus:
+            break;
+    }
+
+    // Counted and kept as it is handed in, before anything is drawn.
+    const sns::Day today = context_.today();
+    if (play.find == sns::GoalFind::target) {
+        context_.progress->record_goal(play.word, play.helped, today);
+        slot_model_.fill(slot);
+    } else {
+        context_.progress->record_bonus(play.word, today);
+    }
+    if (play.cleared) {
+        context_.progress->record_cleared(today);
+    }
+    refreshSaveStatus();
+    // A find answers the help it was for.
+    if (!session_->lit()) {
+        clearHelp();
+    }
+    emit progressChanged();
+    emit collectionChanged();
+    if (play.find == sns::GoalFind::target) {
+        const sns::GoalTarget& target = session_->board().targets[*play.target];
+        emit goalFound(slot, word, family_key(target.category), traced, play.cleared);
+    } else {
+        emit bonusFound(word, traced, play.cleared);
+    }
+    emit cue(QStringLiteral("word"), word);
+    if (play.cleared) {
+        setState(State::cleared);
+        emit cue(QStringLiteral("cleared"), {});
+    }
+}
+
+void GoalModel::pressAt(qreal x, qreal y) {
+    if (state_ != State::playing) {
+        return;
+    }
+    const bool was_down = tracer_.pointerDown();
+    applyEvent(tracer_.press({x, y}));
+    if (tracer_.pointerDown() != was_down) {
+        emit pointerDownChanged();
+    }
+}
+
+void GoalModel::moveTo(qreal x, qreal y) {
+    if (state_ == State::playing) {
+        applyEvent(tracer_.move({x, y}));
+    }
+}
+
+void GoalModel::releaseAt(qreal x, qreal y, bool inside) {
+    const bool was_down = tracer_.pointerDown();
+    applyEvent(tracer_.release({x, y}, inside && state_ == State::playing));
+    if (tracer_.pointerDown() != was_down) {
+        emit pointerDownChanged();
+    }
+}
+
+void GoalModel::tapTile(int index) {
+    const int width = columns();
+    if (state_ != State::playing || index < 0 || width == 0) {
+        return;
+    }
+    const auto at = static_cast<std::size_t>(index);
+    applyEvent(
+        tracer_.tap({at / static_cast<std::size_t>(width), at % static_cast<std::size_t>(width)}));
+}
+
+void GoalModel::done() {
+    if (state_ == State::playing) {
+        applyEvent(tracer_.submit());
+    }
+}
+
+void GoalModel::removeLast() {
+    applyEvent(tracer_.removeLast());
+}
+
+void GoalModel::clearPath() {
+    const bool was_down = tracer_.pointerDown();
+    applyEvent(tracer_.clear());
+    if (tracer_.pointerDown() != was_down) {
+        emit pointerDownChanged();
+    }
+}
+
+// --- progress -----------------------------------------------------------------
+
+int GoalModel::targetCount() const {
+    return session_ ? static_cast<int>(session_->board().targets.size()) : 0;
+}
+
+int GoalModel::foundCount() const {
+    return session_ ? static_cast<int>(session_->targets_found()) : 0;
+}
+
+QStringList GoalModel::bonusWords() const {
+    QStringList list;
+    if (session_) {
+        for (const std::string& word : session_->bonus_words()) {
+            list.append(shown(word));
+        }
+    }
+    return list;
+}
+
+int GoalModel::stars() const {
+    return session_ ? static_cast<int>(session_->stars()) : 0;
+}
+
+QVariantList GoalModel::collection() const {
+    QVariantList list;
+    if (!available()) {
+        return list;
+    }
+    for (const sns::GoalShelf& shelf :
+         sns::goal_shelves(context_.progress->data(), *context_.lexicon)) {
+        QVariantMap map;
+        map.insert(QStringLiteral("family"), family_key(shelf.category));
+        map.insert(QStringLiteral("words"), string_list(shelf.words));
+        list.append(map);
+    }
+    return list;
+}
+
+QStringList GoalModel::collectionBonus() const {
+    return available() ? string_list(sns::goal_bonus_words(context_.progress->data()))
+                       : QStringList{};
+}
+
+int GoalModel::totalJewels() const {
+    return available() ? static_cast<int>(context_.progress->data().jewels) : 0;
+}
+
+int GoalModel::totalStars() const {
+    return available() ? static_cast<int>(context_.progress->data().stars) : 0;
+}
+
+void GoalModel::refreshSaveStatus() {
+    const bool failed = context_.progress->last_save_error().has_value() ||
+                        (!context_.progress->persistent() && !context_.progress->file().empty());
+    if (failed != save_failed_) {
+        save_failed_ = failed;
+        emit saveFailedChanged();
+    }
+}
+
+// --- help ---------------------------------------------------------------------
+
+QString GoalModel::helpLevel() const {
+    return to_qstring(sns::to_string(help_level_));
+}
+
+void GoalModel::setHelpLevel(const QString& level) {
+    const auto parsed = sns::help_level_from_string(to_utf8(level));
+    if (!parsed || *parsed == help_level_) {
+        return;
+    }
+    help_level_ = *parsed;
+    if (help_level_ == sns::HelpLevel::off) {
+        clearHelp();
+    }
+    emit helpChanged();
+}
+
+QVariantList GoalModel::hintTiles() const {
+    if (hint_level_ == 0 || !session_ || !session_->lit()) {
+        return {};
+    }
+    return indices(session_->lit()->tiles).mid(0, hint_level_);
+}
+
+int GoalModel::hintSlot() const {
+    if (hint_level_ == 0 || !session_ || !session_->lit() || !session_->lit()->target) {
+        return -1;
+    }
+    return static_cast<int>(*session_->lit()->target);
+}
+
+QString GoalModel::hintFamily() const {
+    if (hint_level_ == 0 || !session_ || !session_->lit()) {
+        return {};
+    }
+    return family_key(session_->lit()->category);
+}
+
+int GoalModel::hintLetters() const {
+    if (hint_level_ == 0 || !session_ || !session_->lit()) {
+        return 0;
+    }
+    return static_cast<int>(session_->lit()->letters);
+}
+
+void GoalModel::showHint(int level) {
+    hint_level_ = level;
+    slot_model_.setHinted(hintSlot());
+    emit helpChanged();
+}
+
+void GoalModel::clearHelp() {
+    if (session_) {
+        session_->dismiss_help();
+    }
+    if (hint_level_ != 0) {
+        showHint(0);
+    }
+}
+
+void GoalModel::askHelp() {
+    if (state_ != State::playing || !session_ || !helpAllowed()) {
+        return;
+    }
+    if (hint_level_ == 0) {
+        if (session_->help()) {
+            showHint(1);
+        }
+        return;
+    }
+    if (hint_level_ == 1 && help_level_ == sns::HelpLevel::two_letters && session_->lit() &&
+        session_->lit()->tiles.size() >= 2) {
+        showHint(2);
+        return;
+    }
+    clearHelp();
+}
+
+void GoalModel::askAbout(int slot) {
+    if (state_ != State::playing || !session_ || !helpAllowed() || slot < 0) {
+        return;
+    }
+    if (session_->help(static_cast<std::size_t>(slot))) {
+        showHint(1);
+    }
+}
+
+// --- the ways on and out ------------------------------------------------------
+
+void GoalModel::celebrated() {
+    if (state_ == State::cleared) {
+        setState(State::resting);
+    }
+}
+
+void GoalModel::finish() {
+    if (state_ != State::playing) {
+        return;
+    }
+    clearHelp();
+    clearPath();
+    setState(State::resting);
+}
+
+void GoalModel::again() {
+    if (state_ == State::resting) {
+        setState(State::box);
+    }
+}
+
+void GoalModel::back() {
+    if (state_ != State::making && state_ != State::shaking && state_ != State::playing) {
+        return;
+    }
+    ++job_serial_;
+    job_.reset();
+    clearHelp();
+    clearPath();
+    setState(State::box);
+}
+
+}  // namespace sns::app
