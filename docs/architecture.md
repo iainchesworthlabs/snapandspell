@@ -35,11 +35,15 @@ libs/
   scan/                sns::scan: finds a board in a camera frame and reads its
                        letters. Portable and Qt-free; links sns::lib for Board
     include/sns/scan/    frame.hpp  image.hpp  geometry.hpp  segment.hpp
-                         board_finder.hpp  stroke_font.hpp  glyph_reader.hpp
-                         reading.hpp  reader.hpp  confirmation.hpp  work.hpp
+                         board_finder.hpp  stroke_font.hpp  outline_face.hpp
+                         glyph_reader.hpp  reading.hpp  reader.hpp
+                         confirmation.hpp  work.hpp
     src/                 board_finder.cpp  confirmation.cpp  geometry.cpp
-                         glyph_reader.cpp  image.cpp  reader.cpp  segment.cpp
-                         stroke_font.cpp  scratch.hpp (internal)
+                         glyph_reader.cpp  grid_fit.cpp  image.cpp  outline_face.cpp
+                         reader.cpp  segment.cpp  stroke_font.cpp
+                         grid_fit.hpp and scratch.hpp (internal)
+    src/faces/           the letter outlines of three typefaces, made by
+                         tools/scan/make_faces.py, each under its font's licence
   platforms/           everything that differs between operating systems
     interfaces/sns/platform/
                          console.hpp  paths.hpp  camera.hpp  board_reader.hpp  haptics.hpp
@@ -121,6 +125,8 @@ tests/                 the repository's own checks: system/  checks/  platform/ 
                        apps/app/tests/prototype, apps/app/ui-tests)
 tools/checks/          check_platform_isolation.ps1
 tools/scan/            render_corpus.cpp: sns_scan_render, writes the synthetic corpus
+                       bench.cpp: sns_scan_bench, measures the reader; photos.py runs it
+                       on photographs; make_faces.py makes the letter outlines
 tools/data/            check_wordlists.ps1, check_phonics.ps1 and its self-test,
                        make_dice.ps1
 tools/design/          make_sounds.py: writes assets/sounds/*.wav, checked by data.sounds;
@@ -893,9 +899,10 @@ no sounds.
 ### The scanner
 
 `sns::scan` (`libs/scan`) reads a real board for Mode A: `read_board(frame, options)`
-finds the board in a camera frame (the largest convex quadrilateral of a lattice of
-dice), draws it square, counts and centres the cells, and reads each cell's one
-rotated glyph by template matching against the project's own stroke font, answering a
+finds the board in a camera frame (a grid fitted to the die-shaped blobs, or the
+outline of a lattice of them), draws it square, cuts each letter out of its die and
+reads it at any turn by template matching against the project's own stroke font and
+three typefaces, answering a
 `BoardReading`: letters, a confidence and runners-up for each tile, and which tiles
 the reader doubts. Or a `ReadError`, of which there are five: `invalid_frame`,
 `board_not_found`, `size_not_found`, `no_letters` and `invalid_options`. A frame whose
@@ -905,8 +912,9 @@ is not a `Board`: `BoardDraft::try_from_reading` (an `std::expected`; `from_read
 kept as a safe shim for older callers) makes the draft the check screen binds to, and
 the one way to a `Board` is `BoardDraft::confirm()`, so the solver sees only a board a
 person has looked at. It is a pure function of the frame, writes nothing, and its
-accuracy is held, on a synthetic corpus only, to bounds derived from tuning counts and
-held against a split nothing steers on. In the window the read runs on a worker thread
+accuracy is held, on drawn pictures only, to bounds derived from tuning counts and
+held against a split nothing steers on, and to the floors of a benchmark that draws
+dice in real typefaces. In the window the read runs on a worker thread
 named `scan` (`ScanModel` owns a `QThreadPool` of one). [Scanner design](design/scanner.md)
 is the page for all of it, including what is **not** known: no photograph of real dice
 has ever been read, and the real-dice accuracy is not demonstrated.
@@ -1235,6 +1243,7 @@ display. See [The parent area as built](design/parent-area.md).
 | `sns_scan_tests` | executable | Catch2; the scanner, the camera and `board_reader` interfaces, and the corpus that holds it to its target |
 | `sns_scan_synth` | static library | The synthetic corpus (frames of a board of dice drawn from a seed) and the counting of the target. Test tool; nothing in `src` links it |
 | `sns_scan_render` | executable | Writes the corpus to a directory as PNG files, to look at |
+| `sns_scan_bench` | executable | Measures the reader on drawn trays or on photographs ([Scanner design](design/scanner.md#the-benchmark)). Not part of the default build |
 | `sns_scan_preview` | executable | Mode A's screens in a stub shell; with `--check` the offscreen `scan.screens`, with `--camera` the camera's live view and capture `camera.screens` (a fake source and a synthetic frame). Test tool; not part of the application |
 | `sns::tracy` | interface library | Tracy's client when `SNS_ENABLE_TRACY` is on, otherwise nothing |
 | `sns_app_tests` | executable | Catch2, with `SNS_BUILD_APP` |

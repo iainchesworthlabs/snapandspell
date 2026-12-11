@@ -10,7 +10,14 @@ and the synthetic corpus that holds it there. Written from the
 Proposals unless marked **Fact**; the marks are the ones on the
 [overview](index.md#how-to-read-these-pages).
 
-**Status.** The first working slice is built and tested **on synthetic frames
+**Status, 2026-12-12.** The reader was rebuilt against a benchmark that draws
+dice in real typefaces: on it the reader finds the board and reads 99.5% of the
+tiles ([The benchmark](#the-benchmark)), where the earlier one read 47%. **Every
+frame it has ever read is still a drawing.** What a photograph of real dice gives
+is not known; the owner's photographs are what would say
+([Photographs of real boards](#photographs-of-real-boards)).
+
+The first working slice is built and tested **on synthetic frames
 only**: a Qt-free library, the platform interfaces and the confirm-and-correct
 model, a corpus, a numeric target and the tests that hold it. Mode A's screens
 are built on it (`ScanModel`, `AssistModel` and the QML in `apps/app/qml/scan`,
@@ -312,6 +319,84 @@ case has never run on a photograph**, because no frames were recorded; this is
 the first thing to do on the iPad (below). Its figures are not a target: there
 are no recorded-frame bounds, and the harness only prints.
 
+## The benchmark
+
+The corpus above draws the reader's own stroke font, so it holds the pipeline
+together and says nothing about anyone else's lettering. The benchmark
+(`libs/scan/tests/synth/tray_scene.cpp`, run by `tools/scan/bench.cpp`) is the
+measuring stick for that. It is still a drawing, and a proxy.
+
+### What it draws
+
+| Part | What is drawn |
+| --- | --- |
+| The dice | The project's own dice (`data/dice`), shaken: a die to a cell, a face up, turned by a quarter turn and up to 7 degrees more, a few percent off the middle of its cell. Boards of 3x3, 4x4, 5x5 and 6x6, the sizes the game plays |
+| The lettering | Five typefaces: the three the reader has templates of, and two it has not (Lato Bold and Andika Bold), the nearer guess at a set it has never seen. Cap height 46 to 60% of a die. Half the sets underline M, W, N and Z |
+| The set | Gaps of 8 to 20% of a die, rounded corners, some with a dish round the letter, ink from black to mid grey, the sides of the dice seen under tilt, their shadows on the tray; a tray darker or paler, with a rim |
+| The picture | Nine conditions: `clean`; `angled` (15 to 35 degrees); `shadow` (a strong gradient and a soft shadow); `glare`; `blur` (defocus or movement); `dim` (dark and noisy); `busy` (a checked or grained table with bright things on it); `far` (the board small); `mixed` |
+
+![Six boards the benchmark draws: clean, angled, shadow, glare, busy and mixed](scanner-bench.jpg)
+
+It leaves out reflections of the room in the dice, a hand or a lid in the frame, a
+die resting crooked, coloured dice and trays (the pictures are grey), moulded
+(raised or sunk) lettering, a camera's sharpening and compression, and every
+typeface but these.
+
+### Running it
+
+```powershell
+cmake --build build/windows-msvc-release --target sns_scan_bench
+```
+
+```powershell
+build\windows-msvc-release\bin\sns_scan_bench.exe
+```
+
+It draws and reads 360 boards (ten of each condition at each size) in under half a
+minute and prints boards found, tiles right, boards right in every tile, tiles
+ringed, tiles wrong without being ringed, tiles wrong with high confidence, a
+table by condition, size and typeface, the confidence's calibration and the
+confusion list. `--per 3` is quicker, `--condition glare` or `--size 4` narrows it,
+`--list` names each board not read exactly and `--dump <directory>` writes its
+picture. `--face <file>` draws every board in another typeface, made from a font
+on your machine with `python tools/scan/make_faces.py --text FONT.ttf --out
+FILE.face`.
+
+There are two splits, drawn from different seeds. The reader and its thresholds
+were set on `tuning` (the default); `--split check` is for reporting. In CI an
+optimised build holds floors over 108 boards of the `check` split
+(`libs/scan/tests/scan_bench_test.cpp`).
+
+### Photographs of real boards
+
+Put each photograph in `tests/data/captures/` (git ignores it: a photograph of a
+home is never committed) with a text file of the same name that says what is on
+the board as the photograph shows it:
+
+```text
+tests/data/captures/kitchen-1.jpg
+tests/data/captures/kitchen-1.txt
+```
+
+```text
+# condition: daylight
+T A P S
+I N O E
+R QU L D
+M E H W
+```
+
+Then, with the benchmark built:
+
+```powershell
+python tools/scan/photos.py
+```
+
+It converts each picture (turning it the way the phone was held), reads it and
+prints every wrong tile, whether it was ringed, and the same totals as above,
+grouped by the `# condition:` lines. It needs Pillow; an iPhone's HEIC needs
+exporting as JPEG, or `pip install pillow-heif`.
+
 ## The library
 
 `sns_scan` (`sns::scan`), a static library of its own in `libs/scan`. It links
@@ -321,7 +406,7 @@ stays free of image code.
 ### No image dependency
 
 **The pipeline adds nothing to the dependency diff**: `vcpkg.json` is unchanged
-and the library is plain C++23 over a byte buffer, about 3,500 lines (sources and headers). So there is no opt-in switch: the default CI legs
+and the library is plain C++23 over a byte buffer, about 4,500 lines (sources and headers, without the outline tables). So there is no opt-in switch: the default CI legs
 build and test it, and they stay fast (the library compiles in a few seconds, and
 the full accuracy gate runs in the Release leg only).
 
@@ -329,8 +414,8 @@ Why not OpenCV, the obvious choice and Cubeulator's: it would add a package
 whose first vcpkg build on a clean runner is long (the practice is to pay it once
 into the binary cache), a second set of per-platform packaging for iOS and
 Android, and no capability this job needs. The work is *one board of one kind of
-object in one known typeface*: find a bright quadrilateral lattice, warp it, and
-compare a glyph with 27 templates. OpenCV's strengths (feature detection,
+object*: find a bright quadrilateral lattice, warp it, and
+compare a glyph with 108 templates. OpenCV's strengths (feature detection,
 learned models, calibrated cameras) are not used by it.
 
 The price is that the image code is ours: a threshold, a connected-component
@@ -345,28 +430,60 @@ GPL-3.0-or-later; **not added now**).
 
 | Step | What it does | Notes |
 | --- | --- | --- |
-| Frame | A `Frame` is a view of a pixel buffer: gray, RGB, BGR, RGBA or BGRA, with a stride. It becomes luma (integer BT.601), averaged down in whole blocks to an analysis picture of at most 960 px on the long side and a working picture of at most 480 | A YUV camera's Y plane is a `gray8` frame at no cost. `Frame::valid()` is **overflow-safe**: a side is capped at 65536, and the buffer is checked by division and not by a product that could wrap, because the sizes and the stride come from a camera and are not trusted. A frame that is not valid is `invalid_frame`; options out of range (`ReadOptions::valid()`: picture and board sizes, a cell count of 2 to `Board::max_dimension`, the glyph height, finite doubt thresholds) are `invalid_options`, answered before the frame is looked at |
-| Find the board | A local threshold (a pixel is bright if it exceeds the mean of a window by a margin) marks the bright. Its 4-connected blobs that are die-shaped (a convex, four-sided hull, about square, a size window; the letter's hole does not count against it) are candidates; the largest set of them that are each a neighbour of another at a size and spacing that agree is the dice. The board is the **largest convex quadrilateral** of their outline: their convex hull, reduced to the four corners that enclose it | A bright sheet of paper is one blob with no neighbours at lattice spacing, so it is not a die |
-| Hold the outline to a comb | A sheet of paper beside the board can be a die's size at a die's pitch, and is then grouped with the dice. So each outline is drawn square and held to what a board is: a comb of bright dice and dark gaps. If it is not, the die that adds most to the outline is dropped and it is tried again, up to five times | Found on the tuning split: with no check, 17 dice were "found" for a 4x4 and the corners were 100 to 480 px out |
-| Several looks | Uneven light (a highlight on some dice, a shadow on others) hides dice from one threshold. The board is looked for with five settings of the window and margin; of those whose outline combs well, the one that found the most dice wins | Without it, a good-looking board of nine dice in the middle of sixteen was accepted |
+| Frame | A `Frame` is a view of a pixel buffer: gray, RGB, BGR, RGBA or BGRA, with a stride. It becomes luma (integer BT.601), averaged down in whole blocks to an analysis picture of at most 960 px on the long side and a working picture of at most 480 | A YUV camera's Y plane is a `gray8` frame at no cost. `Frame::valid()` is **overflow-safe**: a side is capped at 65536, and the buffer is checked by division and not by a product that could wrap, because the sizes and the stride come from a camera and are not trusted. A frame that is not valid is `invalid_frame`; options out of range (`ReadOptions::valid()`) are `invalid_options`, answered before the frame is looked at |
+| Find the dice | A local threshold (a pixel is bright if it exceeds the mean of a window by a margin) marks the bright. Its 4-connected blobs that are die-shaped (a convex, four-sided hull, about square, a size window) are candidates. Seven settings of window and margin are tried, and the candidates of all of them pooled | Uneven light hides some dice from one threshold; narrow gaps or a pale tray run dice together in another |
+| Fit a grid | Candidates with nothing printed in the middle are dropped (a checked cloth). A lattice is grown from die to neighbouring die and a perspective map fitted to their middles by least squares; each place on it is then scored for how like a die it looks (a bright face, darkness on its sides, a mark in the middle), and the board is the square of 3 to 8 places that scores best. It gives the size, the corners and where each die is | The grid reaches the dice a highlight hid, which the outline of the dice seen does not. Used when 80% of the square looks like dice |
+| Or outline the dice | Where no grid fits: the largest set of candidates that are neighbours, the convex quadrilateral round them, held to a comb of dice and gaps; the cells are then counted from the row and column profiles of the board drawn square, and each die's middle found from the gaps | The earlier reader's only way |
 | Draw it square | A homography from the four corners to a square, sampled bilinearly from the analysis picture, 480 px a side. The corner order is the one whose first edge runs nearest to +x | |
-| Count the cells | The row and column profiles of the square are a comb: bright at the middle of each cell, dark at the seams. The count (3 to 8) is the one whose comb fits best, among those the dice found and the outline's length against a die's side allow | The size is **shown first** on the check screen ([Game](game.md#the-check-screen)) and the adult can change it |
-| Centre each die | The cell divisions of an even split are off by up to 4% of a cell because the dice have gaps between them: the middle of each die is found from where the gaps are (the centre of each dip below its half depth), and the outer dice from the pitch | The even split read 72% correct on the first run; centring read 95 to 97% |
-| Find the glyph height | Every die on a board is one typeface at one size, and a ring drawn a tenth too big is nearer a D than an O. A sample of eight cells is read at trial heights, coarse (0.8, 1.0, 1.25 times the nominal) and then fine (a tenth either way), and the height at which they match best is used for every cell | Knowing the true height would read 98.2% correct; estimating it reads 98.4%: it is the largest single gain |
-| Read a tile | The cell is a circular patch (a half-side of 0.34 of a cell, at the found height) sampled to 24 x 24; its ink is the depth below a plane fitted to the lighter half, so a gradient of light across a die is not ink; it is turned through 48 angles, every 7.5°, and each is compared with each of the 27 templates by normalised correlation. A letter's score is its best over the turns | Absolute glyph size is kept, so `N` turned a quarter and `Z` differ in proportion as well as shape |
-| Confidence | The best letter's score and its lead over the next. A tile is **doubtful** if the score is under 0.55 or the lead under 0.06, or the cell had less than 24 grey levels of ink. Confidence is 0.5 at either threshold and 1 at twice it | The thresholds are set on the tuning split only |
+| Find the glyph height | Every die on a board is one typeface at one size. A sample of eight cells is read at trial heights, and the height at which they match best is used for every cell | |
+| Cut out the letter | The cell's ink is the depth below a plane fitted to its lighter half, so a gradient of light is not ink. Of the connected dark shapes, those near the middle that do not run along the cell's edge are the letter; a long thin one beside it is an **underline**, left out of the letter and taken to say which way up the die is. What is left is centred on its ink | This is what took tiles right from 72% to 99% on the benchmark |
+| Read it | Sampled to 24 x 24, turned through 48 angles (only those near the underline's, if there is one) and compared with 108 templates: A to Z and Qu in the stroke font and three typefaces, by normalised correlation. The typeface that fits the board's cells best is preferred in each of them | One set of dice is printed in one typeface |
+| Confidence | The best letter's score and its lead over the next. [Below](#confidence) | |
 | Output | Per tile: letters, confidence in [0, 1], the turn found, the score and lead, up to two runners-up; per board: size, corners in the frame, a size confidence, the glyph height taken | A `std::expected<BoardReading, ReadError>`. `ReadError` has **five** values: `invalid_frame`, `board_not_found`, `size_not_found`, `no_letters` and `invalid_options` (never produced with the default options) |
 
-The templates are renders of the library's own stroke font
-(`sns/scan/stroke_font.hpp`): 26 letters and `Qu`, as polylines and elliptical
-arcs in a box 4 wide and 6 tall, drawn at any angle and weight by distance to the
-strokes. **Template matching and a bitmap of the real dice font are
-interchangeable behind `GlyphReader`**, which is how a font of the real dice (once
-its licence is read) or a trained classifier replaces the stand-in without
-touching the rest.
+### Typefaces
 
-The thresholds and tolerances are **starting values**, tuned on synthetic frames
-and expected to move on the first real ones.
+The templates are the project's own stroke font (`sns/scan/stroke_font.hpp`) and
+the capitals of three free typefaces, flattened to polygons by
+`tools/scan/make_faces.py` (`sns/scan/outline_face.hpp`):
+
+| In the code | From | Licence |
+| --- | --- | --- |
+| `face_grotesque` | Noto Sans JP Bold, `assets/fonts/NotoSansJP-Bold.ttf` | OFL-1.1 |
+| `face_rounded` | Fredoka Bold, `assets/fonts/Fredoka-Bold.ttf` | OFL-1.1 |
+| `face_humanist` | DejaVu Sans Bold 2.35 | Bitstream Vera |
+| benchmark only: `face_unseen_lato` | Lato Bold 2.015 | OFL-1.1 |
+| benchmark only: `face_unseen_andika` | Andika Bold, `assets/fonts/Andika-Bold.ttf` | OFL-1.1 |
+
+The three the reader uses are in the shipped program and its notices
+(`notices/fragments/scan-letters.txt`); the benchmark's two are in the tests only.
+No trained model and no file read at run time. A template of the real dice's own
+lettering would be one more face in the same list.
+
+### Confidence
+
+A tile is **doubtful** (ringed on the check screen) if its score is under 0.78, or
+its lead over the next letter under 0.04, or its cell has under 24 grey levels of
+ink. M and W are each other upside down, N and Z by a quarter turn, so on a die
+with no underline a lead between such a pair must be twice that. `confidence` is
+0.5 at the thresholds and rises to 1; a tile is doubtful exactly when it is under
+0.5. A tile with no letters has confidence 0.
+
+What each band meant on 360 boards of the benchmark's `check` split, which the
+thresholds were not set on:
+
+| Confidence | Tiles | Right |
+| --- | ---: | ---: |
+| 0.00 to 0.25 (ringed) | 85 | 71.8% |
+| 0.25 to 0.50 (ringed) | 83 | 88.0% |
+| 0.50 to 0.60 | 902 | 99.8% |
+| 0.60 to 0.70 | 650 | 99.8% |
+| 0.70 to 0.80 | 503 | 99.8% |
+| 0.80 to 0.90 | 712 | 100.0% |
+| 0.90 to 1.00 | 4,805 | 100.0% |
+
+On real photographs the scores will be lower, so more tiles will be ringed. Set
+the thresholds again from the first real ones.
 
 ### Confirm and correct
 
@@ -613,7 +730,15 @@ The comments in `camera.hpp` and `libs/scan/tests/synth/png.hpp` cite a check na
 ## Performance
 
 [Performance design](performance.md) proposes 3 s from capture to the check
-screen. The library carries the usual counters and zones:
+screen. On the desktop below one read takes **about 75 ms for a 4x4, 90 ms for a
+5x5 and 140 ms for a 6x6** (Release, MSVC, a 960x720 frame, nothing else running;
+the performance tier's wall-time cases), up from 45 to 69 ms: four times the
+templates and two more looks for the dice. A phone is **not measured**; at three
+to five times a desktop core, the estimate Cubeulator's work gives, a read is 0.2
+to 0.7 s, inside the budget. A frame larger than 960 pixels on its long side is
+averaged down first, so a 12-megapixel capture adds only that averaging.
+
+The library carries the usual counters and zones:
 
 - `sns/scan/work.hpp` tallies, per thread, the reads, the pixels of the frame, the
   working picture and the warps, the blobs and die candidates, the cells read, the
@@ -636,6 +761,86 @@ screen. The library carries the usual counters and zones:
   Capture to the check screen, and no zone around the capture itself.
 
 ## What was measured
+
+### The benchmark, 2026-12-12
+
+360 boards a split, on one Windows 11 desktop (MSVC, Release). *Found*: the board
+read at the right size. *Tiles*: right, of the boards found. *Boards*: every tile
+right. *Safe*: found with no wrong tile left unringed.
+
+| | Found | Tiles | Boards | Ringed | Wrong, not ringed | Safe |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| The earlier reader (tuning split) | 77.2% | 47.2% | 0.3% | 57.0% | 13.4% | 12.2% |
+| Now, tuning split | 99.2% | 99.6% | 92.5% | 2.3% | under 0.05% | 98.6% |
+| **Now, check split** | **100%** | **99.5%** | **91.9%** | **2.2%** | **0.1%** | **98.9%** |
+
+By condition and size, check split:
+
+| | Found | Tiles | Boards | Ringed | Safe |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| clean | 100% | 99.8% | 95.0% | 2.6% | 100% |
+| angled | 100% | 99.9% | 97.5% | 1.4% | 100% |
+| shadow | 100% | 99.1% | 85.0% | 2.6% | 100% |
+| glare | 100% | 99.3% | 87.5% | 2.1% | 95.0% |
+| blur | 100% | 99.9% | 97.5% | 1.2% | 100% |
+| dim | 100% | 99.8% | 95.0% | 1.4% | 100% |
+| busy | 100% | 99.9% | 97.5% | 1.6% | 100% |
+| far | 100% | 99.8% | 95.0% | 2.0% | 97.5% |
+| mixed | 100% | 98.3% | 77.5% | 4.8% | 97.5% |
+| 3x3 | 100% | 99.1% | 95.6% | 3.3% | 98.9% |
+| 4x4 | 100% | 99.6% | 94.4% | 1.8% | 97.8% |
+| 5x5 | 100% | 99.3% | 85.6% | 2.3% | 98.9% |
+| 6x6 | 100% | 99.7% | 92.2% | 2.0% | 100% |
+| A typeface the reader has | 100% | 99.7% | 94.9% | 0.9% | 99.1% |
+| A typeface it has not | 100% | 99.3% | 87.5% | 4.1% | 98.6% |
+
+One fix was made after looking at the check split: a 3x3 board on a checked cloth
+was lost to the lattice of the cloth's own squares, so the lattices are now weighed
+by how like dice they are and not only by their size. The figures above are with it.
+Nothing else was chosen from that split.
+
+**What each change moved**, on the tuning split:
+
+| Change | Found | Tiles | Ringed | Wrong, not ringed |
+| --- | ---: | ---: | ---: | ---: |
+| The earlier reader | 77.2% | 47.2% | 57.0% | 13.4% |
+| Templates from three typefaces | 77.2% | 72.4% | 50.8% | 5.7% |
+| The letter cut out of its die, centred; underlines; one typeface a board | 76.7% | 99.3% | 13.8% | 0.1% |
+| A grid fitted to the dice | 91.9% | 98.9% | 15.8% | 0.3% |
+| A grid place needs dark sides and a mark | 99.2% | 99.6% | 15.2% | 0.0% |
+| Less blur on the cell, the ink's depth taken lower, thresholds set again | 99.2% | 99.6% | 2.3% | 0.0% |
+
+**Typefaces from further off**, drawn with `--face` from fonts on the desktop that
+are not in the repository (144 boards each, tuning split):
+
+| Typeface | Tiles | Ringed | Wrong, not ringed |
+| --- | ---: | ---: | ---: |
+| Trebuchet Bold | 99.5% | 1.9% | 0.1% |
+| Verdana Bold | 99.7% | 2.3% | 0.1% |
+| Arial Bold | 99.3% | 8.5% | 0.1% |
+| Arial Black | 99.3% | 14.2% | 0.1% |
+| Segoe UI Bold | 98.8% | 3.7% | 0.3% |
+| Franklin Gothic Heavy | 98.3% | 18.4% | 0.0% |
+| Bahnschrift | 97.4% | 4.0% | 0.9% |
+| Arial Rounded Bold | 96.9% | 7.5% | 0.9% |
+| Century Gothic Bold | 93.8% | 15.6% | 1.8% |
+| Comic Sans Bold | 81.2% | 22.9% | 8.8% |
+| Rockwell Bold (slab serif) | 77.9% | 30.4% | 4.5% |
+
+So a set printed in
+a plain bold sans should read well, and one printed with serifs or in a
+handwriting style would not, and would need its face added.
+
+**What still goes wrong:** M read as W on a die with no underline, where a
+typeface splays the M (ringed); D and O; J and I; E and F where glare takes the
+bottom bar; and a letter washed out entirely, which is ringed as blank.
+
+### The stroke-font corpus
+
+The figures from here are the earlier reader's, on the corpus of
+[above](#the-corpus-plan). The current reader passes the same bounds on the
+heldout split, and on the tuning split reads 100% (upright), 99.8% (angled and
+loose) and 97.1% (glare) of tiles.
 
 **Where:** one Windows 11 desktop, MSVC, Release, the synthetic corpus. The
 Linux GCC Release `Performance` leg holds the same bounds on every push (what it
@@ -740,9 +945,9 @@ renders) is built on first use, a few milliseconds.
 
 ## What this does not prove
 
-- **Real dice.** The templates are the project's own stroke font; real dice have
-  a different typeface, a moulded or printed face, wear, and a gloss the
-  synthetic glare does not model. The accuracy on them is **unknown**. The
+- **Real dice.** The benchmark draws real typefaces, but real dice have a moulded
+  or printed face, colour, wear, and a gloss the drawn glare does not model. The
+  accuracy on them is **unknown**. The
   corpus can say the geometry works (a board is found under tilt and turn, a
   glyph is read at any angle, a sheet of paper beside the board is not taken for
   a die) and that doubt is raised where the reader is unsure; it cannot say the

@@ -269,11 +269,16 @@ catalogues (`qtbase_*.qm` and friends) are **not** installed or merged.
 
 Both are built (`libs/scan`) and add **no third-party code beyond Qt**: the desktops'
 camera backend is Qt Multimedia (already recorded above), and the reader is the
-project's own C++23 over a byte buffer, matching glyphs against the project's own stroke
-font (a drawing of the project's, not a typeface of anyone's), with no trained model and
-no data file. So nothing here has a further licence to record yet. An OpenCV-backed reader, a Vision
-reader on the iPad, or a font or model trained from the real dice would each add one
-([Scanner design](design/scanner.md#no-image-dependency)). When one is added:
+project's own C++23 over a byte buffer, with no trained model and no data file. It
+matches glyphs against the project's own stroke font and against the outlines of A to
+Z and Qu from three typefaces, compiled in: Noto Sans JP Bold and Fredoka Bold
+(OFL-1.1) and DejaVu Sans Bold (Bitstream Vera licence). Each generated file in
+`libs/scan/src/faces` carries its copyright and licence, the package says so in
+`notices/fragments/scan-letters.txt`, and
+[Scanner design](design/scanner.md#typefaces) lists them. An OpenCV-backed reader, a
+Vision reader on the iPad, or a font or model trained from the real dice would each add
+a licence to record ([Scanner design](design/scanner.md#no-image-dependency)). When
+one is added:
 
 - record the licence of every library, and also of any trained model or data
   file: they often carry terms of their own, different from the code's, and
