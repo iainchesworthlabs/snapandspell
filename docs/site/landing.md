@@ -6,8 +6,9 @@
   Change the words here and on the page together. "##" headings name a part of the page. "###" headings and paragraphs
   are words on the page. Comments are for the person who builds the page and are not part of it.
 
-  Say only what the released game does. Goal-word boards, the camera ("Play with a real board" on a phone or tablet),
-  sound in the browser and the apps in the stores are not promised here until a release has them.
+  Say only what the released game does. The camera ("Play with a real board" on a phone or tablet), sound in the
+  browser and the apps in the stores are not promised here until a release has them. The words about the jewels and
+  the word lists describe goal-word boards: publish them with, or after, the release that has those.
 -->
 
 ## Hero
@@ -42,7 +43,7 @@ Pick letters that touch, one after another, to spell a word.
 
 ### Collect a jewel
 
-Each word found becomes a jewel and earns stars. My jewels keeps the collection.
+The board hides a few words to find, and each one becomes a jewel. Any other real word earns a bonus star. My jewels keeps the collection.
 
 ## For grown-ups
 
@@ -62,7 +63,7 @@ The game has no account and no network code. What your child does stays on your 
 
 ### Before you hand it over
 
-The game accepts any word in a large English word list, and that includes some words you might not want a young child to read.
+The words to find come from lists written for young children. Other words count as bonus words if they are in a large English dictionary. The Starter and Explorer levels block a short list of rude words, but not every word you might object to. The Open level blocks none.
 
 ## Where to play
 

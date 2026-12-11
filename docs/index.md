@@ -23,7 +23,7 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <ol class="sns-steps">
 <li><h3>Shake the box</h3><p>The letters tumble and land as a new board.</p></li>
 <li><h3>Find a word</h3><p>Pick letters that touch, one after another, to spell a word.</p></li>
-<li><h3>Collect a jewel</h3><p>Each word found becomes a jewel and earns stars. My jewels keeps the collection.</p></li>
+<li><h3>Collect a jewel</h3><p>The board hides a few words to find, and each one becomes a jewel. Any other real word earns a bonus star. My jewels keeps the collection.</p></li>
 </ol>
 </div></section>
 
@@ -33,7 +33,7 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <li><h3>Nothing to lose</h3><p>There is no game over, no buzzer and no score that goes down. There is no clock unless you switch one on.</p></li>
 <li><h3>You set it up</h3><p>Open For grown-ups and hold the button for two seconds. In there you choose the size of the board and how much help your child can ask for.</p></li>
 <li><h3>Private by design</h3><p>The game has no account and no network code. What your child does stays on your device.</p></li>
-<li><h3>Before you hand it over</h3><p>The game accepts any word in a large English word list, and that includes some words you might not want a young child to read.</p></li>
+<li><h3>Before you hand it over</h3><p>The words to find come from lists written for young children. Other words count as bonus words if they are in a large English dictionary. The Starter and Explorer levels block a short list of rude words, but not every word you might object to. The Open level blocks none.</p></li>
 </ul>
 </div></section>
 
