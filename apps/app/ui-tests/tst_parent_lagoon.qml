@@ -527,7 +527,7 @@ TestCase {
         tryVerify(() => sheetOf(view) !== null)
         wait(400)
         verify(says(view, LagoonParentWording.question(ParentWording.resetBoards)))
-        verify(says(view, ParentWording.resetBoardsSays))
+        verify(says(view, LagoonParentWording.resetBoardsSaysGoals))
         compare(named(view, "resetKeep").activeFocus, true)
         compare(parentController.dashboard.week.finds, finds)
 
@@ -557,7 +557,8 @@ TestCase {
         press(named(view, "resetStars"))
         tryVerify(() => sheetOf(view) !== null)
         wait(400)
-        verify(says(view, ParentWording.resetStarsSays))
+        // The collection of jewels goes too, and the sheet says so.
+        verify(says(view, LagoonParentWording.resetStarsSaysGoals))
         verify(parentController.dashboard.vault.length > 0)
         press(named(view, "resetConfirm"))
         tryVerify(() => sheetOf(view) === null)
@@ -616,6 +617,16 @@ TestCase {
         verify(says(view, ParentWording.privacyNever))
         compare(named(view, "sourceAddress").text, "github.com/iainchesworthlabs/snapandspell")
         compare(named(view, "versionDetails").text, parentController.versionDetails)
+    }
+
+    // Where goal words are played, what is kept includes the jewels.
+    function test_aboutSaysThatJewelsAreKept() {
+        fixture.useParentGoals(true)
+        const view = area()
+        openGate(view)
+        openPage(view, ParentWording.tabAbout)
+        verify(says(view, LagoonParentWording.privacyKeptGoals))
+        verify(!says(view, ParentWording.privacyKept))
     }
 
     // The App Store asks for the privacy policy inside the app. Written out, not a link that leaves it.

@@ -133,7 +133,8 @@ Item {
                     font.weight: Font.Bold
                 }
                 Paragraph {
-                    text: ParentWording.privacyKept
+                    text: root.controller.goalsAvailable ? LagoonParentWording.privacyKeptGoals
+                                                         : ParentWording.privacyKept
                 }
                 Paragraph {
                     text: ParentWording.privacyNever

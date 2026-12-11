@@ -149,8 +149,13 @@ FocusScope {
         sourceComponent: LagoonParentResetSheet {
             label: sheet.settingsPage && sheet.settingsPage.asking === "stars" ? ParentWording.resetStars
                                                                                : ParentWording.resetBoards
-            says: sheet.settingsPage && sheet.settingsPage.asking === "stars" ? ParentWording.resetStarsSays
-                                                                              : ParentWording.resetBoardsSays
+            says: {
+                const stars = sheet.settingsPage && sheet.settingsPage.asking === "stars";
+                if (root.controller.goalsAvailable) {
+                    return stars ? LagoonParentWording.resetStarsSaysGoals : LagoonParentWording.resetBoardsSaysGoals;
+                }
+                return stars ? ParentWording.resetStarsSays : ParentWording.resetBoardsSays;
+            }
             onKept: {
                 (screen.item as Item).forceActiveFocus();
                 sheet.settingsPage.keep();

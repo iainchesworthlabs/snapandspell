@@ -109,6 +109,15 @@ QtObject {
     //: In About, before the web address of the help page.
     readonly property string supportAt: qsTr("Help and contact:")
 
+    // What ParentWording says of the two resets and of what is kept was written before the game had
+    // jewels. These are said instead where goal words are played.
+    //: Under the question that asks before "Clear boards and finds".
+    readonly property string resetBoardsSaysGoals: qsTr("This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.")
+    //: Under the question that asks before "Clear stars and stickers".
+    readonly property string resetStarsSaysGoals: qsTr("This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.")
+    //: In About, under Privacy.
+    readonly property string privacyKeptGoals: qsTr("This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.")
+
     readonly property string settingsMusic: qsTr("Music")
     readonly property string settingsMusicHint: qsTr("A calm tune on the home screen.")
 }
