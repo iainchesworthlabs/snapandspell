@@ -11,10 +11,9 @@
 #     cannot send headers. The game has no thread of its own (apps/app/src/scan/scan_model.hpp's
 #     pool belongs to the camera path, which has no camera here), so nothing is lost.
 #   * No system fonts. Every face the interface uses is bundled in the program's resources
-#     (assets/fonts, registered by main.cpp). Hebrew, Chinese and Japanese need the Noto subsets
-#     of the fonts work (docs/design/toybox/DESIGN.md, 12.4) and show a missing-glyph box until
-#     those are in; with Qt's default local-fonts setting a browser that has such a font may
-#     supply it.
+#     (assets/fonts, registered by main.cpp). For Hebrew, Chinese and Japanese those are Noto
+#     subsets cut to the characters the catalogues use (apps/app/CMakeLists.txt,
+#     tools/design/make_noto_subsets.py; docs/web.md).
 #   * No Qt Multimedia, Qt Sensors or Qt Speech in the kit, so the variants the application
 #     already has for a kit without them are the ones built. The sound and the spoken word are
 #     the browser's own, through this fragment (audio_output_web.cpp: Web Audio;

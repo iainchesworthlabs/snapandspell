@@ -1045,7 +1045,9 @@ the size; *Start playing* calls `ScanModel::confirm()` (the only way to a `sns::
 and hands the same plain grid to `AssistModel::begin()`, which makes the round
 through `make_assist_game()`. That is the program's maker over its one store and
 dictionary (`ScopedAssistGameMaker`, installed in `main.cpp`, like Solo Play's).
-`Main.qml` shows `AssistScreen`; Back returns to the check screen it came from
+`Main.qml` shows `LagoonRealBoardScreen`, which plays the board with goal words through a `GoalModel` of its
+own. Without the children's lists, or for a board that is not square, it shows `LagoonAssistScreen`, and the rest
+of this paragraph describes that: Back returns to the check screen it came from
 (the board is recorded by `AssistGame::leave()`), and New board records it, puts
 the scan screen back to `ready` (`ScanModel::readAgain()`) and enters it with
 `Navigation.go("scan")`, so Back from a new round returns to the assistant and not
@@ -1287,7 +1289,7 @@ These do not exist, and nothing in the tree stands in for them:
 - **Using the child-facing word lists.** `data/lexicon/` holds category and
   early-reader tier lists (animals, colours, shapes, and so on); the library
   reads them (`sns/lexicon.hpp`), makes [goal-word boards](#goal-word-boards) from
-  them and `sns-cli --goal` prints one; no screen does yet. The [roadmap](roadmap.md) (M2) covers the lexicon and hints.
+  them, `sns-cli --goal` prints one, and Solo Play and the real board play them. The [roadmap](roadmap.md) (M2) covers the lexicon and hints.
 - **A run on a device, Android and phones.** iOS is written and has never run
   on a device; Android is in progress and not built; phone layouts come after 0.1. The web
   build exists ([Playing in a browser](web.md)) and has been run in one desktop browser engine only. Packaging is written for all three desktops: the Windows leg installs, packages

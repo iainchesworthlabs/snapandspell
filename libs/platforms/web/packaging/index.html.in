@@ -8,7 +8,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-    <meta name="theme-color" content="#FFC93C">
+    <meta name="theme-color" content="#0F7C88" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0E3743" media="(prefers-color-scheme: dark)">
     <meta name="color-scheme" content="light dark">
     <!-- Nothing but this site's own files, no network request but to it (R-PLT-14), and
          WebAssembly compiled from them. The page's one <style> is inline. -->
@@ -20,13 +21,23 @@
     <!-- Square: iOS rounds the corners of a home screen icon itself. -->
     <link rel="apple-touch-icon" href="icon-maskable-512.png">
     <style>
-      /* Toybox Pixel's page colours (docs/design/toybox/tokens.json): sunshine and cream by day,
-         deep purple at night. Nothing here is the game's; it is what shows while the game loads. */
-      :root { --page: #FFC93C; --ink: #2B1D52; --panel: #FFF1D6; }
-      @media (prefers-color-scheme: dark) {
-        :root { --page: #1A1035; --ink: #FFF1D6; --panel: #2B1D52; }
+      /* Lagoon's colours (docs/design/lagoon/lagoon-tokens.json), by day and by night: the water
+         behind, cream tiles that light up mango, and a pale panel for an error. Nothing here is
+         the game's; it is what shows while the game loads. */
+      :root {
+        --ground-top: #0F7C88; --ground-bottom: #0B5568; --on-ground: #FFFFFF;
+        --panel: #DDF6F3; --text: #17324D; --edge: #3E7580; --shadow: #04242E;
+        --tile: #FFF9EC; --tile-shade: #E6D8BC; --primary: #FFC83D; --primary-shade: #D9971A;
       }
-      html, body { margin: 0; padding: 0; height: 100%; background: var(--page); color: var(--ink); }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground-top: #0E3743; --ground-bottom: #071E29; --on-ground: #EAF7F5;
+          --panel: #143F4E; --text: #EAF7F5; --edge: #86B8BF; --shadow: #010A0E;
+          --tile: #F4EAD3; --tile-shade: #CDBD9C; --primary-shade: #C2850F;
+        }
+      }
+      html { background: var(--ground-bottom) linear-gradient(var(--ground-top), var(--ground-bottom)) fixed; }
+      html, body { margin: 0; padding: 0; height: 100%; color: var(--on-ground); }
       body { font: 18px/1.4 system-ui, sans-serif; overflow: auto; }
       /* The application's least window is 900 x 620 (apps/app/qml/Main.qml); a smaller viewport
          scrolls instead of squeezing the layout below what it was designed for. */
@@ -34,19 +45,25 @@
       #loading { position: fixed; inset: 0; display: flex; flex-direction: column;
                  align-items: center; justify-content: center; gap: 24px; text-align: center; }
       #loading[hidden] { display: none; }
-      /* Four square cells that take turns, a pixel loader that needs no image. */
-      .cells { display: grid; grid-template-columns: repeat(2, 28px); gap: 6px; }
-      .cells i { width: 28px; height: 28px; background: var(--panel); border: 3px solid var(--ink);
-                 box-shadow: 0 4px 0 var(--ink); animation: blink 1.2s steps(1) infinite; }
+      /* Four letter tiles that light up in turn, a loader that needs no image. */
+      .cells { display: grid; grid-template-columns: repeat(2, 32px); gap: 12px 8px; }
+      .cells i { width: 32px; height: 32px; border-radius: 8px; background: var(--tile);
+                 box-shadow: 0 4px 0 var(--tile-shade), 0 8px 12px var(--shadow);
+                 animation: light 1.2s steps(1) infinite; }
       .cells i:nth-child(2) { animation-delay: .3s; }
       .cells i:nth-child(4) { animation-delay: .6s; }
       .cells i:nth-child(3) { animation-delay: .9s; }
-      @keyframes blink { 0%, 100% { background: var(--panel); } 25% { background: #FF6B4A; } }
+      @keyframes light {
+        0%, 100% { background: var(--tile); box-shadow: 0 4px 0 var(--tile-shade), 0 8px 12px var(--shadow); }
+        25% { background: var(--primary); box-shadow: 0 4px 0 var(--primary-shade), 0 8px 12px var(--shadow); }
+      }
       @media (prefers-reduced-motion: reduce) { .cells i { animation: none; } }
-      h1 { font-size: 28px; margin: 0; }
+      h1 { font-size: 32px; margin: 0; }
       #status { max-width: 32em; padding: 0 16px; min-height: 1.4em; }
       body.failed .cells { display: none; }
-      body.failed #status { background: var(--panel); border: 4px solid var(--ink); padding: 16px; }
+      body.failed #status { background: var(--panel); color: var(--text); border: 2px solid var(--edge);
+                            border-radius: 18px; box-shadow: 0 4px 0 var(--shadow), 0 8px 14px var(--shadow);
+                            padding: 16px 24px; }
       a { color: inherit; }
     </style>
   </head>

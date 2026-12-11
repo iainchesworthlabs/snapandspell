@@ -41,7 +41,7 @@ later. This script does not make it.
 | --- | --- | --- |
 | `1-home.png` | Home | Pip is ready to play. |
 | `2-tracing.png` | A word being traced across the letters | Slide a finger across the letters to spell a word. |
-| `3-word-found.png` | The moment a word is found | Every word found becomes a jewel. |
+| `3-word-found.png` | The moment a word is found | Each hidden word found becomes a jewel. |
 | `4-help.png` | Help, showing where a word starts | Stuck? Pip gives a clue. |
 | `5-board-cleared.png` | The board cleared | All the words found. |
 | `6-my-jewels.png` | The collection | A collection of jewels to fill. |

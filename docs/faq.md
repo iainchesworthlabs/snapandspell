@@ -23,8 +23,10 @@ Not tested. It is meant as a learning aid for children of five and six playing
 with an adult. Solo Play is built for that age (large targets, no reading needed to
 play, nothing that can be lost), but it has not been tried with a child, and the
 literacy content (the phonics phases and sounds) does not exist because it needs a
-reviewer. The standard board also has no block list, so it can show any word in the
-ENABLE list. The plan for trying it is in
+reviewer. A rude word can still get through. On the **Starter** and **Explorer** levels a
+short block list of swear words, slurs, sexual words and crude words never counts; it matches
+whole words only. On the **Open** level nothing is blocked, so any word in the ENABLE list
+counts ([Support](support.md#can-my-child-find-a-rude-word)). The plan for trying it is in
 [Application design](design/application.md#user-study-plan-open).
 
 **Where is the word list? `sns-cli` says the dictionary file could not be opened.**
@@ -61,7 +63,7 @@ them kept in `libs/platforms`. CI builds and tests the library and `sns-cli` on
 Windows (MSVC), Linux (GCC) and macOS (AppleClang); the Qt application is built and
 tested in CI on Windows, and built for Linux and macOS by the release workflow,
 which has never run. An iOS build for TestFlight is written and has never been uploaded or run on a device. Android is being worked on separately and is not
-built; there is no web build. See [Building](building.md).
+built. There is a web build ([Playing in a browser](web.md)). See [Building](building.md).
 
 **Is this the 2013 program?**
 It is the same project, rebuilt. The original was a Windows-only program using
