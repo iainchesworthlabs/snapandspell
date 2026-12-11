@@ -29,12 +29,15 @@
 #include "feedback/feedback_engine.hpp"
 #include "feedback/motion_source.hpp"
 #include "frame_profiler.hpp"
+#include "goal/goal_context.hpp"
 #include "language_manager.hpp"
 #include "parent/parent_controller.hpp"
 #include "qt_text.hpp"
 #include "scan/assist_game.hpp"
 #include "scan/assist_game_factory.hpp"
 #include "sns/calendar.hpp"
+#include "sns/goal_store.hpp"
+#include "sns/lexicon.hpp"
 #include "sns/platform/paths.hpp"
 #include "sns/platform/window_chrome.hpp"
 #include "sns/profiling.hpp"
@@ -231,6 +234,16 @@ void wait_for_profiler() {
     return options;
 }
 
+// The goal-word progress: its file beside the store's, or one that is never
+// written when the store has nowhere to be.
+[[nodiscard]] sns::GoalOpenResult open_goal_progress(const sns::Store& store) {
+    if (store.file().empty()) {
+        return {sns::GoalStore::in_memory(), sns::LoadStatus::created, {}};
+    }
+    return sns::GoalStore::open(store.file().parent_path() /
+                                std::string{sns::goal_store_file_name});
+}
+
 // What to tell the person about the store's file, or null when it was read (or made)
 // as it should be.
 [[nodiscard]] const char* store_note(sns::LoadStatus status) noexcept {
@@ -264,6 +277,11 @@ struct Startup {
     sns::OpenResult opened;
     sns::app::SoloGameOptions options;
     std::unique_ptr<sns::app::SoloGameSetup> solo_setup;
+    // The children's lists, which goal-word play is made from. Without them it
+    // is not offered; the rest of the program is as it was.
+    std::expected<sns::Lexicon, sns::LexiconError> lexicon =
+        std::unexpected(sns::LexiconError::cannot_open);
+    sns::GoalOpenResult goals{sns::GoalStore::in_memory(), sns::LoadStatus::created, {}};
 };
 
 // Opens the store and loads what the game is played from. The sentence that says
@@ -282,6 +300,15 @@ struct Startup {
         return std::unexpected(QString::fromStdString(setup.error()));
     }
     made->solo_setup = *std::move(setup);
+    made->lexicon =
+        sns::Lexicon::load_directory(sns::platform::executable_path().parent_path() / "lexicon");
+    if (!made->lexicon) {
+        qWarning() << "The children's word lists could not be read; goal-word play is off.";
+    }
+    made->goals = open_goal_progress(made->opened.store);
+    if (made->goals.status == sns::LoadStatus::unreadable) {
+        qWarning() << "The goal-word progress was damaged: it is set aside and begun again.";
+    }
     return made;
 }
 
@@ -361,6 +388,21 @@ int main(int argc, char* argv[]) {
     parent.useStore(&store, setup.opened.status);
     parent.usePhases(!setup.solo_setup->phases().phases().empty() ? &setup.solo_setup->phases()
                                                                   : nullptr);
+
+    // Goal-word play, over the same dictionary, dice and settings, with its own
+    // progress. Installed before the engine loads, as the makers above are.
+    sns::app::GoalContext goal_context;
+    if (setup.lexicon) {
+        goal_context = {.dictionary = &setup.solo_setup->dictionary(),
+                        .lexicon = &*setup.lexicon,
+                        .dice = &setup.solo_setup->dice(),
+                        .progress = &setup.goals.store,
+                        .store = &store,
+                        .today = device_today,
+                        .seed = setup.options.seed};
+        parent.useGoalProgress(&setup.goals.store, &*setup.lexicon);
+    }
+    const sns::app::ScopedGoalContext goal_scope(goal_context);
 
     // The interface's language, in force before the engine loads: the store's
     // setting, which is the device's own language when it is empty (and English

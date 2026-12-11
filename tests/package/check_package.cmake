@@ -130,7 +130,8 @@ if(EXPECT_APP)
         "dice/3x3.txt"
         "dice/4x4.txt"
         "dice/5x5.txt"
-        "dice/6x6.txt")
+        "dice/6x6.txt"
+        "lexicon")
 endif()
 if(EXPECT_CLI OR EXPECT_APP)
     list(APPEND _required_entries "dictionaries/en.txt")

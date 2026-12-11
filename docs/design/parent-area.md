@@ -199,6 +199,39 @@ stopped half way leaves the old file or the new one. Nothing else is ever left i
 the directory (a test lists it). The rename over an existing file is checked on
 Windows; it is **not checked** on Linux or macOS here.
 
+### Goal-word progress
+
+Added on 2026-12-11 for [goal-word boards](game.md#goal-word-boards), as a
+**second file, `goals.sns`, in the store's directory** (`sns/goal_store.hpp`).
+`store.sns`, its format and its version are unchanged. A build from before this
+never opens `goals.sns`, so it cannot misread it or write over it; someone coming
+from such a build has no file and starts at Starter with nothing collected.
+
+```
+sns-goals 1
+level explorer
+total jewels=2 stars=1 boards=1
+day 20739 1 2 1 1
+word cat 20739 20739 1 1 0
+word tin 20739 20739 0 0 1
+end <checksum>
+```
+
+| Line | Fields |
+| --- | --- |
+| `level` | `starter`, `explorer` or `open` |
+| `total` | jewels (goal words found), stars (bonus words found), boards cleared |
+| `day`, one per day, oldest first | the day, boards cleared, jewels, stars, goal words found with help shown |
+| `word`, one per word, alphabetical | the word, first day, last day, times found as a goal, of those with help, times found as a bonus |
+
+A word's family is not stored; it is looked up in the lists. At most 1,500 words
+(the one met longest ago goes) and 35 days; a file over 128 KiB is refused. The
+checksum, the temporary file and rename, the damaged file set aside as
+`goals.sns.unreadable` and the newer version left alone are the store's rules.
+Reset's first step clears the boards and day lines; its second the words, jewels
+and stars. The level stays. A goal board in progress is not saved: leaving the
+program loses the board, not what was found on it.
+
 ### What the game session hands over
 
 `Store::record(BoardSnapshot, today)` after each find and when a board ends, and

@@ -12,6 +12,8 @@ add_executable(sns_unit_tests
     game_rules_test.cpp
     game_session_test.cpp
     goal_board_test.cpp
+    goal_session_test.cpp
+    goal_store_test.cpp
     grapheme_binder_test.cpp
     haptics_test.cpp
     language_choice_test.cpp

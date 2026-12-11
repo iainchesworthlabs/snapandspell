@@ -15,8 +15,9 @@ namespace sns::platform {
 namespace {
 
 // The resource tree the data was compiled into (sns_platform_configure_app in
-// platform.cmake, SNS_ANDROID_DATA_RESOURCE_PREFIX): dictionaries/en.txt and
-// dice/3x3.txt to 6x6.txt, the files a desktop build copies beside its executable.
+// platform.cmake, SNS_ANDROID_DATA_RESOURCE_PREFIX): dictionaries/en.txt,
+// dice/3x3.txt to 6x6.txt and lexicon/, the files a desktop build copies beside its
+// executable.
 constexpr auto resource_root = ":/sns-android-data";
 
 // The directory below the application's private storage the data is unpacked into.

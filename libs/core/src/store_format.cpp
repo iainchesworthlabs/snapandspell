@@ -5,19 +5,18 @@
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 #include <vector>
 
 #include "sns/board.hpp"
 #include "sns/profiling.hpp"
 #include "sns/store.hpp"
+#include "store_text.hpp"
 
 namespace sns {
 
@@ -28,15 +27,9 @@ constexpr std::string_view end_tag = "end";
 
 // ---- small readers --------------------------------------------------------
 
-template <typename Integer>
-[[nodiscard]] std::optional<Integer> to_integer(std::string_view text) noexcept {
-    Integer value{};
-    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-    if (error != std::errc{} || end != text.data() + text.size()) {
-        return std::nullopt;
-    }
-    return value;
-}
+using detail::checksum;
+using detail::hex16;
+using detail::to_integer;
 
 [[nodiscard]] std::optional<bool> to_flag(std::string_view text) noexcept {
     if (text == "0") {
@@ -81,27 +74,6 @@ template <typename Integer>
 
 [[nodiscard]] std::string unfield(std::string_view value) {
     return value == "-" ? std::string{} : std::string{value};
-}
-
-// FNV-1a, 64 bit: not a defence against anyone, a way to tell a file that was
-// written whole from one that was cut, damaged or edited by hand.
-[[nodiscard]] std::uint64_t checksum(std::string_view text) noexcept {
-    std::uint64_t hash = 14695981039346656037ULL;
-    for (const char c : text) {
-        hash ^= static_cast<unsigned char>(c);
-        hash *= 1099511628211ULL;
-    }
-    return hash;
-}
-
-[[nodiscard]] std::string hex16(std::uint64_t value) {
-    constexpr std::string_view digits = "0123456789abcdef";
-    std::string text(16, '0');
-    for (std::size_t i = 0; i < 16; ++i) {
-        text[15 - i] = digits[value & 0xF];
-        value >>= 4;
-    }
-    return text;
 }
 
 // A word as the store keeps it: lower case, letters only, within the bounds.

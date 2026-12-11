@@ -175,6 +175,15 @@ qt_add_qml_module(SnapAndSpell
     SOURCES
         src/frame_profiler.cpp
         src/frame_profiler.hpp
+        src/goal/goal_board_job.hpp
+        src/goal/goal_context.cpp
+        src/goal/goal_context.hpp
+        src/goal/goal_model.cpp
+        src/goal/goal_model.hpp
+        src/goal/goal_slot_model.cpp
+        src/goal/goal_slot_model.hpp
+        src/goal/sliced_goal_board_job.cpp
+        "${SNS_BOARD_MAKER_VARIANT_DIR}/sns/app/board_maker.cpp"
         src/solo/board_layout.cpp
         src/solo/board_layout.hpp
         src/solo/path_tracer.hpp
@@ -285,7 +294,9 @@ endif()
 
 # The QML compiler's generated C++ includes apps/app/src/solo's headers by bare name
 # (the type registrations), so that directory is on the include path.
-target_include_directories(SnapAndSpell PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/solo")
+target_include_directories(SnapAndSpell PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/goal"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/solo")
 
 # The C++ the QML compiler writes for each QML file is built with the target's
 # warnings as errors, and MSVC's code generator reports C4702 (unreachable code)
@@ -345,9 +356,10 @@ endif()
 sns_platform_deploy_qt_runtime(SnapAndSpell ${SNS_APP_QML_DEPLOY_DIRS})
 sns_deploy_sanitizer_runtime(SnapAndSpell)
 
-# The default dictionary and the standard board's dice the game is played with:
-# dictionaries/en.txt and dice/3x3.txt to 6x6.txt beside the executable (see
-# SoloGameSetup and main.cpp).
+# The default dictionary and the standard board's dice the game is played with,
+# and the children's lists goal-word boards are made from: dictionaries/en.txt,
+# dice/3x3.txt to 6x6.txt and lexicon/ beside the executable (see SoloGameSetup
+# and main.cpp).
 add_custom_command(TARGET SnapAndSpell POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:SnapAndSpell>/dictionaries"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
@@ -366,7 +378,10 @@ add_custom_command(TARGET SnapAndSpell POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
         "${PROJECT_SOURCE_DIR}/data/dice/6x6.txt"
         "$<TARGET_FILE_DIR:SnapAndSpell>/dice/6x6.txt"
-    COMMENT "Placing the English dictionary and the dice beside the application")
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory
+        "${PROJECT_SOURCE_DIR}/data/lexicon"
+        "$<TARGET_FILE_DIR:SnapAndSpell>/lexicon"
+    COMMENT "Placing the English dictionary, the dice and the children's lists beside the application")
 
 # ---------------------------------------------------------------------------
 # The install rules (docs/building.md, "Packaging"). The installed program is
@@ -393,6 +408,8 @@ install(FILES
     "${PROJECT_SOURCE_DIR}/data/dice/5x5.txt"
     "${PROJECT_SOURCE_DIR}/data/dice/6x6.txt"
     DESTINATION "${SNS_PLATFORM_INSTALL_APP_DATA_DIR}/dice")
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/lexicon"
+    DESTINATION "${SNS_PLATFORM_INSTALL_APP_DATA_DIR}")
 if(NOT SNS_PLATFORM_INSTALL_APP_DATA_DIR STREQUAL CMAKE_INSTALL_BINDIR OR NOT SNS_BUILD_CLI)
     install(FILES "${PROJECT_SOURCE_DIR}/data/dictionaries/en.txt"
         DESTINATION "${SNS_PLATFORM_INSTALL_APP_DATA_DIR}/dictionaries")

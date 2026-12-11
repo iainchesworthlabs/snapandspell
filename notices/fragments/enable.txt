@@ -17,3 +17,6 @@ verified, and the chain of title is not recorded in this repository
 The dice in dice/ are the project's own work, made by tools/data/make_dice.ps1
 from published Scrabble-style English letter counts, not from this word list and
 not from a copied printed die set. data/README.md records the method.
+
+The word lists in lexicon/ were written for this project and are under its
+licence.
