@@ -35,7 +35,7 @@ Install the hooks once per clone with `git config core.hooksPath tools/hooks`.
 | `ios-build.yml` | an unsigned compile of the application for an iPhone/iPad, only when what iOS reads changes; no secret, not required ([iOS](#ios)) | yes |
 | `web-build.yml` | the web application (WebAssembly) built, looked inside and started in a headless Chrome, only when what the web build reads changes; no secret, not required ([Web](#web)) | yes |
 | `docs.yml` | the product's part of the company website: on a pull request that touches it, the pages built and checked and a preview; on a push to `site`, the pages and the web version of the game, deployed to iainchesworthlabs.com ([The website](#the-website)) | yes (the build; deploying needs the AWS secrets) |
-| `publish-site.yml` | on a push to `develop` that changes only-site files, and by hand: puts those files on `site` after the owner's approval ([Publishing the site between releases](#publishing-the-site-between-releases)) | no |
+| `site-release.yml` | by hand only: a site release, which puts the current site files of `develop` on `site` with no approval, after the page checks ([Publishing the site between releases](#publishing-the-site-between-releases)) | no |
 | `dev-docs.yml` | `mkdocs build --strict` of the developer documentation, and its publication to GitHub Pages on every push to `main` that changes the docs ([Documentation site](#documentation-site)) | yes (the build; the publication needs Pages) |
 | `release-tooling.yml` | lints the workflows (actionlint, ShellCheck) and self-tests the release scripts with a throw-away key; only when those files change (anything under `.github/`, `tools/release`, `tools/package`, a platform's `packaging/`, `tests/package`, the packaging CMake, the version files) | yes |
 | `codeql.yml` | nightly CodeQL static analysis of the C++, a call of the shared `codeql.yml` of icl-common-infra | no - skipped |
@@ -84,7 +84,7 @@ GitHub's default. The limits, by workflow:
 | `ios-build.yml` | `iOS (device, unsigned compile)` | 90 |
 | `android-build.yml` | `Android (arm64-v8a, debug-signed APK)` | 90 |
 | `web-build.yml` | `Web (WebAssembly, one thread)` | 60 |
-| `docs.yml` | `Build site` / `Build site for the domain` / `Build the web app` (`web-build.yml`) | 15 / 20 / 60 |
+| `docs.yml` | `Build site` / `Get the released game` / `Build site for the domain` | 15 / 10 / 20 |
 | `dev-docs.yml` | `Build the documentation (strict)`, `Publish to GitHub Pages` | 20 / 10 (the shared workflow's) |
 | `release-tooling.yml` | `Lint the workflows and release scripts` / `Release tooling self-test` | 10 / 15 |
 | `scorecard.yml` | `Analyze` | 15 |
@@ -986,21 +986,68 @@ then `python3 tools/ci/check_site_kit.py` and `python3 tools/ci/check_site_pages
 
 `docs.yml` does this on a pull request into `develop` that touches the site, and puts a preview at
 `https://iainchesworthlabs.com/_preview/snap-and-spell/pr-<n>/` (removed when the pull request closes). On a push to
-the branch `site` it first checks what the push changed (the shared `site-guard.yml`), builds the web version of the
-game with `web-build.yml`, puts it under `play/` and deploys the whole to the bucket's `snap-and-spell/` folder with
-the shared `docs-deploy-aws.yml`. A push builds the game every time, about ten minutes. Without the four `DOCS_*`
-secrets the deploy and preview jobs skip their steps and say so. None of `docs.yml` is a required check.
+the branch `site` it first checks what the push changed (the shared `site-guard.yml`), takes the web version of the
+game from the latest final release (`tools/docs/fetch_released_game.sh`), puts it under `play/` and deploys the whole to
+the bucket's `snap-and-spell/` folder with the shared `docs-deploy-aws.yml`. **The site never builds the game.** The
+script downloads `SnapAndSpell-<version>-web.zip` of the latest final release (`releases/latest`: not a pre-release, not a
+draft), and trusts it only after the zip's SHA-512 matches `SHA512SUMS`, `SHA512SUMS` verifies against
+`docs/signing-key.asc`, and `gh attestation verify` passes. `site_bundle.py` then makes the website's copy. Before the first
+final release there is none: `tools/docs/play_placeholder.py` writes a page under `play/` that says the game is coming,
+so the buttons that link to `play/` still work. Without the four `DOCS_*` secrets the deploy and preview jobs skip their
+steps and say so. None of `docs.yml` is a required check.
 
 What the owner sets up once is in [Releasing](releasing.md#the-website).
 
 ### Publishing the site between releases
 
-A release moves `site`, so a fix to a page would otherwise wait for the next release. `publish-site.yml` (the shared
-`publish-site.yml` of `icl-common-infra`) runs on a push to `develop` that changes a file listed in
-`tools/docs/site_paths.json`. It lists what would change in its summary, waits for the owner's approval of the
-environment `site-release`, and makes one commit on `site` that holds those files and nothing else. Until the first
-release has created `site`, it says so and does nothing. The game, the build files, the workflows and the changelog
-reach `site` only with a release.
+There are two kinds of release ([Releasing](releasing.md)). A **code release** (a `v*` tag) keeps the owner's approval
+(the `release` environment of the shared `release-publish.yml`); its job `site` then moves `site` to the tag, and
+`docs.yml` publishes the pages and the game of that release. A **site release** (`site-release.yml`) publishes the
+pages alone and needs nobody's approval. Both end the same way: the release bot's App token moves `site`, and the push
+runs `docs.yml`.
+
+`site-release.yml` runs by hand (`gh workflow run site-release.yml --ref develop`), and only from `develop`. A merge to
+`develop` does not start it. Its jobs:
+
+1. `checks`: the composite action `docs-site` (strict build, `check_site_kit.py`, `check_site_pages.py`,
+   `held_sections.py check`, the wiring tests). A failure publishes nothing.
+2. `bootstrap`, only while the branch `site` does not exist: creates `site` at the checked commit of `develop`, with the
+   release bot's token. This is what makes the pages publishable before the first code release.
+3. `publish`, once `site` exists: the shared `publish-site.yml`. It lists what would change, then makes one commit on top
+   of `site` that holds the files matching `tools/docs/site_paths.json` and nothing else, and pushes it.
+
+Where the approval went. The shared `publish-site.yml` waits for a GitHub environment, by default `site-release`. This
+repository passes `environment: site-publish` instead, an environment with no required reviewer, so the job runs at
+once. The checks above stand in for the approval: the build checks, the shared construction of the commit (only site
+paths are copied), the job `guard` of `docs.yml` (a push to `site` that changes any other file is refused before
+anything is built, unless it moves `site` to a release tag), and the game, which `docs.yml` takes from the latest
+release and never builds. The only approval left in the website path is the `release` environment of a code release.
+
+What a site release cannot change: the game, the build files, the workflows (`docs.yml` and the `docs-site` action
+included) and the changelog. They reach `site` with a code release, so a change to the way the site is deployed needs a
+code release before it takes effect. A site release can change `tools/docs/` (the placeholder, the held-section tool and
+the fetch script), because those are site paths.
+
+#### Holding a section of a page
+
+A page is published from `develop`, the game from the last release, so a page can get ahead of the game. To hold a
+section until a release, wrap it in the source of the page:
+
+```html
+<!-- held-until 1.1.0 -->
+
+The words that need release 1.1.0.
+
+<!-- /held-until -->
+```
+
+`tools/docs/held_sections.py strip` runs in the assembly of `docs.yml`: the section is removed from the built page
+while the released version is older than 1.1.0 (or there is no release), and kept, without the markers, from 1.1.0 on.
+`held_sections.py check` (in every build) fails on a marker that is not closed, a nested one, or a version that is not
+`MAJOR.MINOR.PATCH`. The words are checked in the full build before the removal, so a held section in the home page
+still has to match `docs/site/landing.md`. Nothing holds a section automatically: someone has to add the markers, and
+a page that needs no marker is the owner's discipline, as before. A pull request preview shows held sections, because
+it shows the pages of the branch.
 
 ## Documentation site
 

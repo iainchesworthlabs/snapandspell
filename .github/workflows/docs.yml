@@ -1,16 +1,17 @@
 name: Docs
 
 # The product's part of the company website, https://iainchesworthlabs.com/snap-and-spell/: the landing, privacy and
-# support pages, and the web version of the game under play/ (docs/ci.md, "The site"). A pull request builds the pages
+# support pages, and the web version of the game under play/ (docs/ci.md, "The website"). A pull request builds the pages
 # and, from this repository, puts a preview at https://iainchesworthlabs.com/_preview/snap-and-spell/pr-<n>/ (the pages
-# only: a preview blocks every script, so the game is not built for it). A push to the branch `site` builds the pages
-# and the game, and publishes both.
+# only: a preview blocks every script, so the game is not part of it). A push to the branch `site` builds the pages,
+# takes the web version of the game from the latest final release, and publishes both. This workflow never builds the
+# game: an unreleased game cannot reach the site.
 #
-# The branch `site` is moved by two things, both with the release bot's App token: a final release (the job `site` of
-# release.yml, to the tag) and publish-site.yml (a commit of site files only, after the owner approves it). A merge to
-# develop does not publish by itself. The job `guard` checks every push to `site` before anything is built: it may
-# change site files (tools/docs/site_paths.json) and nothing else, unless it is the move of a release. So the game on
-# the site is the game of the last release.
+# The branch `site` is moved by two things, both with the release bot's App token and both without anyone's approval at
+# this step: a final code release (the job `site` of release.yml, to the tag, after the release's own approval) and a
+# site release (site-release.yml, a commit of site files only, started by hand). A merge to develop does not publish by
+# itself. The job `guard` checks every push to `site` before anything is built: it may change site files
+# (tools/docs/site_paths.json) and nothing else, unless it is the move of a release.
 #
 # The developer documentation is another workflow, dev-docs.yml.
 
@@ -24,11 +25,11 @@ on:
       - ".github/requirements/docs.txt"
       - "tools/docs/**"
       - "tools/ci/check_site_*.py"
-      - "tools/ci/test_site_wiring.py"
+      - "tools/ci/test_site_*.py"
       - ".github/actions/docs-site/**"
       - ".github/rulesets/site-publish-only.json"
       - ".github/workflows/docs.yml"
-      - ".github/workflows/publish-site.yml"
+      - ".github/workflows/site-release.yml"
   # No path filter: `site` moves only when someone has asked for the site to go up.
   push:
     branches: [site]
@@ -68,22 +69,48 @@ jobs:
       contents: read
     uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
 
-  # A push to `site`: the game, built by the same workflow as on every pull request.
-  web:
-    name: Build the web app
+  # A push to `site`: the web version of the game of the latest final release, checked (the checksum, the signature of the
+  # checksums and the build attestation) and kept for the next job. Before the first final release there is none.
+  game:
+    name: Get the released game
     needs: guard
     if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
-    uses: ./.github/workflows/web-build.yml
-    with:
-      artifact-name: site-web
+    outputs:
+      found: ${{ steps.fetch.outputs.found }}
+      version: ${{ steps.fetch.outputs.version }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-  # The pages and the game as one site. The game goes under play/, which is where the pages link, with its program
-  # compressed (docs/web.md, "Putting it on an address").
+      - name: Download the web bundle of the latest final release
+        id: fetch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/docs/fetch_released_game.sh "$RUNNER_TEMP/released"
+
+      - name: Keep the released game
+        if: steps.fetch.outputs.found == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-web
+          path: ${{ steps.fetch.outputs.zip }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # The pages and the game as one site. The released game goes under play/, which is where the pages link, with its
+  # program compressed (docs/web.md, "Putting it on an address"). With no release, play/ holds a page that says the game
+  # is coming. A section that a page holds until a release (tools/docs/held_sections.py) is kept only when the released
+  # version has reached it.
   assemble:
     name: Build site for the domain
-    needs: web
+    needs: game
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -97,20 +124,34 @@ jobs:
       - name: Build and check the pages
         uses: ./.github/actions/docs-site
 
-      - name: Get the web app
+      - name: Get the released game
+        if: needs.game.outputs.found == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-web
           path: ${{ runner.temp }}/site-web
 
-      - name: Put the web app under play/ and check both together
+      - name: Put the released game under play/
+        if: needs.game.outputs.found == 'true'
         shell: bash
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/bundle"
           unzip -q "$RUNNER_TEMP"/site-web/*.zip -d "$RUNNER_TEMP/bundle"
           python3 libs/platforms/web/packaging/site_bundle.py "$RUNNER_TEMP/bundle" site/play
-          python3 tools/ci/check_site_pages.py --site site --app
+
+      - name: There is no released game yet
+        if: needs.game.outputs.found != 'true'
+        run: python3 tools/docs/play_placeholder.py site
+
+      - name: Hold back what the released game does not have, and check the site
+        shell: bash
+        env:
+          RELEASED: ${{ needs.game.outputs.version || 'none' }}
+        run: |
+          set -euo pipefail
+          python3 tools/docs/held_sections.py strip site --released "$RELEASED"
+          python3 tools/ci/check_site_pages.py --site site --app --no-deck
 
       - name: Keep the built site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -123,7 +164,8 @@ jobs:
   # Production: https://iainchesworthlabs.com/snap-and-spell/, from the branch site. The role, bucket and distribution
   # come from the repository secrets DOCS_ROLE_ARN, DOCS_BUCKET and DOCS_DISTRIBUTION_ID (set by the owner). The role's
   # trust policy allows a push to refs/heads/site of this repository (publishRef 'site' for snap-and-spell in
-  # icl-site). To publish the same commit again, re-run the run of that push.
+  # icl-site), which is why the deploy cannot run from a manual dispatch of any other ref. This job has no environment
+  # and no approval. To publish the same commit again, re-run the run of that push.
   deploy:
     name: Deploy site
     needs: [assemble, guard]

@@ -1159,7 +1159,7 @@ jobs:
   # The product's part of the company website, the web version of the game included, shows the latest final release.
   # The site's deploy role trusts a push to the branch `site` of this repository, and docs.yml deploys on that push, so
   # this moves `site` to the tagged commit once the release exists. The shared site-move.yml fast-forwards `site` to the
-  # tag, or, when site-only commits were published in between (publish-site.yml), makes a merge commit that has the
+  # tag, or, when site-only commits were published in between (site-release.yml), makes a merge commit that has the
   # tag's tree and takes `site` and the tag as parents. It never moves `site` backwards. A pre-release (a tag with a
   # suffix, such as v1.0.0-rc.1) does not move it. docs/releasing.md, "The website".
   site:
