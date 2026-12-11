@@ -169,7 +169,7 @@ foreach(_file IN LISTS SNS_LAGOON_PLAY_QML_SINGLETONS)
         PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 endforeach()
 
-foreach(_file IN ITEMS Home.qml HomeWording.qml)
+foreach(_file IN ITEMS Home.qml HomeWording.qml SafeStage.qml)
     set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/${_file}"
         PROPERTIES QT_RESOURCE_ALIAS "${_file}")
     list(APPEND SNS_QUICK_TEST_QML_SOURCES "${SNS_QUICK_TEST_QML_DIR}/${_file}")

@@ -54,6 +54,7 @@ FocusScope {
 
     LagoonBackground {
         anchors.fill: parent
+        visible: root.showBackground
     }
 
     LagoonParentBar {

@@ -22,6 +22,8 @@ FocusScope {
     signal newBoardRequested
 
     property bool rightToLeft: LagoonTheme.rightToLeft
+    // False where the window draws the water itself, behind the safe area too.
+    property bool showBackground: true
     readonly property bool mirrored: LayoutMirroring.enabled
 
     readonly property bool wide: width > height
@@ -134,6 +136,7 @@ FocusScope {
 
     LagoonBackground {
         anchors.fill: parent
+        visible: root.showBackground
     }
 
     // --- the bar: Back, and the two ways out of the round -----------------------------

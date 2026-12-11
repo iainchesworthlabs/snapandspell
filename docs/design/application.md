@@ -380,7 +380,8 @@ the system is made of and which rules the tests hold it to.
   (a tablet on its side, a desktop window). A tablet held upright is none of the three.
   Only a desktop window has a floor (900 x 620, `Theme.desktopMinWidth/Height`; the platform fragment's `SNS_PLATFORM_DESKTOP` says which, through `main.cpp`); a phone,
   a tablet and a browser page are as big as the screen is, and `Main.qml` lays the
-  screens inside the device's safe area (`SafeArea`), so nothing sits under the notch, the
+  screens inside the device's safe area (`SafeStage.qml`, which reads `SafeArea` and
+  paints one background over the whole window), so nothing sits under the notch, the
   rounded corners or the home indicator. The matrix holds each screen to 900x620,
   900x1200, 1024x768 and 2400x1200 (desktop), 820x1180 and 1180x820 (an iPad both ways),
   390x844, 375x667 and 360x640 (phones upright), 844x390 and 667x375 (phones on their

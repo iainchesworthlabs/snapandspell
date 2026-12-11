@@ -124,6 +124,7 @@ set_source_files_properties(
 #   export, so qmltc's C++ for them cannot link.
 set_source_files_properties(
     qml/Home.qml
+    qml/SafeStage.qml
     qml/solo/FlatBoard.qml
     qml/solo/JewelsScreen.qml
     qml/solo/PlayingPanel.qml
@@ -192,6 +193,7 @@ qt_add_qml_module(SnapAndSpell
         qml/Home.qml
         qml/HomeWording.qml
         qml/Main.qml
+        qml/SafeStage.qml
         ${SNS_APP_KIT_SOURCES}
         qml/solo/BoardScene.qml
         qml/solo/BoardThumb.qml

@@ -29,6 +29,8 @@ FocusScope {
     signal playRequested
 
     property bool rightToLeft: LagoonTheme.rightToLeft
+    // False where the window draws the water itself, behind the safe area too.
+    property bool showBackground: true
 
     readonly property string scanState: root.scan.state
     readonly property bool cameraShown: root.scan.cameraAvailable
@@ -80,6 +82,7 @@ FocusScope {
 
     LagoonBackground {
         anchors.fill: parent
+        visible: root.showBackground
     }
 
     ScanLagoonTopBar {
