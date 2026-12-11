@@ -11,6 +11,9 @@
 #     icon set and the camera usage text (a program that asks for the camera
 #     without it is ended by iOS), and says it is an iPhone/iPad program;
 #   * the compiled asset catalogue (the icon) is in the bundle;
+#   * the privacy manifest (PrivacyInfo.xcprivacy) is at the root of the bundle, says
+#     there is no tracking, and declares every "required reason" API category whose
+#     symbols the executable imports (App Store Connect rejects an upload that does not);
 #   * the dictionary and the dice are beside the executable, which is the
 #     bundle's root;
 #   * the executable is for arm64 and links nothing outside the system: Qt is
@@ -41,7 +44,7 @@ while [ $# -gt 0 ]; do
     --build) build="${2:?}"; shift 2 ;;
     --signed) signed=true; shift ;;
     --store) store=true; shift ;;
-    -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "verify_ipa.sh: unknown argument '$1'" >&2; exit 2 ;;
     *) target="$1"; shift ;;
   esac
@@ -106,6 +109,27 @@ archs="$(lipo -archs "$app/SnapAndSpell" 2>/dev/null || true)"
 bad="$(otool -L "$app/SnapAndSpell" | tail -n +2 | awk '{print $1}' | grep -Ev '^(/usr/lib/|/System/Library/)' || true)"
 [ -z "$bad" ] || fail "the executable links outside the system: $bad"
 echo "    executable: arm64, links only the system"
+
+privacy="$app/PrivacyInfo.xcprivacy"
+[ -f "$privacy" ] || fail "no PrivacyInfo.xcprivacy at the root of the bundle"
+plutil -lint "$privacy" >/dev/null || fail "PrivacyInfo.xcprivacy is not a valid property list"
+[ "$(/usr/libexec/PlistBuddy -c "Print :NSPrivacyTracking" "$privacy" 2>/dev/null || true)" = "false" ] || fail "PrivacyInfo.xcprivacy does not say NSPrivacyTracking is false"
+declared="$(/usr/libexec/PlistBuddy -c "Print :NSPrivacyAccessedAPITypes" "$privacy" 2>/dev/null || true)"
+imports="$(nm -u "$app/SnapAndSpell" | awk '{print $NF}')"
+# A category and the symbols that put the program in it. The Objective-C properties in
+# Apple's lists (systemUptime and the like) are not symbols and cannot be seen here.
+required() {
+  local category="$1" pattern="$2" found
+  found="$(grep -E "^($pattern)\$" <<<"$imports" | sort -u | paste -sd ' ' - || true)"
+  [ -n "$found" ] || return 0
+  grep -q "NSPrivacyAccessedAPICategory$category\$" <<<"$declared" ||
+    fail "the executable imports $found: declare NSPrivacyAccessedAPICategory$category, with its reason, in libs/platforms/ios/packaging/PrivacyInfo.xcprivacy"
+}
+required UserDefaults '_OBJC_CLASS_\$_NSUserDefaults'
+required FileTimestamp '_stat|_fstat|_lstat|_fstatat|_getattrlist|_fgetattrlist|_getattrlistat|_getattrlistbulk'
+required DiskSpace '_statfs|_fstatfs|_statvfs|_fstatvfs'
+required SystemBootTime '_mach_absolute_time'
+echo "    privacy manifest: present, no tracking, covers the required-reason symbols the executable imports"
 
 if $signed; then
   codesign --verify --strict --verbose=2 "$app" || fail "the code signature does not verify"

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  Apple's privacy manifest of the iPhone and iPad app, copied to the root of the bundle
+  (libs/platforms/ios/platform.cmake). The app tracks nobody, contacts no server and
+  collects nothing (docs/privacy.md).
+
+  Qt is linked statically on iOS, so its calls to Apple's "required reason" APIs are the
+  app's, and the privacy manifests Qt keeps for its frameworks do not reach this bundle.
+  Each entry below names the code that calls the API, as of Qt 6.12.0:
+
+    UserDefaults    CA92.1  Qt Gui reads the standard user defaults when it works out how
+                            to smooth fonts (qfontengine_coretext.mm).
+    FileTimestamp   C617.1  Qt Core calls stat and fstat (qfilesystemengine_unix.cpp) on
+                            files in the app's own bundle and container: its data and the
+                            saved game.
+    SystemBootTime  35F9.1  Qt's iOS platform plugin reads the system uptime to time-stamp
+                            touch events (quiview.mm), as Qt Gui's own manifest says.
+
+  Disk space is not declared: in Qt the call is in QStorageInfo, which nothing the app
+  links uses. libs/platforms/ios/packaging/verify_ipa.sh looks at the symbols of the built
+  program and fails if one of these categories is called and not declared here, so a new
+  Qt or a new feature that changes this is found before Apple finds it.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSPrivacyTracking</key>
+    <false/>
+    <key>NSPrivacyTrackingDomains</key>
+    <array/>
+    <key>NSPrivacyCollectedDataTypes</key>
+    <array/>
+    <key>NSPrivacyAccessedAPITypes</key>
+    <array>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>CA92.1</string>
+            </array>
+        </dict>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>C617.1</string>
+            </array>
+        </dict>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>35F9.1</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
