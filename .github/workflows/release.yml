@@ -1152,6 +1152,22 @@ jobs:
       REPO_GPG_PASSPHRASE: ${{ secrets.REPO_GPG_PASSPHRASE }}
       RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
       RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}  # What only this project's release has: the install sections for the iPhone/iPad
+  # The product's part of the company website, the web version of the game included, shows the latest final release.
+  # The site's deploy role trusts a push to the branch `site` of this repository, and docs.yml deploys on that push, so
+  # this moves `site` to the tagged commit once the release exists. The shared site-move.yml fast-forwards `site` to the
+  # tag, or, when site-only commits were published in between (publish-site.yml), makes a merge commit that has the
+  # tag's tree and takes `site` and the tag as parents. It never moves `site` backwards. A pre-release (a tag with a
+  # suffix, such as v1.0.0-rc.1) does not move it. docs/releasing.md, "The website".
+  site:
+    name: Move the site branch
+    needs: [publish]
+    if: ${{ !cancelled() && github.ref_type == 'tag' && !contains(github.ref_name, '-') && needs.publish.result == 'success' }}
+    permissions: {}
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+    secrets:
+      RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
+      RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+
   # (a line saying the version is in TestFlight, when the iOS job ran) and the
   # Android files, added to the notes the shared job wrote.
   install-notes:

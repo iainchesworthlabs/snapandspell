@@ -1,0 +1,1 @@
+**Snap and Spell has a website.** From the first release that publishes it, <https://iainchesworthlabs.com/snap-and-spell/> says what the game is, has its privacy and support pages, and runs the web version of the game.

@@ -11,6 +11,10 @@
 //     QStandardPaths reads it). The directory name is also in paths_web.cpp and platform.cmake;
 //     tests/platform/check_web.cmake holds the three to one name.
 //   * What the person sees while it loads and if it cannot (the page's #status line).
+//   * The program stored compressed, when the page names it (<body data-module>). The company
+//     website does not compress a file of the program's size, so the copy it serves holds
+//     SnapAndSpell.wasm.gz and this unpacks it (site_bundle.py). A bundle without the
+//     attribute is loaded by Qt's loader as it is.
 //
 // If IndexedDB is not available (some private windows refuse it) the game still plays and says
 // nothing is kept; the person is not asked anything.
@@ -28,6 +32,15 @@
     document.body.classList.add('failed');
     loading.hidden = false;
     status.textContent = text;
+  };
+
+  // Downloads the compressed program and compiles it while it unpacks.
+  const loadPacked = async (name) => {
+    const response = await fetch(name);
+    if (!response.ok) throw new Error('the download failed (HTTP ' + response.status + ')');
+    const unpacked = response.body.pipeThrough(new DecompressionStream('gzip'));
+    return WebAssembly.compileStreaming(
+      new Response(unpacked, { headers: { 'Content-Type': 'application/wasm' } }));
   };
 
   // Mounts and loads the persistent directory; resolves to whether it is persistent.
@@ -65,11 +78,18 @@
       fail('The game could not be found. Reload the page; if it still fails, the files did not all arrive.');
       return;
     }
+    const packed = document.body.dataset.module;
+    if (packed && typeof DecompressionStream !== 'function') {
+      fail('This browser is too old for the game. Try a recent version of Chrome, Edge, Firefox or Safari.');
+      return;
+    }
     try {
       // Kept for a test (or a person) to look at the program's file system from the console.
       window.sns = { instance: null, persistent: false };
       await qtLoad({
         qt: {
+          // Undefined, when the bundle is not packed, leaves Qt's loader to fetch the .wasm.
+          ...(packed ? { module: loadPacked(packed) } : {}),
           // Qt's per-user data directory is $XDG_DATA_HOME/<organisation>/<application>.
           environment: { XDG_DATA_HOME: PERSIST_DIR },
           containerElements: [screen],

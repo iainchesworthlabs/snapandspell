@@ -48,6 +48,7 @@ foreach(_file IN ITEMS
         "${_dir}/packaging/manifest.webmanifest.in"
         "${_dir}/packaging/verify_web.sh"
         "${_dir}/packaging/smoke_web.sh"
+        "${_dir}/packaging/site_bundle.py"
         "notices/fragments/application-web.txt"
         "notices/fragments/qt-web.txt"
         ".github/workflows/web-build.yml")

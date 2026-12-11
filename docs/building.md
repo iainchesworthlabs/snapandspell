@@ -1,7 +1,7 @@
 # Building
 
 This page builds SnapAndSpell from source. To use `sns-cli`, see the
-[home page](index.md#using-the-command-line-solver).
+[home page](developers.md#using-the-command-line-solver).
 
 CI builds and tests all three desktops: Windows (MSVC 19.51), Linux (GCC 15.2,
 Ubuntu 26.04) and macOS (Apple clang 21, Apple silicon), each in Debug with
@@ -346,7 +346,7 @@ the literacy reviewer replaces them (docs/design/application.md, "Languages, rig
 ## Running the programs
 
 `SnapAndSpell` takes these options; `sns-cli`'s are in the
-[home page](index.md#using-the-command-line-solver).
+[home page](developers.md#using-the-command-line-solver).
 
 | Option | Meaning |
 | --- | --- |
@@ -364,7 +364,7 @@ the window failed to load. 1 is left to the toolkit and to a crash. `sns-cli`:
 **0** solved, **1** usage, **2** the word list, **3** the board, and **4** an
 exception the program did not foresee and **5** the result could not be written to
 standard output (the codes 0 to 3 are in the [home
-page](index.md#exit-codes)). When `SnapAndSpell` cannot start it says why in a
+page](developers.md#exit-codes)). When `SnapAndSpell` cannot start it says why in a
 dialog on Windows, where it has no console, and on standard error everywhere; set
 `SNS_NO_DIALOGS=1` (or run with `QT_QPA_PLATFORM` set to `offscreen` or `minimal`) to
 suppress the dialog in a script or a test.
