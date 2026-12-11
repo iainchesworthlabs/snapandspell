@@ -222,6 +222,80 @@ TestCase {
         frame(scene, "31-scene-settled")
     }
 
+    // My jewels in Lagoon (CollectionView.qml), as `lagoon-jewels-*.png`: the data of the design's renders
+    // (docs/design/lagoon/screens/jewels, jewels-empty), then a full collection, night, right to left and
+    // large text. Motion is turned down so that each picture shows a state.
+    Component {
+        id: collectionGoals
+        QtObject {
+            property var collection: []
+            property var collectionBonus: []
+            property int totalJewels: 0
+            property int totalStars: 0
+        }
+    }
+    Component {
+        id: collectionController
+        QtObject {
+            property var dashboard: ({vault: []})
+            function refresh() {}
+        }
+    }
+    Component { id: collectionComponent; CollectionView { } }
+    function test_98_collection_data() {
+        const tp = {w: 834, h: 1112}, tl = {w: 1112, h: 834}, pp = {w: 393, h: 852}, desk = {w: 1160, h: 740}
+        const row = (tag, size, extra) => Object.assign({tag: "lagoon-jewels-" + tag, data: "drawn"}, size, extra || {})
+        return [
+            row("tp", tp), row("tl", tl), row("pp", pp), row("desk", desk),
+            row("empty-tp", tp, {data: "empty"}), row("empty-tl", tl, {data: "empty"}),
+            row("empty-pp", pp, {data: "empty"}),
+            // Tall enough to show the two shelves that are not drawn: words in no family, and earlier words.
+            row("other-shelves", {w: 834, h: 1400}, {data: "other"}),
+            row("full-tp", tp, {data: "full"}), row("full-pp", pp, {data: "full"}),
+            row("night-tl", tl, {scheme: "dark"}), row("night-pp", pp, {scheme: "dark"}),
+            row("empty-night-pp", pp, {data: "empty", scheme: "dark"}),
+            row("rtl-tl", tl, {rtl: true}), row("rtl-empty-tl", tl, {rtl: true, data: "empty"}),
+            row("text150-pp", pp, {scale: 1.5}), row("text150-tp", tp, {scale: 1.5}),
+            row("empty-text150-pp", pp, {scale: 1.5, data: "empty"}),
+            row("phone-landscape", {w: 852, h: 393}), row("empty-phone-landscape", {w: 852, h: 393}, {data: "empty"})
+        ]
+    }
+    function test_98_collection(data) {
+        LagoonTheme.colourScheme = data.scheme || "light"
+        LagoonTheme.reducedMotion = true
+        LagoonTheme.rightToLeft = data.rtl === true
+        LagoonTheme.textScale = data.scale || 1.0
+        CollectionMemory.forget()
+        const drawn = {animals: ["ant", "cat", "dog", "pig"], body: ["leg", "arm", "lip"], clothes: ["pin", "hat"],
+                       colors: ["red"], family: ["mum", "dad"], food: ["pie", "egg", "jam"],
+                       home: ["mop", "tap", "bed", "cup", "pan"], nature: ["mud", "sun"], transport: ["bus", "van"]}
+        const more = ["bat", "bee", "cow", "fox", "hen", "owl", "rat", "yak", "frog", "duck", "goat", "lion", "crab"]
+        const families = ["animals", "body", "clothes", "colors", "family", "food", "home", "nature", "shapes",
+                          "transport", ""]
+        let jewels = 0
+        const collection = families.map(family => {
+            const words = data.data === "empty" ? []
+                        : data.data === "full" ? (drawn[family] || []).concat(more)
+                        : data.data === "other" && family === "" ? ["sat", "nap", "pit"] : (drawn[family] || [])
+            jewels += words.length
+            return {family: family, words: words}
+        })
+        const bonus = data.data === "empty" ? [] : ["tin", "sit", "pot"]
+        const goals = createTemporaryObject(collectionGoals, testCase,
+            {collection: collection, collectionBonus: bonus, totalJewels: jewels, totalStars: bonus.length})
+        const controller = createTemporaryObject(collectionController, testCase,
+            {dashboard: {vault: data.data === "full" || data.data === "other" ? [{word: "zip"}, {word: "net"}] : []}})
+        testCase.width = data.w
+        testCase.height = data.h
+        shot(make(collectionComponent, {goals: goals, controller: controller}, data.w, data.h), data.tag)
+        LagoonTheme.colourScheme = "system"
+        LagoonTheme.reducedMotion = false
+        LagoonTheme.rightToLeft = false
+        LagoonTheme.textScale = 1.0
+        testCase.width = 1160
+        testCase.height = 740
+    }
+
     // The Lagoon gallery. Motion is turned down for the pictures, so that each shows a state and not a
     // moment; the last one is the celebration held still part way.
     function test_99_lagoon_gallery_data() {
