@@ -193,6 +193,8 @@ target_link_libraries(sns_quick_tests
         sns_parentplugin
         sns_scan_uiplugin
         sns_quick_test_sceneplugin
+        sns_lagoonplugin
+        sns_lagoon_gallery_moduleplugin
         Qt6::Core
         Qt6::Gui
         Qt6::Qml
@@ -282,3 +284,11 @@ add_test(NAME quick.lint.selftest
         "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/lint-selftest"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/test_check_qml_literals.cmake")
 set_tests_properties(quick.lint quick.lint.selftest PROPERTIES LABELS "quality;ui")
+
+# The Lagoon theme says what the design's token file says (apps/app/qml/lagoon/LagoonTheme.qml
+# against docs/design/lagoon/lagoon-tokens.json).
+add_test(NAME quick.lagoon.tokens
+    COMMAND "${CMAKE_COMMAND}"
+        "-DREPO_ROOT=${PROJECT_SOURCE_DIR}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/check_lagoon_tokens.cmake")
+set_tests_properties(quick.lagoon.tokens PROPERTIES LABELS "quality;ui")

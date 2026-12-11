@@ -19,7 +19,7 @@ put the game on a web address. How it is built is in [Building](building.md#web)
   What a child has done stays in the browser.
 - **A size.** The program is about 31 MB as built and about 11 MB sent by a server that compresses
   (`gzip`). It is a download on the first visit and is then in the browser's cache. The budget that CI holds
-  it to is 40 MB and 14 MB: what takes most of it is Qt Quick itself, the fonts (1.7 MB) and the English word
+  it to is 40 MB and 14 MB: what takes most of it is Qt Quick itself, the fonts (2.8 MB) and the English word
   list (1.7 MB).
 
 ## What it does not have

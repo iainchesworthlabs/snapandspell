@@ -230,7 +230,8 @@ qt_add_resources(SnapAndSpell sns_sounds
 # for the upper-case labels) and Andika for the learning text, the dice and every
 # numeral (docs/design/toybox/DESIGN.md, section 4), and Noto Sans SC, JP and Hebrew,
 # subset to the catalogues' characters (tools/design/make_noto_subsets.py), for the
-# languages the first three lack (the web has no system fonts). They
+# languages the first three lack (the web has no system fonts). Fredoka is the display face
+# of the Lagoon design (docs/design/lagoon/DESIGN.md, section 5). They
 # are SIL Open Font Licence works; the notices carry the licence text. They are
 # compiled in rather than installed beside the program, so a package cannot be
 # missing one and QML's font lookup is the same on every target.
@@ -245,7 +246,10 @@ set(SNS_FONT_FILES
     "${PROJECT_SOURCE_DIR}/assets/fonts/NotoSansJP-Regular.ttf"
     "${PROJECT_SOURCE_DIR}/assets/fonts/NotoSansJP-Bold.ttf"
     "${PROJECT_SOURCE_DIR}/assets/fonts/NotoSansHebrew-Regular.ttf"
-    "${PROJECT_SOURCE_DIR}/assets/fonts/NotoSansHebrew-Bold.ttf")
+    "${PROJECT_SOURCE_DIR}/assets/fonts/NotoSansHebrew-Bold.ttf"
+    "${PROJECT_SOURCE_DIR}/assets/fonts/Fredoka-Medium.ttf"
+    "${PROJECT_SOURCE_DIR}/assets/fonts/Fredoka-SemiBold.ttf"
+    "${PROJECT_SOURCE_DIR}/assets/fonts/Fredoka-Bold.ttf")
 foreach(SNS_FONT_FILE IN LISTS SNS_FONT_FILES)
     if(NOT EXISTS "${SNS_FONT_FILE}")
         message(FATAL_ERROR "The application font ${SNS_FONT_FILE} is missing.")
@@ -436,4 +440,7 @@ endif()
 # programs by sns_install_notices()).
 sns_add_notices_resource(SnapAndSpell)
 
-
+# The Lagoon component kit (SnapAndSpell.Lagoon), a module of its own in qml/lagoon,
+# and its gallery. No screen imports it yet.
+add_subdirectory(qml/lagoon)
+target_link_libraries(SnapAndSpell PRIVATE sns_lagoonplugin)

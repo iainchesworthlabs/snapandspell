@@ -24,7 +24,9 @@ Q_IMPORT_QML_PLUGIN(QtQuickControls2ImplPlugin)
 Q_IMPORT_QML_PLUGIN(QtQuickControls2BasicStylePlugin)
 Q_IMPORT_QML_PLUGIN(QtQuickControls2BasicStyleImplPlugin)
 
-// The project's: the parent area, the Family Assistant's screens and the board scene.
+// The project's: the parent area, the Family Assistant's screens, the board scene and the Lagoon
+// kit.
 Q_IMPORT_QML_PLUGIN(SnapAndSpell_ParentPlugin)
 Q_IMPORT_QML_PLUGIN(SnapAndSpell_ScanPlugin)
 Q_IMPORT_QML_PLUGIN(SnapAndSpell_ScenePlugin)
+Q_IMPORT_QML_PLUGIN(SnapAndSpell_LagoonPlugin)

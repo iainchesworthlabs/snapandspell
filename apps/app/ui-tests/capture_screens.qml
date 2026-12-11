@@ -4,6 +4,8 @@ import QtTest
 import SnapAndSpell
 import SnapAndSpell.Parent
 import SnapAndSpell.Scan
+import SnapAndSpell.Lagoon
+import SnapAndSpell.LagoonGallery
 
 // A picture of every screen and dialog of the application, from the offscreen app (docs/testing.md,
 // "Screenshots"). Not a test: the file is not called tst_*.qml, so the harness does not register it, and it
@@ -15,6 +17,7 @@ import SnapAndSpell.Scan
 //
 // Light, then dark, then a larger text size, then the right-to-left, Chinese and Japanese Home, then five frames
 // of the board scene (the closed box, the shake, the lid lifting, the drop under way, the settled board).
+// Then the Lagoon kit's gallery, as `lagoon-*.png`: each page at tablet and phone size, by day and night.
 TestCase {
     id: testCase
     name: "Capture"
@@ -34,6 +37,7 @@ TestCase {
     Component { id: assistComponent; AssistScreen { } }
     Component { id: galleryComponent; KitGallery { } }
     Component { id: sheetComponent; SheetGallery { } }
+    Component { id: lagoonComponent; LagoonGallery { } }
 
     function init() {
         fixture.reset()
@@ -216,5 +220,39 @@ TestCase {
         frame(scene, "30-scene-drop")
         tryCompare(scene, "busy", false, 4000)
         frame(scene, "31-scene-settled")
+    }
+
+    // The Lagoon gallery. Motion is turned down for the pictures, so that each shows a state and not a
+    // moment; the last one is the celebration held still part way.
+    function test_99_lagoon_gallery_data() {
+        const rows = []
+        for (const page of ["buttons", "tiles", "board", "goals", "pip"])
+            for (const size of [{key: "tablet", w: 834, h: 1112}, {key: "phone", w: 393, h: 852}])
+                for (const scheme of [{key: "day", value: "light"}, {key: "night", value: "dark"}])
+                    rows.push({tag: "lagoon-" + page + "-" + size.key + "-" + scheme.key,
+                               page: page, w: size.w, h: size.h, scheme: scheme.value})
+        rows.push({tag: "lagoon-celebration-tablet-day", page: "board", w: 834, h: 1112, scheme: "light",
+                   confetti: true})
+        return rows
+    }
+    function test_99_lagoon_gallery(data) {
+        LagoonTheme.colourScheme = data.scheme
+        LagoonTheme.reducedMotion = true
+        testCase.width = data.w
+        testCase.height = data.h
+        const gallery = make(lagoonComponent, { page: data.page }, data.w, data.h)
+        wait(100)
+        // A page taller than the screen is pictured whole.
+        const tall = Math.max(data.h, Math.ceil(gallery.wantedHeight))
+        testCase.height = tall
+        gallery.height = tall
+        wait(100)
+        if (data.confetti)
+            gallery.freezeConfetti()
+        shot(gallery, data.tag)
+        LagoonTheme.reducedMotion = false
+        LagoonTheme.colourScheme = "system"
+        testCase.width = 1160
+        testCase.height = 740
     }
 }
