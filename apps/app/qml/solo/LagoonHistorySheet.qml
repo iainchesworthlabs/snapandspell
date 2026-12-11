@@ -53,9 +53,7 @@ FocusScope {
         event.accepted = true;
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: LagoonTheme.scrim
+    WindowScrim {
         opacity: root.open ? LagoonTheme.scrimOpacity : 0
         Behavior on opacity {
             NumberAnimation { duration: LagoonTheme.ms(LagoonTheme.screen.scrim, LagoonTheme.reduced.screenFade) }
