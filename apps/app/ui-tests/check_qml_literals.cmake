@@ -10,9 +10,11 @@
 #
 #   PIXEL_SIZE        font.pixelSize / font.pointSize set to a number
 #   LETTER_SPACING    font.letterSpacing set to a number (Label sets it in em)
-#   HEX_COLOUR        a "#rrggbb" colour outside kit/Theme.qml
-#   BARE_TEXT         a Text { } outside kit/Label.qml (a Label sets the face,
-#                     the size, the line height and honours the text size)
+#   HEX_COLOUR        a "#rrggbb" colour outside kit/Theme.qml and
+#                     lagoon/LagoonTheme.qml
+#   BARE_TEXT         a Text { } outside kit/Label.qml and lagoon/LagoonLabel.qml
+#                     (a label sets the face, the size, the line height and
+#                     honours the text size)
 #   DISABLED_OPACITY  opacity tied to `enabled` (a disabled look is a token set)
 #   GOLD_SELECTION    Theme.gold on a line about checked / selected / current
 #                     (gold is the reward; a chosen option is Theme.selected*)
@@ -148,15 +150,20 @@ foreach(_file IN LISTS _files)
     sns_count_matches("${_text}" "pixelSize[ \t]*:[ \t]*[0-9]|pointSize[ \t]*:[ \t]*[0-9]" _n_PIXEL_SIZE)
     sns_count_matches("${_text}" "letterSpacing[ \t]*:[ \t]*-?[0-9.]" _n_LETTER_SPACING)
     set(_n_HEX_COLOUR 0)
-    if(NOT _file STREQUAL "kit/Theme.qml")
+    # The two token files: the Toybox kit's and Lagoon's.
+    set(_is_theme FALSE)
+    if(_file STREQUAL "kit/Theme.qml" OR _file STREQUAL "lagoon/LagoonTheme.qml")
+        set(_is_theme TRUE)
+    endif()
+    if(NOT _is_theme)
         sns_count_matches("${_text}" "[\"']#[0-9A-Fa-f]+[\"']" _n_HEX_COLOUR)
     endif()
-    if(_file STREQUAL "kit/Theme.qml")
+    if(_is_theme)
         set(_n_PIXEL_SIZE 0)
         set(_n_LETTER_SPACING 0)
     endif()
     set(_n_BARE_TEXT 0)
-    if(NOT _file STREQUAL "kit/Label.qml")
+    if(NOT _file STREQUAL "kit/Label.qml" AND NOT _file STREQUAL "lagoon/LagoonLabel.qml")
         sns_count_matches("${_text}" "(^|[^A-Za-z0-9_.])Text[ \t]*\\{" _n_BARE_TEXT)
     endif()
     sns_count_matches("${_text}" "opacity[ \t]*:[^\n]*enabled[^\n]*:[ \t]*0?\\.[0-9]+" _n_DISABLED_OPACITY)

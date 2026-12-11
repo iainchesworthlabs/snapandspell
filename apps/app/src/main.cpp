@@ -310,7 +310,7 @@ int main(int argc, char* argv[]) {
     // `font.family` resolves to the face the design names rather than a
     // platform fallback.
     {
-        // Eleven font files read and parsed before the first screen: a cost every
+        // Fourteen font files read and parsed before the first screen: a cost every
         // launch pays, so it has a name in the profile.
         auto zone = sns::profiling::zone<"app.fonts">();
         for (const char* font :
@@ -319,7 +319,8 @@ int main(int argc, char* argv[]) {
               ":/fonts/Andika-Bold.ttf", ":/fonts/NotoSansSC-Regular.ttf",
               ":/fonts/NotoSansSC-Bold.ttf", ":/fonts/NotoSansJP-Regular.ttf",
               ":/fonts/NotoSansJP-Bold.ttf", ":/fonts/NotoSansHebrew-Regular.ttf",
-              ":/fonts/NotoSansHebrew-Bold.ttf"}) {
+              ":/fonts/NotoSansHebrew-Bold.ttf", ":/fonts/Fredoka-Medium.ttf",
+              ":/fonts/Fredoka-SemiBold.ttf", ":/fonts/Fredoka-Bold.ttf"}) {
             const int id = QFontDatabase::addApplicationFont(QString::fromLatin1(font));
             if (id < 0) {
                 qWarning() << "The bundled font" << font << "could not be loaded.";

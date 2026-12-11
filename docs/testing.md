@@ -163,7 +163,7 @@ app and scanner suites' CTest labels (`camera`, `app`, `solo`, ...).
 | `tests/system/check_cli.cmake` | `sns-cli` as a program | `system.cli.*`: help and version, and `output-every-time` (`--version` and `--help` run 60 times each, because a flush lost at exit in a Debug build once left one run in ten with nothing printed); `output-unwritable` (a full disk is exit 5, not 0; Linux only); the README board solved from a twelve-word list (`9 words, 9 points`); `--min-length`, `--scoring rarity`, `--repeat`; a `Qu` tile; and each failure - an unknown option, a missing value, a bad length/count/scheme, no board, a ragged board (exit 3), a missing dictionary (exit 2) |
 | `tests/system/check_app.cmake` | `SnapAndSpell` as a program | `system.app.*`: a missing word list (exit 2, the file named), a damaged store (set aside and said), `--phase` without `--phase-directory` (warned and ignored), and a headless smoke run that either reports frames (`smoke: frames=`, `ui.frame_ms`) and exits 0 or says no frame can be presented and exits 3 |
 | `tests/system/check_install.cmake` | The install rules, run | `system.install`: `cmake --install` into a throw-away prefix; the two programs, the dictionary, `LICENSE.txt` and `NOTICES.txt`; then the installed `sns-cli` solves the README board from the installed dictionary |
-| `apps/app/ui-tests/` | The kit and the screens, driven at run time | `quick.<suite>`: Qt Quick Test suites (`box`, `home`, `kit`, `panel`, `parent`, `rtl`, `scan`, `scene`, `theme`, `contrast`, `sizematrix` with `_audit` and `_solo`), and `quick.lint` with `quick.lint.selftest`; see [The interactive QML](#the-interactive-qml-qt-quick-test) |
+| `apps/app/ui-tests/` | The kit and the screens, driven at run time | `quick.<suite>`: Qt Quick Test suites (`box`, `home`, `kit`, `panel`, `parent`, `rtl`, `scan`, `scene`, `theme`, `contrast`, `sizematrix` with `_audit` and `_solo`, and `lagoon_goals`, `lagoon_kit` and `lagoon_pip`), `quick.lagoon.tokens`, and `quick.lint` with `quick.lint.selftest`; see [The interactive QML](#the-interactive-qml-qt-quick-test) |
 | `tests/i18n/` | `apps/app/translations/*.ts` | `i18n.catalogues`: lupdate regenerates the catalogues and the checked-in ones must be identical; skipped (exit 4) when Qt's Linguist tools are absent |
 | `tests/notices/check_notices.cmake` | The generated `NOTICES.txt` | `notices.sections`: the project's licence, the GPL-3.0-or-later application (and nothing that says GPL-3.0 only), Qt's LGPL/GPL options and the feedback modules Multimedia/Sensors/TextToSpeech (in a build with the application), ENABLE, the translations, the bundled fonts and feedback sounds and Catch2 are all stated, no placeholder is left, and a command-line-only build carries no Qt section |
 | `tests/package/check_package.cmake` | `CPackConfig.cmake` and the generated install scripts | `package.config`: CPack names the project, its version, its licence and a ZIP, and the install rules carry both programs, the dictionary, the dice, the notices and the licence text, with Qt's install-time deploy script where the platform uses it |
@@ -523,7 +523,7 @@ a warning is not merely printed.
 | `tst_sizematrix.qml`, `tst_sizematrix_solo.qml` | The size matrix (`SizeMatrixCase.qml`, `SizeMatrix.js`): a subject is made at the desktop sizes (900x620, 900x1200, 1024x768, 2400x1200), an iPad both ways (820x1180, 1180x820), the phones upright (390x844, 375x667, 360x640) and on their side (844x390, 667x375) and, at 150% text, 900x620, 1024x768, 390x844 and 844x390, and every item that takes Tab focus is audited: at least 48 dp each way, wholly inside the window and its clipping parents (or what scrolls), no truncated label, no two controls on top of each other; and the tree is audited too, for a page that scrolls sideways and for a text past the edge of its card or the window. `tst_sizematrix` holds the kit's gallery and a Sheet over a screen; `tst_sizematrix_screens` Home, My jewels and the parent area's screens; `tst_sizematrix_solo` the box, a board in play with a path in hand, the summary sheet and the boards sheet; `tst_sizematrix_scan` the scanner's screens and `tst_sizematrix_assist` the assistant's. The matrix suites have a 900 s limit rather than the 300 s of the others: a hosted Windows runner makes each row in seconds. Every suite runs every shape; `SizeMatrix.desktopSizes` remains for a screen not yet laid out for the phones and the tablets. A `knownIssues` list is a ratchet: an entry that matches nothing fails |
 | `tst_sizematrix_languages.qml` | The same audit in German, Hebrew (right to left) and Japanese on the phone shapes and 150% text, over Home, My jewels, the open parent area and Solo Play's box and board. `SizeMatrixCase.languages` names the languages a suite runs each shape in; the harness's fixture retranslates the engine when it changes the language, as the program's window does |
 | `tst_sizematrix_audit.qml` | The audit held to cases: a fine screen has no findings; a control under 48 dp, one clipped by its parent or off the window, a truncated label and two controls on top of each other are each found; the same for a page that scrolls sideways and a text outside its card or the window, and the matrix is the design's sizes and holds the phones and the tablets |
-| `quick.lint` | `apps/app/ui-tests/check_qml_literals.cmake`, a source scan with no display: a screen says what a thing is (a Label role, a Theme token) and never how it looks. It counts per file a pixel or point size, a letter spacing, a `#rrggbb` colour outside `Theme.qml`, a bare `Text` outside `Label.qml`, an opacity tied to `enabled`, gold on a checked or selected line, an icon-only button that is not Back or Close, and the deleted names (`ParentTheme`, `PButton`, `PChoice`), and holds each file to the ceiling in `qml_lint_allowlist.cmake`. The ceiling only goes down: a count above it, or a file with no entry, fails. The 3D scene is exempt |
+| `quick.lint` | `apps/app/ui-tests/check_qml_literals.cmake`, a source scan with no display: a screen says what a thing is (a Label role, a Theme token) and never how it looks. It counts per file a pixel or point size, a letter spacing, a `#rrggbb` colour outside `Theme.qml` and `LagoonTheme.qml`, a bare `Text` outside `Label.qml` and `LagoonLabel.qml`, an opacity tied to `enabled`, gold on a checked or selected line, an icon-only button that is not Back or Close, and the deleted names (`ParentTheme`, `PButton`, `PChoice`), and holds each file to the ceiling in `qml_lint_allowlist.cmake`. The ceiling only goes down: a count above it, or a file with no entry, fails. The 3D scene is exempt |
 | `quick.lint.selftest` | The lint held to cases on throw-away trees: each rule catches its own offence, the exempt places stay exempt, the allow-list is a ceiling and not a licence, and the real tree passes |
 
 The suite is also the project's evidence that the UI exercises the code:
@@ -558,7 +558,8 @@ Not tested anywhere, so that no row above is read as covering it:
 
 `cmake --build --preset <preset> --target sns_screenshots` takes a picture of every screen and dialog of
 the application from the offscreen platform and writes 31 PNG files into `<build>/screenshots` (or the
-directory named by `SNS_SHOTS_DIR`). `apps/app/ui-tests/capture_screens.qml` drives the same screens the
+directory named by `SNS_SHOTS_DIR`), and 21 more of the [Lagoon gallery](#the-lagoon-gallery),
+`lagoon-*.png`. `apps/app/ui-tests/capture_screens.qml` drives the same screens the
 suites test, through the same fixture, in this order: Home, Solo Play (the box, playing, a word in progress,
 the summary), My jewels, the parent gate and the four tabs, the real-board screens (no camera, a live camera,
 the check screen, the assistant), the kit gallery and a sheet, then Home in the dark scheme, at 150 % text
@@ -571,6 +572,26 @@ Toybox restyle ([design](design/toybox/DESIGN.md)) is checked against its mockup
 The pictures use the application's own board scene (the pixel scene draws without a GPU), and the
 last five are frames of its play: the closed box, a shake, the lid lifting, the drop under way and the
 settled board.
+
+### The Lagoon gallery
+
+The Lagoon kit (`apps/app/qml/lagoon`, the module `SnapAndSpell.Lagoon`; [design](design/lagoon/DESIGN.md))
+has a page that shows every component in every state: buttons and surfaces, the letter tile's states, a
+board that traces, finds, hints, misses and celebrates, the goal words and jewels, and Pip. A Debug build
+with the window makes it a program of its own:
+
+```sh
+build/<preset>/bin/sns_lagoon_gallery            # --phone, --night, --reduced, --page <name>
+build/<preset>/bin/sns_lagoon_gallery --demo     # plays the board's motion once and prints the frame times
+```
+
+The screenshot run pictures each page at tablet (834 x 1112) and phone (393 x 852) size, by day and by
+night, with motion turned down so a picture is a state and not a moment. Time the motion in a Release
+build: a Debug build with AddressSanitizer is several times slower.
+
+`quick.lagoon_kit`, `quick.lagoon_pip` and `quick.lagoon_goals` hold the components' behaviour (states,
+touch sizes, reduced motion), and `quick.lagoon.tokens` compares `LagoonTheme.qml` with the design's
+`lagoon-tokens.json`.
 
 ### The house fonts in the QML tests
 

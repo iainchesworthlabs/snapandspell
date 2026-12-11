@@ -142,7 +142,8 @@ set(_modules
     "QtQuick.Controls.Basic.impl|QtQuickControls2BasicStyleImplPlugin|Qt6::qtquickcontrols2basicstyleimplplugin"
     "SnapAndSpell.Parent|SnapAndSpell_ParentPlugin|"
     "SnapAndSpell.Scan|SnapAndSpell_ScanPlugin|"
-    "SnapAndSpell.Scene|SnapAndSpell_ScenePlugin|")
+    "SnapAndSpell.Scene|SnapAndSpell_ScenePlugin|"
+    "SnapAndSpell.Lagoon|SnapAndSpell_LagoonPlugin|")
 _read("${_dir}/qml_plugins_web.cpp" _plugins)
 set(_known_modules "")
 foreach(_entry IN LISTS _modules)
@@ -167,14 +168,16 @@ if(NOT _import_count EQUAL _module_count)
 endif()
 
 # The application's QML, its modules' QML and the kit's. The tests' QML (apps/app/ui-tests) is
-# not shipped on the web, so it is not read here. The camera
-# variant is not either: QtMultimedia is not in the kit, and the variant that is built is camera-none.
+# not shipped on the web, so it is not read here, nor is the Lagoon kit's gallery (a developer's
+# program). The camera variant is not either: QtMultimedia is not in the kit, and the variant that is
+# built is camera-none.
 file(GLOB_RECURSE _qml_files
     "${REPO_ROOT}/apps/app/qml/*.qml"
     "${REPO_ROOT}/apps/app/src/parent/*.qml"
     "${REPO_ROOT}/apps/app/src/scan/*.qml"
     "${REPO_ROOT}/apps/app/src/variants/*-none/*.qml"
     "${REPO_ROOT}/apps/app/src/variants/*-silent/*.qml")
+list(FILTER _qml_files EXCLUDE REGEX "/apps/app/qml/lagoon/gallery/")
 set(_shipped_imports "")
 foreach(_qml IN LISTS _qml_files)
     file(STRINGS "${_qml}" _import_lines REGEX "^[ \t]*import[ \t]+[A-Za-z]")
