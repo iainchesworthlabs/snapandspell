@@ -24,7 +24,7 @@
 #     board). docs/ci.md, "Web", lists them as what the web has not got yet.
 #   * No installed data directory. The English dictionary and the dice are compiled into the
 #     program's resources and laid down in the in-memory file system at start (paths_web.cpp), as
-#     the Android build does. What the person keeps (the one store file) lives under /persist,
+#     the Android build does. What the person keeps (the one store file) lives under /snap-and-spell,
 #     which sns-boot.js mounts as IndexedDB before the program starts, so progress survives a
 #     reload in the same browser profile and is gone with that profile's site data.
 #   * The board scene is the drawn 2D one on every platform (Qt Quick alone), so the web
@@ -109,7 +109,7 @@ set(SNS_WEB_QML_PLUGIN_TARGETS
 # The persistent directory the boot script mounts (sns-boot.js) and the environment variable that
 # makes Qt's per-user data directory a place under it (XDG_DATA_HOME). One name, in three files
 # (this one, paths_web.cpp, sns-boot.js); tests/platform/check_web.cmake holds them to each other.
-set(SNS_WEB_PERSISTENT_DIR "/persist")
+set(SNS_WEB_PERSISTENT_DIR "/snap-and-spell")
 
 # The data the program reads beside its executable on a desktop is compiled into the
 # application's resources here and unpacked on start (paths_web.cpp, which names this prefix).

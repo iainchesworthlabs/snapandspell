@@ -21,7 +21,7 @@
 'use strict';
 
 (() => {
-  const PERSIST_DIR = '/persist';
+  const PERSIST_DIR = '/snap-and-spell';
   const SAVE_EVERY_MS = 4000;
 
   const loading = document.getElementById('loading');
