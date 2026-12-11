@@ -151,6 +151,88 @@ TEST_CASE("leaving shuts the gate again", "[app][parent][gate]") {
     CHECK(controller.gateProgress() == 0.0);
 }
 
+TEST_CASE("the area shuts when the app goes to the background, not when it is only inactive",
+          "[app][parent][gate]") {
+    ParentController controller;
+    open_gate(controller);
+    REQUIRE(controller.unlocked());
+
+    // A system sheet or the notification shade over the app leaves it as it is.
+    controller.applicationStateChanged(Qt::ApplicationInactive);
+    CHECK(controller.unlocked());
+    controller.applicationStateChanged(Qt::ApplicationActive);
+    CHECK(controller.unlocked());
+
+    // Out of sight: the parent area is shut again on return, however it left.
+    for (const Qt::ApplicationState state : {Qt::ApplicationHidden, Qt::ApplicationSuspended}) {
+        open_gate(controller);
+        REQUIRE(controller.unlocked());
+        controller.applicationStateChanged(state);
+        CHECK_FALSE(controller.unlocked());
+        CHECK(controller.gateProgress() == 0.0);
+    }
+}
+
+TEST_CASE("with the question on, the hold is only the first half", "[app][parent][gate][question]") {
+    ParentController controller;
+    controller.useGateQuestion(true, 99);
+    CHECK_FALSE(controller.gateAsking());
+
+    open_gate(controller);
+    CHECK_FALSE(controller.unlocked());
+    REQUIRE(controller.gateAsking());
+    const QVariantMap question = controller.gateQuestion();
+    const int left = question.value("left").toInt();
+    const int right = question.value("right").toInt();
+    const QVariantList choices = question.value("choices").toList();
+    REQUIRE(choices.size() == 4);
+    CHECK(left >= 6);
+    CHECK(right >= 6);
+
+    // A wrong answer is refused and asks another question; the hold stays done.
+    int wrong = 0;
+    for (const QVariant& choice : choices) {
+        if (choice.toInt() != left * right) {
+            wrong = choice.toInt();
+            break;
+        }
+    }
+    CHECK_FALSE(controller.answerGateQuestion(wrong));
+    CHECK_FALSE(controller.unlocked());
+    REQUIRE(controller.gateAsking());
+
+    const QVariantMap next = controller.gateQuestion();
+    CHECK(controller.answerGateQuestion(next.value("left").toInt() * next.value("right").toInt()));
+    CHECK(controller.unlocked());
+    CHECK_FALSE(controller.gateAsking());
+
+    // Shut again, the whole gate is to be done again, question and all.
+    controller.lock();
+    CHECK_FALSE(controller.unlocked());
+    open_gate(controller);
+    CHECK_FALSE(controller.unlocked());
+    CHECK(controller.gateAsking());
+}
+
+TEST_CASE("the assistive-technology action still meets the question", "[app][parent][gate][question]") {
+    ParentController controller;
+    controller.useGateQuestion(true, 5);
+    controller.unlockForAssistiveTechnology();
+    CHECK_FALSE(controller.unlocked());
+    CHECK(controller.gateAsking());
+    const QVariantMap question = controller.gateQuestion();
+    CHECK(controller.answerGateQuestion(question.value("left").toInt() * question.value("right").toInt()));
+    CHECK(controller.unlocked());
+}
+
+TEST_CASE("without the question the hold opens the gate, as it did", "[app][parent][gate][question]") {
+    ParentController controller;
+    open_gate(controller);
+    CHECK(controller.unlocked());
+    CHECK_FALSE(controller.gateAsking());
+    CHECK_FALSE(controller.answerGateQuestion(1));
+}
+
 TEST_CASE("opening the gate computes the dashboard as of that moment", "[app][parent][gate]") {
     Fixture f;
     f.controller.lock();

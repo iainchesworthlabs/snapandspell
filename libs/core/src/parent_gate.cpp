@@ -2,6 +2,9 @@
 #include "sns/parent_gate.hpp"
 
 #include <algorithm>
+#include <cstdint>
+#include <utility>
+#include <vector>
 #include <cstddef>
 
 #include "sns/profiling.hpp"
@@ -133,6 +136,62 @@ double Gate::progress(Time now) const noexcept {
     }
     const double elapsed = static_cast<double>((now - *held_since_).count());
     return std::clamp(elapsed / static_cast<double>(hold_.count()), 0.0, 1.0);
+}
+
+
+namespace {
+
+// A small generator that is the same everywhere (the standard's distributions are not).
+class Draw {
+public:
+    explicit Draw(std::uint32_t seed) : state_(seed != 0 ? seed : 0x9E3779B9U) {}
+
+    // 0 to count - 1.
+    [[nodiscard]] std::uint32_t below(std::uint32_t count) {
+        state_ ^= state_ << 13U;
+        state_ ^= state_ >> 17U;
+        state_ ^= state_ << 5U;
+        return state_ % count;
+    }
+
+private:
+    std::uint32_t state_;
+};
+
+}  // namespace
+
+GateQuestion make_gate_question(std::uint32_t seed) {
+    Draw draw(seed);
+    GateQuestion question;
+    question.left = 6 + static_cast<int>(draw.below(4));
+    question.right = 6 + static_cast<int>(draw.below(4));
+    const int answer = question.answer();
+
+    // The answers a slip of the tongue gives: a neighbour in the table, and a tens digit wrong.
+    std::vector<int> wrong = {question.left * (question.right + 1),
+                              question.left * (question.right - 1),
+                              (question.left + 1) * question.right,
+                              (question.left - 1) * question.right,
+                              answer + 10,
+                              answer - 10,
+                              answer + 2,
+                              answer - 2};
+    std::vector<int> choices = {answer};
+    while (choices.size() < gate_choice_count) {
+        const std::size_t at = draw.below(static_cast<std::uint32_t>(wrong.size()));
+        const int pick = wrong[at];
+        wrong.erase(wrong.begin() + static_cast<std::ptrdiff_t>(at));
+        if (std::ranges::find(choices, pick) == choices.end()) {
+            choices.push_back(pick);
+        }
+    }
+    // Shuffled from the back.
+    for (std::size_t i = choices.size() - 1; i > 0; --i) {
+        std::swap(choices[i], choices[draw.below(static_cast<std::uint32_t>(i + 1))]);
+    }
+    question.right_choice = static_cast<std::size_t>(std::ranges::find(choices, answer) - choices.begin());
+    question.choices = std::move(choices);
+    return question;
 }
 
 }  // namespace sns

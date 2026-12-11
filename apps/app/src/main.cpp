@@ -389,6 +389,8 @@ int main(int argc, char* argv[]) {
     // The parent area's controller, on the same store, the same calendar and the
     // phases the game plays (none without a phase directory).
     sns::app::ParentController parent;
+    // The hold is followed by a question a young child cannot answer (docs/store/kids-category.md).
+    parent.useGateQuestion(true);
     parent.useCalendar(device_today, 0);
     parent.useStore(&store, setup.opened.status);
     parent.usePhases(!setup.solo_setup->phases().phases().empty() ? &setup.solo_setup->phases()
