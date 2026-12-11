@@ -360,6 +360,14 @@ add_test(NAME quick.lint.selftest
         -P "${CMAKE_CURRENT_SOURCE_DIR}/test_check_qml_literals.cmake")
 set_tests_properties(quick.lint quick.lint.selftest PROPERTIES LABELS "quality;ui")
 
+# A screen is made before it is shown: an asynchronous Loader in the window left bare water for
+# seconds in a Debug build (apps/app/ui-tests/check_screens_arrive_whole.cmake).
+add_test(NAME screens.arrive_whole
+    COMMAND "${CMAKE_COMMAND}"
+        "-DREPO_ROOT=${PROJECT_SOURCE_DIR}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/check_screens_arrive_whole.cmake")
+set_tests_properties(screens.arrive_whole PROPERTIES LABELS "quality;ui")
+
 # The Lagoon theme says what the design's token file says (apps/app/qml/lagoon/LagoonTheme.qml
 # against docs/design/lagoon/lagoon-tokens.json).
 add_test(NAME quick.lagoon.tokens

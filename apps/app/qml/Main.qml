@@ -386,14 +386,19 @@ ApplicationWindow {
                 id: screens
                 anchors.fill: parent
                 focus: true
-                asynchronous: true
+                // Not asynchronous: that leaves the water bare for twice as long as making
+                // the screen takes (seconds, in a Debug build). The screen being left stays
+                // until the next is whole (screens.arrive_whole holds this).
+                asynchronous: false
                 visible: Navigation.screen !== "solo"
                 // Each screen arrives as Lagoon's screens do (LagoonEntrance) rather than
                 // replacing the last in one frame, and takes the keyboard.
                 onLoaded: {
                     Profiler.begin("ui.screen");
                     if (Navigation.screen !== "solo") {
-                        screensEntrance.enter(shell.direction);
+                        // Later: on the way back the screen changes before the history does,
+                        // which is what says the direction.
+                        Qt.callLater(shell.showScreen);
                         (item as Item).forceActiveFocus();
                     }
                     Profiler.end();
@@ -451,6 +456,12 @@ ApplicationWindow {
             }
 
             // Solo Play arrives and leaves, and takes the keyboard when it is shown.
+            function showScreen() {
+                if (Navigation.screen !== "solo") {
+                    screensEntrance.enter(shell.direction);
+                }
+            }
+
             function showSolo() {
                 if (Navigation.screen === "solo") {
                     soloEntrance.enter(shell.direction);
