@@ -757,9 +757,13 @@ the QML modules the application imports, and Gradle makes the package.
   not defined anywhere here), which has not been checked on a device. The licence is
   not the issue it might be for a desktop package (the application is GPL-3.0-or-later); the open
   question is whether a release should carry a debug server at all.
-- *The platform levels:* minimum 28 (what Qt 6.12 supports), target and compile 36 (Google
-  Play's requirement is 35 or later). `versionCode` is derived from the version
-  (0.1.0 is 10000); `-DSNS_ANDROID_VERSION_CODE=<n>` overrides it.
+- *The platform levels:* minimum 28 (what Qt 6.12 supports), target and compile 36 (what
+  Google Play requires of new apps and updates since 31 August 2026).
+- *The version code* is the version (major, two digits of minor, two of patch) followed by four
+  digits of build number: run 57 of version 1.0.0 is `100000057`. The release job passes
+  `-DSNS_ANDROID_BUILD_NUMBER=$GITHUB_RUN_NUMBER`, so a release candidate and the release of one
+  version differ and Play takes both; a build without it ends in `0000`.
+  `-DSNS_ANDROID_VERSION_CODE=<n>` replaces the whole code.
 - *One application id,* `com.iainchesworthlabs.snapandspell`, the iOS bundle identifier.
 
 **The toolchain.** A Qt for Android kit (arm64-v8a) and, for the host tools a cross build
@@ -782,7 +786,7 @@ several gigabytes, so the jobs do not cache them. The runner image already has t
 **`android-build.yml`: the debug-signed APK.** `Android (arm64-v8a, debug-signed APK)` runs
 on `ubuntu-24.04`: the toolchain above, `cmake --preset android-arm64-debuggable`, the
 build (which runs the `apk` target), then `verify_apk.sh` on what came out (the application
-id and version, `minSdkVersion` 28 or later, `targetSdkVersion` 35 or later, the camera as the
+id and version, `minSdkVersion` 28 or later, `targetSdkVersion` 36 or later, the camera as the
 only permission, the camera and accelerometer not required, `arm64-v8a` only, the program's
 library inside, a launcher icon and activity, a valid signature) and an upload of
 `SnapAndSpell-<v>-android-arm64-debug-signed.apk` as `android-apk-debug-signed`
@@ -808,11 +812,11 @@ author's upload key, in four repository secrets. In order:
 3. *Write the upload keystore* from the base64 secret into a file in the runner's temporary
    directory (`umask 077`); the file is removed at the end whatever happened.
 4. *Configure* `android-arm64-release` with `-DQT_ANDROID_SIGN_APK=ON
-   -DQT_ANDROID_SIGN_AAB=ON`, then *build* the `apk` and `aab` targets, with the keystore's
+   -DQT_ANDROID_SIGN_AAB=ON -DSNS_ANDROID_BUILD_NUMBER=<run number>`, then *build* the `apk` and `aab` targets, with the keystore's
    path, alias and passwords in `QT_ANDROID_KEYSTORE_PATH`, `QT_ANDROID_KEYSTORE_ALIAS`,
    `QT_ANDROID_KEYSTORE_STORE_PASS` and `QT_ANDROID_KEYSTORE_KEY_PASS`, which
    `androiddeployqt` reads. The files are
-   `SnapAndSpell-<v>-android-arm64.apk` and `.aab`.
+   `SnapAndSpell-<v>-android-arm64.apk` and `.aab`; `jarsigner -verify` proves the AAB is signed.
 5. *Check the APK* with `verify_apk.sh --release --signed --version <v>`: as above, plus not
    debuggable and not signed with the debug key.
 6. Upload `package-android`.

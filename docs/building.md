@@ -490,6 +490,11 @@ cmake --build --preset android-arm64-release
 cmake --build --preset android-arm64-release --target aab
 ```
 
+Two options set the package's `versionCode`, the number Google Play orders uploads by
+([CI](ci.md#android)): `-DSNS_ANDROID_BUILD_NUMBER=<1 to 9999>` fills the last four digits after
+the version (the release job gives it the number of the run), and
+`-DSNS_ANDROID_VERSION_CODE=<n>` replaces the whole code.
+
 The application's modules are found as on the desktops: Qt Multimedia, Sensors and Text To
 Speech are optional, and a kit without them (the shared one) builds the silent variants, so a
 package from it has no live camera view, no shake and no speech. The CI kit has them.
