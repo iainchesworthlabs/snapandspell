@@ -344,12 +344,22 @@ void GoalBoardMaker::Work::prepare() {
     }
 
     if (level == Level::open) {
-        auto dealt = deal_standard_board(*dice, WordSets::standard(sources.dictionary), seed);
-        if (!dealt) {
-            done(std::unexpected(GoalError::bad_board));
-            return;
+        // The standard board of the seed, or of the next seed when it spells a blocked word
+        // (the block list applies at every level), up to clean_attempts boards.
+        for (std::size_t tried = 0; tried < clean_attempts; ++tried, seed = next_deal_seed(seed)) {
+            auto dealt = deal_standard_board(*dice, WordSets::standard(sources.dictionary), seed);
+            if (!dealt) {
+                done(std::unexpected(GoalError::bad_board));
+                return;
+            }
+            if (std::ranges::none_of(dealt->viable, [&](const FoundWord& found) {
+                    return sources.lexicon.is_blocked(found.word);
+                })) {
+                done(GoalBoard{std::move(dealt->board), level, {}, std::move(dealt->viable)});
+                return;
+            }
         }
-        done(GoalBoard{std::move(dealt->board), level, {}, std::move(dealt->viable)});
+        done(std::unexpected(GoalError::no_clean_board));
         return;
     }
 
@@ -526,11 +536,11 @@ std::expected<GoalBoard, GoalError> make_goal_board(const GoalSources& sources, 
 
 GoalBoard goal_board_on(const GoalSources& sources, Board board, Level level) {
     std::vector<FoundWord> words = viable_words(board, WordSets::standard(sources.dictionary));
+    std::erase_if(words,
+                  [&](const FoundWord& found) { return sources.lexicon.is_blocked(found.word); });
     if (level == Level::open) {
         return {std::move(board), level, {}, std::move(words)};
     }
-    std::erase_if(words,
-                  [&](const FoundWord& found) { return sources.lexicon.is_blocked(found.word); });
 
     // The words of the lists that are on this board, best first.
     struct Held {
@@ -590,8 +600,7 @@ GoalTrace classify_goal_path(const GoalBoard& board, std::span<const Position> p
         classify_path(board.board, path, WordSets::standard(sources.dictionary));
     GoalTrace result;
     result.fault = traced.fault;
-    if (traced.state != WordState::viable ||
-        (board.level != Level::open && sources.lexicon.is_blocked(traced.word))) {
+    if (traced.state != WordState::viable || sources.lexicon.is_blocked(traced.word)) {
         return result;
     }
     result.word = std::move(traced.word);

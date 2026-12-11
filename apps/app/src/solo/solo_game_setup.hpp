@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "sns/calendar.hpp"
@@ -91,6 +92,14 @@ public:
     // Assistant's words too: the program's Mode A maker is made from the same
     // list (main.cpp).
     [[nodiscard]] const sns::Dictionary& dictionary() const noexcept { return dictionary_; }
+    // The block list (the words of data/lexicon/blocked.txt) applied to every game made from
+    // now on: a blocked word is still a real word, and no longer counts, is named, read, saved
+    // or rewarded (the owner's decision of 2026-12-12). Call it before make().
+    void applyBlockList(const std::unordered_set<std::string>& blocked);
+    // The words that count on the standard board: the dictionary without the block list.
+    [[nodiscard]] const sns::Dictionary& counted() const noexcept {
+        return counted_ ? *counted_ : dictionary_;
+    }
     // The standard board's dice, which a goal-word board is made with too.
     [[nodiscard]] const sns::DiceSets& dice() const noexcept { return dice_; }
     // Every phase of the directory, which the parent area chooses among. Empty
@@ -111,6 +120,7 @@ private:
                   std::function<sns::Day()> today);
 
     sns::Dictionary dictionary_;
+    std::optional<sns::Dictionary> counted_;
     sns::DiceSets dice_;
     sns::PhaseSet phases_;
     const sns::PhaseIndex* phase_;

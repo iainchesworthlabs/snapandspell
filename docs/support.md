@@ -32,8 +32,8 @@ It can happen.
 
 The words the game asks your child to find come from lists written for young children. Any other word of three letters or more that your child spells counts as a bonus word if it is in a large English dictionary (about 170,000 words).
 
-- On the **Starter** and **Explorer** levels, the game has a block list of swear words, slurs, sexual words and crude words. A word on that list never counts: it is not read out as a word, saved or rewarded, and a board the game makes does not spell one. The list is short and matches whole words only, so a word you would not choose can still count.
-- On the **Open** level nothing is blocked. Every word in the dictionary counts.
+- On **every level** (Starter, Explorer and Open), the game has a block list of swear words, slurs, sexual words and crude words. A word on that list never counts: it is not read out as a word, saved or rewarded, and a board the game makes does not spell one. The same goes for a board you scan or type in.
+- The list is short and matches whole words only, so it cannot promise to catch everything: a word you would not choose can still count.
 
 A new game starts on Starter. A grown-up chooses the level in **For grown-ups**.
 

@@ -142,3 +142,23 @@ TEST_CASE("a dictionary is read back from a file", "[dictionary]") {
     CHECK(dictionary->size() == 2U);
     CHECK(dictionary->contains("banana"));
 }
+
+TEST_CASE("a copy without words loses them and the letters only they used", "[dictionary]") {
+    sns::Dictionary dictionary;
+    for (const char* word : {"cat", "cats", "cow", "dog"}) {
+        REQUIRE(dictionary.insert(word));
+    }
+
+    const sns::Dictionary copy = dictionary.without({"cats", "DOG", "emu"});
+    CHECK(copy.size() == 2U);
+    CHECK(copy.contains("cat"));
+    CHECK(copy.contains("cow"));
+    CHECK_FALSE(copy.contains("cats"));
+    CHECK_FALSE(copy.contains("dog"));
+    // CAT stays, so CA is a prefix; DOG was the only word of its branch.
+    CHECK(copy.has_prefix("ca"));
+    CHECK_FALSE(copy.has_prefix("d"));
+    // The original is as it was.
+    CHECK(dictionary.size() == 4U);
+    CHECK(dictionary.contains("dog"));
+}

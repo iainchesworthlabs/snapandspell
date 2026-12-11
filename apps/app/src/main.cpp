@@ -304,6 +304,9 @@ struct Startup {
         sns::Lexicon::load_directory(sns::platform::executable_path().parent_path() / "lexicon");
     if (!made->lexicon) {
         qWarning() << "The children's word lists could not be read; goal-word play is off.";
+    } else {
+        // The block list applies to every game, free play and the scan assist included.
+        made->solo_setup->applyBlockList(made->lexicon->blocked());
     }
     made->goals = open_goal_progress(made->opened.store);
     if (made->goals.status == sns::LoadStatus::unreadable) {
@@ -379,7 +382,8 @@ int main(int argc, char* argv[]) {
     const sns::app::ScopedAssistGameMaker assist_maker(
         [game_setup = setup.solo_setup.get(), &store](sns::Board board) {
             return std::make_unique<sns::app::AssistGame>(
-                std::move(board), game_setup->dictionary(), store, [] { return device_today(); });
+                std::move(board), game_setup->dictionary(), game_setup->counted(), store,
+                [] { return device_today(); });
         });
 
     // The parent area's controller, on the same store, the same calendar and the
