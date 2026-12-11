@@ -940,7 +940,7 @@ other fragment checks pass; the 2D scene declares the interface and the colours 
 Chromium (Playwright's, software WebGL, 1100 x 700) the program started, drew Home with the bundled
 fonts, opened Solo Play's box screen, shook, dropped the dice of the 2D scene and settled on the board,
 opened the parent gate (held for two seconds), the dashboard and Mode A's setup (which says "No camera"
-and offers typing the board), and wrote its store under `/persist`, which was there, with the same
+and offers typing the board), and wrote its store under `/persist` (the directory's name then), which was there, with the same
 size, after a reload (IndexedDB). `smoke_web.sh` passed against Chrome's headless shell.
 
 On a hosted runner (`ubuntu-24.04`, run 40280996137, the pull request that added the workflow): the
