@@ -326,6 +326,23 @@ add_custom_target(sns_screenshots
     USES_TERMINAL
     COMMENT "Taking a picture of every screen")
 
+# The app stores' screenshots (store_screens.qml), at each store's pixel sizes, into
+# <build>/store-screenshots (docs/store/screenshots.md). Not a test and not part of `all`. Needs Python with
+# Pillow; without Python there is no target.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_custom_target(sns_store_screenshots
+        COMMAND "${CMAKE_COMMAND}" -E env ${SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT}
+            "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/store/screenshots.py"
+            --runner $<TARGET_FILE:sns_quick_tests>
+            --out "${PROJECT_BINARY_DIR}/store-screenshots"
+        # The application too: its deploy step is what puts every QML module the screens import beside the
+        # runner (the runner's own scans the suites' directory only).
+        DEPENDS sns_quick_tests SnapAndSpell
+        USES_TERMINAL
+        COMMENT "Taking the app stores' screenshots")
+endif()
+
 # The design system's guard rail over the QML sources: no pixel size, colour or
 # bare Text in a screen, no deleted names (apps/app/ui-tests/check_qml_literals.cmake),
 # with an allow-list of the offences still in the tree that the screen streams

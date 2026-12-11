@@ -88,6 +88,9 @@ public:
 
     // A parent area with nothing played yet: the dashboard's empty case.
     Q_INVOKABLE void resetParentWithEmptyStore();
+    // An empty parent area over a store in a file, so that it shows no "could not be saved" note:
+    // for the app stores' screenshots (store_screens.qml).
+    Q_INVOKABLE void useSavedParentStore();
 
     // Gives the parent area goal-word progress, kept in memory: none found yet, or, with `played`,
     // some words of most families, one in no family and a cleared board this week.

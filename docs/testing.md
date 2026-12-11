@@ -585,6 +585,13 @@ The Lagoon collection has pictures of its own, `lagoon-jewels-*.png`: the data o
 four window sizes, empty and full, night, right to left, 150 % text and a phone on its side. Its suite is
 `quick.collection`.
 
+### Store screenshots
+
+`cmake --build --preset <preset> --target sns_store_screenshots` takes the pictures of the app stores'
+listings, at each store's pixel sizes, into `<build>/store-screenshots` ([store screenshots](store/screenshots.md)).
+It runs `apps/app/ui-tests/store_screens.qml` once for each device size and needs Python with Pillow. It is
+not a test, it is not part of `all`, and CI does not run it.
+
 ### The Lagoon gallery
 
 The Lagoon kit (`apps/app/qml/lagoon`, the module `SnapAndSpell.Lagoon`; [design](design/lagoon/DESIGN.md))

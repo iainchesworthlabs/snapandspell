@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QQmlContext>
 #include <array>
+#include <filesystem>
 #include <string_view>
 #include <utility>
 
@@ -94,6 +95,16 @@ void QuickFixture::resetParent(bool busy) {
     retired_parents_.push_back(std::move(parent_));
     parent_ = std::move(data);
     setContextProperty("parentController", &parent_->controller);
+}
+
+void QuickFixture::useSavedParentStore() {
+    resetParent(false);
+    const std::filesystem::path file(
+        QDir::temp().filePath(QStringLiteral("sns-store-screenshots.json")).toStdU16String());
+    std::error_code ignored;
+    std::filesystem::remove(file, ignored);
+    parent_->store = sns::Store::open(file).store;
+    parent_->controller.useStore(&parent_->store);
 }
 
 void QuickFixture::resetParentWithEmptyStore() {
