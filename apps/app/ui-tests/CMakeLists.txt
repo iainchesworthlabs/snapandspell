@@ -77,13 +77,24 @@ add_library(sns_quick_tests_support STATIC
     "${PROJECT_SOURCE_DIR}/apps/app/src/solo/fake_solo_game.cpp"
     "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_game.cpp"
     "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_game_factory.cpp"
-    "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_model.cpp")
+    "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_model.cpp"
+    # Goal-word play, for the Lagoon screens' suite and screenshots.
+    quick_goals.cpp
+    quick_goals.hpp
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal/goal_context.cpp"
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal/goal_model.cpp"
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal/goal_slot_model.cpp"
+    "${PROJECT_SOURCE_DIR}/apps/app/src/goal/sliced_goal_board_job.cpp"
+    "${SNS_BOARD_MAKER_VARIANT_DIR}/sns/app/board_maker.cpp")
 set_target_properties(sns_quick_tests_support PROPERTIES AUTOMOC ON)
+target_compile_definitions(sns_quick_tests_support PRIVATE
+    SNS_QUICK_DATA_DIRECTORY="${PROJECT_SOURCE_DIR}/data")
 target_include_directories(sns_quick_tests_support
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}"
         "${PROJECT_SOURCE_DIR}/apps/app/src"
         "${PROJECT_SOURCE_DIR}/apps/app/src/camera"
+        "${PROJECT_SOURCE_DIR}/apps/app/src/goal"
         "${PROJECT_SOURCE_DIR}/apps/app/src/parent"
         "${PROJECT_SOURCE_DIR}/apps/app/src/scan"
         "${PROJECT_SOURCE_DIR}/apps/app/src/solo"
@@ -144,6 +155,18 @@ foreach(_file IN LISTS SNS_QUICK_TEST_SOLO_FILES)
     set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/solo/${_file}"
         PROPERTIES QT_RESOURCE_ALIAS "${_file}")
     list(APPEND SNS_QUICK_TEST_QML_SOURCES "${SNS_QUICK_TEST_QML_DIR}/solo/${_file}")
+endforeach()
+
+# Solo Play in Lagoon, from the one list the application uses.
+include("${SNS_QUICK_TEST_QML_DIR}/solo/lagoon_play_files.cmake")
+foreach(_file IN LISTS SNS_LAGOON_PLAY_QML_FILES)
+    set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/solo/${_file}"
+        PROPERTIES QT_RESOURCE_ALIAS "${_file}")
+    list(APPEND SNS_QUICK_TEST_QML_SOURCES "${SNS_QUICK_TEST_QML_DIR}/solo/${_file}")
+endforeach()
+foreach(_file IN LISTS SNS_LAGOON_PLAY_QML_SINGLETONS)
+    set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/solo/${_file}"
+        PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 endforeach()
 
 foreach(_file IN ITEMS Home.qml HomeWording.qml)

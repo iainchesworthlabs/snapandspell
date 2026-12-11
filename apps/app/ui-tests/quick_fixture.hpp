@@ -13,6 +13,7 @@
 #include "demo_data.hpp"
 #include "language_manager.hpp"
 #include "parent_controller.hpp"
+#include "quick_goals.hpp"
 #include "scan_model.hpp"
 #include "sns/calendar.hpp"
 #include "sns/dictionary.hpp"
@@ -37,6 +38,7 @@ class CameraSource;
 //   assistModel      AssistModel, with a round maker over a test dictionary and store
 //   languageManager  LanguageManager, so a suite can apply Hebrew or Yiddish
 //   fixture          this object, for reset() and the few things only C++ can do
+//   goals            makes goal-word games and knows their answers (quick_goals.hpp)
 //
 // The Feedback seam's engine (kit/Feedback.qml) is left null here: the suites
 // record the cue signal and nothing plays or speaks, which is the quiet engine
@@ -144,6 +146,7 @@ private:
     std::vector<std::shared_ptr<AssistData>> assist_data_;
     std::optional<sns::app::ScopedAssistGameMaker> assist_maker_;
 
+    QuickGoals goals_;
     std::unique_ptr<sns::app::LanguageManager> language_;
     QQmlEngine* engine_ = nullptr;
     qint64 clock_ = 1000;

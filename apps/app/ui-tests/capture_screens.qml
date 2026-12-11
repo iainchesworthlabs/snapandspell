@@ -222,6 +222,216 @@ TestCase {
         frame(scene, "31-scene-settled")
     }
 
+    // A still of a Lagoon screen, once its pages have finished changing.
+    function lagoonShot(item, name) {
+        wait(900)
+        grabImage(item).save(out + name + ".png")
+    }
+
+    // Solo Play in Lagoon, as `play-<screen>--<variant>.png`, named after the renders in
+    // docs/design/lagoon/screens: tp tablet portrait, tl tablet landscape, pp phone, desk desktop.
+    // Stills are taken with motion turned down; the box's three frames are moments of it.
+    Component { id: lagoonSoloComponent; LagoonSoloScreen { } }
+    Component { id: lagoonHistoryComponent; LagoonHistorySheet { } }
+
+    function lagoonPart(root, name) {
+        for (const item of allItems(root))
+            if (item.objectName === name) return item
+        return null
+    }
+    function lagoonHand(game, path) {
+        for (const index of path) game.tapTile(index)
+        game.done()
+    }
+    // Deals a board without waiting for the dice to be watched.
+    function lagoonDeal(game) {
+        game.start()
+        tryVerify(() => game.state !== "making", 20000)
+        game.sceneSettled()
+        compare(game.state, "playing")
+        wait(150)
+    }
+    // A 4 x 4 starter board with five goal words, two bonus words and a word the finder of the
+    // pictures can hand in. Looked for once.
+    property int lagoonSeedFound: 0
+    function lagoonSeed() {
+        if (lagoonSeedFound > 0) return lagoonSeedFound
+        for (let seed = 1; seed < 40; ++seed) {
+            const game = goals.make(seed, "starter", 4)
+            lagoonDeal(game)
+            if (game.targetCount >= 5 && goals.bonusAnswers(game).length >= 2) {
+                lagoonSeedFound = seed
+                return seed
+            }
+        }
+        fail("no seed makes a board with five goal words and two bonus words")
+    }
+
+    function test_80_lagoon_play_data() {
+        const sizes = { tp: [834, 1112], tl: [1112, 834], pp: [393, 852], desk: [1160, 740] }
+        const shots = [
+            { name: "box", on: ["tp", "tl", "pp", "desk"] },
+            { name: "box-shaking", on: ["tp", "pp"] },
+            { name: "box-lid", on: ["tp", "pp"] },
+            { name: "box-drop", on: ["tp", "pp"] },
+            { name: "play-empty", on: ["tp", "tl", "pp", "desk"] },
+            { name: "play-tracing", on: ["tp", "tl", "pp"] },
+            { name: "play-found", on: ["tp", "tl", "pp", "desk"] },
+            { name: "play-bonus", on: ["tp", "pp"] },
+            { name: "play-hint", on: ["tp", "tl", "pp"] },
+            { name: "play-not-a-word", on: ["tp", "pp"] },
+            { name: "play-open", on: ["tp", "tl", "pp"] },
+            { name: "play-night", on: ["tp", "tl", "pp"] },
+            { name: "play-hebrew", on: ["tp", "tl", "pp"] },
+            { name: "play-text150", on: ["tp", "tl", "pp"] },
+            { name: "play-cleared-moment", on: ["tp"] },
+            { name: "summary-cleared", on: ["tp", "tl", "pp", "desk"] },
+            { name: "summary-finished", on: ["tp", "tl", "pp"] },
+            { name: "history", on: ["tp", "tl", "pp"] }
+        ]
+        const rows = []
+        for (const shot of shots)
+            for (const key of shot.on)
+                rows.push({ tag: "lagoon-" + shot.name + "--" + key, name: shot.name,
+                            w: sizes[key][0], h: sizes[key][1] })
+        return rows
+    }
+    function test_80_lagoon_play(data) {
+        LagoonTheme.colourScheme = data.name === "play-night" ? "dark" : "light"
+        LagoonTheme.reducedMotion = true
+        LagoonTheme.textScale = data.name === "play-text150" ? 1.5 : 1.0
+        if (data.name === "play-hebrew") {
+            fixture.useLanguage("he")
+            LagoonTheme.rightToLeft = true
+            LagoonTheme.language = "he"
+        }
+        testCase.width = data.w
+        testCase.height = data.h
+        // The box offers a 3 x 3, as its renders do; the boards played are 4 x 4, for five words.
+        const box = data.name.startsWith("box")
+        const game = goals.make(box ? 7 : lagoonSeed(), data.name === "play-open" ? "open" : "starter",
+                                box ? 3 : 4)
+        const screen = make(lagoonSoloComponent, { goal: game }, data.w, data.h)
+        wait(50)
+        if (data.name.startsWith("box")) {
+            if (data.name !== "box") {
+                LagoonTheme.reducedMotion = false
+                const view = lagoonPart(screen, "boxView")
+                game.start()
+                if (data.name === "box-shaking") {
+                    wait(180)
+                } else if (data.name === "box-lid") {
+                    tryCompare(view, "stage", "lid", 20000)
+                    wait(330)
+                } else {
+                    tryCompare(view, "stage", "drop", 20000)
+                    wait(560)
+                }
+                grabImage(screen).save(out + data.tag + ".png")
+            } else {
+                lagoonShot(screen, data.tag)
+            }
+        } else if (data.name === "history") {
+            const home = make(homeComponent, {}, data.w, data.h)
+            const sheet = make(lagoonHistoryComponent, { goal: game }, data.w, data.h)
+            const older = []
+            for (const board of [["SATPINEOM", 5], ["DOGUCNSAH", 3], ["BEDRUNMAP", 4],
+                                 ["CATHOLPEGWIRNUSD", 6], ["JAMGELPUB", 2], ["VANODIMTO", 4]]) {
+                const size = Math.sqrt(board[0].length)
+                older.push({ rows: size, columns: size, tiles: board[0].split(""),
+                             found: new Array(board[1]).fill("word") })
+            }
+            lagoonDeal(game)
+            lagoonHand(game, goals.answers(game)[0].path)
+            lagoonHand(game, goals.answers(game)[1].path)
+            game.finish()
+            screen.visible = false
+            sheet.older = older
+            sheet.open = true
+            wait(400)
+            lagoonShot(testCase, data.tag)
+            home.visible = false
+        } else {
+            lagoonDeal(game)
+            const answers = data.name === "play-open" ? [] : goals.answers(game)
+            const bonus = goals.bonusAnswers(game)
+            const view = lagoonPart(screen, "playView")
+            const board = lagoonPart(view, "playBoard")
+            const some = () => { lagoonHand(game, answers[0].path); lagoonHand(game, answers[1].path); wait(1500) }
+            switch (data.name) {
+            case "play-empty":
+                break
+            case "play-tracing":
+            case "play-hebrew":
+                some()
+                for (const index of answers[2].path) game.tapTile(index)
+                break
+            case "play-found":
+            case "play-text150":
+                some()
+                lagoonHand(game, bonus[0].path)
+                wait(1000)
+                lagoonHand(game, answers[2].path)
+                break
+            case "play-bonus":
+                some()
+                lagoonHand(game, bonus[0].path)
+                wait(1000)
+                lagoonHand(game, bonus[1].path)
+                break
+            case "play-hint":
+                some()
+                game.askHelp()
+                game.askHelp()
+                break
+            case "play-not-a-word":
+                some()
+                lagoonHand(game, [0, 1])
+                break
+            case "play-open":
+                for (let i = 0; i < Math.min(7, bonus.length); ++i) lagoonHand(game, bonus[i].path)
+                wait(1000)
+                break
+            case "play-night":
+                some()
+                lagoonHand(game, bonus[0].path)
+                wait(1200)
+                break
+            case "play-cleared-moment":
+                for (let i = 0; i + 1 < answers.length; ++i) lagoonHand(game, answers[i].path)
+                wait(1000)
+                LagoonTheme.reducedMotion = false
+                lagoonHand(game, answers[answers.length - 1].path)
+                wait(1500)
+                break
+            case "summary-cleared":
+                lagoonHand(game, bonus[0].path)
+                lagoonHand(game, bonus[1].path)
+                for (const answer of answers) lagoonHand(game, answer.path)
+                tryCompare(game, "state", "resting", 5000)
+                break
+            case "summary-finished":
+                some()
+                lagoonHand(game, answers[2].path)
+                lagoonHand(game, bonus[0].path)
+                game.finish()
+                break
+            }
+            if (data.name === "play-cleared-moment")
+                grabImage(screen).save(out + data.tag + ".png")
+            else
+                lagoonShot(screen, data.tag)
+        }
+        LagoonTheme.textScale = 1.0
+        LagoonTheme.reducedMotion = false
+        LagoonTheme.colourScheme = "system"
+        LagoonTheme.rightToLeft = false
+        LagoonTheme.language = "en"
+        fixture.useLanguage("en")
+        testCase.width = 1160
+        testCase.height = 740
+    }
+
     // The Lagoon gallery. Motion is turned down for the pictures, so that each shows a state and not a
     // moment; the last one is the celebration held still part way.
     function test_99_lagoon_gallery_data() {

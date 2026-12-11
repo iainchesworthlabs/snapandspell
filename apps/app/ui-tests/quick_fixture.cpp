@@ -54,6 +54,8 @@ void QuickFixture::reset() {
     resetParent(true);
     resetScan();
     resetAssist();
+    goals_.reset();
+    setContextProperty("goals", &goals_);
 }
 
 void QuickFixture::useLanguage(const QString& setting) {

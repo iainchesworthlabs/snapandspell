@@ -147,6 +147,19 @@ foreach(_sns_kit_file IN LISTS SNS_KIT_QML_FILES)
     list(APPEND SNS_APP_KIT_SOURCES "qml/kit/${_sns_kit_file}")
 endforeach()
 
+# Solo Play in Lagoon, goal-word boards (qml/solo/lagoon_play_files.cmake). It
+# instantiates the Lagoon kit's types, another module's, so the type compiler is
+# not used on it, as for the other screens that do that.
+include("${CMAKE_CURRENT_SOURCE_DIR}/qml/solo/lagoon_play_files.cmake")
+set(SNS_APP_LAGOON_PLAY_SOURCES "")
+foreach(_sns_play_file IN LISTS SNS_LAGOON_PLAY_QML_FILES)
+    set_source_files_properties("qml/solo/${_sns_play_file}" PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
+    list(APPEND SNS_APP_LAGOON_PLAY_SOURCES "qml/solo/${_sns_play_file}")
+endforeach()
+foreach(_sns_play_file IN LISTS SNS_LAGOON_PLAY_QML_SINGLETONS)
+    set_source_files_properties("qml/solo/${_sns_play_file}" PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+endforeach()
+
 qt_add_qml_module(SnapAndSpell
     URI SnapAndSpell
     VERSION 1.0
@@ -154,7 +167,9 @@ qt_add_qml_module(SnapAndSpell
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/src/parent"
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/src/scan"
     IMPORT_PATH "${SNS_SCENE_IMPORT_DIR}"
+    IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/qml/lagoon"
     QML_FILES
+        ${SNS_APP_LAGOON_PLAY_SOURCES}
         qml/Home.qml
         qml/HomeWording.qml
         qml/Main.qml
@@ -458,6 +473,6 @@ endif()
 sns_add_notices_resource(SnapAndSpell)
 
 # The Lagoon component kit (SnapAndSpell.Lagoon), a module of its own in qml/lagoon,
-# and its gallery. No screen imports it yet.
+# and its gallery. Solo Play's goal-word screens are the first to import it.
 add_subdirectory(qml/lagoon)
 target_link_libraries(SnapAndSpell PRIVATE sns_lagoonplugin)

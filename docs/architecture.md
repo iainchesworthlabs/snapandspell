@@ -483,6 +483,14 @@ of the program is unchanged. A board is made off the interface's thread:
 choice being CMake's. The parent area reads the level, the families and the
 week's figures through `ParentController`.
 
+The screens are Solo Play in Lagoon, `apps/app/qml/solo/Lagoon*.qml`:
+`LagoonSoloScreen` shows the box, the playing screen or the summary by the model's
+state, with one motion layer above them for what flies. Free play's screen,
+`SoloScreen`, is shown only when the model is not available. `LagoonEntrance` and
+`LagoonPage` are the screen transitions, for any Lagoon screen to use.
+`GoalModel.earlierBoards` lists the boards of this run for the earlier-boards
+sheet; it is not saved.
+
 ### Grapheme blocks
 
 `GraphemeBinder` binds a traced path into blocks as the finger moves: the

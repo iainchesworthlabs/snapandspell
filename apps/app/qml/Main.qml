@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
 import SnapAndSpell
+import SnapAndSpell.Lagoon
 import SnapAndSpell.Parent
 import SnapAndSpell.Scan
 import SnapAndSpell.Scene
@@ -46,10 +47,31 @@ ApplicationWindow {
     minimumHeight: desktopWindow ? Theme.desktopMinHeight : 0
     visible: true
     title: qsTr("Snap and Spell")
-    color: Theme.page
+    color: Navigation.screen === "solo" && goalGame.available ? LagoonTheme.groundBottom : Theme.page
 
-    // The Solo Play game lives for the whole run, so a board in the box survives a
-    // trip to home and back.
+    // Solo Play is goal-word boards, in Lagoon. The game lives for the whole run,
+    // so a board in play survives a trip to home and back.
+    GoalModel {
+        id: goalGame
+        // The cleared board's cue is the screen's to give, when the celebration
+        // begins: after the last jewel has landed, not as the word is handed in.
+        onCue: (kind, detail) => {
+            if (kind !== "cleared") {
+                Feedback.cue(kind, detail);
+            }
+        }
+    }
+    // What the Lagoon screens and components ask to be heard.
+    Connections {
+        target: LagoonTheme
+        function onCued(kind, detail) {
+            Feedback.cue(kind, detail);
+        }
+    }
+
+    // Free play, Toybox's Solo Play: what is shown when the program has no
+    // children's lists to make goal boards from. It also holds the boards of free
+    // play the store keeps, which the earlier boards list.
     SoloModel {
         id: soloGame
         onCue: (kind, detail) => Feedback.cue(kind, detail)
@@ -203,11 +225,45 @@ ApplicationWindow {
         value: window.languageManager.code
     }
 
+    // The same five choices for the Lagoon screens.
+    Binding {
+        target: LagoonTheme
+        property: "reducedMotion"
+        value: window.parentController.reducedMotion
+               || (window.parentController.motion === "system" && SystemMotion.reduced)
+    }
+    Binding {
+        target: LagoonTheme
+        property: "textScale"
+        value: window.parentController.textScale
+    }
+    Binding {
+        target: LagoonTheme
+        property: "colourScheme"
+        value: window.parentController.colourScheme
+    }
+    Binding {
+        target: LagoonTheme
+        property: "rightToLeft"
+        value: window.languageManager.rightToLeft
+    }
+    Binding {
+        target: LagoonTheme
+        property: "language"
+        value: window.languageManager.code
+    }
+    Binding {
+        target: goalGame
+        property: "helpLevel"
+        value: window.parentController.helpLevel
+    }
+
     // A setting the parent changed, or a reset, is read by the next game.
     Connections {
         target: window.parentController
         function onStoreEdited() {
             soloGame.storeEdited();
+            goalGame.storeEdited();
         }
         // The Language setting is applied at once: the catalogue is installed and
         // this window's direction and every qsTr binding follow. The board and its
@@ -226,6 +282,12 @@ ApplicationWindow {
     Item {
         id: stage
         anchors.fill: parent
+    }
+    // Lagoon's water fills the margins of the safe area too.
+    LagoonBackground {
+        anchors.fill: stage
+        opacity: goalGame.available && !window.smoke ? soloScreen.opacity : 0
+        visible: opacity > 0
     }
 
     // Esc, and the system's back key, go back. A screen that has a deeper state
@@ -247,37 +309,22 @@ ApplicationWindow {
         LayoutMirroring.enabled: window.languageManager.rightToLeft
         LayoutMirroring.childrenInherit: true
 
-        // Solo Play's screen is made once, at start-up, and kept for the run: its
-        // board scene is made by a Loader behind home and not on the Shake press.
-        // Hidden, it is not drawn; its dice and script stay.
-        SoloScreen {
+        // Solo Play's screen is made once, at start-up, and kept for the run, so a
+        // board in play is there on the next visit. Hidden, it is not drawn.
+        Loader {
             id: soloScreen
 
             anchors.fill: parent
-            solo: soloGame
-            // The device's motion (Qt Sensors on a tablet; unavailable on these
-            // desktops, where the drag stands in). It is started only while the
-            // box or the falling dice need it and the parent has Shake on.
-            motionSource: window.motion
-            // The parent's switch for shaking the device: it gates the drag that
-            // stands in for the accelerometer, never the Shake button.
-            shakeEnabled: window.parentController.settings.shake === true
-            opacity: Navigation.screen === "solo" ? 1 : 0
+            opacity: 0
             visible: opacity > 0
             enabled: Navigation.screen === "solo"
-            onHomeRequested: Navigation.home()
-            onParentRequested: Navigation.go("parent")
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theme.screen
-                    easing.type: Easing.OutCubic
-                }
-            }
+            // The smoke run's workload is still free play: the profiling test reads its
+            // zones (tests/profiling/check_trace.cmake).
+            sourceComponent: goalGame.available && !window.smoke ? goalSoloComponent : freeSoloComponent
         }
 
         // The screen on show, untyped: a screen with a deeper state has a back().
-        readonly property var current: Navigation.screen === "solo" ? soloScreen : screens.item
+        readonly property var current: Navigation.screen === "solo" ? soloScreen.item : screens.item
 
         function goBack() {
             if (current && typeof current.back === "function") {
@@ -306,12 +353,12 @@ ApplicationWindow {
             focus: true
             asynchronous: true
             visible: Navigation.screen !== "solo"
-            // Each screen fades in rather than replacing the last in one frame, and
-            // takes the keyboard (Space on the box, the arrow keys on the board).
+            // Each screen arrives as Lagoon's screens do (LagoonEntrance) rather than
+            // replacing the last in one frame, and takes the keyboard.
             onLoaded: {
                 Profiler.begin("ui.screen");
                 if (Navigation.screen !== "solo") {
-                    screenFade.restart();
+                    screensEntrance.enter(shell.direction);
                     (item as Item).forceActiveFocus();
                 }
                 Profiler.end();
@@ -336,32 +383,77 @@ ApplicationWindow {
 
         // The boards played, over whichever screen asked (Home's "My boards"). It
         // fills the window, so its scrim covers the app bar too.
-        HistorySheet {
+        LagoonHistorySheet {
             id: boardsSheet
             anchors.fill: parent
-            solo: soloGame
-        }
-
-        // Solo Play takes the keyboard when it is shown (its own screen keeps the
-        // focus while it is not).
-        Connections {
-            target: Navigation
-
-            function onScreenChanged() {
-                if (Navigation.screen === "solo") {
-                    soloScreen.forceActiveFocus();
+            goal: goalGame.available ? goalGame : null
+            older: soloGame.history
+            onOpenChanged: {
+                if (!open && screens.item) {
+                    (screens.item as Item).forceActiveFocus();
                 }
             }
         }
 
-        NumberAnimation {
-            id: screenFade
+        // Which way the last move went, for the transition: back, or on.
+        property string direction: "forward"
+        property int depth: 0
+
+        LagoonEntrance {
+            id: screensEntrance
             target: screens
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theme.screen
-            easing.type: Easing.OutCubic
+        }
+        LagoonEntrance {
+            id: soloEntrance
+            target: soloScreen
+        }
+
+        // Solo Play arrives and leaves, and takes the keyboard when it is shown.
+        function showSolo() {
+            if (Navigation.screen === "solo") {
+                soloEntrance.enter(shell.direction);
+                (soloScreen.item as Item).forceActiveFocus();
+            } else if (soloScreen.opacity > 0) {
+                soloEntrance.leave();
+            }
+        }
+
+        Connections {
+            target: Navigation
+
+            function onHistoryChanged() {
+                shell.direction = Navigation.history.length < shell.depth ? "back" : "forward";
+                shell.depth = Navigation.history.length;
+            }
+            // After the history has been set too, which goes second on the way back.
+            function onScreenChanged() {
+                Qt.callLater(shell.showSolo);
+            }
+        }
+    }
+
+    Component {
+        id: goalSoloComponent
+        LagoonSoloScreen {
+            goal: goalGame
+            // The device's motion (Qt Sensors on a tablet; unavailable on these
+            // desktops, where the drag stands in), and the parent's switch for it.
+            motionSource: window.motion
+            shakeEnabled: window.parentController.settings.shake === true
+            // The window draws the water, behind the safe area too.
+            showBackground: false
+            onHomeRequested: Navigation.home()
+            onParentRequested: Navigation.go("parent")
+        }
+    }
+    Component {
+        id: freeSoloComponent
+        SoloScreen {
+            solo: soloGame
+            motionSource: window.motion
+            shakeEnabled: window.parentController.settings.shake === true
+            onHomeRequested: Navigation.home()
+            onParentRequested: Navigation.go("parent")
         }
     }
 

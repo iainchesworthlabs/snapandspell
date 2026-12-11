@@ -569,6 +569,11 @@ Windows leg (`Screenshots (Windows)`, which never fails the leg) and keeps them 
 it is not part of `all`. It is how a change to the look is compared with the one before it, and the
 Toybox restyle ([design](design/toybox/DESIGN.md)) is checked against its mockups with it.
 
+Solo Play in Lagoon adds `lagoon-<screen>--<variant>.png`, named after the renders in
+`docs/design/lagoon/screens` (the variants are `tp` tablet portrait, `tl` landscape, `pp` phone, `desk`), of
+every state of the box, the playing screen, the summary and the earlier boards. `quick.lagoon_play` drives a
+goal board through those screens from the box to cleared.
+
 The pictures use the application's own board scene (the pixel scene draws without a GPU), and the
 last five are frames of its play: the closed box, a shake, the lid lifting, the drop under way and the
 settled board.

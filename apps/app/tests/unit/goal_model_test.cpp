@@ -216,6 +216,50 @@ TEST_CASE("a goal board is played from the box to cleared through the model", "[
     CHECK(reopened.store.data().boards_cleared == 1);
 }
 
+TEST_CASE("the boards left behind are listed, newest first, and not saved", "[app][goal]") {
+    Fixture fixture;
+    const std::uint32_t seed = 11;
+    const auto expected = sns::make_goal_board(sources(), 3, sns::Level::starter, seed);
+    REQUIRE(expected.has_value());
+
+    GoalModel model(fixture.context(seed));
+    int changes = 0;
+    QObject::connect(&model, &GoalModel::earlierBoardsChanged, &model, [&] { ++changes; });
+    CHECK(model.earlierBoards().isEmpty());
+
+    // A board with nothing found on it is not worth showing.
+    model.chooseSize(3);
+    deal(model);
+    model.finish();
+    CHECK(model.earlierBoards().isEmpty());
+    model.again();
+
+    GoalModel second(fixture.context(seed));
+    QObject::connect(&second, &GoalModel::earlierBoardsChanged, &second, [&] { ++changes; });
+    deal(second);
+    trace(second, expected->targets[0].path);
+    second.finish();
+    REQUIRE(second.earlierBoards().size() == 1);
+    CHECK(changes == 1);
+    const QVariantMap board = second.earlierBoards().first().toMap();
+    CHECK(board.value("rows").toInt() == 3);
+    CHECK(board.value("columns").toInt() == 3);
+    CHECK(board.value("tiles").toStringList() == second.tiles());
+    CHECK(board.value("words").toInt() == 1);
+    CHECK(board.value("found").toStringList().size() == 1);
+
+    // Leaving a board half way keeps it too, ahead of the older one.
+    second.again();
+    deal(second);
+    CHECK(second.earlierBoards().size() == 1);
+    second.back();
+    CHECK(second.earlierBoards().size() == 1);
+
+    // Nothing of the list is kept for the next run.
+    GoalModel next(fixture.context(seed));
+    CHECK(next.earlierBoards().isEmpty());
+}
+
 TEST_CASE("the level chosen is the next run's", "[app][goal]") {
     Fixture fixture;
     {
