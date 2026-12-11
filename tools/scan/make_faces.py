@@ -246,7 +246,7 @@ def remake(dejavu: Path | None, lato: Path | None) -> int:
             continue
         header = [
             f"SPDX-FileCopyrightText: {copyright_line}",
-            f"SPDX-License-Identifier: {licence}",
+            f"SPDX-License-" f"Identifier: {licence}",
             "",
             f"The outlines of A to Z and Qu, flattened from {source_text}.",
             "Changed from the original: 27 shapes only, as polygons.",

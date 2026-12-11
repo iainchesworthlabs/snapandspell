@@ -125,6 +125,7 @@ required() {
   grep -q "NSPrivacyAccessedAPICategory$category\$" <<<"$declared" ||
     fail "the executable imports $found: declare NSPrivacyAccessedAPICategory$category, with its reason, in libs/platforms/ios/packaging/PrivacyInfo.xcprivacy"
 }
+# shellcheck disable=SC2016  # a pattern for grep: the dollar is the symbol's own
 required UserDefaults '_OBJC_CLASS_\$_NSUserDefaults'
 required FileTimestamp '_stat|_fstat|_lstat|_fstatat|_getattrlist|_fgetattrlist|_getattrlistat|_getattrlistbulk'
 required DiskSpace '_statfs|_fstatfs|_statvfs|_fstatvfs'
