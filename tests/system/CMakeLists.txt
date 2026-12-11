@@ -35,6 +35,8 @@ if(SNS_BUILD_CLI)
             goal
             goal-open
             goal-bad-arguments
+            goal-categories
+            goal-errors
             dictionary-error)
         add_test(NAME "system.cli.${_case}"
             COMMAND "${CMAKE_COMMAND}"
