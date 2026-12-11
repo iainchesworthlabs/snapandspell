@@ -215,8 +215,8 @@ Point ink_middle(const PatchMap& ink) {
     Point sum{0.0, 0.0};
     for (int j = 0; j < kPatch; ++j) {
         for (int i = 0; i < kPatch; ++i) {
-            const double w =
-                ink[static_cast<std::size_t>(j) * kPatch + static_cast<std::size_t>(i)];
+            const double w = static_cast<double>(
+                ink[static_cast<std::size_t>(j) * kPatch + static_cast<std::size_t>(i)]);
             weight += w;
             sum.x += w * (i + 0.5 - kPatch / 2.0);
             sum.y += w * (j + 0.5 - kPatch / 2.0);
