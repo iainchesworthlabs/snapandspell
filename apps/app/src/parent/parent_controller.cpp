@@ -6,7 +6,6 @@
 #include <QLocale>
 #include <QMetaType>
 #include <algorithm>
-#include <cctype>
 #include <cmath>
 #include <limits>
 #include <optional>
@@ -711,14 +710,14 @@ bool ParentController::setSetting(const QString& key, const QVariant& value) {
         }
         s.school_font = to_utf8(value.toString());
     } else if (key == QLatin1String("language") && is_string(value)) {
-        // One of the eight, lower case, or empty for the device's own.
-        std::string code = to_utf8(value.toString());
-        std::transform(code.begin(), code.end(), code.begin(),
-                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-        if (!code.empty() && !sns::is_valid_language(code)) {
+        // One of the eight, in any case, kept as the library writes it ("zh_CN"),
+        // or empty for the device's own.
+        const std::string code = to_utf8(value.toString());
+        const std::string_view known = sns::canonical_language(code);
+        if (!code.empty() && known.empty()) {
             return false;
         }
-        s.language = code;
+        s.language = std::string{known};
     } else {
         return false;
     }

@@ -462,11 +462,9 @@ TestCase {
         compare(LagoonTheme.textScale, 1.25)
     }
 
-    // Not Chinese: ParentController::setSetting lower-cases the code before it checks it, so "zh_CN" is
-    // refused whichever screen sends it. When the controller is mended, take the filter out.
     function test_theLanguageIsChosen() {
         const view = openSettings()
-        for (const language of ParentWording.languageChoices.filter(choice => choice.code !== "zh_CN")) {
+        for (const language of ParentWording.languageChoices) {
             choose(view, "language", language.label)
             compare(parentController.language, language.code)
             compare(chosenIn(view, "language"), [language.label])
