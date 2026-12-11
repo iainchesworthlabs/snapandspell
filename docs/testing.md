@@ -1183,44 +1183,44 @@ tablet, where the 5x5 and 6x6 times are three to five times these.
 Measured 2026-12-11 on an AMD Ryzen 9 5950X with MSVC at `/O2` and no sanitizers,
 with the shipped dictionary, lists and dice, seeds 1 to 3000 for each size and
 level and no recent targets. The times are one thread, seeds 1 to 1000. The
-harness is not in the repository. All 137,978 targets traced to their word.
+harness is not in the repository. All 137,889 targets traced to their word.
 
 "Unlisted" is the dictionary words on a board that are on no children's list.
-"Unsuitable" is the share of boards holding any of the eight words
-`game_rules_test.cpp` knows by hash; none was ever a target. Open is the
+"Blocked" is the share of boards holding a word of `blocked.txt`. Open is the
 standard board, for comparison.
 
-| Size | Level | Targets, mean (aimed for) | Time, median / p95 / max (ms) | Unlisted, mean / p95 | Unsuitable |
+| Size | Level | Targets, mean (aimed for) | Time, median / p95 / max (ms) | Unlisted, mean / p95 | Blocked |
 | --- | --- | --- | --- | --- | ---: |
-| 3x3 | Starter | 3.00 (3) | 0.9 / 1.8 / 3.0 | 16 / 33 | 1.9% |
-| 3x3 | Explorer | 2.99 (3) | 0.8 / 1.4 / 5.1 | 30 / 54 | 2.4% |
-| 3x3 | Open | | 0.03 / 0.06 / 0.13 | 28 / 59 | 0.7% |
-| 4x4 | Starter | 5.00 (5) | 3.1 / 6.2 / 12 | 49 / 92 | 6.6% |
-| 4x4 | Explorer | 5.00 (5) | 2.1 / 4.8 / 9.3 | 90 / 146 | 6.4% |
-| 4x4 | Open | | 0.11 / 0.20 / 0.42 | 92 / 179 | 8.3% |
-| 5x5 | Starter | 7.00 (7) | 11 / 19 / 37 | 82 / 138 | 9.0% |
-| 5x5 | Explorer | 7.00 (7) | 7.5 / 18 / 75 | 187 / 282 | 10.2% |
-| 5x5 | Open | | 0.20 / 0.41 / 0.75 | 180 / 327 | 7.4% |
-| 6x6 | Starter | 8.00 (8) | 25 / 48 / 192 | 79 / 131 | 8.5% |
-| 6x6 | Explorer | 8.00 (8) | 35 / 60 / 98 | 267 / 399 | 14.0% |
-| 6x6 | Open | | 0.31 / 0.53 / 0.88 | 297 / 501 | 13.3% |
+| 3x3 | Starter | 3.00 (3) | 2.3 / 3.1 / 4.3 | 17 / 35 | 0% |
+| 3x3 | Explorer | 2.98 (3) | 5.5 / 8.0 / 9.6 | 31 / 56 | 0% |
+| 3x3 | Open | | 0.03 / 0.06 / 0.11 | 27 / 59 | 13% |
+| 4x4 | Starter | 5.00 (5) | 4.6 / 8.2 / 13 | 54 / 105 | 0% |
+| 4x4 | Explorer | 4.99 (5) | 7.5 / 12 / 18 | 100 / 173 | 0% |
+| 4x4 | Open | | 0.09 / 0.17 / 0.26 | 92 / 179 | 39% |
+| 5x5 | Starter | 7.00 (7) | 16 / 28 / 59 | 93 / 166 | 0% |
+| 5x5 | Explorer | 7.00 (7) | 15 / 27 / 47 | 217 / 361 | 0% |
+| 5x5 | Open | | 0.19 / 0.35 / 0.76 | 180 / 327 | 60% |
+| 6x6 | Starter | 8.00 (8) | 38 / 63 / 109 | 90 / 156 | 0% |
+| 6x6 | Explorer | 8.00 (8) | 46 / 79 / 117 | 312 / 514 | 0% |
+| 6x6 | Open | | 0.31 / 0.54 / 0.90 | 297 / 501 | 76% |
 
-- Only 3x3 Explorer ever falls short: 22 boards of 3000 hold two targets.
-- Starter boards hold 41% to 73% fewer unlisted words than Open boards. Explorer
-  boards hold about as many on average, with a shorter tail.
-- Every eligible word was a target at some seed (91 for Starter, 393 for
-  Explorer). On 3x3 Starter the most frequent target came up 130 times in 9000
-  and the least 72.
-- 8% of Starter targets have a category for the clue; 64% to 67% of Explorer's.
-- A third of the tiles are vowels (36% to 40% on Open boards).
+- Every seed made a board. Only Explorer ever falls short of its targets: 2.2% of
+  3x3 boards hold two, 1.2% of 4x4 boards four, 0.3% of 5x5 boards six.
+- Starter boards hold 38% to 70% fewer unlisted words than Open boards. Explorer
+  boards hold 5% to 20% more on average.
+- Every eligible Starter word (123) was a target at some seed, and 390 of the 393
+  Explorer words: "grape", "grass" and "much" each spell a blocked word. On 3x3
+  Starter the most frequent target came up 96 times in 9000 and the least 48.
+- 58% of Starter targets have a category for the clue; 65% to 67% of Explorer's.
+- A little over a third of the tiles are vowels (36% to 40% on Open boards).
 
-Two choices in the generator came from measuring it. Taking the single cleanest
-filler letter filled 6x6 boards with about six J, Q, X or Z tiles each, so those
-are never filler and a letter one word worse than the cleanest may be taken.
-Offering different words to each planting let the cleanest-board rule choose the
-words: JOY came up 83 times in 1000 boards and ARE once. The words are now drawn
-once and the plantings differ only in layout, at the price of more unlisted words
-(about 16 against 11 on a 3x3 Starter).
+Two choices in the generator came from measuring an earlier version. Taking the
+single cleanest filler letter filled 6x6 boards with about six J, Q, X or Z tiles
+each, so those are never filler and a letter one word worse than the cleanest may
+be taken. Offering different words to each planting let the cleanest-board rule
+choose the words: JOY came up 83 times in 1000 boards and ARE once. The words are
+now drawn once and the plantings differ only in layout, at the price of more
+unlisted words.
 
 ## The dice: what was measured
 

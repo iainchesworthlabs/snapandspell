@@ -419,6 +419,9 @@ function of those, the size, the level, the recent targets and the seed.
 
 `Level` (`sns/level.hpp`) is the policy: `may_be_target` says which words of the
 lexicon a level allows, and `target_count` how many a board of each size aims for.
+The `Lexicon` also reads the block list (`blocked.txt`, `is_blocked`) and the words
+Starter never asks for (`starter-excluded.txt`); a directory without them does not
+load.
 
 For Starter and Explorer:
 
@@ -434,9 +437,17 @@ For Starter and Explorer:
    words, or one more, is taken, weighted by how many faces of the dice show it.
 3. **Solve** the board once for its word list and the path of each target.
 
-For Open the board is `deal_standard_board`'s for the seed, with no targets.
+No board of these two levels holds a blocked word. A candidate with one inside it,
+forwards or backwards, is dropped; a planting or a filler letter that spells one
+loses to any that does not; and a board that still has one is made again from
+`next_deal_seed`, up to twenty times, after which the answer is
+`GoalError::no_clean_board`.
 
-`classify_goal_path` answers a trace (target, bonus, already found, not a word),
+For Open the board is `deal_standard_board`'s for the seed, with no targets and no
+block list.
+
+`classify_goal_path` answers a trace (target, bonus, already found, not a word; a
+blocked word is not a word at Starter and Explorer),
 `is_goal_cleared` whether every target is found (every word, on a board with no
 targets), and `goal_clue` / `next_goal_clue` give a clue as data: the slot, the
 category if the word has one, the length and the start tile. The sentence is the

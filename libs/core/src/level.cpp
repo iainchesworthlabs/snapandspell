@@ -28,7 +28,8 @@ bool may_be_target(Level level, const LexiconWord& word) noexcept {
     const std::size_t letters = word.word.size();
     switch (level) {
         case Level::starter:
-            return word.core && letters == 3;
+            return letters == 3 && (word.core || !word.categories.empty()) &&
+                   !word.starter_excluded;
         case Level::explorer:
             return letters == 4 || letters == 5;
         case Level::open:

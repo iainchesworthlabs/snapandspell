@@ -16,7 +16,7 @@
 namespace sns {
 
 enum class Level {
-    starter,   // targets of three letters, from the early-reader tier
+    starter,   // targets of three letters, from any of the lists but the excluded words
     explorer,  // targets of four and five letters, from any of the lists
     open,      // no targets: the standard board
 };

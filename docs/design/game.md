@@ -138,38 +138,41 @@ the child is asked to find.
 
 | Level | Targets | 3x3 | 4x4 | 5x5 | 6x6 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| **Starter** | Three letters, from the early-reader tier | 3 | 5 | 7 | 8 |
+| **Starter** | Three letters, from any of the lists, but no word with nothing to picture | 3 | 5 | 7 | 8 |
 | **Explorer** | Four and five letters, from any of the lists | 3 | 5 | 7 | 8 |
 | **Open** | None: the standard board against the full dictionary, unchanged | | | | |
 
 The counts are what a board aims for; one whose words would not all fit holds
-fewer, and never none. The counts are the library's choice within the decided
-range of 3 to 8, and are the author's to change.
+fewer, and never none.
+
+Starter asks for the three-letter words of the early-reader tier and of the
+categories, so that most clues can name a category (58% of targets,
+[measured](../testing.md#goal-word-boards-what-was-measured)). It leaves out the
+words of `data/lexicon/starter-excluded.txt`, 32 words such as "any", "but" and
+"the" that there is nothing to picture for; "sit" and "run" stay.
 
 | A traced path | What the child gets (design) |
 | --- | --- |
 | A target not found before | Its slot fills |
-| Another dictionary word of three letters or more | A bonus |
+| Another dictionary word of three letters or more | A **bonus**: the word is shown and read aloud and earns **one star, no jewel** |
 | A word already found | A reminder, nothing lost |
+| A blocked word (Starter and Explorer) | As anything else: it is never shown, read or rewarded |
 | Anything else | As on the standard board: the path fades |
+
+**The block list.** No Starter or Explorer board holds a word of
+`data/lexicon/blocked.txt`, a short list written for the project: the board is
+made without one. Should such a word be traced anyway it is not a bonus. A word
+of the children's lists with a blocked word inside it, forwards or backwards,
+cannot be a target (today "grape", "grass" and "much"). **Open is unchanged**:
+the block list does not touch it, and the
+[accepted risk](mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown)
+stands there. The list is short on purpose and is not a promise that no word a
+parent would dislike can appear.
 
 **As built (the library only, `sns/goal_board.hpp`).** The board is made, a trace
 is classified, the cleared condition and the clue are answered, and `sns-cli
 --goal` prints a board with its targets. **Not built:** every screen, the
 parent's level setting, saving a goal board, and the app loading the lists.
-
-Open questions the library does not settle:
-
-- **Starter's clue often has no category.** Only 7 of the 91 three-letter words
-  of the early-reader tier are in a category (`fly`, `jam`, `nut`, `red`, `sky`,
-  `sun`, `van`), so most Starter clues can only say "a 3-letter word".
-- **Unsuitable words are not kept off.** There is no block list, so the
-  [accepted risk](mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown)
-  still applies to a bonus find. Starter boards hold far fewer words from outside
-  the lists than Open boards, but some known-unsuitable words are *more* common on
-  small goal boards: about 2% of 3x3 goal boards against 0.7% of Open ones
-  ([measured](../testing.md#goal-word-boards-what-was-measured)).
-- What stars a bonus find earns, and whether it is read aloud.
 
 ## Stars, tiers and stickers
 

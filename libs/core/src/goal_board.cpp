@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <compare>
 #include <limits>
 #include <utility>
 
@@ -30,6 +31,10 @@ constexpr std::string_view never_filled = "JQXZ";
 // words above the cleanest, which leaves the common letters, vowels among them,
 // a chance.
 constexpr std::size_t filler_slack = 1;
+
+// Boards made before giving up on one without a blocked word. Each starts from
+// the seed after the last.
+constexpr std::size_t clean_attempts = 20;
 
 // Words offered to one planting before it settles for the targets it has, so
 // that a full board does not try the whole list. A count, not a time, so it is
@@ -80,22 +85,58 @@ struct Candidate {
     return text;
 }
 
-// How many words on the grid are on no children's list.
-[[nodiscard]] std::size_t unlisted_words(const Grid& grid, const GoalSources& sources) {
+// The words on a grid that count against it. Ordered so that the smaller is the
+// better grid: any blocked word is worse than any number of unlisted ones.
+struct Unwanted {
+    std::size_t blocked = 0;   // on the block list
+    std::size_t unlisted = 0;  // on no children's list, and not blocked
+
+    friend constexpr auto operator<=>(const Unwanted&, const Unwanted&) = default;
+};
+
+[[nodiscard]] Unwanted unwanted_words(const Grid& grid, const GoalSources& sources) {
     const auto board = Board::parse(board_text(grid));
     if (!board) {
-        return std::numeric_limits<std::size_t>::max();
+        return {std::numeric_limits<std::size_t>::max(), 0};
     }
-    const std::vector<FoundWord> words = solve(*board, sources.dictionary);
-    return static_cast<std::size_t>(std::ranges::count_if(
-        words, [&](const FoundWord& found) { return !sources.lexicon.contains(found.word); }));
+    Unwanted count;
+    for (const FoundWord& found : solve(*board, sources.dictionary)) {
+        if (sources.lexicon.is_blocked(found.word)) {
+            ++count.blocked;
+        } else if (!sources.lexicon.contains(found.word)) {
+            ++count.unlisted;
+        }
+    }
+    return count;
+}
+
+// Whether a blocked word of the dictionary is spelled inside `word` (lower
+// case), forwards or backwards. The tiles that spell the word then spell the
+// blocked one too, so no board with this target could be clean.
+[[nodiscard]] bool spells_blocked(const std::string& word, const GoalSources& sources) {
+    const std::string backwards(word.rbegin(), word.rend());
+    return std::ranges::any_of(sources.lexicon.blocked(), [&](const std::string& blocked) {
+        return blocked.size() >= min_word_letters && sources.dictionary.contains(blocked) &&
+               (word.contains(blocked) || backwards.contains(blocked));
+    });
 }
 
 struct Planting {
     Grid grid;
     std::vector<std::size_t> targets;  // into the candidates
-    std::size_t unlisted = 0;
+    Unwanted unwanted;
 };
+
+// Fewer blocked words, then more targets, then fewer unlisted words.
+[[nodiscard]] bool better(const Planting& a, const Planting& b) {
+    if (a.unwanted.blocked != b.unwanted.blocked) {
+        return a.unwanted.blocked < b.unwanted.blocked;
+    }
+    if (a.targets.size() != b.targets.size()) {
+        return a.targets.size() > b.targets.size();
+    }
+    return a.unwanted.unlisted < b.unwanted.unlisted;
+}
 
 // The order the words are offered to the planter: those not played lately,
 // shuffled, then the others, shuffled. Drawn once for a board, so that the
@@ -150,8 +191,9 @@ struct Planting {
 }
 
 // Fills the tiles the targets left, one at a time in a random order, each with
-// one of the letters that add the fewest unlisted words, or nearly.
-void fill(Grid& grid, const GoalSources& sources, const DiceSet& dice, Draw& draw) {
+// one of the letters that add the fewest unlisted words, or nearly, and no
+// blocked word. False when every letter for a tile would spell a blocked word.
+[[nodiscard]] bool fill(Grid& grid, const GoalSources& sources, const DiceSet& dice, Draw& draw) {
     const std::array<std::size_t, 26> weights = letter_weights(dice);
     std::vector<std::size_t> open;
     for (std::size_t i = 0; i < grid.cells.size(); ++i) {
@@ -162,34 +204,40 @@ void fill(Grid& grid, const GoalSources& sources, const DiceSet& dice, Draw& dra
     draw.shuffle(std::span(open));
 
     for (const std::size_t cell : open) {
-        // The unlisted words each letter would leave on the board.
-        std::vector<std::pair<char, std::size_t>> trials;
-        std::size_t fewest = std::numeric_limits<std::size_t>::max();
+        // What each letter would leave on the board.
+        std::vector<std::pair<char, Unwanted>> trials;
         for (char letter = 'A'; letter <= 'Z'; ++letter) {
             if (weights[static_cast<std::size_t>(letter - 'A')] == 0 ||
                 never_filled.contains(letter)) {
                 continue;
             }
             grid.cells[cell] = letter;
-            const std::size_t count = unlisted_words(grid, sources);
-            fewest = std::min(fewest, count);
-            trials.emplace_back(letter, count);
-        }
-
-        std::size_t total = 0;
-        for (const auto& [letter, count] : trials) {
-            if (count <= fewest + filler_slack) {
-                total += weights[static_cast<std::size_t>(letter - 'A')];
-            }
+            trials.emplace_back(letter, unwanted_words(grid, sources));
         }
         // Dice with no face but the letters never filled with: an E will do.
         grid.cells[cell] = 'E';
-        if (total == 0) {
+        if (trials.empty()) {
             continue;
+        }
+
+        const Unwanted fewest =
+            std::ranges::min(trials, {}, &std::pair<char, Unwanted>::second).second;
+        if (fewest.blocked > 0) {
+            return false;
+        }
+        const auto good = [&](const Unwanted& count) {
+            return count.blocked == 0 && count.unlisted <= fewest.unlisted + filler_slack;
+        };
+
+        std::size_t total = 0;
+        for (const auto& [letter, count] : trials) {
+            if (good(count)) {
+                total += weights[static_cast<std::size_t>(letter - 'A')];
+            }
         }
         std::size_t pick = draw.below(total);
         for (const auto& [letter, count] : trials) {
-            if (count > fewest + filler_slack) {
+            if (!good(count)) {
                 continue;
             }
             const std::size_t weight = weights[static_cast<std::size_t>(letter - 'A')];
@@ -200,6 +248,55 @@ void fill(Grid& grid, const GoalSources& sources, const DiceSet& dice, Draw& dra
             pick -= weight;
         }
     }
+    return true;
+}
+
+// One try at a Starter or Explorer board from a seed. Nullopt when it could not
+// be made without a blocked word.
+[[nodiscard]] std::optional<GoalBoard> try_board(const GoalSources& sources, const DiceSet& dice,
+                                                 const std::vector<Candidate>& candidates,
+                                                 const RecentTargets& recent, std::size_t size,
+                                                 Level level, std::uint32_t seed) {
+    Draw draw(seed);
+    const std::size_t wanted = target_count(level, size);
+    const std::vector<std::size_t> order = offering_order(candidates, recent, draw);
+    std::optional<Planting> best;
+    for (std::size_t i = 0; i < plantings; ++i) {
+        Planting planting = plant_targets(candidates, order, size, wanted, draw);
+        planting.unwanted = unwanted_words(planting.grid, sources);
+        if (!best || better(planting, *best)) {
+            best = std::move(planting);
+        }
+    }
+    // A candidate fits an empty board, so every planting holds at least one.
+    if (!best || best->targets.empty() || best->unwanted.blocked > 0 ||
+        !fill(best->grid, sources, dice, draw)) {
+        return std::nullopt;
+    }
+    auto board = Board::parse(board_text(best->grid));
+    if (!board) {
+        return std::nullopt;
+    }
+
+    std::vector<FoundWord> words = viable_words(*board, WordSets::standard(sources.dictionary));
+    if (std::ranges::any_of(words, [&](const FoundWord& found) {
+            return sources.lexicon.is_blocked(found.word);
+        })) {
+        return std::nullopt;
+    }
+    std::vector<GoalTarget> targets;
+    for (const std::size_t index : best->targets) {
+        const Candidate& candidate = candidates[index];
+        const auto found = std::ranges::find(words, candidate.word, &FoundWord::word);
+        // A planted word is on the board, so the solver finds it.
+        if (found != words.end()) {
+            targets.push_back({candidate.word, found->path, candidate.category});
+        }
+    }
+    std::ranges::sort(targets, [](const GoalTarget& a, const GoalTarget& b) {
+        return a.word.size() != b.word.size() ? a.word.size() < b.word.size() : a.word < b.word;
+    });
+    return GoalBoard{*std::move(board), level, std::move(targets), std::move(words)};
 }
 
 [[nodiscard]] GoalClue clue_for(const GoalBoard& board, std::size_t target) {
@@ -220,6 +317,8 @@ std::string_view to_string(GoalError error) noexcept {
             return "no word of the lists can be a target on this board";
         case GoalError::bad_board:
             return "the dice could not make a board";
+        case GoalError::no_clean_board:
+            return "no board without a blocked word could be made";
     }
     return "unknown goal board error";
 }
@@ -259,7 +358,8 @@ std::expected<GoalBoard, GoalError> make_goal_board(const GoalSources& sources, 
 
     std::vector<Candidate> candidates;
     for (const LexiconWord& entry : sources.lexicon.words()) {
-        if (!may_be_target(level, entry) || !sources.dictionary.contains(entry.word)) {
+        if (!may_be_target(level, entry) || !sources.dictionary.contains(entry.word) ||
+            spells_blocked(entry.word, sources)) {
             continue;
         }
         std::string word = ascii::upper(entry.word);
@@ -277,54 +377,24 @@ std::expected<GoalBoard, GoalError> make_goal_board(const GoalSources& sources, 
         return std::unexpected(GoalError::no_target_words);
     }
 
-    Draw draw(seed);
-    const std::size_t wanted = target_count(level, size);
-    const std::vector<std::size_t> order = offering_order(candidates, recent, draw);
-    std::optional<Planting> best;
-    for (std::size_t i = 0; i < plantings; ++i) {
-        Planting planting = plant_targets(candidates, order, size, wanted, draw);
-        planting.unlisted = unlisted_words(planting.grid, sources);
-        if (!best || planting.targets.size() > best->targets.size() ||
-            (planting.targets.size() == best->targets.size() &&
-             planting.unlisted < best->unlisted)) {
-            best = std::move(planting);
+    for (std::size_t attempt = 0; attempt < clean_attempts; ++attempt) {
+        if (auto board = try_board(sources, *dice, candidates, recent, size, level, seed)) {
+            zone.Value(board->targets.size());
+            return *std::move(board);
         }
+        seed = next_deal_seed(seed);
     }
-    // A candidate fits an empty board, so the first planting holds at least one.
-    if (!best || best->targets.empty()) {
-        return std::unexpected(GoalError::no_target_words);
-    }
-
-    fill(best->grid, sources, *dice, draw);
-    auto board = Board::parse(board_text(best->grid));
-    if (!board) {
-        return std::unexpected(GoalError::bad_board);
-    }
-
-    std::vector<FoundWord> words = viable_words(*board, standard);
-    std::vector<GoalTarget> targets;
-    for (const std::size_t index : best->targets) {
-        const Candidate& candidate = candidates[index];
-        const auto found = std::ranges::find(words, candidate.word, &FoundWord::word);
-        // A planted word is on the board, so the solver finds it.
-        if (found != words.end()) {
-            targets.push_back({candidate.word, found->path, candidate.category});
-        }
-    }
-    std::ranges::sort(targets, [](const GoalTarget& a, const GoalTarget& b) {
-        return a.word.size() != b.word.size() ? a.word.size() < b.word.size() : a.word < b.word;
-    });
-
-    zone.Value(targets.size());
-    return GoalBoard{*std::move(board), level, std::move(targets), std::move(words)};
+    return std::unexpected(GoalError::no_clean_board);
 }
 
 GoalTrace classify_goal_path(const GoalBoard& board, std::span<const Position> path,
-                             const Dictionary& dictionary, const FoundWords& found) {
-    Classification traced = classify_path(board.board, path, WordSets::standard(dictionary));
+                             const GoalSources& sources, const FoundWords& found) {
+    Classification traced =
+        classify_path(board.board, path, WordSets::standard(sources.dictionary));
     GoalTrace result;
     result.fault = traced.fault;
-    if (traced.state != WordState::viable) {
+    if (traced.state != WordState::viable ||
+        (board.level != Level::open && sources.lexicon.is_blocked(traced.word))) {
         return result;
     }
     result.word = std::move(traced.word);

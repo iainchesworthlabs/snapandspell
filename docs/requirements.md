@@ -19,13 +19,13 @@ page without one.
 | Area | Rows | Implemented | Partial | Decided | Deferred | Not built | Doc only |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Board, dice and shake](requirements/board.md) | 62 | 39 | 13 | 4 | 3 | 2 | 1 |
-| [Game, tracing and progress](requirements/game.md) | 66 | 36 | 16 | 8 | 1 | 4 | 1 |
+| [Game, tracing and progress](requirements/game.md) | 69 | 38 | 16 | 8 | 1 | 5 | 1 |
 | [Phonics and the word library](requirements/phonics.md) | 59 | 34 | 14 | 2 | 3 | 3 | 3 |
 | [Scanner and Mode A](requirements/scanner.md) | 56 | 35 | 14 | 3 | 2 | 2 | 0 |
 | [Parent area, dashboard and privacy](requirements/parent.md) | 74 | 48 | 11 | 9 | 1 | 3 | 2 |
 | [Application, audio, languages and platforms](requirements/application.md) | 78 | 35 | 32 | 4 | 2 | 5 | 0 |
 | [Performance, constraints and licensing](requirements/performance.md) | 67 | 30 | 25 | 4 | 5 | 1 | 2 |
-| **All** | **462** | **257** | **125** | **34** | **17** | **20** | **9** |
+| **All** | **465** | **259** | **125** | **34** | **17** | **21** | **9** |
 
 Rows with no test: **28** (Implemented or Partial rows whose "Demonstrated by"
 cell is empty). The check holds this number to the pages: it may fall only by a
@@ -87,7 +87,7 @@ with the pages they amended (D8 to D12).
 | 2026-10-16, recorded 2026-10-21 | The **standard board plays the full ENABLE list with no block list**; "no unsuitable word is ever shown" holds for the phonics board only, and a test pins the risk | R-LIB-13, R-LIB-16, R-GAM-08b |
 | 2026-10-31 | **Five Deferred rows are decided, not waiting**: the family-companion setup and the lid-lifting game were replaced by one capture and a button; "emerging sounds", a voice clip and a printed or mailed report are dropped because they would record or export a child's data | R-SCN-01, R-SCN-02, R-DSH-08, R-DSH-23, R-DSH-24 |
 | 2026-10-21 | 0.1 is the three **desktops** plus an **ad-hoc iOS** build for the author's devices; **Android** is in progress and not built | R-PLT-02 to R-PLT-06 |
-| 2026-12-11 | Solo Play gets **goal-word boards**: target words to find, bonus words that are never errors, a clue by category and start tile, and a level the parent chooses ([D13](roadmap.md#4-decisions-that-gate-the-plan)) | [R-GAM-27](requirements/game.md) to R-GAM-35 |
+| 2026-12-11 | Solo Play gets **goal-word boards**: target words to find, bonus words that are never errors, a clue by category and start tile, and a level the parent chooses; Starter and Explorer boards hold no blocked word, and a bonus is read aloud and earns a star ([D13](roadmap.md#4-decisions-that-gate-the-plan)) | [R-GAM-27](requirements/game.md) to R-GAM-38 |
 | 2026-10-21, to confirm | The **three-step help**, the **resting screen not built** and **Back leaving the round open** are recorded from the build; the author has not yet confirmed them | R-GAM-14, R-GAM-15, R-GAM-18, R-GAM-23 |
 
 ## The ID convention, and what is not built

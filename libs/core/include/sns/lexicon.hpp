@@ -11,6 +11,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "sns/game_rules.hpp"
@@ -23,6 +24,12 @@
 // category of a word the child has not found yet without handing the word over
 // (docs/design/phonics.md, "Hints"). Nothing here changes which words count, the solver or the
 // dictionary.
+//
+// Beside them are two short lists that take words away from the goal-word board
+// (sns/goal_board.hpp): words it must never hold (blocked.txt), and words of the
+// early-reader tier a Starter board does not ask for because there is nothing to
+// picture, "any" or "the" (starter-excluded.txt). Neither adds a word to the
+// lexicon.
 //
 // The lists are English and have not been reviewed by a teacher or a parent (data/README.md): the
 // hint they give is a nudge, never a finding about a child, and a board whose words are in no
@@ -65,6 +72,7 @@ struct LexiconWord {
     std::string word;                  // lower-case
     bool core = false;                 // in the early-reader tier
     std::vector<Category> categories;  // in the order of `categories`; may be empty
+    bool starter_excluded = false;     // never a Starter target (starter-excluded.txt)
 };
 
 class Lexicon {
@@ -75,8 +83,14 @@ public:
     // Adds a word to the early-reader tier (data/lexicon/core-words.txt) alone.
     [[nodiscard]] bool add_core(std::string_view word);
 
-    // The lexicon's directory: core-words.txt, and categories/<name>.txt for each category. One
-    // word a line, lower case; a blank line is skipped, and so is a line that is not a word.
+    // Adds a word to the block list, or to the words a Starter board does not ask for. Neither
+    // puts it in the lexicon. False for what `add` refuses.
+    [[nodiscard]] bool add_blocked(std::string_view word);
+    [[nodiscard]] bool add_starter_excluded(std::string_view word);
+
+    // The lexicon's directory: core-words.txt, categories/<name>.txt for each category,
+    // blocked.txt and starter-excluded.txt, all of which must be there. One word a line, lower
+    // case; a blank line is skipped, and so is a line that is not a word.
     [[nodiscard]] static std::expected<Lexicon, LexiconError> load_directory(
         const std::filesystem::path& directory);
 
@@ -95,6 +109,13 @@ public:
     [[nodiscard]] bool contains(std::string_view word) const;
     [[nodiscard]] std::vector<Category> categories_of(std::string_view word) const;
 
+    // Case-insensitive. Whether the word is on the block list.
+    [[nodiscard]] bool is_blocked(std::string_view word) const;
+    // The block list, lower case, in no particular order.
+    [[nodiscard]] const std::unordered_set<std::string>& blocked() const noexcept {
+        return blocked_;
+    }
+
 private:
     struct Entry {
         std::uint16_t category_bits = 0;  // bit n is categories[n]
@@ -102,6 +123,8 @@ private:
     };
 
     std::unordered_map<std::string, Entry> words_;
+    std::unordered_set<std::string> blocked_;
+    std::unordered_set<std::string> starter_excluded_;
     std::array<std::size_t, categories.size()> counts_{};
     std::size_t core_count_ = 0;
 };

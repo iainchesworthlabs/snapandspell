@@ -16,11 +16,20 @@ sns::LexiconWord animal(const std::string& word) {
 
 }  // namespace
 
-TEST_CASE("starter targets are three letters from the early-reader tier", "[level]") {
+TEST_CASE("starter targets are three letters from the early-reader tier or a category", "[level]") {
     CHECK(sns::may_be_target(sns::Level::starter, core("sun")));
-    CHECK_FALSE(sns::may_be_target(sns::Level::starter, animal("cat")));
+    CHECK(sns::may_be_target(sns::Level::starter, animal("cat")));
+    // Three letters on no list at all.
+    CHECK_FALSE(
+        sns::may_be_target(sns::Level::starter, {.word = "ado", .core = false, .categories = {}}));
     CHECK_FALSE(sns::may_be_target(sns::Level::starter, core("go")));
     CHECK_FALSE(sns::may_be_target(sns::Level::starter, core("jump")));
+}
+
+TEST_CASE("a starter board never asks for an excluded word", "[level]") {
+    sns::LexiconWord the = core("the");
+    the.starter_excluded = true;
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, the));
 }
 
 TEST_CASE("explorer targets are four and five letters from any list", "[level]") {

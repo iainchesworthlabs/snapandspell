@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <cstdint>
 #include <filesystem>
@@ -90,11 +91,14 @@ void check_goal_board(const sns::GoalBoard& board, std::size_t size, sns::Level 
         CHECK(*spelled == target.word);
 
         // A word the level allows, with the category the lists give it.
-        const std::vector<sns::Category> categories = shipped_lexicon().categories_of(target.word);
-        const sns::LexiconWord entry{.word = target.word,
-                                     .core = shipped_lexicon().is_core(target.word),
-                                     .categories = categories};
-        CHECK(sns::may_be_target(level, entry));
+        std::string lower = target.word;
+        for (char& c : lower) {
+            c = static_cast<char>(c - 'A' + 'a');
+        }
+        static const std::vector<sns::LexiconWord> all = shipped_lexicon().words();
+        const auto entry = std::ranges::find(all, lower, &sns::LexiconWord::word);
+        REQUIRE(entry != all.end());
+        CHECK(sns::may_be_target(level, *entry));
         CHECK(shipped_lexicon().contains(target.word));
         CHECK(target.category == sns::category_of(target.word, shipped_lexicon()));
 
@@ -272,12 +276,12 @@ TEST_CASE("a goal board that cannot be made is an error that says why", "[goal]"
         CHECK(board.error() == sns::GoalError::bad_size);
     }
 
-    // No word of the lists suits the level: a three-letter word that is not in the
-    // early-reader tier, and a Q with no U, which no tile spells.
+    // No word of the lists suits the level: a word of six letters, and a Q with no U,
+    // which no tile spells.
     sns::Lexicon lexicon;
-    REQUIRE(lexicon.add(sns::Category::animals, "cat"));
+    REQUIRE(lexicon.add(sns::Category::animals, "monkey"));
     REQUIRE(lexicon.add(sns::Category::animals, "qoph"));
-    const sns::Dictionary words = sns::test::dictionary_of({"cat", "qoph"});
+    const sns::Dictionary words = sns::test::dictionary_of({"monkey", "qoph"});
     const sns::GoalSources sources{words, lexicon, shipped_dice()};
     for (const sns::Level level : {sns::Level::starter, sns::Level::explorer}) {
         const auto board = sns::make_goal_board(sources, 3, level, 1);
@@ -285,23 +289,107 @@ TEST_CASE("a goal board that cannot be made is an error that says why", "[goal]"
         CHECK(board.error() == sns::GoalError::no_target_words);
     }
 
-    for (const sns::GoalError error :
-         {sns::GoalError::bad_size, sns::GoalError::no_target_words, sns::GoalError::bad_board}) {
+    for (const sns::GoalError error : {sns::GoalError::bad_size, sns::GoalError::no_target_words,
+                                       sns::GoalError::bad_board, sns::GoalError::no_clean_board}) {
         CHECK_FALSE(sns::to_string(error).empty());
     }
+}
+
+TEST_CASE("no starter or explorer board holds a blocked word", "[goal][block]") {
+    // Every blocked word is a real word here, so a board could hold any of them.
+    sns::Dictionary words;
+    for (const sns::LexiconWord& entry : shipped_lexicon().words()) {
+        REQUIRE(words.insert(entry.word));
+    }
+    for (const std::string& blocked : shipped_lexicon().blocked()) {
+        REQUIRE(words.insert(blocked));
+    }
+    const sns::GoalSources sources{words, shipped_lexicon(), shipped_dice()};
+    for (const sns::Level level : {sns::Level::starter, sns::Level::explorer}) {
+        for (std::size_t size = 3; size <= 5; ++size) {
+            for (std::uint32_t seed = 1; seed <= 4; ++seed) {
+                CAPTURE(sns::to_string(level), size, seed);
+                const auto board = sns::make_goal_board(sources, size, level, seed);
+                REQUIRE(board.has_value());
+                for (const sns::FoundWord& word : board->words) {
+                    CHECK_FALSE(shipped_lexicon().is_blocked(word.word));
+                }
+            }
+        }
+    }
+}
+
+TEST_CASE("a word with a blocked word inside it is never a target", "[goal][block]") {
+    // PAT backwards is the blocked TAP, and RAT is blocked itself, so only SUN can be
+    // asked for.
+    sns::Lexicon lexicon;
+    for (const char* word : {"pat", "sun", "rat"}) {
+        REQUIRE(lexicon.add_core(word));
+    }
+    REQUIRE(lexicon.add_blocked("tap"));
+    REQUIRE(lexicon.add_blocked("rat"));
+    const sns::Dictionary words = sns::test::dictionary_of({"pat", "tap", "sun", "rat"});
+    const auto board =
+        sns::make_goal_board({words, lexicon, shipped_dice()}, 3, sns::Level::starter, 1);
+    REQUIRE(board.has_value());
+    CHECK(words_of(*board) == std::vector<std::string>{"SUN"});
+}
+
+TEST_CASE("when every board would hold a blocked word there is none", "[goal][block]") {
+    // Every three letters but the target's own are blocked, so the first filler tile
+    // spells one whatever it is.
+    sns::Lexicon lexicon;
+    REQUIRE(lexicon.add_core("cat"));
+    sns::Dictionary words;
+    REQUIRE(words.insert("cat"));
+    std::string word = "aaa";
+    for (word[0] = 'a'; word[0] <= 'z'; ++word[0]) {
+        for (word[1] = 'a'; word[1] <= 'z'; ++word[1]) {
+            for (word[2] = 'a'; word[2] <= 'z'; ++word[2]) {
+                if (word != "cat" && word != "tac") {
+                    REQUIRE(words.insert(word));
+                    REQUIRE(lexicon.add_blocked(word));
+                }
+            }
+        }
+    }
+    const auto board =
+        sns::make_goal_board({words, lexicon, shipped_dice()}, 3, sns::Level::starter, 1);
+    REQUIRE_FALSE(board.has_value());
+    CHECK(board.error() == sns::GoalError::no_clean_board);
+}
+
+TEST_CASE("a blocked word is never a bonus, except on an open board", "[goal][block]") {
+    const sns::Dictionary words = hand_words();
+    sns::GoalBoard board = by_hand(words);
+    sns::Lexicon lexicon;
+    REQUIRE(lexicon.add_blocked("cow"));
+    const sns::GoalSources sources{words, lexicon, shipped_dice()};
+    const sns::FoundWords found;
+
+    const sns::GoalTrace refused = sns::classify_goal_path(board, cow, sources, found);
+    CHECK(refused.find == sns::GoalFind::not_a_word);
+    CHECK(refused.word.empty());
+
+    // Open is the standard board, which the block list does not touch.
+    board.level = sns::Level::open;
+    board.targets.clear();
+    CHECK(sns::classify_goal_path(board, cow, sources, found).find == sns::GoalFind::bonus);
 }
 
 TEST_CASE("a traced word on a goal board is a target, a bonus or not a word", "[goal][rules]") {
     const sns::Dictionary words = hand_words();
     const sns::GoalBoard board = by_hand(words);
+    const sns::Lexicon lexicon;
+    const sns::GoalSources sources{words, lexicon, shipped_dice()};
     const sns::FoundWords found;
 
-    const sns::GoalTrace target = sns::classify_goal_path(board, sea, words, found);
+    const sns::GoalTrace target = sns::classify_goal_path(board, sea, sources, found);
     CHECK(target.find == sns::GoalFind::target);
     CHECK(target.word == "SEA");
     CHECK(target.target == std::size_t{1});
 
-    const sns::GoalTrace bonus = sns::classify_goal_path(board, cow, words, found);
+    const sns::GoalTrace bonus = sns::classify_goal_path(board, cow, sources, found);
     CHECK(bonus.find == sns::GoalFind::bonus);
     CHECK(bonus.word == "COW");
     CHECK_FALSE(bonus.target.has_value());
@@ -311,26 +399,29 @@ TEST_CASE("a traced word on a goal board is a target, a bonus or not a word", "[
     const std::vector<Position> two = {{0, 1}, {0, 2}};
     const std::vector<Position> jump = {{0, 0}, {2, 2}};
     for (const auto& path : {nonsense, two, jump}) {
-        const sns::GoalTrace refused = sns::classify_goal_path(board, path, words, found);
+        const sns::GoalTrace refused = sns::classify_goal_path(board, path, sources, found);
         CHECK(refused.find == sns::GoalFind::not_a_word);
         CHECK(refused.word.empty());
         CHECK_FALSE(refused.target.has_value());
     }
-    CHECK(sns::classify_goal_path(board, jump, words, found).fault == sns::PathError::not_adjacent);
+    CHECK(sns::classify_goal_path(board, jump, sources, found).fault ==
+          sns::PathError::not_adjacent);
 }
 
 TEST_CASE("a word found before on a goal board is already found", "[goal][rules]") {
     const sns::Dictionary words = hand_words();
     const sns::GoalBoard board = by_hand(words);
+    const sns::Lexicon lexicon;
+    const sns::GoalSources sources{words, lexicon, shipped_dice()};
     sns::FoundWords found;
     REQUIRE(found.insert("CAT"));
     REQUIRE(found.insert("COW"));
 
-    const sns::GoalTrace target = sns::classify_goal_path(board, cat, words, found);
+    const sns::GoalTrace target = sns::classify_goal_path(board, cat, sources, found);
     CHECK(target.find == sns::GoalFind::already_found);
     CHECK(target.target == std::size_t{0});
 
-    const sns::GoalTrace bonus = sns::classify_goal_path(board, cow, words, found);
+    const sns::GoalTrace bonus = sns::classify_goal_path(board, cow, sources, found);
     CHECK(bonus.find == sns::GoalFind::already_found);
     CHECK_FALSE(bonus.target.has_value());
 }

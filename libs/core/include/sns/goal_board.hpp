@@ -32,9 +32,13 @@
 // ("unlisted" words), is kept. Then the tiles left over are filled one at a
 // time, each with a letter that adds the fewest unlisted words or one more than
 // that, chosen as often as it is a face of the standard dice; J, Q, X and Z are
-// never filler. There is no block list (docs/design/mvp-library.md, "Accepted
-// risk"), so this lowers the number of unlisted words and cannot bring it to
-// nothing: the planted words alone spell others.
+// never filler.
+//
+// No Starter or Explorer board holds a word of the block list
+// (data/lexicon/blocked.txt): a word with one inside it, either way round, is
+// never a target, a filler letter that would spell one is passed over, and a
+// board that still has one is thrown away and made again from the next seed.
+// The unlisted words are only made fewer, not kept out.
 //
 // Everything is a pure function of the sources, the size, the level, the recent
 // targets and the seed, drawn as the phonics board's seeding draws, so a seed is
@@ -42,7 +46,8 @@
 //
 // At Level::open there are no targets: the board is deal_standard_board's for
 // the seed, and it is cleared as the standard board is, when every word on it is
-// found.
+// found. The block list does not touch it (docs/design/mvp-library.md,
+// "Accepted risk").
 
 namespace sns {
 
@@ -80,6 +85,7 @@ enum class GoalError {
     bad_size,         // not smallest_goal_size to largest_goal_size
     no_target_words,  // no word of the lexicon and the dictionary can be a target here
     bad_board,        // the dice could not make an open board
+    no_clean_board,   // every board tried held a blocked word
 };
 
 [[nodiscard]] std::string_view to_string(GoalError error) noexcept;
@@ -99,7 +105,8 @@ enum class GoalFind {
     target,         // a target not found before: its slot fills
     bonus,          // another dictionary word, not found before
     already_found,  // a target or a bonus word found before on this board
-    not_a_word,     // anything else, including two letters and a path that is not a path
+    not_a_word,     // anything else: two letters, a path that is not a path, and at
+                    // starter and explorer a blocked word
 };
 
 [[nodiscard]] std::string_view to_string(GoalFind find) noexcept;
@@ -119,9 +126,11 @@ struct GoalTrace {
 };
 
 // Classifies a traced path. `found` is the words found so far on this board; it
-// is only read, so the caller inserts the word of a target or a bonus.
+// is only read, so the caller inserts the word of a target or a bonus. A blocked
+// word is never a bonus on a starter or explorer board, and is not handed back;
+// no board made here holds one, so this is for a board from anywhere else.
 [[nodiscard]] GoalTrace classify_goal_path(const GoalBoard& board, std::span<const Position> path,
-                                           const Dictionary& dictionary, const FoundWords& found);
+                                           const GoalSources& sources, const FoundWords& found);
 
 // Every target has been found; bonus words do not matter. A board with no
 // targets (open) is cleared as is_cleared says: every word on it is found.
