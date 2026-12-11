@@ -1,11 +1,11 @@
 # Lagoon: design package
 
-The look proposed for Snap and Spell 1.0. Draft 1 for sign-off. These files are design material, not production
+The look of Snap and Spell 1.0, signed off on 2026-12-11 and not yet built. These files are design material, not production
 code. Start with [DESIGN.md](DESIGN.md).
 
 ```text
 DESIGN.md                 principles, tokens, type, components, tile states, Pip, screens, the Theme.qml mapping,
-                          the icon, the decisions (start here)
+                          the icon, what was decided (start here)
 motion.md                 every effect: timing, curve, stagger, sound cue, reduced form
 motion.html               the playing screen, moving; open in a browser (generated)
 sound.md                  the brief for the sound cues and the music bed

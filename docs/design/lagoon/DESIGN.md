@@ -1,7 +1,7 @@
 # Lagoon
 
-Status: **draft 1 for the owner's sign-off, 2026-12-11. Nothing here is built.** Once signed off it supersedes
-[Toybox Pixel](../toybox/DESIGN.md).
+Status: **signed off by the owner, 2026-12-11. Nothing here is built.** It supersedes
+[Toybox Pixel](../toybox/DESIGN.md). The choices made at sign-off are in [section 14](#14-decided-at-sign-off).
 
 Lagoon is the look of Snap and Spell 1.0: soft, rounded letter tiles with weight on deep teal water, motion on
 springs, and a small jewel creature called Pip who asks for the words and cheers them.
@@ -389,17 +389,19 @@ What the implementing change does to `tools/package` (not changed here):
 * Nothing loops past 5 seconds; nothing flashes more than three times a second.
 * Pip's bubble is the live region.
 
-## 14. For the owner to decide
+## 14. Decided at sign-off
 
-| # | Decision | Recommended | The alternative |
+The owner signed off the package with every recommendation on 2026-12-11.
+
+| # | Question | Decided | Not taken |
 | --- | --- | --- | --- |
-| 1 | **Display face** | Fredoka | Baloo 2 (no Hebrew) or Nunito (no Hebrew, quieter) |
-| 2 | **Night scheme** | Keep it: dark water, the same cream tiles | Drop the Colour scheme setting |
-| 3 | **Pip: the name and the look** | "Pip", the pink five-sided jewel | Another name, colour or creature. The name is in few strings; the drawing is one function |
-| 4 | **Scores leave the child's screens** | Jewels only: no points, stars, best boards or weekly bars on the summary and the collection; the dashboard keeps its lines. Nothing is deleted from the store | Keep stars on the summary |
+| 1 | **Display face** | Fredoka | Baloo 2 or Nunito (neither has Hebrew) |
+| 2 | **Night scheme** | Kept: dark water, the same cream tiles | Dropping the Colour scheme setting |
+| 3 | **Pip: the name and the look** | "Pip", the pink five-sided jewel | Another name, colour or creature |
+| 4 | **Scores on the child's screens** | Gone: jewels only, with no points, stars, best boards or weekly bars on the summary and the collection. The dashboard keeps its lines. Nothing is deleted from the store | Stars on the summary |
 | 5 | **Collection shelves** | Five places a family; the sixth word starts a second row | A shelf for every word of the list |
-| 6 | **Goal words on a real board** | As section 3 | Keep the real board as today: no goals |
-| 7 | **Dashboard** | Goal words by family replace "The vault" and "Best" | Keep both as well |
+| 6 | **Goal words on a real board** | As section 3 | The real board as today, with no goals |
+| 7 | **Dashboard** | Goal words by family replace "The vault" and "Best" | Keeping both as well |
 | 8 | **Music** | A calm bed on Home, off by default ([sound](sound.md)) | On by default, or none |
 
 ## 15. Not mocked, and what is open

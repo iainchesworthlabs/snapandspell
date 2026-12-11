@@ -1,6 +1,6 @@
 # Lagoon sound brief
 
-Status: draft 1 for sign-off, with [Lagoon](DESIGN.md). A brief for the session that makes the sounds. No sound
+Status: signed off with [Lagoon](DESIGN.md) on 2026-12-11. A brief for the session that makes the sounds. No sound
 file changes with this page.
 
 ## Character
@@ -47,7 +47,7 @@ One calm loop for Home, the box and the collection.
 * 60 to 90 seconds, looping without a seam. It fades in over 2 s.
 * **It stops while a board is being played**, so that letters, words and the child's own sounding-out are heard.
 * It plays for at most 3 minutes without a touch, then fades out.
-* It is a new setting, *Music*: On or Off, **off by default** until the owner decides, under the same Sound switch.
+* It is a new setting, *Music*: On or Off, **off by default**, under the same Sound switch.
 
 ## Voice
 

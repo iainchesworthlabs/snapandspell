@@ -1,6 +1,6 @@
 # Lagoon motion
 
-Status: draft 1 for sign-off, with [Lagoon](DESIGN.md). Nothing here is built.
+Status: signed off with [Lagoon](DESIGN.md) on 2026-12-11. Nothing here is built.
 
 Play it: [motion.html](motion.html) runs the playing screen in a browser (shake and drop, tracing, a found word
 with its jewel flight, a miss, the cleared board), with switches for reduced motion, quarter speed and night. It
