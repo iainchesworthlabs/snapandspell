@@ -222,6 +222,159 @@ TestCase {
         frame(scene, "31-scene-settled")
     }
 
+    // The Lagoon scanner and real-board screens, as `lagoon-scan-*.png` and `lagoon-assist-*.png`: every
+    // state at the design's sizes (tp, tl, pp, desk, and a phone on its side, pl), with some by night,
+    // right to left and at 150% text. Motion is turned down so that each picture shows a state.
+    Component { id: lagoonScanComponent; LagoonScanScreen { } }
+    Component { id: lagoonAssistComponent; LagoonAssistScreen { } }
+
+    function test_98_lagoon_scan_data() {
+        const sizes = {tp: {w: 834, h: 1112}, tl: {w: 1112, h: 834}, pp: {w: 393, h: 852},
+                       pl: {w: 852, h: 393}, desk: {w: 1160, h: 740}, small: {w: 360, h: 640}}
+        const rows = []
+        function add(state, shapes, extra) {
+            for (const key of shapes) {
+                const row = Object.assign({state: state, w: sizes[key].w, h: sizes[key].h,
+                                           scheme: "light", rtl: false, scale: 1.0, side: 4}, extra || {})
+                const name = state.indexOf("assist") === 0 ? "lagoon-" + state : "lagoon-scan-" + state
+                row.tag = name + (row.side !== 4 ? "-" + row.side + "x" + row.side : "") + "--" + key
+                          + (row.scheme === "dark" ? "-night" : "") + (row.rtl ? "-rtl" : "")
+                          + (row.scale > 1 ? "-text150" : "")
+                rows.push(row)
+            }
+        }
+        const all = ["tp", "tl", "pp", "pl", "desk"]
+        for (const state of ["camera", "no-camera", "check", "letter-picker", "assist", "assist-tracing"])
+            add(state, all)
+        for (const state of ["reading", "read-failed", "check-blank", "check-typed", "ringed-question",
+                             "assist-found", "assist-help", "assist-miss", "assist-history",
+                             "assist-history-empty"])
+            add(state, ["tp", "tl", "pp", "pl"])
+        for (const side of [3, 5, 6]) {
+            add("check-typed", ["tp", "tl", "pp", "pl"], {side: side})
+            add("assist", ["tp", "tl", "pp", "pl"], {side: side})
+        }
+        add("assist", ["small"], {side: 6})
+        for (const state of ["camera", "no-camera", "check", "letter-picker", "assist-tracing", "assist-history"])
+            add(state, ["tp", "pp"], {scheme: "dark"})
+        for (const state of ["no-camera", "check", "letter-picker", "assist-tracing"])
+            add(state, ["tl", "pp"], {rtl: true})
+        for (const state of ["camera", "no-camera", "check", "letter-picker", "ringed-question",
+                             "assist-found", "assist-history"])
+            add(state, ["pp", "pl", "tl"], {scale: 1.5})
+        return rows
+    }
+
+    // The mockups' board, and boards of the other sizes cut from the same letters.
+    function lagoonLetters(side) {
+        const letters = "SATEPINROLDMUGHKCAIUERNABOTELACKSATE".split("")
+        if (side === 4)
+            return letters.slice(0, 16)
+        const out = []
+        for (let row = 0; row < side; ++row)
+            for (let column = 0; column < side; ++column)
+                out.push(row < 2 && column < 3 ? "SATPIN"[row * 3 + column] : letters[(row * side + column) % 36])
+        return out
+    }
+    function lagoonType(side) {
+        scanModel.typeBoard()
+        scanModel.resize(side, side)
+        const letters = lagoonLetters(side)
+        for (let i = 0; i < letters.length; ++i)
+            scanModel.setTile(i, letters[i])
+    }
+    function lagoonTrace(side, word) {
+        // SAT across the top row, PIN across the second.
+        const at = {S: 0, A: 1, T: 2, P: side, I: side + 1, N: side + 2}
+        for (const letter of word)
+            assistModel.tapTile(at[letter])
+    }
+
+    function test_98_lagoon_scan(data) {
+        const state = data.state
+        const camera = state === "camera" || state === "reading" || state === "read-failed"
+        if (camera && !fixture.mediaBackendAvailable)
+            skip("Qt Multimedia has no backend on this machine")
+        LagoonTheme.colourScheme = data.scheme
+        LagoonTheme.reducedMotion = true
+        LagoonTheme.rightToLeft = data.rtl
+        LagoonTheme.textScale = data.scale
+        testCase.width = data.w
+        testCase.height = data.h
+        let view
+        if (state.indexOf("assist") === 0) {
+            if (state === "assist-history") {
+                for (const side of [3, 4, 3, 4]) {
+                    verify(assistModel.begin(side, side, lagoonLetters(side)))
+                    lagoonTrace(side, "SAT"); assistModel.done()
+                    lagoonTrace(side, "PIN"); assistModel.done()
+                    assistModel.leave()
+                }
+            }
+            verify(assistModel.begin(data.side, data.side, lagoonLetters(data.side)))
+            view = make(lagoonAssistComponent, {assist: assistModel}, data.w, data.h)
+            wait(100)
+            if (state === "assist-tracing" || state === "assist-found" || state === "assist-help") {
+                for (const word of ["SAT", "PIN"]) { lagoonTrace(data.side, word); assistModel.done() }
+            }
+            if (state === "assist-found") {
+                lagoonTrace(data.side, "NIP"); assistModel.done()
+            } else if (state === "assist-tracing") {
+                lagoonTrace(data.side, "TAP")
+            } else if (state === "assist-help") {
+                wait(1000)
+                assistModel.askHelp()
+            } else if (state === "assist-miss") {
+                lagoonTrace(data.side, "NSA"); assistModel.done()
+            } else if (state.indexOf("assist-history") === 0) {
+                allItems(view).find(item => item.hasBoards !== undefined).open = true
+            }
+        } else {
+            if (camera)
+                fixture.useCamera()
+            else if (state === "check" || state === "letter-picker" || state === "ringed-question") {
+                if (state === "ringed-question") {
+                    fixture.readDoubtfulBoard()
+                    scanModel.setTile(2, "E")
+                } else {
+                    lagoonType(4)
+                }
+            } else if (state === "check-blank") {
+                scanModel.typeBoard()
+            } else if (state === "check-typed") {
+                lagoonType(data.side)
+            }
+            // The mockups' check screen is a camera board with two doubts; the fixture's reading is a 2x2.
+            if (state === "check")
+                fixture.readDoubtfulBoard()
+            view = make(lagoonScanComponent, {scan: scanModel, assist: assistModel}, data.w, data.h)
+            wait(100)
+            const check = allItems(view).find(item => item.picked !== undefined && item.boardRows !== undefined)
+            if (state === "letter-picker")
+                check.picked = 9
+            else if (state === "ringed-question")
+                check.askingRinged = true
+            else if (state === "reading")
+                scanModel.capture()
+            else if (state === "read-failed") {
+                // The fake camera has one frame: taken and dropped, the next capture gets none.
+                scanModel.capture()
+                scanModel.readAgain()
+                scanModel.capture()
+                tryCompare(scanModel, "state", "ready", 8000)
+            }
+        }
+        // Long enough for a sheet to have faded in, in a debug build.
+        wait(500)
+        shot(view, data.tag)
+        LagoonTheme.reducedMotion = false
+        LagoonTheme.rightToLeft = false
+        LagoonTheme.textScale = 1.0
+        LagoonTheme.colourScheme = "system"
+        testCase.width = 1160
+        testCase.height = 740
+    }
+
     // The Lagoon gallery. Motion is turned down for the pictures, so that each shows a state and not a
     // moment; the last one is the celebration held still part way.
     function test_99_lagoon_gallery_data() {

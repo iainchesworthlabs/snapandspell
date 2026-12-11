@@ -38,6 +38,30 @@ set(SNS_SCAN_QML_FILES
     ScanStepper.qml
     ScanWording.qml)
 
+# The Lagoon versions of the same screens (docs/design/lagoon), with their own
+# pieces. They stand beside the ones above until the shell shows them.
+list(APPEND SNS_SCAN_QML_FILES
+    LagoonAssistBoard.qml
+    LagoonAssistHistory.qml
+    LagoonAssistScreen.qml
+    LagoonCheckScreen.qml
+    LagoonLetterPicker.qml
+    LagoonRingedQuestion.qml
+    LagoonScanScreen.qml
+    LagoonScanWording.qml
+    ScanLagoonButton.qml
+    ScanLagoonIcon.qml
+    ScanLagoonNoCameraArt.qml
+    ScanLagoonSheet.qml
+    ScanLagoonSizeChoice.qml
+    ScanLagoonStepper.qml
+    ScanLagoonTopBar.qml
+    ScanLagoonTray.qml
+    ScanLagoonViewfinder.qml
+    ScanLagoonWordList.qml)
+set_source_files_properties("${SNS_SCAN_QML_DIR}/LagoonScanWording.qml"
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 # The module's files are in another directory than this CMake file, so each is
 # given the name it has in the module.
 set(SNS_SCAN_QML_SOURCES "")
@@ -71,6 +95,8 @@ qt_add_qml_module(sns_scan_ui
     # The kit is the application's own module, built in apps/app/src: the import path
     # is the directory above this one, where SnapAndSpell/qmldir lives.
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/../.."
+    # The Lagoon kit, for the Lagoon screens.
+    IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/../../qml/lagoon"
     QML_FILES ${SNS_SCAN_QML_SOURCES}
     SOURCES
         assist_game.cpp
@@ -117,6 +143,8 @@ target_link_libraries(sns_scan_ui
         Qt6::Gui
         Qt6::Qml
         Qt6::Quick
+        # The Lagoon screens import the kit.
+        sns_lagoonplugin
     PRIVATE
         sns_trace
         sns::warnings
