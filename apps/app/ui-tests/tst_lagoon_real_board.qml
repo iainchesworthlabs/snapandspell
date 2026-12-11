@@ -219,6 +219,42 @@ TestCase {
         verify(item(play.screen, "playBoard").width / 3 >= 48, "board " + item(play.screen, "playBoard").width)
     }
 
+    // The board's touch reaches beyond its tray; it must not take the foot of the bar's buttons.
+    function test_theWholeOfBackCanBePressed_data() {
+        return shapes()
+    }
+
+    function test_theWholeOfBackCanBePressed(data) {
+        LagoonTheme.textScale = data.scale
+        const play = show(letters, null, data.w, data.h)
+        wait(150)
+        closed.target = play.screen
+        closed.clear()
+        const back = item(play.screen, "backButton")
+        mouseClick(back, back.width / 2, back.height - 3)
+        compare(closed.count, 1)
+    }
+
+    // On a phone a slot is drawn lower than a finger needs, and is still that tall to press.
+    function test_aWordSlotIsTallEnoughToPress_data() {
+        return shapes()
+    }
+
+    function test_aWordSlotIsTallEnoughToPress(data) {
+        LagoonTheme.textScale = data.scale
+        const play = show(letters, null, data.w, data.h)
+        wait(150)
+        const asks = allItems(play.screen).filter(each => each.objectName === "slotAsk" && each.visible)
+        verify(asks.length >= 3)
+        for (const ask of asks)
+            verify(ask.height >= 44, "a slot is " + ask.height + " to press")
+        // And nothing written beside the slots is cut short.
+        const words = allItems(item(play.screen, "playGoals")).filter(
+            each => each.visible && each.text === LagoonPlayWording.bonusWords)
+        for (const label of words)
+            verify(!label.truncated, "'" + label.text + "' is cut short")
+    }
+
     function test_theSummaryFits_data() {
         return shapes()
     }

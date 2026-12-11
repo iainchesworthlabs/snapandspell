@@ -32,6 +32,18 @@ Item {
         horizontalAlignment: Text.AlignLeft
     }
 
+    // A web address someone will type: in the reading face, which is narrow enough to keep it on a
+    // line or two, and broken after a slash or a hyphen rather than inside a word.
+    component Address: LagoonLabel {
+        Layout.fillWidth: true
+        role: "caption"
+        size: LagoonTheme.minTextSize * LagoonTheme.textScale
+        font.family: LagoonTheme.readingFont
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
+        horizontalAlignment: Text.AlignLeft
+    }
+
     LagoonParentPage {
         id: page
         anchors.fill: parent
@@ -145,18 +157,16 @@ Item {
                 Paragraph {
                     text: LagoonParentWording.privacyPolicyAt
                 }
-                Technical {
+                Address {
                     objectName: "privacyAddress"
                     text: "iainchesworthlabs.com/snap-and-spell/privacy/"
-                    textFormat: Text.PlainText
                 }
                 Paragraph {
                     text: LagoonParentWording.supportAt
                 }
-                Technical {
+                Address {
                     objectName: "supportAddress"
                     text: "iainchesworthlabs.com/snap-and-spell/support/"
-                    textFormat: Text.PlainText
                 }
             }
         }

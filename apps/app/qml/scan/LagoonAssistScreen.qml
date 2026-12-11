@@ -142,6 +142,8 @@ FocusScope {
     // --- the bar: Back, and the two ways out of the round -----------------------------
     ScanLagoonTopBar {
         id: bar
+        // Over the board, whose touch reaches beyond its tray and would take the foot of Back.
+        z: 1
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -328,11 +330,13 @@ FocusScope {
 
     // The star's flight to the list.
     MotionLayer {
+        z: 2
         id: motion
         anchors.fill: parent
     }
 
     LagoonAssistHistory {
+        z: 3
         id: history
         anchors.fill: parent
         assist: root.assist

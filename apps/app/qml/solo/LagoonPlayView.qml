@@ -291,6 +291,9 @@ Item {
 
     LagoonPlayBar {
         id: bar
+        // Over the board, whose touch reaches a little beyond its tray and would take the
+        // foot of the buttons.
+        z: 1
         width: parent.width
         compact: root.compact
         level: root.goal.boardLevel
