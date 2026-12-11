@@ -17,7 +17,8 @@
     <meta name="description" content="A word-finding game for young readers: shake the jewel box, find words and collect the jewels.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
-    <link rel="apple-touch-icon" href="icon-256.png">
+    <!-- Square: iOS rounds the corners of a home screen icon itself. -->
+    <link rel="apple-touch-icon" href="icon-maskable-512.png">
     <style>
       /* Toybox Pixel's page colours (docs/design/toybox/tokens.json): sunshine and cream by day,
          deep purple at night. Nothing here is the game's; it is what shows while the game loads. */

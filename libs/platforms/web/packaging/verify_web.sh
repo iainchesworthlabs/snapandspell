@@ -44,7 +44,7 @@ bad() { checks=$((checks + 1)); failures=$((failures + 1)); echo "  FAIL  $1" >&
 echo "web bundle: $bundle"
 
 for file in index.html sns-boot.js qtloader.js SnapAndSpell.js SnapAndSpell.wasm \
-            manifest.webmanifest icon-64.png icon-256.png LICENSE.txt NOTICES.txt; do
+            manifest.webmanifest icon-64.png icon-192.png icon-256.png icon-512.png icon-maskable-512.png LICENSE.txt NOTICES.txt; do
   if [ -s "$bundle/$file" ]; then
     ok "$file is there"
   else

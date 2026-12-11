@@ -167,6 +167,10 @@ function(sns_platform_configure_app target)
     configure_file("${SNS_WEB_PACKAGING_DIR}/sns-boot.js" "${SNS_WEB_BUNDLE_DIR}/sns-boot.js" COPYONLY)
     configure_file("${PROJECT_SOURCE_DIR}/assets/icon/app-256.png" "${SNS_WEB_BUNDLE_DIR}/icon-256.png" COPYONLY)
     configure_file("${PROJECT_SOURCE_DIR}/assets/icon/app-64.png" "${SNS_WEB_BUNDLE_DIR}/icon-64.png" COPYONLY)
+    foreach(_icon IN ITEMS 192 512 maskable-512)
+        configure_file("${PROJECT_SOURCE_DIR}/assets/icon/web-${_icon}.png"
+            "${SNS_WEB_BUNDLE_DIR}/icon-${_icon}.png" COPYONLY)
+    endforeach()
     # The licence and the third-party notices travel with the files (the notices are also in the
     # program's resources, which is what About shows).
     configure_file("${PROJECT_SOURCE_DIR}/LICENSE" "${SNS_WEB_BUNDLE_DIR}/LICENSE.txt" COPYONLY)

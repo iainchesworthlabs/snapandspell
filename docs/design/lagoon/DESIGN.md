@@ -370,7 +370,8 @@ Pip's face on the lagoon. No text. The master is [icon/icon.svg](icon/icon.svg):
 Beside it: [an Android foreground](icon/icon-android-foreground.svg) (Pip alone inside the safe zone) and
 [a macOS tile](icon/icon-macos.svg) (rounded, with its own margin).
 
-What the implementing change does to `tools/package` (not changed here):
+The copies the builds read are in `assets/icon/`, and `python tools/package/make_icons.py` writes every icon
+from them. What was planned for it:
 
 | File | Change |
 | --- | --- |
