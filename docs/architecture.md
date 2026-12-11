@@ -545,7 +545,7 @@ has no block list**, so any ENABLE word can be shown to the child and said aloud
 (the accepted risk of the MVP, [MVP library](design/mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown),
 pinned by a test in `libs/core/tests/unit/game_rules_test.cpp`; D7 in the
 [roadmap](roadmap.md#4-decisions-that-gate-the-plan)). "No unsuitable word is
-ever shown or read" is therefore true of the phonics board only. On the
+ever shown or read" was therefore true of the phonics board only; since 2026-12-12 a block list applies to the standard board too (`SessionData::counted`). On the
 **phonics board**, the parent's switch,
 `active` is the words of the active `PhaseIndex` (`WordSets::phonics`). Both are
 held by reference and must outlive the `WordSets`.
