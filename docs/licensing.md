@@ -52,16 +52,46 @@ unmodified GPLv3. `vcpkg.json` says `GPL-3.0-or-later`, and so does this page.
   is no contributor agreement.
 - **Not covered by that statement:** the third-party components below, and the
   code from before the licence was chosen ([History](#history)).
-- **App stores.** Nothing has been released and there are no store listings
-  yet, so GPLv3's friction with some stores' terms is not a live question for
-  the first release. A ZIP that a CI run produces is a package, not a
-  distribution. It will be a live question when the tablet and phone targets in
-  the
-  [product requirements](product-requirements.md) and the
-  [roadmap](roadmap.md) are built: the Apple App Store in particular. The
-  analysis to repeat is the one in Cubeulator's
-  [LICENSE-NOTE.md](https://github.com/iainchesworthlabs/cubeulator/blob/main/LICENSE-NOTE.md)
-  and [licensing paper](https://github.com/iainchesworthlabs/cubeulator/blob/main/docs/licensing.md).
+- **App stores.** Nothing has been released to a store yet. The release workflow can send an iOS build
+  to TestFlight and make a signed Android bundle, so the question below is now live.
+
+## App stores
+
+This section lists what is open. It decides nothing.
+
+Facts:
+
+- GPLv3 forbids adding restrictions to the rights it gives (sections 10 and 12), and, for software conveyed in
+  a consumer device, asks that the recipient can install a modified version (section 6) [V: `LICENSE`].
+- Apple distributes App Store and TestFlight apps under its own terms and code signing. The Free Software
+  Foundation's published position is that the App Store's terms conflict with the GPL, and apps have been
+  removed after a copyright holder complained (VLC, 2011) [I][L].
+- A copyright holder may license their own code on other terms, or add a permission for app stores (GPLv3
+  section 7). The history has one author for this project's code [V: `git shortlog`].
+- Qt is not the author's code. On iOS it is linked **statically** into the app
+  (`libs/platforms/ios/platform.cmake`). It is offered under LGPL-3.0, GPL-2.0, GPL-3.0 or a commercial
+  licence [I].
+- The word list is in the public domain, and the typefaces are under the SIL Open Font License; neither adds to
+  the question [V], [I].
+
+Open questions for the owner:
+
+1. **May this program go on the App Store as it is?** As the only author you cannot infringe your own
+   copyright, but the terms you publish it under tell others what they may do. Do you want to add an app store
+   permission (GPLv3 section 7) to the licence notice?
+2. **What about outside contributions?** They are accepted as GPL-3.0-or-later with no contributor agreement, so a
+   permission added now does not cover another person's earlier code, and later contributors would need to
+   agree to it.
+3. **Does Qt's licence allow it?** Your permission cannot cover Qt. Under the LGPL-3.0 a statically linked app
+   must let a user relink it with a changed Qt (section 4) and, on a consumer device, install the result. The
+   source is public and anyone with a Mac and a developer account can rebuild it; whether that satisfies the
+   licence on iOS is disputed. The alternatives are a commercial Qt licence or no iOS release.
+4. **Google Play** has no code signing barrier to installing a modified build from outside the store, and its
+   terms are generally thought compatible [I][L]. Do you want legal confirmation for it too?
+
+The analysis behind these for a sibling project is in Cubeulator's
+[LICENSE-NOTE.md](https://github.com/iainchesworthlabs/cubeulator/blob/main/LICENSE-NOTE.md) and
+[licensing paper](https://github.com/iainchesworthlabs/cubeulator/blob/main/docs/licensing.md).
 
 ## Inventory
 

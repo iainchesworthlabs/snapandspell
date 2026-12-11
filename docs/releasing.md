@@ -142,7 +142,9 @@ This repository adds:
   build that installs from a file would list its devices' identifiers, and the repository is public.
 - **Android**: four repository secrets for the upload keystore, made with
   `tools/release/new_android_keystore.sh` ([Android](ci.md#android)). With none set the release has no
-  Android file; with some set and not all, the job fails.
+  Android file; with some set and not all, the job fails. The job does not upload to Google Play:
+  the `.aab` is on the release, and the owner adds it in Play Console
+  ([Submitting to the stores](store/submission.md)). It has never run with real secrets.
 - **macOS signing** (optional): `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `MACOS_SIGN_IDENTITY`,
   `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID`, `NOTARY_PASSWORD`. Without them the disk image is unsigned and
   Gatekeeper warns.

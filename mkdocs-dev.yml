@@ -67,6 +67,10 @@ nav:
       - Releasing: releasing.md
       - Branch protection: branch-protection.md
       - Installing on my iPhone/iPad: ios-install.md
+      - Submitting to the stores: store/submission.md
+      - App Store listing: store/app-store.md
+      - Google Play listing: store/google-play.md
+      - Store screenshots: store/screenshots.md
       - Playing in a browser: web.md
   - How it works:
       - Architecture: architecture.md
