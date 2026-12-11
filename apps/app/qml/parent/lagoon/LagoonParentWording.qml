@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+pragma Singleton
+import QtQuick
+
+// The sentences the Lagoon parent area adds to ParentWording.qml: the level, the goal words by family and
+// what their week says. Everything the old screens already said is still said from ParentWording.qml. The
+// same rules hold (parent.wording): observations, never assessments, and nothing about a gap.
+QtObject {
+    //: Under the gate's button while it is held.
+    readonly property string gateHoldingNote: qsTr("Keep holding until the ring is full")
+
+    //: How hard the words are that the game asks for: a setting, and a heading on the dashboard.
+    readonly property string level: qsTr("Level")
+    readonly property string levelHint: qsTr("Which words the game asks your child to find.")
+    //: The button on the dashboard that goes to the level setting.
+    readonly property string change: qsTr("Change")
+
+    readonly property var levels: ["starter", "explorer", "open"]
+
+    function levelName(key) {
+        switch (key) {
+        case "starter":
+            //: The first level.
+            return qsTr("Starter");
+        case "explorer":
+            //: The second level.
+            return qsTr("Explorer");
+        default:
+            //: The third level: any word, nothing asked for.
+            return qsTr("Open");
+        }
+    }
+
+    function levelSays(key) {
+        switch (key) {
+        case "starter":
+            return qsTr("Words of 3 letters, each with a slot to fill.");
+        case "explorer":
+            return qsTr("Words of 4 and 5 letters, each with a slot to fill.");
+        default:
+            return qsTr("Any word in the dictionary. No slots to fill.");
+        }
+    }
+
+    readonly property string familiesHeading: qsTr("Goal words found, by family")
+
+    // The word families, by the keys of data/lexicon/categories. "" is the goal words in none.
+    function familyName(key) {
+        switch (key) {
+        case "animals":
+            return qsTr("Animals");
+        case "body":
+            return qsTr("Body");
+        case "clothes":
+            return qsTr("Clothes");
+        case "colors":
+            return qsTr("Colours");
+        case "family":
+            return qsTr("Family");
+        case "food":
+            return qsTr("Food");
+        case "home":
+            return qsTr("Home");
+        case "nature":
+            return qsTr("Nature");
+        case "shapes":
+            return qsTr("Shapes");
+        case "transport":
+            return qsTr("Transport");
+        default:
+            //: Words the game asked for that belong to no family.
+            return qsTr("Other words");
+        }
+    }
+
+    // The week on goal-word boards. A part that is nothing is left out. `also` says it follows the
+    // sentence about the other boards.
+    function goalWeekSentence(cleared, jewels, stars, newWords, also) {
+        const parts = [];
+        if (cleared > 0) {
+            parts.push(cleared === 1 ? qsTr("1 board cleared") : qsTr("%1 boards cleared").arg(cleared));
+        }
+        if (jewels > 0) {
+            parts.push(jewels === 1 ? qsTr("1 jewel") : qsTr("%1 jewels").arg(jewels));
+        }
+        if (stars > 0) {
+            parts.push(ParentWording.stars(stars));
+        }
+        if (newWords > 0) {
+            parts.push(newWords === 1 ? qsTr("1 new word") : qsTr("%1 new words").arg(newWords));
+        }
+        const said = parts.join(", ");
+        return also ? qsTr("Also on goal boards: %1.").arg(said) : qsTr("This week: %1.").arg(said);
+    }
+
+    // "Help was shown for 3 of 12 goal words." Never who asked for it.
+    function goalHelpShown(shown, found) {
+        return qsTr("Help was shown for %1 of %2 goal words.").arg(shown).arg(found);
+    }
+
+    // The heading of the sheet that asks before a reset: the button's own words, as a question.
+    function question(label) {
+        //: %1 is the name of a reset button, for example "Clear boards and finds".
+        return qsTr("%1?").arg(label);
+    }
+
+    readonly property string settingsMusic: qsTr("Music")
+    readonly property string settingsMusicHint: qsTr("A calm tune on the home screen.")
+}

@@ -113,6 +113,27 @@ The parent area is routed from the Solo Play window, on one store.
   tried here) behind an interface under `libs/platforms`, as the user data directory
   is; that is its own piece of work.
 
+## The Lagoon screens
+
+Added on 2026-12-11: the same area in the [Lagoon design](lagoon/DESIGN.md), in
+`apps/app/qml/parent/lagoon/`, in the same QML module and over the same controller.
+`LagoonParentArea` has `ParentArea`'s properties and signals, so the window changes
+by that one name; until it does, the screens described above are what a person sees.
+The gate, the settings, the two resets and the ways out behave as above. What differs:
+
+- The gate is a round button with a ring that fills, in place of the bar of twenty steps.
+- The dashboard shows the level and the goal words by family in place of "The vault" and
+  "Best". The week has one sentence for goal-word boards and one for the others, because
+  their new words are counted apart; "this week" is not said twice.
+- Level is the first setting.
+- A reset asks in a sheet over the screen. Escape there keeps everything and stays in the
+  parent area.
+- A Music row appears once the settings carry a `music` value. They do not yet.
+
+The sentences the new screens add are in `lagoon/LagoonParentWording.qml`, held to the same
+rules as the first file; they are proposals for the literacy review and are not in the
+catalogues until those are refreshed.
+
 ## The store
 
 One small text file, `store.sns`, in Qt's per-user application data directory
