@@ -169,12 +169,13 @@ TestCase {
         compare(assistModel.found.length, 1)
         const card = find(view, item => item.title === ScanWording.wordsFound && item.emptyTitle !== undefined)
         compare(card.empty, false)
-        wait(50)
         const row = find(view, item => item.modelData !== undefined && item.modelData.word === "sat")
         verify(row !== undefined)
         compare(row.height, Theme.rowHeight)
         compare(row.activeFocusOnTab, true)
-        verify(textsShown(view).indexOf("sat") >= 0)
+        // The list has no height until the layout's next pass, and a chip is not drawn before
+        // then: wait for the word, not for a length of time a busy runner can outlast.
+        tryVerify(() => textsShown(view).indexOf("sat") >= 0)
     }
 
     // --- the start tile ------------------------------------------------------
