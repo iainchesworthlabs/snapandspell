@@ -4,7 +4,11 @@
 #include <QObject>
 #include <QString>
 #include <QVariantMap>
+#include <cstddef>
+#include <map>
+#include <string_view>
 
+#include "music_bed.hpp"
 #include "sns/feedback.hpp"
 #include "sns/phase_data.hpp"
 #include "sound_engine.hpp"
@@ -42,6 +46,13 @@ class FeedbackEngine : public QObject {
     Q_PROPERTY(int utterances READ utterances NOTIFY requestsChanged)
     Q_PROPERTY(int hapticsRequested READ hapticsRequested NOTIFY requestsChanged)
 
+    // The music bed (docs/design/lagoon/sound.md): heard while the parent has
+    // Music on, the master Sound switch is on and the screen showing wants it.
+    // musicEnabled is the parent's, off by default and not saved here;
+    // musicWanted is the screen's: true on Home, false while a board is played.
+    Q_PROPERTY(bool musicEnabled READ musicEnabled WRITE setMusicEnabled NOTIFY musicEnabledChanged)
+    Q_PROPERTY(bool musicWanted READ musicWanted WRITE setMusicWanted NOTIFY musicWantedChanged)
+
 public:
     explicit FeedbackEngine(QObject* parent = nullptr);
     ~FeedbackEngine() override;
@@ -54,10 +65,24 @@ public:
     [[nodiscard]] int hapticsRequested() const noexcept { return haptics_requested_; }
 
     // One cue from the screens or a model: "rattle", "tile", "tile-landed",
-    // "word", "tick", "chime", "cleared", "speak" or "tap". A kind that is not
-    // one of those is ignored: the seam is not a place to be strict with a
-    // child's game.
+    // "word", "tick", "chime", "cleared", "speak", "tap", "jewel", "bonus",
+    // "hint", "pip", "already", "not-a-word" or "screen". A kind that is not one
+    // of those is ignored: the seam is not a place to be strict with a child's
+    // game.
+    //
+    // "trace" plays nothing: its detail is how many tiles the trace now holds,
+    // so that the next "tile" plays the note for its place. A screen sends it
+    // when the path changes, which covers a step back and a trace let go.
+    // Without it the notes still climb, and start again after a find.
     Q_INVOKABLE void cue(const QString& kind, const QString& detail);
+
+    // A touch that made no cue: it keeps the music bed from fading for want of one.
+    Q_INVOKABLE void touched() { music_.touched(); }
+
+    [[nodiscard]] bool musicEnabled() const noexcept { return music_enabled_; }
+    [[nodiscard]] bool musicWanted() const noexcept { return music_wanted_; }
+    void setMusicEnabled(bool enabled);
+    void setMusicWanted(bool wanted);
 
     // The phase the phonics board is played in, or none. A found word of the
     // phonics board is sounded out (docs/design/phonics.md, "Sound it out"): the
@@ -73,18 +98,30 @@ public:
     [[nodiscard]] SoundEngine& soundEngine() noexcept { return sound_; }
     [[nodiscard]] Speech& speech() noexcept { return speech_; }
     [[nodiscard]] SoundSequencePlayer& soundSequence() noexcept { return sequence_; }
+    [[nodiscard]] MusicBed& musicBed() noexcept { return music_; }
 
 signals:
     void settingsChanged();
     void requestsChanged();
+    void musicEnabledChanged();
+    void musicWantedChanged();
 
 private:
     // Says the found word of the cue: sounded out, or whole.
     bool sayFoundWord(const QString& word, double volume);
+    // Which take of the plan's sound this cue plays, and moves on past it.
+    [[nodiscard]] std::string_view nextTake(sns::FeedbackCue cue, const sns::CuePlan& plan);
+    // The trace and the finds that a cue ends.
+    void follow(sns::FeedbackCue cue);
 
     SoundEngine sound_;
     Speech speech_;
     SoundSequencePlayer sequence_;
+    MusicBed music_;
+    std::map<sns::FeedbackCue, std::size_t> next_take_;
+    std::size_t trace_length_ = 0;
+    bool music_enabled_ = false;
+    bool music_wanted_ = false;
     const sns::PhaseIndex* phase_ = nullptr;
     bool phonics_board_ = false;
     QVariantMap settings_map_;

@@ -106,7 +106,7 @@ apps/
       frame_profiler.*     the window's frame mark and plots
     translations/        sns_<code>.ts, the eight languages' catalogues
 assets/                fonts/ (Pixelify Sans, Silkscreen, Andika: compiled into the program),
-                       icon/, and sounds/ (the project's eight placeholder feedback WAVs)
+                       icon/, and sounds/ (the cues and the music bed, synthesised WAVs)
 data/                  dice/ (3x3 to 6x6), dictionaries/en.txt (ENABLE), lexicon/
 cmake/                 Platform.cmake (selector), PlatformContract.cmake,
                        CompilerWarnings.cmake, Sanitizers.cmake, Coverage.cmake,
@@ -123,7 +123,8 @@ tools/checks/          check_platform_isolation.ps1
 tools/scan/            render_corpus.cpp: sns_scan_render, writes the synthetic corpus
 tools/data/            check_wordlists.ps1, check_phonics.ps1 and its self-test,
                        make_dice.ps1
-tools/sounds/          make_sounds.ps1: writes assets/sounds/*.wav, checked by data.sounds
+tools/design/          make_sounds.py: writes assets/sounds/*.wav, checked by data.sounds;
+                       also the fonts and pixel art
 tools/release/, package/  the release scripts (signing, SBOM, smoke tests) and the
                        package check
 tools/coverage/, design/, policy/, repo/, hooks/

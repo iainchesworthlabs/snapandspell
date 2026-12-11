@@ -27,7 +27,7 @@ page without one.
 | [Performance, constraints and licensing](requirements/performance.md) | 67 | 30 | 25 | 4 | 5 | 1 | 2 |
 | **All** | **470** | **269** | **120** | **34** | **17** | **21** | **9** |
 
-Rows with no test: **28** (Implemented or Partial rows whose "Demonstrated by"
+Rows with no test: **27** (Implemented or Partial rows whose "Demonstrated by"
 cell is empty). The check holds this number to the pages: it may fall only by a
 test being cited, and rise never.
 

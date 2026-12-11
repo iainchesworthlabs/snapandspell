@@ -41,8 +41,28 @@ public:
         effect->play();
     }
 
+    void loop(std::string_view asset, double volume) {
+        const bool starting = !loop_ || loop_asset_ != asset;
+        if (starting) {
+            loop_asset_ = asset;
+            loop_ = std::make_unique<QSoundEffect>();
+            loop_->setSource(source_for(asset));
+            loop_->setLoopCount(QSoundEffect::Infinite);
+        }
+        loop_->setVolume(static_cast<float>(std::clamp(volume, 0.0, 1.0)));
+        if (starting) {
+            loop_->play();
+        }
+    }
+
+    // The effect goes with it: the decoded minute of music is not kept while a
+    // board is played.
+    void stop_loop() { loop_.reset(); }
+
 private:
     std::unordered_map<std::string, std::unique_ptr<QSoundEffect>> effects_;
+    std::unique_ptr<QSoundEffect> loop_;
+    std::string loop_asset_;
 };
 
 SoundBackend::SoundBackend() : impl_(std::make_unique<Impl>()) {}
@@ -57,6 +77,14 @@ bool SoundBackend::available() const {
 
 void SoundBackend::play(std::string_view asset, double volume) {
     impl_->play(asset, volume);
+}
+
+void SoundBackend::loop(std::string_view asset, double volume) {
+    impl_->loop(asset, volume);
+}
+
+void SoundBackend::stop_loop() {
+    impl_->stop_loop();
 }
 
 }  // namespace sns::app

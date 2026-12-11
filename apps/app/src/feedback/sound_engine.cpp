@@ -18,6 +18,8 @@ class SoundEngine::Impl {
 public:
     SoundBackend backend;
     SoundEngine::Output output;
+    SoundEngine::Output loop_output;
+    QString loop_asset;
     int plays = 0;
 };
 
@@ -35,6 +37,27 @@ int SoundEngine::plays() const {
 
 void SoundEngine::setOutput(Output output) {
     impl_->output = std::move(output);
+}
+
+void SoundEngine::setLoopOutput(Output output) {
+    impl_->loop_output = std::move(output);
+}
+
+void SoundEngine::loop(const QString& asset, double volume) {
+    impl_->loop_asset = asset;
+    if (impl_->loop_output) {
+        impl_->loop_output(asset, volume);
+    } else if (!impl_->output) {
+        impl_->backend.loop(to_utf8(asset), volume);
+    }
+}
+
+void SoundEngine::stopLoop() {
+    if (impl_->loop_output) {
+        impl_->loop_output(impl_->loop_asset, 0.0);
+    } else if (!impl_->output) {
+        impl_->backend.stop_loop();
+    }
 }
 
 void SoundEngine::play(const QString& asset, double volume) {

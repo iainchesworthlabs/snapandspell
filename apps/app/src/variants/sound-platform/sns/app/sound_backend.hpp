@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <QByteArray>
+#include <string>
 #include <string_view>
 
 // The platform's sound backend: the build has no Qt Multimedia, so a cue goes to the platform's own
@@ -20,6 +22,14 @@ public:
 
     [[nodiscard]] bool available() const;
     void play(std::string_view asset, double volume);
+    // The music bed: round and round, or just a new volume while it plays.
+    void loop(std::string_view asset, double volume);
+    void stop_loop();
+
+private:
+    // The looping file, read once: a fade asks for it many times a second.
+    std::string loop_asset_;
+    QByteArray loop_bytes_;
 };
 
 }  // namespace sns::app

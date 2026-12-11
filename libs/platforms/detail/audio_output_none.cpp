@@ -15,4 +15,9 @@ bool audio_output_available() {
 void play_wav([[maybe_unused]] std::string_view name,
               [[maybe_unused]] std::span<const std::byte> wav, [[maybe_unused]] double volume) {}
 
+void loop_wav([[maybe_unused]] std::string_view name,
+              [[maybe_unused]] std::span<const std::byte> wav, [[maybe_unused]] double volume) {}
+
+void stop_loop() {}
+
 }  // namespace sns::platform

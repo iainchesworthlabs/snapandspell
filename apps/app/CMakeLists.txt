@@ -227,20 +227,28 @@ icl_relax_generated_warnings(SnapAndSpell)
 # The type compiler's generated C++ reads Qt's private headers (cmake/FindQt6.cmake).
 sns_enable_qmltc_private_headers(SnapAndSpell)
 
-# The feedback sounds, embedded as :/sounds/<name>.wav. They are placeholders
-# made by tools/sounds/make_sounds.ps1 and owned by the project (notices/
-# fragments/assets.txt); the phoneme clips and cheers the reviewer will record
-# replace them later. A build without Qt Multimedia still emits no sound, but
-# the files travel in the application either way: they are tiny, and the
-# silent variant is a build fact, not a different game.
-set(SNS_SOUND_NAMES tap rattle letter land cheer tick chime cleared)
+# The feedback sounds and the music bed, embedded as :/sounds/<name>.wav. All are
+# synthesised by tools/design/make_sounds.py and owned by the project (notices/
+# fragments/assets.txt). A build without Qt Multimedia still emits no sound, but
+# the files travel in the application either way: they are small, and the silent
+# variant is a build fact, not a different game.
+set(SNS_SOUND_NAMES
+    tap tap-2
+    rattle rattle-2 rattle-3
+    land land-2 land-3 land-4
+    letter letter-2 letter-3 letter-4 letter-5 letter-6 letter-7 letter-8
+    cheer cheer-2 cheer-3
+    jewel bonus bonus-2 hint tick chime cleared cleared-2
+    pip pip-2 pip-3
+    already not-a-word screen
+    music-home)
 set(SNS_SOUND_FILES "")
 foreach(SNS_SOUND_NAME IN LISTS SNS_SOUND_NAMES)
     set(SNS_SOUND_FILE "${PROJECT_SOURCE_DIR}/assets/sounds/${SNS_SOUND_NAME}.wav")
     if(NOT EXISTS "${SNS_SOUND_FILE}")
         message(FATAL_ERROR
             "The feedback sound ${SNS_SOUND_FILE} is missing. Regenerate the "
-            "placeholders with tools/sounds/make_sounds.ps1 (docs/building.md, "
+            "set with tools/design/make_sounds.py (docs/building.md, "
             "\"The Qt Quick window\").")
     endif()
     list(APPEND SNS_SOUND_FILES "${SNS_SOUND_FILE}")

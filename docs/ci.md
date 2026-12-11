@@ -189,8 +189,8 @@ the `quality` label:
   `privacy.sources`, `parent.wording` and `requirements.matrix` (each with a
   self-test of its own; the last holds [the requirements
   matrix](requirements.md) to the tests that exist).
-- `data.sounds` (the checked-in feedback WAVs are what
-  `tools/sounds/make_sounds.ps1` writes), `data.dice`, `data.wordlists`,
+- `data.sounds` (the checked-in WAVs are what
+  `tools/design/make_sounds.py` writes; needs Python 3), `data.dice`, `data.wordlists`,
   `data.phonics` and its checker, and the phonics review gate.
 - `release.tooling`: `tests/package/test_release_tools.sh`, the tag checks, the
   signing and verification with a throw-away key and the SBOM, and that

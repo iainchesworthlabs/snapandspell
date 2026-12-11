@@ -27,9 +27,13 @@ using sns::SoundItOut;
 }  // namespace
 
 TEST_CASE("every cue kind has its name, and a name it does not know is nothing", "[feedback]") {
-    const FeedbackCue cues[] = {FeedbackCue::speak, FeedbackCue::tap,         FeedbackCue::rattle,
-                                FeedbackCue::tile,  FeedbackCue::tile_landed, FeedbackCue::word,
-                                FeedbackCue::tick,  FeedbackCue::chime,       FeedbackCue::cleared};
+    const FeedbackCue cues[] = {
+        FeedbackCue::speak, FeedbackCue::tap,         FeedbackCue::rattle,
+        FeedbackCue::tile,  FeedbackCue::tile_landed, FeedbackCue::word,
+        FeedbackCue::tick,  FeedbackCue::chime,       FeedbackCue::cleared,
+        FeedbackCue::jewel, FeedbackCue::bonus,       FeedbackCue::hint,
+        FeedbackCue::pip,   FeedbackCue::already,     FeedbackCue::not_a_word,
+        FeedbackCue::screen};
     for (const FeedbackCue cue : cues) {
         const auto parsed = sns::feedback_cue_from_string(sns::to_string(cue));
         REQUIRE(parsed.has_value());
@@ -153,4 +157,57 @@ TEST_CASE("vibration is its own switch and drops every haptic", "[feedback]") {
     }
     // And a vibration-only plan still sounds when sound is on.
     CHECK(plan(FeedbackCue::rattle, {}, off).sound);
+}
+
+TEST_CASE("each Lagoon cue has its sound, and the master switch silences it", "[feedback]") {
+    CHECK(plan(FeedbackCue::jewel).asset == "jewel");
+    CHECK(plan(FeedbackCue::bonus, "sat").asset == "bonus");
+    CHECK(plan(FeedbackCue::hint).asset == "hint");
+    CHECK(plan(FeedbackCue::pip).asset == "pip");
+    CHECK(plan(FeedbackCue::already).asset == "already");
+    CHECK(plan(FeedbackCue::not_a_word).asset == "not-a-word");
+    CHECK(plan(FeedbackCue::screen).asset == "screen");
+    CHECK(sns::feedback_cue_from_string("not-a-word") == FeedbackCue::not_a_word);
+
+    FeedbackSettings silent;
+    silent.sound = false;
+    for (const FeedbackCue cue :
+         {FeedbackCue::jewel, FeedbackCue::bonus, FeedbackCue::hint, FeedbackCue::pip,
+          FeedbackCue::already, FeedbackCue::not_a_word, FeedbackCue::screen}) {
+        CHECK_FALSE(plan(cue, "sat", silent).sound);
+        CHECK(plan(cue, "sat", silent).takes.empty());
+        CHECK_FALSE(plan(cue, "sat", silent).speak_word);
+    }
+}
+
+TEST_CASE("the jewel and the bonus are celebrations, and the others are not", "[feedback]") {
+    FeedbackSettings off;
+    off.celebration_sounds = CelebrationSounds::off;
+    CHECK_FALSE(plan(FeedbackCue::jewel, {}, off).sound);
+    CHECK_FALSE(plan(FeedbackCue::bonus, "sat", off).sound);
+    CHECK(plan(FeedbackCue::bonus, "sat", off).speak_word);  // said, as a goal word is
+    CHECK(plan(FeedbackCue::hint, {}, off).sound);
+    CHECK(plan(FeedbackCue::pip, {}, off).sound);
+
+    FeedbackSettings quiet;
+    quiet.celebration_sounds = CelebrationSounds::quiet;
+    CHECK(plan(FeedbackCue::jewel, {}, quiet).volume == sns::quiet_volume);
+    CHECK(plan(FeedbackCue::bonus, "sat", quiet).volume == sns::quiet_volume);
+}
+
+TEST_CASE("a cue's takes start with its asset, and a trace has eight notes", "[feedback]") {
+    CHECK(plan(FeedbackCue::tile).takes.size() == 8);
+    CHECK(plan(FeedbackCue::tile).takes.back() == "letter-8");
+    CHECK(plan(FeedbackCue::rattle).takes.size() == 3);
+    CHECK(plan(FeedbackCue::tile_landed).takes.size() == 4);
+    CHECK(plan(FeedbackCue::word, "sat").takes.size() == 3);
+    CHECK(plan(FeedbackCue::bonus, "sat").takes.size() == 2);
+    CHECK(plan(FeedbackCue::cleared).takes.size() == 2);
+    CHECK(plan(FeedbackCue::tap).takes.size() == 2);
+    CHECK(plan(FeedbackCue::pip).takes.size() == 3);
+    for (const FeedbackCue cue : {FeedbackCue::tap, FeedbackCue::tick, FeedbackCue::jewel,
+                                  FeedbackCue::screen, FeedbackCue::already}) {
+        REQUIRE_FALSE(plan(cue).takes.empty());
+        CHECK(plan(cue).takes.front() == plan(cue).asset);
+    }
 }
