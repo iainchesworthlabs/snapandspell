@@ -1,0 +1,1 @@
+**The real-board screens have the new Lagoon look.** Setting up a board with the camera or by typing it, checking it, and playing it use soft letter tiles, a three-step guide and Pip, the small jewel who says what to do. A word you find is listed with a star, and one you find again wiggles in the list.
