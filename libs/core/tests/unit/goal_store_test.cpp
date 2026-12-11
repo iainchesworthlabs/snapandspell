@@ -62,6 +62,13 @@ const std::string goals_golden = sealed(
     "word frog 20739 20739 1 0 0\n"
     "word tin 20739 20739 0 0 1\n");
 
+// Whether the data is a new player's. Compared as text: GCC 16 in an optimised
+// build reports a null dereference, wrongly, where it inlines a comparison with
+// an empty GoalData{}.
+bool holds_nothing(const sns::GoalData& data) {
+    return sns::serialize_goals(data) == sns::serialize_goals({});
+}
+
 }  // namespace
 
 TEST_CASE("a store from before goal words is read and left as it was", "[goal][store]") {
@@ -75,7 +82,7 @@ TEST_CASE("a store from before goal words is read and left as it was", "[goal][s
 
     sns::GoalOpenResult goals = sns::GoalStore::open(goals_file);
     CHECK(goals.status == sns::LoadStatus::created);
-    CHECK(goals.store.data() == sns::GoalData{});
+    CHECK(holds_nothing(goals.store.data()));
     CHECK(goals.store.data().level == sns::Level::starter);
 
     goals.store.set_level(sns::Level::explorer);
@@ -128,7 +135,7 @@ TEST_CASE("a damaged goal-word file is set aside, not read and not lost", "[goal
 
     sns::GoalOpenResult opened = sns::GoalStore::open(file);
     CHECK(opened.status == sns::LoadStatus::unreadable);
-    CHECK(opened.store.data() == sns::GoalData{});
+    CHECK(holds_nothing(opened.store.data()));
     CHECK(contents(opened.kept) == damaged);
     opened.store.record_bonus("tin", 20739);
     CHECK(sns::GoalStore::open(file).status == sns::LoadStatus::loaded);
