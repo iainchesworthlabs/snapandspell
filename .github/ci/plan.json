@@ -1,6 +1,6 @@
 {
   "docs": [
-    "docs/**", "*.md", "mkdocs.yml", "LICENSE", "LICENSES/**", "notices/**", "changelog.d/**",
+    "docs/**", "*.md", "mkdocs.yml", "mkdocs-dev.yml", "LICENSE", "LICENSES/**", "notices/**", "changelog.d/**",
     "CHANGELOG.md", ".github/ISSUE_TEMPLATE/**", ".github/PULL_REQUEST_TEMPLATE*"
   ],
   "no_build": [

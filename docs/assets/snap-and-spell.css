@@ -1,0 +1,58 @@
+/* The layout of Snap and Spell on top of the company shell (assets/icl.css). Colours come only from the shell's
+   variables, the palette in theme.css and, for the main button on the water, the two Lagoon mango values below. No
+   file from another site and no inline style anywhere. The look is Lagoon's (docs/design/lagoon/DESIGN.md): soft
+   rounded tiles that stand on a thick lower edge, on teal water, with Fredoka for headings. */
+
+/* Fredoka (SIL OFL 1.1, fonts/Fredoka-OFL.txt): a file of this site. */
+@font-face { font-family: "Fredoka"; src: url("fonts/Fredoka-Variable.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+[data-app="snap-and-spell"] h1, [data-app="snap-and-spell"] h2, [data-app="snap-and-spell"] h3, .icl-appbar__name, .sns-big { font-family: "Fredoka", var(--icl-font); font-weight: 600; }
+
+/* Menu for narrow screens: the shell hides the app bar's links below 40rem, so a native <details> carries them. */
+.sns-menu { position: relative; }
+.sns-menu summary { cursor: pointer; list-style: none; min-height: 2.75rem; display: inline-flex; align-items: center; padding-inline: var(--icl-space-3); font-weight: 650; border: 2px solid var(--icl-fg); border-radius: var(--icl-radius-s); }
+.sns-menu summary::-webkit-details-marker { display: none; }
+.sns-menu ul { position: absolute; right: 0; top: 100%; z-index: 5; min-width: 14rem; margin: var(--icl-space-2) 0 0; padding: var(--icl-space-2); list-style: none; background: var(--icl-surface); border: 2px solid var(--icl-fg); border-radius: var(--icl-radius-s); }
+.sns-menu li a { display: block; padding: var(--icl-space-3); color: var(--icl-fg); text-decoration: none; font-weight: 560; }
+.sns-menu li a:hover, .sns-menu li a[aria-current] { text-decoration: underline; }
+@media (min-width: 40rem) { .sns-menu { display: none; } }
+
+/* Hero: the words on the left, Pip on the right. The last section of the home page has the same colours. */
+.sns-hero { display: grid; gap: var(--icl-space-7); align-items: center; }
+@media (min-width: 52rem) { .sns-hero { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.sns-hero__icon { width: min(100%, 20rem); height: auto; justify-self: center; border-radius: 22%; box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.3); }
+.icl-hero--app .icl-button { background: #ffc83d; color: #17324d; border: 0; border-radius: 999px; box-shadow: 0 0.35rem 0 light-dark(#d9971a, #c2850f); }
+.icl-hero--app .icl-button:hover { text-decoration: underline; }
+.icl-hero--app .icl-button:active { transform: translateY(0.35rem); box-shadow: none; }
+.icl-button.sns-big { min-height: 3.5rem; padding-inline: var(--icl-space-6); font-size: var(--icl-step-1); }
+.sns-meta { max-width: 52ch; margin-top: var(--icl-space-5); font-weight: 600; }
+
+/* The three steps and the cards: foam tiles with a lower edge. */
+.sns-steps, .sns-cards { display: grid; gap: var(--icl-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.sns-steps li, .sns-cards li { display: flex; flex-direction: column; align-items: flex-start; padding: var(--icl-space-4) var(--icl-space-5); background: var(--icl-surface); border: 1px solid var(--icl-border); border-bottom: 0.4rem solid var(--app-primary); border-radius: 1.5rem; }
+.sns-steps h3, .sns-cards h3 { margin-bottom: var(--icl-space-2); }
+.sns-steps p, .sns-cards p { color: var(--icl-fg-muted); }
+.sns-cards .icl-button { margin-top: auto; }
+.sns-cards .sns-state { margin: 0 0 var(--icl-space-3); padding: 0.125rem var(--icl-space-3); background: var(--app-tint); color: var(--icl-fg); border-radius: 999px; font-size: var(--icl-step--1); font-weight: 700; }
+
+/* Questions: native details, no script. */
+.sns-faq-links { margin: var(--icl-space-5) 0 0; }
+
+/* The last call to play. */
+.sns-last { text-align: center; }
+.sns-last .icl-actions { justify-content: center; }
+
+/* Privacy and Support: Markdown inside .icl-prose. */
+.icl-prose h1::after { content: ""; display: block; width: 4rem; height: 0.4rem; margin-top: var(--icl-space-4); background: var(--app-accent); border-radius: 999px; }
+.icl-prose h2 { margin-top: var(--icl-space-7); }
+.icl-prose h3 { margin-top: var(--icl-space-5); }
+.icl-prose ul, .icl-prose ol { padding-left: 1.25rem; }
+.icl-prose li { margin-bottom: var(--icl-space-2); }
+.icl-prose blockquote { margin: var(--icl-space-5) 0; padding: var(--icl-space-3) var(--icl-space-5); background: var(--app-tint); border-left: 0.4rem solid var(--app-accent); border-radius: var(--icl-radius-s); }
+.icl-prose blockquote p { margin: 0; }
+.icl-prose a { overflow-wrap: anywhere; }
+
+/* The row of links above the company footer. */
+.sns-more { padding-block: var(--icl-space-6); border-top: 1px solid var(--icl-border); font-size: var(--icl-step--1); }
+.sns-more p { margin: 0 0 var(--icl-space-3); color: var(--icl-fg-muted); }
+.sns-more ul { display: flex; flex-wrap: wrap; gap: var(--icl-space-1) var(--icl-space-5); margin: 0; padding: 0; list-style: none; }
+.sns-more a { display: inline-block; padding: var(--icl-space-2) 0; }

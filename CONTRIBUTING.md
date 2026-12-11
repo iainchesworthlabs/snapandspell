@@ -129,7 +129,8 @@ what to do instead of an `#ifdef`, and how to add a platform.
   test names the rows that point at a test that is gone.
 - Documentation is built strictly in CI (a broken link or heading is a red build).
   To check before you push: `pip install -r .github/requirements/docs.txt` and
-  `mkdocs build --strict`.
+  `mkdocs build --strict --config-file mkdocs-dev.yml` (the developer pages) and
+  `mkdocs build --strict` (the website's pages, [docs/ci.md](docs/ci.md#the-website)).
 - Do not commit a word list whose source and licence are not recorded in
   `data/README.md` (see
   [docs/licensing.md](docs/licensing.md#the-word-list)), a picture of a person,

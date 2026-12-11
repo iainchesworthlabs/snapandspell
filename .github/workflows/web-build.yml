@@ -17,6 +17,8 @@ name: Web build
 # What the browser run does not show is listed in docs/ci.md ("What the web has and has not
 # shown"): nothing here plays a game, and no mobile browser runs it.
 #
+# docs.yml calls it too, on a push to the branch `site`, for the game on the website.
+#
 # release.yml calls this workflow (the `web` job) to make the web bundle of a release: the
 # artifact is then named package-web, so that the shared Publish job collects it with the other
 # packages, and the zip carries the release's version and suffix.
@@ -66,7 +68,7 @@ on:
 
 concurrency:
   group: web-build-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' && github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/site' }}
 
 # No job gets more than it names below.
 permissions: {}
@@ -169,6 +171,15 @@ jobs:
       - name: Start it in Chrome
         shell: bash
         run: libs/platforms/web/packaging/smoke_web.sh build/web-release/web-bundle
+
+      # What the website serves is the same bundle with the program compressed (docs/web.md,
+      # "Putting it on an address"), from a folder of the site. This shows that it still starts.
+      - name: Start the website's copy in Chrome, from a folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 libs/platforms/web/packaging/site_bundle.py build/web-release/web-bundle "$RUNNER_TEMP/play"
+          libs/platforms/web/packaging/smoke_web.sh "$RUNNER_TEMP/play" --subfolder snap-and-spell/play
 
       - name: Zip the bundle
         shell: bash

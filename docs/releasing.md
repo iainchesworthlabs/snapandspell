@@ -25,7 +25,8 @@ required check. The iOS and Android builds are described in [CI](ci.md#ios).
 
 5. The `Publish` job waits for your approval in the `release` environment. When it is green the release
    is public and, for a final release, `main` has been fast-forwarded to the tag. The push to `main`
-   publishes the documentation site.
+   publishes the documentation site, and the release bot moves `site`, which publishes
+   [the website](#the-website).
 
 A packaging fix after a tag is a new tag (`v0.1.1`). The `tags` ruleset refuses moving or deleting a
 `v*` tag, and a moved tag would make the signatures and attestations of the first describe something
@@ -75,6 +76,7 @@ warns on first run; the GPG signature and the attestation prove who built a file
 | `Web bundle` | `web-build.yml`, called by the release: builds the page with Emscripten and Qt's WebAssembly kit, checks what is in it (`verify_web.sh`), starts it in Chrome (`smoke_web.sh`) and uploads the zip as `package-web`. The weekly rehearsal builds it too. |
 | `Source archive and SBOM` | Downloads the packages, archives the source, writes the SBOM. A rehearsal ends here. |
 | `Publish` | The shared workflow. `Verify tag`: semver, on `develop`, the release has notes. `Sign and publish` (the `release` environment): `SHA512SUMS`, signatures checked against `docs/signing-key.asc`, attestations, the GitHub Release. `Fast-forward release branch`: for a final release, the release bot moves `main`. |
+| `Move the site branch` | For a final release only: the shared `site-move.yml` moves `site` to the tag, and `docs.yml` publishes the website from it. |
 | `Add the install notes` | Appends the iPhone and Android install sections to the notes, when those files exist. |
 
 A tag-triggered run uses the workflow file at the tagged commit, so a release is built by the
@@ -92,6 +94,33 @@ SBOM, and signs and publishes nothing. The files are the run's `package-*` artif
 secrets; untick them to rehearse the desktop packages alone. Unpack each package on its platform and
 run it: `sns-cli`, and `SnapAndSpell --smoke 10` for the application. The weekly run exists so
 that a Release build that has quietly stopped working is found on a Sunday, not on the day of a release.
+
+## The website
+
+<https://iainchesworthlabs.com/snap-and-spell/> shows the latest **final** release, and the web version of the game
+under `play/` is that release's. After `Publish`, the job `Move the site branch` moves `site` to the tag and `docs.yml`
+builds and deploys it: check that run. A pre-release (`v1.0.0-rc.1`) does not move `site`. Between releases a change to
+the pages alone goes live through [`publish-site.yml`](ci.md#publishing-the-site-between-releases); the next release
+then makes a merge commit on `site` with the tag's tree. `site` is never moved backwards.
+
+The owner sets up once, before the first release that should publish the site:
+
+1. In `iainchesworthlabs/icl-site`: register the app `snap-and-spell` in `infra/lib/apps.ts` with `publishRef: 'site'`,
+   and deploy the infrastructure (its `deploy-infra.yml` workflow), which creates the production and preview deploy
+   roles.
+2. Give this repository's OIDC subject claim the keys the roles' trust policy expects:
+   `gh api -X PUT repos/iainchesworthlabs/snapandspell/actions/oidc/customization/sub -F use_default=false -F use_immutable_subject=true -f "include_claim_keys[]=repo" -f "include_claim_keys[]=context" -f "include_claim_keys[]=event_name"`
+3. Set the repository secrets `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`, `DOCS_BUCKET` and `DOCS_DISTRIBUTION_ID`
+   (values from the deployed stack). The organisation's `RELEASE_BOT_APP_ID` and `RELEASE_BOT_PRIVATE_KEY` already
+   reach this repository.
+4. Create the environment `site-release` with the owner as a required reviewer. Without a reviewer a publish between
+   releases does not wait for anyone.
+5. Add `refs/heads/site` to the excluded names of the `branch-names` ruleset, or the release bot cannot create the
+   branch.
+6. Add the ruleset in `.github/rulesets/site-publish-only.json`, with the release bot's App ID in place of
+   `__RELEASE_BOT_APP_ID__`: only the bot creates or moves `site`.
+
+The branch `site` itself is created by the first final release.
 
 ## What the author sets up once
 

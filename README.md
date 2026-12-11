@@ -6,7 +6,7 @@
 [![CodeQL](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/codeql.yml/badge.svg)](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/codeql.yml)
 [![zizmor](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/zizmor.yml/badge.svg)](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/zizmor.yml)
 [![Scorecard](https://api.securityscorecards.dev/projects/github.com/iainchesworthlabs/snapandspell/badge)](https://securityscorecards.dev/viewer/?uri=github.com/iainchesworthlabs/snapandspell)
-[![Docs](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/docs.yml/badge.svg)](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/docs.yml)
+[![Docs](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/dev-docs.yml/badge.svg)](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/dev-docs.yml)
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-blue)](docs/architecture.md)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20iOS-lightgrey)
@@ -170,7 +170,7 @@ A tile can hold more than one letter, as the "Qu" face of a Boggle die does.
 Separate the tiles with spaces or commas and quote the row: `sns-cli -d words.txt "Qu I T" "A B C" "D E F"`.
 The options (`-m` for the shortest word, `-s rarity` for the other scoring
 scheme), the exit codes and the board format are in
-[docs/index.md](docs/index.md#using-the-command-line-solver).
+[docs/developers.md](docs/developers.md#using-the-command-line-solver).
 
 ## Layout
 
@@ -227,7 +227,7 @@ check enforces it. See [docs/platform-isolation.md](docs/platform-isolation.md).
 
 | | |
 | --- | --- |
-| [docs/index.md](docs/index.md) | What it is, and how to use `sns-cli` |
+| [docs/developers.md](docs/developers.md) | What it is, and how to use `sns-cli` |
 | [docs/building.md](docs/building.md) | Presets, options, vcpkg, Qt, packaging, platform notes |
 | [docs/testing.md](docs/testing.md) | The test suites, the checks, coverage, the performance tests |
 | [docs/profiling.md](docs/profiling.md) | Profiling with Tracy: building, capturing, reading a trace |
@@ -242,10 +242,13 @@ check enforces it. See [docs/platform-isolation.md](docs/platform-isolation.md).
 | [docs/ios-install.md](docs/ios-install.md) | Installing the iOS build from TestFlight, and the owner's set-up |
 | [docs/faq.md](docs/faq.md) | Short answers |
 
-The documentation is built with mkdocs-material (`mkdocs.yml`), strictly, by
-`.github/workflows/docs.yml`, and published from `main` at
+The documentation is built with mkdocs-material (`mkdocs-dev.yml`), strictly, by
+`.github/workflows/dev-docs.yml`, and published from `main` at
 <https://iainchesworthlabs.github.io/snapandspell/> once the repository's
 Pages source is set ([docs/ci.md](docs/ci.md#documentation-site)).
+
+The product's own pages, for parents, are `docs/index.md`, `privacy.md` and `support.md` (`mkdocs.yml`), published to
+<https://iainchesworthlabs.com/snap-and-spell/> with a release ([docs/ci.md](docs/ci.md#the-website)).
 
 ## Verifying a release
 

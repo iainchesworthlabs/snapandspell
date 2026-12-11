@@ -5,7 +5,7 @@ Yes, from a board you type in: give `sns-cli` the rows of the board and a word
 list, and it prints every word that can be traced on the board with its score
 and the tiles that spell it. The Qt Quick application does the same for a board
 you type or scan, and also plays Solo Play with a child. See the
-[home page](index.md#using-the-command-line-solver).
+[home page](developers.md#using-the-command-line-solver).
 
 **Does it use a camera?**
 Yes, in the application on the desktops, and it has never read a real board. Mode A

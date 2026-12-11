@@ -34,7 +34,9 @@ Install the hooks once per clone with `git config core.hooksPath tools/hooks`.
 | `android-build.yml` | the debug-signed Android APK, built and looked inside, only when what Android reads changes; no secret, not required ([Android](#android)) | yes |
 | `ios-build.yml` | an unsigned compile of the application for an iPhone/iPad, only when what iOS reads changes; no secret, not required ([iOS](#ios)) | yes |
 | `web-build.yml` | the web application (WebAssembly) built, looked inside and started in a headless Chrome, only when what the web build reads changes; no secret, not required ([Web](#web)) | yes |
-| `docs.yml` | `mkdocs build --strict` of the documentation site, and its publication to GitHub Pages on every push to `main` that changes the docs ([Documentation site](#documentation-site)) | yes (the build; the publication needs Pages) |
+| `docs.yml` | the product's part of the company website: on a pull request that touches it, the pages built and checked and a preview; on a push to `site`, the pages and the web version of the game, deployed to iainchesworthlabs.com ([The website](#the-website)) | yes (the build; deploying needs the AWS secrets) |
+| `publish-site.yml` | on a push to `develop` that changes only-site files, and by hand: puts those files on `site` after the owner's approval ([Publishing the site between releases](#publishing-the-site-between-releases)) | no |
+| `dev-docs.yml` | `mkdocs build --strict` of the developer documentation, and its publication to GitHub Pages on every push to `main` that changes the docs ([Documentation site](#documentation-site)) | yes (the build; the publication needs Pages) |
 | `release-tooling.yml` | lints the workflows (actionlint, ShellCheck) and self-tests the release scripts with a throw-away key; only when those files change (anything under `.github/`, `tools/release`, `tools/package`, a platform's `packaging/`, `tests/package`, the packaging CMake, the version files) | yes |
 | `codeql.yml` | nightly CodeQL static analysis of the C++, a call of the shared `codeql.yml` of icl-common-infra | no - skipped |
 | `dependency-review.yml` | fails a PR that adds a moderate-or-worse vulnerable dependency | no - skipped |
@@ -82,7 +84,8 @@ GitHub's default. The limits, by workflow:
 | `ios-build.yml` | `iOS (device, unsigned compile)` | 90 |
 | `android-build.yml` | `Android (arm64-v8a, debug-signed APK)` | 90 |
 | `web-build.yml` | `Web (WebAssembly, one thread)` | 60 |
-| `docs.yml` | `Build the documentation (strict)`, `Publish to GitHub Pages` | 20 / 10 (the shared workflows') |
+| `docs.yml` | `Build site` / `Build site for the domain` / `Build the web app` (`web-build.yml`) | 15 / 20 / 60 |
+| `dev-docs.yml` | `Build the documentation (strict)`, `Publish to GitHub Pages` | 20 / 10 (the shared workflow's) |
 | `release-tooling.yml` | `Lint the workflows and release scripts` / `Release tooling self-test` | 10 / 15 |
 | `scorecard.yml` | `Analyze` | 15 |
 | `zizmor.yml` / `dependabot-auto-merge.yml` | `zizmor` / `Enable auto-merge` | 15 / 5 (the shared workflows') |
@@ -922,7 +925,10 @@ queue, run only when something the web build reads changes (`libs/`, `apps/`, `c
    of page time and the script reads the page back. The game came up if the page's loading panel is hidden
    (the boot script hides it when Qt reports the program loaded) and the page is not marked failed. No
    browser driver and no package is installed for this.
-7. Zip the bundle as `SnapAndSpell-<version>-web.zip` and upload it as the `web-bundle` artifact
+7. **Start the website's copy**: `site_bundle.py` compresses the program as the website serves it
+   ([Playing in a browser](web.md#putting-it-on-an-address)), and `smoke_web.sh` starts that copy from the folder
+   `snap-and-spell/play` of the local server.
+8. Zip the bundle as `SnapAndSpell-<version>-web.zip` and upload it as the `web-bundle` artifact
    (14 days). `release.yml` calls this workflow as its `web` job, with the artifact named `package-web`
    and the release's pre-release suffix in the zip's name, so that the shared Publish job attaches the zip
    to the release; the web has not been through a release rehearsal yet.
@@ -954,11 +960,49 @@ home-screen app; that GitHub Pages compresses a `.wasm`. The `smoke_web.sh` run 
 (a headless Chrome's screenshot is taken before the canvas has painted), so a person has to look at the page
 once per release.
 
+## The website
+
+<https://iainchesworthlabs.com/snap-and-spell/> is the product's part of the company website: the landing page, the
+privacy policy at `privacy/` (the address the app stores are given), the support page at `support/`, and the web
+version of the game at `play/`. It is built from `mkdocs.yml`: `docs/index.md`, `privacy.md`, `support.md`,
+`theme.css`, `icl-app.json` (the tile the company site shows for the product) and `docs/assets/`. Every other file of
+`docs/` is in `exclude_docs`. The words of the landing page are written first in `docs/site/landing.md`.
+
+The shell of the pages is a pinned copy of the company's kit in `tools/docs/site-kit/v1/`. The composite action
+`.github/actions/docs-site` builds the pages with `--strict` and runs:
+
+- `tools/ci/check_site_kit.py`: the kit copy matches its own checksums, and `docs/theme.css` passes the company's
+  contrast check (Node 20 or later);
+- `tools/ci/check_site_pages.py`: titles, links and anchors, pictures, no script and nothing loaded from another host,
+  and the words of the copy deck;
+- `tools/ci/test_site_wiring.py`: the workflows below and `tools/docs/site_paths.json` agree.
+
+To run the same at home: `pip install -r .github/requirements/docs.txt`, `mkdocs build --strict --site-dir site`,
+then `python3 tools/ci/check_site_kit.py` and `python3 tools/ci/check_site_pages.py --site site`.
+
+`docs.yml` does this on a pull request into `develop` that touches the site, and puts a preview at
+`https://iainchesworthlabs.com/_preview/snap-and-spell/pr-<n>/` (removed when the pull request closes). On a push to
+the branch `site` it first checks what the push changed (the shared `site-guard.yml`), builds the web version of the
+game with `web-build.yml`, puts it under `play/` and deploys the whole to the bucket's `snap-and-spell/` folder with
+the shared `docs-deploy-aws.yml`. A push builds the game every time, about ten minutes. Without the four `DOCS_*`
+secrets the deploy and preview jobs skip their steps and say so. None of `docs.yml` is a required check.
+
+What the owner sets up once is in [Releasing](releasing.md#the-website).
+
+### Publishing the site between releases
+
+A release moves `site`, so a fix to a page would otherwise wait for the next release. `publish-site.yml` (the shared
+`publish-site.yml` of `icl-common-infra`) runs on a push to `develop` that changes a file listed in
+`tools/docs/site_paths.json`. It lists what would change in its summary, waits for the owner's approval of the
+environment `site-release`, and makes one commit on `site` that holds those files and nothing else. Until the first
+release has created `site`, it says so and does nothing. The game, the build files, the workflows and the changelog
+reach `site` only with a release.
+
 ## Documentation site
 
-`docs.yml` calls the shared `docs.yml` and `docs-deploy.yml` of
-`icl-common-infra`. The build is `mkdocs build --strict`; the `validation` block
-of `mkdocs.yml` raises MkDocs' own checks from information to warnings, which
+The developer documentation: `dev-docs.yml` builds it with `mkdocs build --strict --config-file mkdocs-dev.yml` and
+publishes it with the shared `docs-deploy.yml` of `icl-common-infra`. The `validation` block
+of `mkdocs-dev.yml` raises MkDocs' own checks from information to warnings, which
 `--strict` turns into failures: a link to a page, a heading or a target that does
 not exist is a red build. Pages that exist but are not in the nav stay
 information (`docs/` holds design notes that are not meant for the menu). MkDocs
@@ -970,7 +1014,7 @@ The repository's Pages source is "GitHub Actions" (`admin/apply.sh` sets it). A
 push to `main` that changes the docs deploys the site.
 
 The site is at `https://iainchesworthlabs.github.io/snapandspell/` (`site_url`
-in `mkdocs.yml`). The release that fast-forwards `main` is what first makes it exist. A build of a pull request is never deployed.
+in `mkdocs-dev.yml`). The release that fast-forwards `main` is what first makes it exist. A build of a pull request is never deployed.
 
 ## Required checks and their staging
 
@@ -987,7 +1031,7 @@ ruleset. The other jobs are not required by name:
 | `Android (arm64-v8a, debug-signed APK)` | `android-build.yml` | not required: path-filtered, and the Qt kits are a download of several gigabytes |
 | `CodeQL / Analyze (cpp)`, `clang-tidy`, `MSVC /analyze`, `Sanitizers (Linux, Clang)` | `codeql.yml`, `analysis.yml` | not required: nightly, informational |
 
-`Build the documentation (strict)` (`docs.yml`), the two `release-tooling.yml` jobs,
+`Build the documentation (strict)` (`dev-docs.yml`), the jobs of `docs.yml`, the two `release-tooling.yml` jobs,
 `iOS (device, unsigned compile)` and everything in `release.yml` are not required and
 cannot be: each is
 path-filtered or is a tag, schedule or manual run, and a required check that a
