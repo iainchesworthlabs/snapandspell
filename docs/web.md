@@ -1,8 +1,8 @@
 # Playing in a browser
 
 Snap and Spell builds to WebAssembly: the same program, drawn by Qt Quick into a page. This page says
-what the web build is, what it does not have, how it keeps what a child has done, and what is needed to
-put the game on a web address. How it is built is in [Building](building.md#web) and how CI checks it is in
+what the web build is, what it does not have, how it keeps what a child has done, and where the
+game is put on a web address. How it is built is in [Building](building.md#web) and how CI checks it is in
 [CI](ci.md#web).
 
 ## What it is
@@ -61,25 +61,37 @@ four seconds and when the page is hidden or closed. So:
 
 The build makes the directory `build/web-release/web-bundle/` and CI zips it as `SnapAndSpell-<version>-web.zip`
 (the `web-bundle` artifact of the [Web build](ci.md#web) workflow). A release builds the same bundle and
-attaches it as `SnapAndSpell-<version>-web.zip` ([Releasing](releasing.md)); that puts the files in a
-release and nowhere on the web, which is the owner's choice below. Three ways to host it, and what each
-needs:
+attaches it as `SnapAndSpell-<version>-web.zip` ([Releasing](releasing.md)).
 
-1. **GitHub Pages, under the documentation site** (for example `…/play/`). The documentation site is built
-   and published by the shared `docs.yml` and `docs-deploy.yml` of `icl-common-infra`, and a Pages site
-   is one artifact: the bundle has to be placed in the site before it is uploaded. That is a change to the
-   shared workflow (an input naming extra files) or to this repository's `docs.yml` wrapper, and it is the
-   owner's to choose, with the repository's Pages settings, which this repository's workflows do not touch.
-   Pages cannot send the headers the multithreaded kit needs, so this is the single-threaded build. Whether
-   Pages compresses `.wasm` has not been checked here.
-2. **Any static host** (a bucket behind a CDN, Cloudflare Pages, Netlify). Unzip the bundle and upload it. A
-   host that sends `Content-Type: application/wasm` for `.wasm` (all do) and compresses (brotli does better
-   than gzip on a `.wasm`) is all it needs.
-3. **A computer, for trying it.** `python3 -m http.server --directory build/web-release/web-bundle` and open
-   `http://localhost:8000`. A page opened from `file://` cannot fetch a `.wasm`.
+**The address is the company website: `https://iainchesworthlabs.com/snap-and-spell/play/`**, a folder of a private
+S3 bucket behind CloudFront, beside the product's pages ([The website](ci.md#the-website)). The game there is the one
+of the last final release. A pull request preview has the pages only, because previews block every script.
 
-Whichever host: serve the files as they are, with no rewriting, and use HTTPS for anything public (a browser
-gives IndexedDB and the vibration call only to a secure page, and `localhost` counts as one).
+What the website serves differs from the bundle in one way. CloudFront does not compress a file over 10 MB, and the
+program is about 31 MB, so `libs/platforms/web/packaging/site_bundle.py` stores it as `SnapAndSpell.wasm.gz` and names
+that file on the page's `<body data-module>`; `sns-boot.js` unpacks it in the browser (`DecompressionStream`, which a
+browser from before 2023 may lack: the page then says the browser is too old). The web job starts this copy in Chrome
+from a folder as well as the plain bundle from a root.
+
+Served from a folder:
+
+- Every address in the page and the manifest is relative, so nothing depends on the folder's name.
+- The Content-Security-Policy is the page's own `<meta>` and its `'self'` is the origin, so it holds unchanged. It
+  limits the page to `https://iainchesworthlabs.com`, which includes the rest of the company website, not only this
+  folder.
+- **The saved game belongs to the origin `https://iainchesworthlabs.com`, not to the folder.** Emscripten names the
+  IndexedDB database after the mount directory, so it is the database `/persist` of that origin. Another page of the
+  website that mounted IndexedDB at `/persist` would share it, and each could delete or overwrite the other's files.
+  No other page is known to. Giving this game a directory of its own (`sns-boot.js`, `paths_web.cpp` and
+  `platform.cmake` together) is the fix; it moves where progress is saved, so it is cheapest before the first
+  publication and is the owner's decision.
+- Clearing the site's data for `iainchesworthlabs.com` clears this game's progress with everything else there.
+
+Elsewhere, for a copy of your own: unzip the bundle on any static host that sends
+`Content-Type: application/wasm` for `.wasm`, or try it on a computer with
+`python3 -m http.server --directory build/web-release/web-bundle` and open `http://localhost:8000`. A page opened
+from `file://` cannot fetch a `.wasm`. Use HTTPS for anything public: a browser gives IndexedDB and the vibration
+call only to a secure page, and `localhost` counts as one.
 
 ## What has been run
 

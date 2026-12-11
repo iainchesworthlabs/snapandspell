@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Snap and Spell",
+  "family": "games",
+  "summary": "A free word game for children aged 5 to 6: shake the box, find words and collect jewels.",
+  "tags": ["Web"],
+  "status": "coming-soon",
+  "icon": "assets/img/icon.png",
+  "order": 110
+}

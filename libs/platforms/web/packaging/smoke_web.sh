@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Starts the web bundle in a headless Chrome and says whether the game came up.
 #
-#   smoke_web.sh <bundle-directory> [--chrome <path>]
+#   smoke_web.sh <bundle-directory> [--chrome <path>] [--subfolder <path>]
+#
+# With --subfolder the bundle is served from that folder of the server, not from its root, which is
+# how the website serves it (snap-and-spell/play).
 #
 # The bundle is served over HTTP from a throwaway local server (a file:// page cannot fetch a
 # .wasm), Chrome loads index.html with software WebGL and a virtual clock that runs a minute of
@@ -17,15 +20,16 @@
 # game played with clicks is not run here.
 set -euo pipefail
 
-bundle="" chrome="${CHROME:-}"
+bundle="" chrome="${CHROME:-}" subfolder=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --chrome) chrome="${2:?}"; shift 2 ;;
+    --subfolder) subfolder="${2:?}"; shift 2 ;;
     -*) echo "smoke_web.sh: unknown option $1" >&2; exit 2 ;;
     *) bundle="$1"; shift ;;
   esac
 done
-[ -f "$bundle/index.html" ] || { echo "usage: smoke_web.sh <bundle-directory> [--chrome path]" >&2; exit 2; }
+[ -f "$bundle/index.html" ] || { echo "usage: smoke_web.sh <bundle-directory> [--chrome path] [--subfolder path]" >&2; exit 2; }
 if [ -z "$chrome" ]; then
   for candidate in google-chrome chromium chromium-browser; do
     if command -v "$candidate" > /dev/null; then chrome="$candidate"; break; fi
@@ -41,10 +45,17 @@ cleanup() {
 }
 trap cleanup EXIT
 
+root="$bundle"
+if [ -n "$subfolder" ]; then
+  root="$work/root"
+  mkdir -p "$root/$subfolder"
+  cp -R "$bundle/." "$root/$subfolder/"
+fi
+
 # A free port, then a server that knows what a .wasm is (a browser refuses to compile one served
 # as anything else).
 port="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
-python3 - "$bundle" "$port" > /dev/null 2>&1 << 'PY' &
+python3 - "$root" "$port" > /dev/null 2>&1 << 'PY' &
 import functools, http.server, sys
 bundle, port = sys.argv[1], int(sys.argv[2])
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -59,7 +70,7 @@ for _ in $(seq 1 50); do
   sleep 0.1
 done
 
-url="http://127.0.0.1:$port/index.html"
+url="http://127.0.0.1:$port/${subfolder:+$subfolder/}index.html"
 flags=(--no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader
        --ignore-gpu-blocklist "--window-size=1100,700" --virtual-time-budget=60000
        --user-data-dir="$work/profile")

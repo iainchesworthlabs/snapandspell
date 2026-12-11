@@ -1,0 +1,120 @@
+# The developer documentation, published to GitHub Pages by .github/workflows/dev-docs.yml:
+#   mkdocs build --strict -f mkdocs-dev.yml
+# The product site at iainchesworthlabs.com is built from the same folder with mkdocs.yml.
+site_name: SnapAndSpell
+site_description: Finds every word on a Boggle board.
+site_url: https://iainchesworthlabs.github.io/snapandspell/
+repo_url: https://github.com/iainchesworthlabs/snapandspell
+repo_name: iainchesworthlabs/snapandspell
+edit_uri: edit/develop/docs/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - content.code.copy
+    - content.action.edit
+
+# The product site's files (mkdocs.yml) are not part of the developer documentation.
+exclude_docs: |
+  /index.md
+  /privacy.md
+  /support.md
+  /theme.css
+  /icl-app.json
+  /assets/
+  /site/
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+# Every page listed here is in docs/. The files at the top of the repository
+# (README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG) are outside
+# docs_dir, so the pages link to them by their GitHub address.
+nav:
+  - Home: developers.md
+  - FAQ: faq.md
+  - Build and contribute:
+      - Building: building.md
+      - Testing: testing.md
+      - Profiling: profiling.md
+      - Fuzzing: fuzzing.md
+      - CI: ci.md
+      - Releasing: releasing.md
+      - Branch protection: branch-protection.md
+      - Installing on my iPhone/iPad: ios-install.md
+      - Playing in a browser: web.md
+  - How it works:
+      - Architecture: architecture.md
+      - Platform isolation: platform-isolation.md
+      - Languages: i18n.md
+      - Security and threat model: security.md
+  - Project:
+      - Product requirements: product-requirements.md
+      - Roadmap: roadmap.md
+      - Requirements and traceability:
+          - Overview: requirements.md
+          - Board, dice and shake: requirements/board.md
+          - Game, tracing and progress: requirements/game.md
+          - Phonics and the word library: requirements/phonics.md
+          - Scanner and Mode A: requirements/scanner.md
+          - Parent area, dashboard and privacy: requirements/parent.md
+          - Application, audio, languages and platforms: requirements/application.md
+          - Performance, constraints and licensing: requirements/performance.md
+      - Licensing: licensing.md
+  - Design:
+      - Overview: design/index.md
+      - Game: design/game.md
+      - Phonics: design/phonics.md
+      - Board: design/board.md
+      - Dice and their faces: design/dice-and-faces.md
+      - Application: design/application.md
+      - Lagoon:
+          - Design: design/lagoon/DESIGN.md
+          - Motion: design/lagoon/motion.md
+          - Sound brief: design/lagoon/sound.md
+      - Toybox Pixel restyle: design/toybox/DESIGN.md
+      - Parent dashboard: design/dashboard.md
+      - The parent area as built: design/parent-area.md
+      - Scanner: design/scanner.md
+      - Performance: design/performance.md
+      - From the MVP to the full product: design/path.md
+
+# `mkdocs build --strict` (CI, and locally) turns these into failures: a link to
+# a page that does not exist, a link to a heading that does not, a link the site
+# cannot resolve and an absolute link. Pages that exist but are not in the nav
+# stay information: docs/ has design notes that are not meant to be in the menu.
+validation:
+  nav:
+    omitted_files: info
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn

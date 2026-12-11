@@ -1,0 +1,16 @@
+/* The Snap and Spell palette: the one file that holds the site's colours. Eight roles, each light-dark(light, dark).
+   The colours are the Lagoon design's (docs/design/lagoon/DESIGN.md, section 4; lagoon-tokens.json): the teal water,
+   mango for the main action, berry as the accent, foam behind a tinted section. The light values of the link and the
+   accent are the day palette's deeper teal and berry, so that small text passes contrast.
+   Held to the company contract by tools/ci/check_site_kit.py (WCAG 2.2 AA, light and dark). Change a colour here and
+   run: python3 tools/ci/check_site_kit.py */
+[data-app="snap-and-spell"] {
+  --app-primary:       light-dark(#0b5568, #ffc83d);
+  --app-on-primary:    light-dark(#ffffff, #17324d);
+  --app-accent:        light-dark(#b92d62, #ff8fb3);
+  --app-link:          light-dark(#0b5568, #54e0ae);
+  --app-tint:          light-dark(#ddf6f3, #0e3743);
+  --app-gradient-from: light-dark(#0f7c88, #0e3743);
+  --app-gradient-to:   light-dark(#0b5568, #071e29);
+  --app-on-gradient:   light-dark(#ffffff, #eaf7f5);
+}

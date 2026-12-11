@@ -43,6 +43,7 @@ feature/* bugfix/* docs/* chore/* agent/*  ──PR──▶  merge queue  ─�
 | `develop-protection` | `develop` | A pull request is required (no approvals, since there is one maintainer; stale approvals dismissed; conversations resolved; squash only). Required checks: `CI Status` and `Scan dependency diff`. Linear history. No deletion or force push. No bypass. |
 | `merge-queue-develop` | `develop` | The merge queue: squash, `ALLGREEN`, entries built in parallel. |
 | `main-release-only` | `main` | Only the release bot can update it. No deletion or force push. |
+| `site-publish-only` | `site`, the branch the website is published from | Only the release bot can create or update it. No deletion or force push. Its definition is `.github/rulesets/site-publish-only.json`; the owner applies it ([Releasing](releasing.md#the-website)). |
 | `tags` | `v*` tags | A tag cannot be deleted, moved or created again. Creation is for the owner and the release bot. |
 | `branch-names` | every other branch | Creation is refused unless the name is one of those below. |
 
@@ -65,7 +66,7 @@ queue entry would pay for a run of it for nothing.
 
 ## Branch names
 
-Allowed: `develop`, `main`, `quality-history`, `gh-pages`, `release/x.y`,
+Allowed: `develop`, `main`, `site` (for the release bot, [Releasing](releasing.md#the-website)), `quality-history`, `gh-pages`, `release/x.y`,
 `feature/`, `bugfix/`, `docs/`, `chore/` and `agent/` followed by lower-case
 words joined by `-` (up to three levels), `dependabot/...`, and the queue's
 `gh-readonly-queue/...`. The same list is applied earlier and more softly by the
