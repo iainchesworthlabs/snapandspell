@@ -118,7 +118,7 @@ job names are free to change, as `CI Status` waits for them by job id.
 | `ThreadSanitizer (Linux, Clang)` | ubuntu-26.04 | Preset `linux-clang-tsan` (`-O1`, Tracy off, the Qt application not built) builds the solver, the scanner and the command line and runs their unit, integration and system tests with `halt_on_error` and the suppressions in `tools/sanitizers/tsan.supp`. The image's Clang and its sanitizer runtime are used, as in `analysis.yml`. In the merge queue and on a push. |
 | `Fuzz regression (Linux, Clang)` | ubuntu-26.04 | Preset `linux-fuzz` (Clang, libFuzzer, AddressSanitizer and UBSan, the libraries and the harnesses only) builds the harnesses of `libs/core/fuzz` and `libs/scan/fuzz` and `ctest --preset linux-fuzz` replays each over its seed corpus and the inputs that once crashed it, in seconds. In every pull request that builds, the merge queue and on a push. |
 | `Update the quality history` | ubuntu-24.04 | Only on a push to `develop`, after `Coverage (Linux, GCC)` passed: writes the coverage badges and trend to the `quality-history` branch ([Quality history](#quality-history)). Not part of `CI Status`. |
-| `CI Status` | ubuntu-24.04 | The aggregate of every job above. It fails when any of them failed, was cancelled, or was skipped although the plan asked for it. The rulesets require this job in place of the legs by name. A manual dispatch skips it. |
+| `CI Status` | ubuntu-24.04 | The aggregate of every job above. It fails when any of them failed, was cancelled, or was skipped although the plan asked for it, or has no result at all although the plan asked for it (a job that never got a runner). The rulesets require this job in place of the legs by name. A manual dispatch skips it. |
 
 ### What runs when
 
@@ -499,7 +499,7 @@ a report for the next morning, not a blocked pull request.
 | `clang-tidy` | ubuntu-26.04 | Configures `linux-gcc-analysis` for the compile database only (Debug, no tests, no Qt application, Tracy and sanitizers off, so vcpkg installs nothing; C++ module scanning off because GCC 15's `-fdeps` flags are not clang-tidy arguments) and runs the pinned clang-tidy (`.github/requirements/analysis.txt`) over it with `.clang-tidy`'s checks and **warnings as errors**. The database is checked to be non-empty first, so a misconfigured run cannot pass with nothing analysed. |
 | `MSVC /analyze` | windows-2025-vs2026 | Preset `windows-msvc-analysis` builds the library, platform layer, scanner and CLI with `/analyze /analyze:external- /W4 /WX`. The C6xxx findings are errors, so a finding is a red build; the SARIF each translation unit writes is merged into one log (`tools/ci/merge_sarif.py`; the upload refuses several runs in one category) and goes to **Security → Code scanning** (category `msvc-analyze`). |
 | `Sanitizers (Linux, Clang)` | ubuntu-26.04 | Preset `linux-clang-debug`: the image's `clang++` builds the tree with AddressSanitizer and UBSan, and the whole ctest suite runs under them. The push legs cover GCC, AppleClang and MSVC; this is the nightly Clang build. |
-| `CodeQL / Analyze (cpp)` | ubuntu-26.04 | `codeql.yml` calls the shared CodeQL workflow of icl-common-infra with the `security-extended` query suite over the lean library/platform/CLI build (`linux-gcc-analysis`) and uploads to code scanning. A failed analysis opens or updates one `nightly-analysis` issue. Public-only, as above. |
+| `CodeQL / Analyze (cpp)` | ubuntu-26.04 | `codeql.yml` calls the shared CodeQL workflow of icl-common-infra with the `security-extended` query suite over the lean library/platform/CLI build (`linux-gcc-analysis`) and uploads to code scanning. The calling job grants `security-events: write`, `contents: read`, `actions: read` and `issues: write`; a run that is short of one does not start. A failed analysis opens or updates one `nightly-analysis` issue. Public-only, as above. |
 
 The push legs already run ASan and UBSan: `linux-gcc-debug` (GCC),
 `macos-clang-debug` (AppleClang) and `windows-msvc-debug` (MSVC's ASan). The
@@ -659,8 +659,8 @@ asset nor a workflow artifact is private in a public repository. So this reposit
 carries no iOS file; its notes say that the version is in TestFlight (the `Add the install notes` job, when the iOS job ran).
 
 **The pin.** The three actions are `icl-common-infra`'s, pinned like the rest of the workflows to a tag
-(`python3 tools/ci/repin.py`). `release-publish.yml` is the exception: it stays on v0.1.13 until the newer one, which
-verifies signatures against `docs/signing-key.asc` and takes SBOM options, has been rehearsed.
+(`python3 tools/ci/repin.py`, which moves every reference together, `release-publish.yml` included). A rehearsal does not
+run the `Publish` job, so a new version of that workflow first runs at a tag.
 
 **When it runs.** A `v*` tag runs the job when `SIGN_IOS_UPLOAD` is `true` and skips it, with nothing said, when it is not; the
 weekly rehearsal never does (it would spend a macOS runner and a signing identity every Sunday). A manual run builds it unless

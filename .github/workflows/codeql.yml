@@ -34,8 +34,9 @@ jobs:
     permissions:
       security-events: write
       contents: read
+      actions: read # the shared job asks for it; without it the run does not start
       issues: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@e15f14812b7446517252d6677abf755698d57986 # v0.1.18
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/codeql.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
     with:
       runner: '["ubuntu-26.04"]'
       # The lean build (the linux-gcc-analysis preset): the library, the platform

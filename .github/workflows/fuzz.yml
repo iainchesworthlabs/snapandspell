@@ -127,7 +127,7 @@ jobs:
 
       - name: Report the failure
         if: failure() && github.event_name == 'schedule'
-        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@e15f14812b7446517252d6677abf755698d57986 # v0.1.18
+        uses: iainchesworthlabs/icl-common-infra/actions/report-nightly-failure@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
         with:
           engine: libFuzzer
           detail: A fuzz target crashed or the run failed. The crashing input is in the fuzz-crashes artifact of the run; add it to libs/<lib>/fuzz/regressions/<target>/ in the fix.
