@@ -15,10 +15,10 @@ Email [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com). An 
 
 ## How to play
 
-1. On the first screen, choose **Play on my own**.
+1. On the first screen, choose **Play**.
 2. Press **Shake** to mix the letters.
 3. Spell a word by picking letters that touch each other, including at the corners, then press **Done**. Each letter can be used once in a word.
-4. Each word found becomes a jewel and earns stars. **My jewels** shows the collection.
+4. The board hides a few words to find, and each one you find becomes a jewel. Any other real word earns a bonus star. **My jewels** shows the collection.
 
 ## Questions and answers
 
@@ -28,7 +28,14 @@ Choose **For grown-ups**, then press and hold the button for two seconds. With a
 
 ### Can my child find a rude word?
 
-Yes, it can happen. The game accepts any word of three letters or more in a large English word list, and nothing is filtered out of it today.
+It can happen.
+
+The words the game asks your child to find come from lists written for young children. Any other word of three letters or more that your child spells counts as a bonus word if it is in a large English dictionary (about 170,000 words).
+
+- On the **Starter** and **Explorer** levels, the game has a block list of swear words, slurs, sexual words and crude words. A word on that list never counts: it is not read out as a word, saved or rewarded, and a board the game makes does not spell one. The list is short and matches whole words only, so a word you would not choose can still count.
+- On the **Open** level nothing is blocked. Every word in the dictionary counts.
+
+A new game starts on Starter. A grown-up chooses the level in **For grown-ups**.
 
 ### There is no sound in the browser
 

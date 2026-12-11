@@ -18,15 +18,22 @@ Item {
     required property var goal
     // The layer above the whole screen that owns what flies.
     required property var motion
+    // A real board a grown-up set up: Pip says what it hides, and the bar offers the earlier
+    // boards rather than the grown-ups' area, which is where the person came from.
+    property bool realBoard: false
 
     signal backRequested
     signal parentRequested
+    signal boardsRequested
 
     readonly property bool compact: root.width < LagoonTheme.compactWidth || root.height < 500
     readonly property bool portrait: root.height > root.width
     readonly property real edge: root.compact ? LagoonTheme.screenEdgeCompact : LagoonTheme.screenEdge
     readonly property real gap: root.compact ? LagoonTheme.space2 : 14
-    readonly property bool openLevel: root.goal.boardLevel === "open"
+    // A real board that holds no goal word is laid out and played as an Open one.
+    readonly property bool noGoals: root.goal.boardLevel !== "" && root.goal.boardLevel !== "open"
+                                    && root.goal.targetCount === 0
+    readonly property bool openLevel: root.goal.boardLevel === "open" || root.noGoals
     readonly property bool playing: root.goal.state === "playing"
 
     readonly property real pipSize: {
@@ -97,7 +104,12 @@ Item {
             return root.news;
         if (root.clue !== "")
             return root.clue;
-        return root.openLevel ? LagoonPlayWording.howMany : LagoonPlayWording.canYouFind(root.goal.targetCount);
+        if (root.noGoals)
+            return LagoonPlayWording.noHiddenWords;
+        if (root.openLevel)
+            return LagoonPlayWording.howMany;
+        return root.realBoard ? LagoonPlayWording.boardHides(root.goal.targetCount)
+                              : LagoonPlayWording.canYouFind(root.goal.targetCount);
     }
     readonly property string pose: root.celebrating ? "cheer"
         : root.tracing ? "look"
@@ -276,6 +288,9 @@ Item {
         compact: root.compact
         level: root.goal.boardLevel
         showFinish: true
+        showGrownUps: !root.realBoard
+        showBoards: root.realBoard
+        onBoardsRequested: root.boardsRequested()
         onBackRequested: root.backRequested()
         onFinishRequested: root.goal.finish()
         onGrownUpsRequested: root.parentRequested()

@@ -169,6 +169,26 @@ the block list does not touch it, and the
 stands there. The list is short on purpose and is not a promise that no word a
 parent would dislike can appear.
 
+### Goal words on a real board
+
+A board a grown-up scans or types is played the same way (the author,
+2026-12-11), with the goal words it happens to hold. Nothing is planted. The rule
+(`sns::goal_board_on`):
+
+1. A goal word may be a target at the level, is on the board, and has no blocked
+   word inside it.
+2. Shorter words come first; of equal length, words in a family (DOG before
+   DIG: it can be pictured and clued), then early-reader words, then
+   alphabetical order.
+3. Words are taken in that order, passing over one that holds or is held in a word
+   already taken, up to the count for a made board of that side (3, 5, 7 or 8).
+
+With fewer there are fewer slots; with none the child looks for any word and each
+is a bonus. Open has no goal words. Finds, jewels, stars and cleared boards are
+kept in the goal-word progress as a made board's are. The board is not written to
+the store's board history; like a made goal board it is among the earlier boards
+until the program closes.
+
 **As built.** The library makes and plays the board (`sns/goal_board.hpp`,
 `sns/goal_session.hpp`), `sns-cli --goal` prints one, and the application carries
 the lists, keeps the level and what has been found, and exposes goal-word play to

@@ -765,6 +765,21 @@
     </message>
     <message>
         <location line="+3"/>
+        <source>No hidden words here. Find any word!</source>
+        <translation>אין כאן מילים מוסתרות. מצאו מילה!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your board hides 1 word!</source>
+        <translation>בלוח שלכם מסתתרת מילה אחת!</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Your board hides %1 words!</source>
+        <translation>בלוח שלכם מסתתרות %1 מילים!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>תמצאו את המילה שלי?</translation>
     </message>

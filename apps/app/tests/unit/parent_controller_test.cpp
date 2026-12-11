@@ -418,6 +418,21 @@ TEST_CASE("the language is one of the eight codes, or the system's", "[app][pare
     CHECK(controller.language().isEmpty());
 }
 
+TEST_CASE("every language the program has can be chosen", "[app][parent][settings]") {
+    ParentController controller;
+    for (const std::string_view code : sns::languages) {
+        const QString chosen =
+            QString::fromLatin1(code.data(), static_cast<qsizetype>(code.size()));
+        INFO(chosen.toStdString());
+        // As the library writes it: "zh_CN" has a capital part.
+        REQUIRE(controller.setSetting("language", chosen));
+        CHECK(controller.language() == chosen);
+        // And whatever its case.
+        REQUIRE(controller.setSetting("language", chosen.toLower()));
+        CHECK(controller.language() == chosen);
+    }
+}
+
 TEST_CASE("no school font is offered, because none can be bundled", "[app][parent][settings]") {
     ParentController controller;
 

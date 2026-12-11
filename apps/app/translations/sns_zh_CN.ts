@@ -765,6 +765,21 @@
     </message>
     <message>
         <location line="+3"/>
+        <source>No hidden words here. Find any word!</source>
+        <translation>这里没有藏起来的词。找一个词吧！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your board hides 1 word!</source>
+        <translation>你的棋盘里藏着 1 个词！</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Your board hides %1 words!</source>
+        <translation>你的棋盘里藏着 %1 个词！</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>你能找到我的词吗？</translation>
     </message>

@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import QtQuick
+import QtTest
+import SnapAndSpell
+import SnapAndSpell.Scan
+import SnapAndSpell.Lagoon
+import "SizeMatrix.js" as SizeMatrix
+
+// The real board played with goal words (apps/app/qml/scan/LagoonRealBoardScreen.qml): the
+// confirmed board of the fixture's AssistModel, played by a GoalModel over the shipped children's
+// lists (the `goals` fixture), through Solo Play's own screens.
+//
+// TEST DATA: CAT, DOG and PIG are the rows of the board.
+TestCase {
+    id: testCase
+    name: "LagoonRealBoard"
+    when: windowShown
+    visible: true
+    width: 834
+    height: 1112
+
+    Component { id: screenComponent; LagoonRealBoardScreen { } }
+    SignalSpy { id: closed; signalName: "closed" }
+    SignalSpy { id: newBoards; signalName: "newBoardRequested" }
+
+    readonly property var letters: ["C", "A", "T", "D", "O", "G", "P", "I", "G"]
+    readonly property var noWords: ["X", "X", "X", "X", "X", "X", "X", "X", "X"]
+
+    function init() {
+        failOnWarning(/.?/)
+        fixture.reset()
+        LagoonTheme.reducedMotion = true
+        LagoonTheme.textScale = 1.0
+        LagoonTheme.colourScheme = "light"
+        LagoonTheme.rightToLeft = false
+        LagoonTheme.language = "en"
+        testCase.width = 834
+        testCase.height = 1112
+    }
+
+    function cleanupTestCase() {
+        LagoonTheme.reducedMotion = false
+        LagoonTheme.rightToLeft = false
+        LagoonTheme.textScale = 1.0
+        LagoonTheme.colourScheme = "system"
+    }
+
+    function allItems(root, found) {
+        found = found || []
+        found.push(root)
+        const kids = root.children
+        for (let i = 0; i < kids.length; ++i)
+            allItems(kids[i], found)
+        return found
+    }
+    function item(root, name) {
+        for (const each of allItems(root))
+            if (each.objectName === name && each.visible)
+                return each
+        return null
+    }
+    function click(target) {
+        verify(target !== null)
+        mouseClick(target, target.width / 2, target.height / 2)
+    }
+
+    function show(tiles, game, w, h) {
+        testCase.width = w || 834
+        testCase.height = h || 1112
+        verify(assistModel.begin(3, 3, tiles))
+        const goal = game || goals.make(7, "starter", 3)
+        const screen = createTemporaryObject(screenComponent, testCase,
+                                             { assist: assistModel, goal: goal,
+                                               width: testCase.width, height: testCase.height })
+        verify(screen !== null)
+        waitForRendering(screen)
+        return { game: goal, screen: screen }
+    }
+
+    function trace(game, path) {
+        for (const index of path)
+            game.tapTile(index)
+        game.done()
+    }
+
+    function bubble(screen) {
+        return item(screen, "playBubble").text
+    }
+
+    function test_theBoardHasASlotForEachWordItHolds() {
+        const play = show(letters)
+        compare(play.game.state, "playing")
+        compare(Array.from(play.game.tiles), letters)
+        compare(play.game.targetCount, 3)
+        compare(item(play.screen, "playGoals").slotCount, 3)
+        compare(bubble(play.screen), LagoonPlayWording.boardHides(3))
+        // The earlier boards are in the bar, where the grown-ups' button is on a made board.
+        verify(item(play.screen, "boardsButton") !== null)
+        verify(item(play.screen, "grownUpsButton") === null)
+    }
+
+    function test_aGoalWordFillsItsSlotAndFoundAgainIsSaid() {
+        const play = show(letters)
+        const answer = goals.answersOn(play.game)[0]
+        trace(play.game, answer.path)
+        compare(play.game.foundCount, 1)
+        tryCompare(item(play.screen, "playGoals"), "shownCount", 1)
+        const slot = item(play.screen, "playGoals").slotAt(0)
+        compare(slot.word, answer.word)
+        trace(play.game, answer.path)
+        compare(play.game.foundCount, 1)
+        compare(bubble(play.screen), LagoonPlayWording.foundBefore)
+        verify(slot.wiggling)
+    }
+
+    function test_theLastWordClearsTheBoardAndOffersANewOne() {
+        const play = show(letters)
+        for (const answer of goals.answersOn(play.game))
+            trace(play.game, answer.path)
+        tryCompare(play.game, "state", "resting", 8000)
+        tryVerify(() => item(play.screen, "playAgainButton") !== null)
+        const again = item(play.screen, "playAgainButton")
+        compare(again.text, ScanWording.newBoard)
+        newBoards.target = play.screen
+        newBoards.clear()
+        tryVerify(() => again.mapToItem(play.screen, 0, 0).y < play.screen.height)
+        wait(400)
+        click(again)
+        compare(newBoards.count, 1)
+        compare(play.game.state, "box")
+    }
+
+    function test_aBoardWithNoListWordSaysSoAndTakesAnyWord() {
+        const play = show(noWords)
+        compare(play.game.targetCount, 0)
+        compare(bubble(play.screen), LagoonPlayWording.noHiddenWords)
+        compare(item(play.screen, "playGoals").open, true)
+    }
+
+    function test_backKeepsTheBoardForNextTime() {
+        const first = show(letters)
+        trace(first.game, goals.answersOn(first.game)[0].path)
+        closed.target = first.screen
+        closed.clear()
+        click(item(first.screen, "backButton"))
+        compare(closed.count, 1)
+        first.screen.destroy()
+        const second = show(letters, first.game)
+        compare(second.game.foundCount, 1)
+        tryCompare(item(second.screen, "playGoals"), "shownCount", 1)
+    }
+
+    function test_theAssistantsOwnRoundIsNotRecorded() {
+        show(letters)
+        assistModel.leave()
+        verify(assistModel.begin(3, 3, letters))
+        compare(assistModel.history.length, 0)
+    }
+
+    function test_theEarlierBoardsOpenAndCloseWithBack() {
+        const play = show(letters)
+        click(item(play.screen, "boardsButton"))
+        tryVerify(() => item(play.screen, "realHistory") !== null && item(play.screen, "realHistory").open)
+        closed.target = play.screen
+        closed.clear()
+        play.screen.back()
+        compare(closed.count, 0)
+    }
+
+    // Not a phone on its side: there Solo Play's playing screen, which this one is, puts Clear and
+    // Done past the bottom edge, on a made board as much as on a real one.
+    function test_thePlayingScreenFits_data() {
+        return SizeMatrix.sizes.filter(size => size.h >= 500).map(size => ({
+            tag: size.w + "x" + size.h + " text " + Math.round(size.scale * 100) + "%",
+            w: size.w, h: size.h, scale: size.scale
+        }))
+    }
+
+    function test_thePlayingScreenFits(data) {
+        LagoonTheme.textScale = data.scale
+        const play = show(letters, null, data.w, data.h)
+        wait(150)
+        for (const name of ["backButton", "finishButton", "boardsButton", "helpButton", "clearButton",
+                            "doneButton", "playBoard"]) {
+            const target = item(play.screen, name)
+            verify(target !== null, name)
+            const at = target.mapToItem(play.screen, 0, 0)
+            verify(at.x >= -0.5 && at.x + target.width <= data.w + 0.5, name + " across " + at.x)
+            verify(at.y >= -0.5 && at.y + target.height <= data.h + 0.5, name + " down " + at.y)
+        }
+    }
+}

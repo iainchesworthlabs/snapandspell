@@ -94,6 +94,11 @@ public:
     // gone.
     Q_INVOKABLE void leave();
 
+    // The board is to be played as a goal-word board (GoalModel::playBoard),
+    // which keeps what is found on it. This round is never recorded; its board
+    // stays readable.
+    Q_INVOKABLE void discard();
+
     // --- the board, traced or tapped. Positions are in pixels from its top left.
     Q_INVOKABLE void setGeometry(qreal tile, qreal gap);
     Q_INVOKABLE void pressAt(qreal x, qreal y);

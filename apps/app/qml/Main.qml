@@ -61,6 +61,18 @@ ApplicationWindow {
             }
         }
     }
+    // The real board a grown-up set up, played the same way and kept in the same
+    // progress. A game of its own, so that a board waiting in Solo Play stays.
+    GoalModel {
+        id: realGame
+        onCue: (kind, detail) => {
+            if (kind !== "cleared") {
+                Feedback.cue(kind, detail);
+            }
+        }
+        // Home shows the totals through the other game.
+        onCollectionChanged: goalGame.storeEdited()
+    }
     // What the Lagoon screens and components ask to be heard.
     Connections {
         target: LagoonTheme
@@ -79,10 +91,11 @@ ApplicationWindow {
     }
 
     // Mode A, the Family Companion. The check screen's draft and the camera's
-    // little lifecycle are ScanModel's; the confirmed board and the tray are the
-    // assistant's. Both live for the run, so the draft survives a trip to the
-    // parent area or home; the assistant's round is recorded when its screen is
-    // left (assist.leave()).
+    // little lifecycle are ScanModel's; the confirmed board is the assistant's.
+    // Both live for the run, so the draft survives a trip to the parent area or
+    // home. The board is played by realGame; without the children's lists the
+    // assistant plays it itself, and records its round when its screen is left
+    // (assist.leave()).
     //
     // The camera is made here and handed to the model, which starts it only while
     // scan.ready is shown and stops it as soon as a frame is in hand. A kit
@@ -258,6 +271,11 @@ ApplicationWindow {
         property: "helpLevel"
         value: window.parentController.helpLevel
     }
+    Binding {
+        target: realGame
+        property: "helpLevel"
+        value: window.parentController.helpLevel
+    }
 
     // A setting the parent changed, or a reset, is read by the next game.
     Connections {
@@ -265,6 +283,7 @@ ApplicationWindow {
         function onStoreEdited() {
             soloGame.storeEdited();
             goalGame.storeEdited();
+            realGame.storeEdited();
         }
         // The Language setting is applied at once: the catalogue is installed and
         // this window's direction and every qsTr binding follow. The board and its
@@ -290,6 +309,11 @@ ApplicationWindow {
         target: Navigation
         function onScreenChanged() {
             Feedback.cue("screen", "");
+            // The gate stays open from the parent area through the scanner to the
+            // real board. Home is the child's again, however it was reached.
+            if (Navigation.screen === "home") {
+                window.parentController.lock();
+            }
         }
     }
 
@@ -386,7 +410,9 @@ ApplicationWindow {
                 case "scan":
                     return scanScreen;
                 case "assist":
-                    return assistScreen;
+                    // The goal screens draw square boards.
+                    return goalGame.available && assistGame.rows === assistGame.columns
+                           ? realBoardScreen : assistScreen;
                 case "parent":
                     return parentScreen;
                 case "jewels":
@@ -402,7 +428,12 @@ ApplicationWindow {
         LagoonHistorySheet {
             id: boardsSheet
             anchors.fill: parent
-            goal: goalGame.available ? goalGame : null
+            // The boards of this run, made and real, the last one left first.
+            goal: goalGame.available ? ({
+                      "earlierBoards": Array.from(goalGame.earlierBoards)
+                                       .concat(Array.from(realGame.earlierBoards))
+                                       .sort((a, b) => b.order - a.order)
+                  }) : null
             older: soloGame.history
             onOpenChanged: {
                 if (!open && screens.item) {
@@ -514,6 +545,21 @@ ApplicationWindow {
             // again", which the screen handles itself.
             onClosed: Navigation.back()
             onPlayRequested: Navigation.go("assist")
+        }
+    }
+    Component {
+        id: realBoardScreen
+        LagoonRealBoardScreen {
+            assist: assistGame
+            goal: realGame
+            rightToLeft: window.languageManager.rightToLeft
+            showBackground: false
+            onClosed: Navigation.back()
+            onHomeRequested: Navigation.home()
+            onNewBoardRequested: {
+                scanGame.readAgain();
+                Navigation.go("scan");
+            }
         }
     }
     Component {

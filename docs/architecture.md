@@ -447,6 +447,13 @@ loses to any that does not; and a board that still has one is made again from
 For Open the board is `deal_standard_board`'s for the seed, with no targets and no
 block list.
 
+`goal_board_on(sources, board, level)` makes a goal board of a board that is
+already there, a real one a grown-up confirmed: nothing is planted, and the targets
+are chosen from the words it holds
+([the rule](design/game.md#goal-words-on-a-real-board)). The application plays it
+through `GoalModel::playBoard`, on `LagoonRealBoardScreen.qml`, which is made of
+Solo Play's own playing screen, summary and earlier-boards sheet.
+
 `classify_goal_path` answers a trace (target, bonus, already found, not a word; a
 blocked word is not a word at Starter and Explorer),
 `is_goal_cleared` whether every target is found (every word, on a board with no

@@ -417,3 +417,98 @@ TEST_CASE("the parent area sets the goal level, reads the families and resets th
     CHECK(fixture.goals.store.data().jewels == 0);
     CHECK(parent.goalLevel() == "explorer");
 }
+
+// ---------------------------------------------------------------------------
+// A real board a grown-up confirmed (GoalModel::playBoard).
+
+namespace {
+
+//   C A T
+//   D O G      CAT, DOG and PIG are rows of it, and all three are in the lists.
+//   P I G
+const QStringList real_tiles{"C", "A", "T", "D", "O", "G", "P", "I", "G"};
+
+sns::GoalBoard on_real_tiles(sns::Level level) {
+    const auto board = sns::Board::parse("C A T/D O G/P I G");
+    REQUIRE(board.has_value());
+    return sns::goal_board_on(sources(), *board, level);
+}
+
+}  // namespace
+
+TEST_CASE("a real board is played with the goal words it holds, and kept", "[app][goal]") {
+    Fixture fixture;
+    const sns::GoalBoard expected = on_real_tiles(sns::Level::starter);
+    REQUIRE(expected.targets.size() == 3);
+
+    GoalModel model(fixture.context(1));
+    int cleared_cues = 0;
+    QObject::connect(&model, &GoalModel::cue, &model, [&](const QString& kind, const QString&) {
+        if (kind == "cleared") {
+            ++cleared_cues;
+        }
+    });
+    REQUIRE(model.playBoard(3, 3, real_tiles));
+    CHECK(model.state() == "playing");
+    CHECK(model.tiles() == real_tiles);
+    CHECK(model.boardLevel() == "starter");
+    REQUIRE(model.targetCount() == 3);
+    for (const sns::GoalTarget& target : expected.targets) {
+        trace(model, target.path);
+    }
+    CHECK(model.foundCount() == 3);
+    CHECK(model.state() == "cleared");
+    CHECK(cleared_cues == 1);
+    CHECK(model.earlierBoards().size() == 1);
+
+    // The collection and the dashboard read what a made board would have left.
+    CHECK(model.totalJewels() == 3);
+    const auto reopened = sns::GoalStore::open(fixture.directory.path() / "goals.sns");
+    CHECK(reopened.store.data().jewels == 3);
+    CHECK(reopened.store.data().boards_cleared == 1);
+    CHECK(reopened.store.data().words.size() >= 3);
+}
+
+TEST_CASE("a real board left half way is taken up again", "[app][goal]") {
+    Fixture fixture;
+    const sns::GoalBoard expected = on_real_tiles(sns::Level::starter);
+    GoalModel model(fixture.context(1));
+    REQUIRE(model.playBoard(3, 3, real_tiles));
+    trace(model, expected.targets[0].path);
+    REQUIRE(model.foundCount() == 1);
+
+    const int version = model.boardVersion();
+    REQUIRE(model.playBoard(3, 3, real_tiles));
+    CHECK(model.boardVersion() == version);
+    CHECK(model.foundCount() == 1);
+    CHECK(model.totalJewels() == 1);
+
+    // Another board takes its place, and the one left is among the earlier boards.
+    QStringList other = real_tiles;
+    other[0] = "B";
+    REQUIRE(model.playBoard(3, 3, other));
+    CHECK(model.foundCount() == 0);
+    REQUIRE(model.earlierBoards().size() == 1);
+    CHECK(model.earlierBoards().first().toMap().value("tiles").toStringList() == real_tiles);
+}
+
+TEST_CASE("a real board is played at the level the grown-up has chosen now", "[app][goal]") {
+    Fixture fixture;
+    GoalModel model(fixture.context(1));
+    fixture.goals.store.set_level(sns::Level::open);
+    REQUIRE(model.playBoard(3, 3, real_tiles));
+    CHECK(model.boardLevel() == "open");
+    CHECK(model.targetCount() == 0);
+}
+
+TEST_CASE("letters that are not a square board are not played", "[app][goal]") {
+    Fixture fixture;
+    GoalModel model(fixture.context(1));
+    CHECK_FALSE(model.playBoard(3, 3, QStringList{"C", "A"}));
+    CHECK_FALSE(model.playBoard(1, 9, real_tiles));
+    CHECK_FALSE(model.playBoard(0, 0, {}));
+    CHECK(model.state() == "box");
+
+    GoalModel without{sns::app::GoalContext{}};
+    CHECK_FALSE(without.playBoard(3, 3, real_tiles));
+}

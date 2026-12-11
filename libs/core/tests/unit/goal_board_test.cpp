@@ -500,3 +500,145 @@ TEST_CASE("what a trace is has a name", "[goal]") {
     CHECK(sns::to_string(sns::GoalFind::already_found) == "already_found");
     CHECK(sns::to_string(sns::GoalFind::not_a_word) == "not_a_word");
 }
+
+// ---------------------------------------------------------------------------
+// A board that is already there (goal_board_on): a real box of letter dice.
+
+namespace {
+
+// A lexicon of the case's own, so that the rule can be read off the words.
+struct RealBoard {
+    sns::Dictionary dictionary;
+    sns::Lexicon lexicon;
+
+    [[nodiscard]] sns::GoalSources sources() const { return {dictionary, lexicon, shipped_dice()}; }
+    [[nodiscard]] sns::GoalBoard on(std::string_view letters, sns::Level level) const {
+        return sns::goal_board_on(sources(), sns::test::board_of(letters), level);
+    }
+};
+
+// On this board:  C A T
+//                 O R E
+//                 W D N
+// CAT, CAR, COW, ART, RAT, RED, TEN, DEN, OAR are there to be traced, and CART, CORD.
+constexpr std::string_view real_letters = "CAT/ORE/WDN";
+
+RealBoard real_board() {
+    RealBoard real;
+    for (const char* word :
+         {"cat", "car", "cow", "art", "rat", "red", "ten", "den", "oar", "cart", "cord", "dog"}) {
+        REQUIRE(real.dictionary.insert(word));
+    }
+    // The early-reader tier, in a family or not.
+    for (const char* word : {"red", "ten"}) {
+        REQUIRE(real.lexicon.add_core(word));
+    }
+    REQUIRE(real.lexicon.add(sns::Category::colors, "red"));
+    // In a family only.
+    for (const char* word : {"cat", "cow", "rat", "dog"}) {
+        REQUIRE(real.lexicon.add(sns::Category::animals, word));
+    }
+    REQUIRE(real.lexicon.add(sns::Category::transport, "car"));
+    REQUIRE(real.lexicon.add(sns::Category::transport, "cart"));
+    REQUIRE(real.lexicon.add(sns::Category::home, "cord"));
+    return real;
+}
+
+}  // namespace
+
+TEST_CASE("a real board's goal words are the list words it holds", "[goal][real]") {
+    const RealBoard real = real_board();
+    const sns::GoalBoard board = real.on(real_letters, sns::Level::starter);
+
+    CHECK(board.level == sns::Level::starter);
+    CHECK(board.board.tile({0, 0}) == "C");
+    // Three for a 3x3: the words in a family, the early-reader one of them first (RED), then in
+    // alphabetical order (CAR, CAT). TEN is in no family and there are enough that are. DOG is
+    // in a list and not on the board; ART is on the board and in no list. The slots are
+    // alphabetical.
+    CHECK(words_of(board) == std::vector<std::string>{"CAR", "CAT", "RED"});
+    for (const sns::GoalTarget& target : board.targets) {
+        CAPTURE(target.word);
+        const auto spelled = sns::validate_path(board.board, target.path);
+        REQUIRE(spelled.has_value());
+        CHECK(*spelled == target.word);
+    }
+    CHECK(board.targets[0].category == sns::Category::transport);
+    CHECK(board.targets[1].category == sns::Category::animals);
+    CHECK(board.targets[2].category == sns::Category::colors);
+
+    // Every other word of the board is a bonus.
+    const auto art = std::ranges::find(board.words, std::string("ART"), &sns::FoundWord::word);
+    REQUIRE(art != board.words.end());
+    CHECK(sns::classify_goal_path(board, art->path, real.sources(), {}).find ==
+          sns::GoalFind::bonus);
+    CHECK(sns::classify_goal_path(board, board.targets[0].path, real.sources(), {}).find ==
+          sns::GoalFind::target);
+}
+
+TEST_CASE("an early-reader word in no family fills a real board's slot after the others",
+          "[goal][real]") {
+    RealBoard real;
+    for (const char* word : {"cat", "ten"}) {
+        REQUIRE(real.dictionary.insert(word));
+    }
+    REQUIRE(real.lexicon.add(sns::Category::animals, "cat"));
+    REQUIRE(real.lexicon.add_core("ten"));
+    const sns::GoalBoard board = real.on(real_letters, sns::Level::starter);
+    CHECK(words_of(board) == std::vector<std::string>{"CAT", "TEN"});
+    CHECK_FALSE(board.targets[1].category.has_value());  // a plain jewel
+}
+
+TEST_CASE("a real board's explorer words are the longer ones", "[goal][real]") {
+    const RealBoard real = real_board();
+    // CART holds CAR, but CAR is no explorer word; CART and CORD do not nest.
+    CHECK(words_of(real.on(real_letters, sns::Level::explorer)) ==
+          std::vector<std::string>{"CART", "CORD"});
+}
+
+TEST_CASE("a real board with no list word has no slots and is played for its words",
+          "[goal][real]") {
+    RealBoard real;
+    REQUIRE(real.dictionary.insert("art"));
+    REQUIRE(real.lexicon.add(sns::Category::animals, "dog"));
+    const sns::GoalBoard board = real.on(real_letters, sns::Level::starter);
+    CHECK(board.targets.empty());
+    REQUIRE(board.words.size() == 1);
+    CHECK(sns::classify_goal_path(board, board.words[0].path, real.sources(), {}).find ==
+          sns::GoalFind::bonus);
+    sns::FoundWords found;
+    CHECK_FALSE(sns::is_goal_cleared(board, found));
+    found.insert("ART");
+    CHECK(sns::is_goal_cleared(board, found));
+}
+
+TEST_CASE("an open real board has no goal words", "[goal][real]") {
+    const RealBoard real = real_board();
+    CHECK(real.on(real_letters, sns::Level::open).targets.empty());
+}
+
+TEST_CASE("a blocked word on a real board is neither a goal nor a bonus", "[goal][real]") {
+    RealBoard real = real_board();
+    REQUIRE(real.lexicon.add_blocked("rat"));
+    const sns::GoalBoard board = real.on(real_letters, sns::Level::starter);
+    CHECK(std::ranges::none_of(board.words,
+                               [](const sns::FoundWord& word) { return word.word == "RAT"; }));
+    CHECK(std::ranges::none_of(board.targets,
+                               [](const sns::GoalTarget& word) { return word.word == "RAT"; }));
+    // The open board is the whole dictionary, as a made open board is.
+    const sns::GoalBoard open = real.on(real_letters, sns::Level::open);
+    CHECK(std::ranges::any_of(open.words,
+                              [](const sns::FoundWord& word) { return word.word == "RAT"; }));
+}
+
+TEST_CASE("a real board takes no more goal words than a made board of its size", "[goal][real]") {
+    // The shipped lists on a board with plenty of them.
+    const sns::GoalBoard source = made(4, sns::Level::starter, 11);
+    const sns::GoalBoard board = sns::goal_board_on(listed(), source.board, sns::Level::starter);
+    check_goal_board(board, 4, sns::Level::starter);
+    for (const sns::GoalTarget& a : board.targets) {
+        for (const sns::GoalTarget& b : board.targets) {
+            CHECK((&a == &b || !a.word.contains(b.word)));
+        }
+    }
+}

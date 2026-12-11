@@ -155,6 +155,12 @@ struct Planting {
     return order;
 }
 
+// Two targets of which one is inside the other (HIGH, THIGH) are one find asked
+// for twice.
+[[nodiscard]] bool nests(std::string_view a, std::string_view b) {
+    return a.contains(b) || b.contains(a);
+}
+
 [[nodiscard]] Planting plant_targets(const std::vector<Candidate>& candidates,
                                      const std::vector<std::size_t>& order, std::size_t size,
                                      std::size_t wanted, Draw& draw) {
@@ -164,12 +170,9 @@ struct Planting {
     Planter planter(planting.grid, draw, 0);
     const std::size_t offered = std::min(order.size(), words_offered);
     for (std::size_t i = 0; i < offered && planting.targets.size() < wanted; ++i) {
-        // Two targets of which one is inside the other (HIGH, THIGH) are one
-        // find asked for twice.
         const std::string& word = candidates[order[i]].word;
         const bool nested = std::ranges::any_of(planting.targets, [&](std::size_t chosen) {
-            const std::string& other = candidates[chosen].word;
-            return word.contains(other) || other.contains(word);
+            return nests(word, candidates[chosen].word);
         });
         if (!nested && planter.plant(candidates[order[i]].tiles)) {
             planting.targets.push_back(order[i]);
@@ -188,6 +191,13 @@ struct Planting {
         }
     }
     return weights;
+}
+
+// The order of the slots: shortest first, then alphabetically.
+void order_slots(std::vector<GoalTarget>& targets) {
+    std::ranges::sort(targets, [](const GoalTarget& a, const GoalTarget& b) {
+        return a.word.size() != b.word.size() ? a.word.size() < b.word.size() : a.word < b.word;
+    });
 }
 
 // The board and its targets from a filled grid. Nullopt when it holds a blocked
@@ -215,9 +225,7 @@ struct Planting {
             targets.push_back({candidate.word, found->path, candidate.category});
         }
     }
-    std::ranges::sort(targets, [](const GoalTarget& a, const GoalTarget& b) {
-        return a.word.size() != b.word.size() ? a.word.size() < b.word.size() : a.word < b.word;
-    });
+    order_slots(targets);
     return GoalBoard{*std::move(board), level, std::move(targets), std::move(words)};
 }
 
@@ -514,6 +522,66 @@ std::expected<GoalBoard, GoalError> make_goal_board(const GoalSources& sources, 
         zone.Value(board->targets.size());
     }
     return board;
+}
+
+GoalBoard goal_board_on(const GoalSources& sources, Board board, Level level) {
+    std::vector<FoundWord> words = viable_words(board, WordSets::standard(sources.dictionary));
+    if (level == Level::open) {
+        return {std::move(board), level, {}, std::move(words)};
+    }
+    std::erase_if(words,
+                  [&](const FoundWord& found) { return sources.lexicon.is_blocked(found.word); });
+
+    // The words of the lists that are on this board, best first.
+    struct Held {
+        const FoundWord* found;
+        bool core;
+        std::optional<Category> category;
+    };
+    std::vector<Held> held;
+    for (const LexiconWord& entry : sources.lexicon.words()) {
+        if (!may_be_target(level, entry) || spells_blocked(entry.word, sources)) {
+            continue;
+        }
+        const auto found = std::ranges::find(words, ascii::upper(entry.word), &FoundWord::word);
+        if (found == words.end()) {
+            continue;
+        }
+        std::optional<Category> category;
+        if (!entry.categories.empty()) {
+            category = entry.categories.front();
+        }
+        held.push_back({&*found, entry.core, category});
+    }
+    std::ranges::sort(held, [](const Held& a, const Held& b) {
+        if (a.found->word.size() != b.found->word.size()) {
+            return a.found->word.size() < b.found->word.size();
+        }
+        if (a.category.has_value() != b.category.has_value()) {
+            return a.category.has_value();
+        }
+        if (a.core != b.core) {
+            return a.core;
+        }
+        return a.found->word < b.found->word;
+    });
+
+    const std::size_t side =
+        std::clamp(std::min(board.rows(), board.columns()), smallest_goal_size, largest_goal_size);
+    const std::size_t wanted = target_count(level, side);
+    std::vector<GoalTarget> targets;
+    for (const Held& word : held) {
+        if (targets.size() >= wanted) {
+            break;
+        }
+        if (std::ranges::none_of(targets, [&](const GoalTarget& taken) {
+                return nests(word.found->word, taken.word);
+            })) {
+            targets.push_back({word.found->word, word.found->path, word.category});
+        }
+    }
+    order_slots(targets);
+    return {std::move(board), level, std::move(targets), std::move(words)};
 }
 
 GoalTrace classify_goal_path(const GoalBoard& board, std::span<const Position> path,

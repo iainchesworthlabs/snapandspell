@@ -99,6 +99,26 @@ enum class GoalError {
                                                                   std::uint32_t seed,
                                                                   const RecentTargets& recent = {});
 
+// The goal board of a board that is already there: a real box of letter dice
+// that a grown-up has confirmed. Nothing is planted or filled; the targets are
+// words of the lexicon that happen to be on it, chosen by this rule:
+//
+//   1. A target is a word that may_be_target at the level, is on the board, and
+//      spells no blocked word, either way round.
+//   2. Shorter words come first; of those as long as each other, the words that
+//      are in a family (DOG before DIG: it can be pictured and clued), then the
+//      early-reader words, then in alphabetical order.
+//   3. They are taken in that order, passing over a word that holds, or is held
+//      in, one already taken, up to target_count(level, side), where side is
+//      the board's shorter side held to the sizes of a goal board.
+//
+// A board with fewer has fewer slots, and one with none has no targets: it is
+// then played for its words alone, and cleared when every one is found. At
+// Level::open there are never targets. At starter and explorer a blocked word is
+// not among `words`, so the help cannot lead to one. The slots are in
+// make_goal_board's order.
+[[nodiscard]] GoalBoard goal_board_on(const GoalSources& sources, Board board, Level level);
+
 // make_goal_board a piece at a time, for a caller that may not hold its thread
 // for as long as a whole board takes: the web build has one thread, and a
 // thread making a board has to be able to stop. Each step() does a small piece
