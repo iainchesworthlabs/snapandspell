@@ -34,8 +34,9 @@ class FeedbackEngine : public QObject {
     Q_OBJECT
 
     // The parent area's settings map, as ParentController::settings shows it.
-    // The keys it reads are "sound", "celebrationSounds", "soundItOut" and
-    // "vibration"; a missing or damaged value is the library's default.
+    // The keys it reads are "sound", "celebrationSounds", "soundItOut",
+    // "vibration", "board" and "music"; a missing or damaged value is the
+    // library's default, except "music", which then stays as it was.
     Q_PROPERTY(QVariantMap settings READ settings WRITE setSettings NOTIFY settingsChanged)
 
     // What the cue policy asked for since the program started: assets asked to
@@ -48,7 +49,8 @@ class FeedbackEngine : public QObject {
 
     // The music bed (docs/design/lagoon/sound.md): heard while the parent has
     // Music on, the master Sound switch is on and the screen showing wants it.
-    // musicEnabled is the parent's, off by default and not saved here;
+    // musicEnabled is the parent's, off by default, and follows "music" in the
+    // settings, which is where it is saved;
     // musicWanted is the screen's: true on Home, false while a board is played.
     Q_PROPERTY(bool musicEnabled READ musicEnabled WRITE setMusicEnabled NOTIFY musicEnabledChanged)
     Q_PROPERTY(bool musicWanted READ musicWanted WRITE setMusicWanted NOTIFY musicWantedChanged)

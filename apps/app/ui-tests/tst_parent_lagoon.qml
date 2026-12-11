@@ -22,32 +22,6 @@ TestCase {
 
     Component { id: areaComponent; LagoonParentArea { } }
     Component { id: settingsComponent; LagoonParentSettings { } }
-    // A controller with a music setting, which the application's does not have yet.
-    Component {
-        id: musicController
-        QtObject {
-            property var settings: ({help: "two", board: "standard", phase: "A", focusSounds: [], boardSize: 3,
-                                     timer: "off", timerLength: 5, soundItOut: "full", celebrationSounds: "full",
-                                     sound: true, music: false, vibration: true, shake: true, motion: "system",
-                                     colourScheme: "system", textSizePercent: 100, schoolFont: "", language: ""})
-            property var dashboard: ({sounds: []})
-            property bool goalsAvailable: false
-            property bool phonicsAvailable: false
-            property var focusChoices: []
-            property var phases: []
-            property var timerLengthChoices: [1, 5]
-            property var schoolFonts: []
-            property var asked: []
-            function setSetting(key, value) {
-                asked = asked.concat([[key, value]]);
-                const next = Object.assign({}, settings);
-                next[key] = value;
-                settings = next;
-                return true;
-            }
-        }
-    }
-
     SignalSpy { id: closedSpy; signalName: "closed" }
     SignalSpy { id: scanSpy; signalName: "scanRequested" }
 
@@ -516,21 +490,16 @@ TestCase {
         verify(parentController.settings.focusSounds.indexOf("z") >= 0)
     }
 
-    function test_musicIsOfferedOnlyWhereTheSettingsHaveIt() {
+    function test_musicIsOffUntilTheRowTurnsItOn() {
         const view = openSettings()
-        compare(parentController.settings.music, undefined)
-        compare(named(view, "setting_music").visible, false)
-        view.visible = false
-
-        const controller = createTemporaryObject(musicController, testCase)
-        const screen = createTemporaryObject(settingsComponent, testCase,
-                                             { width: 700, height: 3000, controller: controller })
-        wait(150)
-        compare(named(screen, "setting_music").visible, true)
-        compare(chosenIn(screen, "music"), [ParentWording.valueOff])
-        choose(screen, "music", ParentWording.valueOn)
-        compare(controller.asked, [["music", true]])
-        compare(chosenIn(screen, "music"), [ParentWording.valueOn])
+        compare(parentController.settings.music, false)
+        compare(named(view, "setting_music").visible, true)
+        compare(chosenIn(view, "music"), [ParentWording.valueOff])
+        choose(view, "music", ParentWording.valueOn)
+        compare(parentController.settings.music, true)
+        compare(chosenIn(view, "music"), [ParentWording.valueOn])
+        choose(view, "music", ParentWording.valueOff)
+        compare(parentController.settings.music, false)
     }
 
     // --- the resets ----------------------------------------------------------

@@ -568,8 +568,9 @@ engine plays in turn; the finds of a new board start from the first again. For
 a screen keeps true after a step back by sending `trace` with the path's length.
 
 The **music bed** is one loop (`music-home`), heard when the parent has Music on
-(off by default, and not yet a saved setting), Sound is on, and the screen asks
-for it (`FeedbackEngine.musicEnabled` and `.musicWanted`). It fades in over 2 s,
+(off by default, saved with the other settings), Sound is on, and the screen asks
+for it (`FeedbackEngine.musicEnabled`, which follows the setting, and
+`.musicWanted`). It fades in over 2 s,
 drops 8 dB under speech and fades away after 3 minutes without a touch.
 
 The rules are the parent's: **Sound** off silences every asset and every spoken

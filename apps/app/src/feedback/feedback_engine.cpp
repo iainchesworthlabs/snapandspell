@@ -102,6 +102,8 @@ void FeedbackEngine::setSettings(const QVariantMap& settings) {
     settings_ = policy_settings(settings_map_);
     phonics_board_ =
         settings_map_.value(QStringLiteral("board")).toString() == QStringLiteral("phonics");
+    // The parent's Music row; a map without it leaves the bed as it was.
+    setMusicEnabled(value_or<bool>(settings_map_, QStringLiteral("music"), music_enabled_));
     music_.setAllowed(music_enabled_ && settings_.sound);
     emit settingsChanged();
 }

@@ -150,6 +150,7 @@ using sns::app::to_utf8;
     map.insert(QStringLiteral("soundItOut"), to_qstring(to_string(s.sound_it_out)));
     map.insert(QStringLiteral("celebrationSounds"), to_qstring(to_string(s.celebration_sounds)));
     map.insert(QStringLiteral("sound"), s.sound);
+    map.insert(QStringLiteral("music"), s.music);
     map.insert(QStringLiteral("vibration"), s.vibration);
     map.insert(QStringLiteral("shake"), s.shake);
     map.insert(QStringLiteral("motion"), to_qstring(to_string(s.motion)));
@@ -663,6 +664,8 @@ bool ParentController::setSetting(const QString& key, const QVariant& value) {
         s.celebration_sounds = *parsed;
     } else if (key == QLatin1String("sound") && is_bool(value)) {
         s.sound = value.toBool();
+    } else if (key == QLatin1String("music") && is_bool(value)) {
+        s.music = value.toBool();
     } else if (key == QLatin1String("vibration") && is_bool(value)) {
         s.vibration = value.toBool();
     } else if (key == QLatin1String("shake") && is_bool(value)) {

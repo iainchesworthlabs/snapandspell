@@ -125,6 +125,9 @@ void append_line(std::string& out, std::string_view tag, const std::vector<std::
     put("text", std::to_string(s.text_size_percent));
     put("font", field(s.school_font));
     put("language", field(s.language));
+    // Added after version 3 without a new version: a program without it skips the
+    // word, and a file without it reads as off.
+    put("music", flag(s.music));
     out += '\n';
     return out;
 }
@@ -186,6 +189,8 @@ void append_line(std::string& out, std::string_view tag, const std::vector<std::
             s.school_font = unfield(value);
         } else if (key == "language") {
             s.language = unfield(value);
+        } else if (key == "music") {
+            s.music = to_flag(value).value_or(s.music);
         }
     }
     return s.normalized();

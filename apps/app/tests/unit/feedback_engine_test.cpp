@@ -14,6 +14,8 @@
 #include "demo_data.hpp"
 #include "fake_clips.hpp"
 #include "feedback_engine.hpp"
+#include "parent_controller.hpp"
+#include "test_support.hpp"
 
 // The wiring behind Feedback.cue: the parent's settings map in, and the sound,
 // speech and haptics requests out. The sounds themselves need a speaker and the
@@ -567,6 +569,69 @@ TEST_CASE("the music bed is off until Music is on, a screen wants it and Sound i
         parent_settings(false, true, QStringLiteral("full"), QStringLiteral("full")));
     CHECK(volumes.back() == 0.0);
     CHECK_FALSE(engine.musicBed().playing());
+}
+
+TEST_CASE("the engine follows the Music setting the parent area shows", "[app][feedback][music]") {
+    using namespace std::chrono_literals;
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+    double volume = 0.0;
+    engine.soundEngine().setLoopOutput([&volume](const QString&, double v) { volume = v; });
+    engine.setMusicWanted(true);
+    int changes = 0;
+    QObject::connect(&engine, &FeedbackEngine::musicEnabledChanged, &engine, [&] { ++changes; });
+
+    QVariantMap settings =
+        parent_settings(true, true, QStringLiteral("full"), QStringLiteral("full"));
+    settings.insert(QStringLiteral("music"), true);
+    engine.setSettings(settings);
+    CHECK(engine.musicEnabled());
+    engine.musicBed().advance(2s);
+    CHECK(volume == 1.0);
+
+    // A map that says nothing about it changes nothing.
+    engine.setSettings(
+        parent_settings(true, false, QStringLiteral("full"), QStringLiteral("full")));
+    CHECK(engine.musicEnabled());
+
+    settings.insert(QStringLiteral("music"), false);
+    engine.setSettings(settings);
+    CHECK_FALSE(engine.musicEnabled());
+    engine.musicBed().advance(1s);
+    CHECK(volume == 0.0);
+    CHECK(changes == 2);
+}
+
+TEST_CASE("Music turned on in the parent area reaches the engine, and is on in the next run",
+          "[app][feedback][music]") {
+    const sns::app::test::TempDirectory directory;
+    const auto file = directory.path() / "store.sns";
+    // As Main.qml wires them: the engine is given the controller's settings, now
+    // and whenever they change.
+    const auto wire = [](sns::app::ParentController& controller, FeedbackEngine& engine) {
+        engine.setSettings(controller.settings());
+        QObject::connect(&controller, &sns::app::ParentController::settingsChanged, &engine,
+                         [&controller, &engine] { engine.setSettings(controller.settings()); });
+    };
+    {
+        sns::app::ParentController controller;
+        controller.openStore(file);
+        FeedbackEngine engine;
+        wire(controller, engine);
+        CHECK_FALSE(engine.musicEnabled());
+
+        REQUIRE(controller.setSetting(QStringLiteral("music"), true));
+        CHECK(engine.musicEnabled());
+        REQUIRE(controller.setSetting(QStringLiteral("music"), false));
+        CHECK_FALSE(engine.musicEnabled());
+        REQUIRE(controller.setSetting(QStringLiteral("music"), true));
+    }
+    sns::app::ParentController next;
+    next.openStore(file);
+    FeedbackEngine engine;
+    wire(next, engine);
+    CHECK(engine.musicEnabled());
 }
 
 TEST_CASE("the music bed steps back under speech and fades away without a touch",

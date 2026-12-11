@@ -128,7 +128,7 @@ The gate, the settings, the two resets and the ways out behave as above. What di
 - Level is the first setting.
 - A reset asks in a sheet over the screen. Escape there keeps everything and stays in the
   parent area.
-- A Music row appears once the settings carry a `music` value. They do not yet.
+- There is a Music row: off until a parent turns it on, and saved with the other settings.
 
 The sentences the new screens add are in `lagoon/LagoonParentWording.qml`, held to the same
 rules as the first file; they are proposals for the literacy review and are not in the
@@ -204,6 +204,15 @@ rewrites nothing, and the file as it was is still kept as `store.sns.v1` beside
 the new one. A test holds the mechanism to a pretend older format
 (`sns::MigrationStep`: a step rewrites a version `n` file as `n + 1`, on the lines
 as words, so the code that read the old layout is not kept).
+
+**A new setting does not change the version.** The settings are one line of
+`key=value` words, and a word a program does not know, or does not find, leaves that
+setting at its default. So a file from before a setting reads cleanly, and an older
+program reading a newer file keeps everything it knows (and, when it next saves,
+writes the line without the new word). The version is raised only when an older
+program would misread a file. **Music** was added this way on 2026-12-11, with the
+owner's say, as `music=0` or `music=1` at the end of the line; without it, Music is
+off.
 
 | What is found | What happens |
 | --- | --- |

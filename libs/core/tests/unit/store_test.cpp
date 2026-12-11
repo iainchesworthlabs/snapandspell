@@ -233,7 +233,7 @@ const std::string golden_body =
     "sns-store 3\n"
     "settings help=off board=phonics phase=B focus=ai,ee size=4 sound_it_out=full "
     "celebration=full sound=1 vibration=1 shake=1 motion=system colour=dark timer=down "
-    "timer_minutes=15 text=125 font=- language=-\n"
+    "timer_minutes=15 text=125 font=- language=- music=0\n"
     "total stars=12 next_board=4\n"
     "best 3 5\n"
     "best 4 9\n"
@@ -641,6 +641,44 @@ TEST_CASE("a board's clock is written and read by its name and minutes", "[store
     REQUIRE(older.has_value());
     CHECK(older->data.settings.solo_clock == sns::SoloClock::off);
     CHECK(older->data.settings.solo_clock_minutes == sns::default_solo_clock_minutes);
+}
+
+TEST_CASE("Music is written and read, and is off by default and in an older file",
+          "[store][settings]") {
+    CHECK_FALSE(sns::Settings{}.music);
+
+    for (const bool music : {true, false}) {
+        sns::Store store = sns::Store::in_memory();
+        sns::Settings settings;
+        settings.music = music;
+        store.update_settings(settings);
+
+        const std::string text = sns::serialize_store(store.data());
+        CHECK(text.find(music ? " music=1\n" : " music=0\n") != std::string::npos);
+        const auto parsed = sns::parse_store(text);
+        REQUIRE(parsed.has_value());
+        CHECK(parsed->data.settings.music == music);
+    }
+
+    // A version 3 file from before the key: read as it is, not migrated, with
+    // Music off and the other settings as written.
+    const auto older = sns::parse_store(seal(
+        "sns-store 3\nsettings help=off board=standard phase=A focus=- size=4 sound_it_out=full "
+        "celebration=full sound=0 vibration=1 shake=1 motion=system colour=dark timer=off "
+        "timer_minutes=5 text=125 font=- language=he\n"
+        "total stars=0 next_board=1\n"));
+    REQUIRE(older.has_value());
+    CHECK(older->from_version == sns::store_format_version);
+    CHECK_FALSE(older->data.settings.music);
+    CHECK_FALSE(older->data.settings.sound);
+    CHECK(older->data.settings.text_size_percent == 125);
+    CHECK(older->data.settings.language == "he");
+
+    // A value that is not a flag leaves it off.
+    const auto damaged =
+        sns::parse_store(seal("sns-store 3\nsettings music=loud\ntotal stars=0 next_board=1\n"));
+    REQUIRE(damaged.has_value());
+    CHECK_FALSE(damaged->data.settings.music);
 }
 
 TEST_CASE("the help level is written and read by its name", "[store][settings]") {

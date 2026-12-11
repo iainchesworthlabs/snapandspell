@@ -277,8 +277,8 @@ ApplicationWindow {
     }
 
     // The music bed plays on Home, the box and My jewels, and not on a board or in
-    // the grown-ups' screens (docs/design/lagoon/sound.md). It is off unless
-    // something turns FeedbackEngine.musicEnabled on, and no setting does yet.
+    // the grown-ups' screens (docs/design/lagoon/sound.md). Whether it plays at all
+    // is the parent's Music setting, which the engine reads with the others.
     Binding {
         target: window.feedback
         property: "musicWanted"
