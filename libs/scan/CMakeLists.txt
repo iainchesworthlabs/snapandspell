@@ -11,6 +11,7 @@ add_library(sns_scan STATIC
     src/faces/face_rounded.cpp
     src/geometry.cpp
     src/glyph_reader.cpp
+    src/grid_fit.cpp
     src/image.cpp
     src/outline_face.cpp
     src/reader.cpp
