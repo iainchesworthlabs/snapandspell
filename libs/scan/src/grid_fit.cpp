@@ -23,6 +23,10 @@ constexpr double kOnLattice = 0.30;
 constexpr std::size_t kFewestDice = 6;
 // A place is worth having on the board if it looks this much like a die.
 constexpr double kWorth = 0.55;
+// How many lattices are weighed against each other, and the share of a square's
+// places that must look like dice for it to be one of them.
+constexpr std::size_t kLatticesTried = 4;
+constexpr double kFilledToCompete = 0.75;
 
 struct Place {
     int i = 0;
@@ -313,52 +317,27 @@ bool on_picture(const GrayImage& image, const Homography& h, int i, int j) {
     return p.x >= 0.0 && p.y >= 0.0 && p.x < image.width && p.y < image.height;
 }
 
-}  // namespace
+// A grid and how much it is like a board of dice.
+struct Candidate {
+    Grid grid;
+    // The score of its square of places, weighted by how sharply they stand out
+    // and how dark what is printed on them is.
+    double merit = 0.0;
+};
 
-std::optional<Grid> fit_grid(const GrayImage& image, std::span<const DieSpot> candidates,
-                             std::size_t min_size, std::size_t max_size) {
-    std::vector<DieSpot> spots;
-    for (const DieSpot& candidate : candidates) {
-        if (marked(image, candidate)) {
-            spots.push_back(candidate);
-        }
-    }
-    if (spots.size() < kFewestDice || min_size < 2 || max_size < min_size) {
-        return std::nullopt;
-    }
-    // The biggest lattice grown from any die. A die already in a big one would
-    // grow the same again.
-    std::vector<Place> biggest;
-    std::vector<bool> covered(spots.size(), false);
-    int tries = 0;
-    for (std::size_t seed = 0; seed < spots.size() && tries < 60; ++seed) {
-        if (covered[seed]) {
-            continue;
-        }
-        ++tries;
-        std::vector<Place> places = grow(spots, seed);
-        if (places.size() >= kFewestDice) {
-            for (const Place& p : places) {
-                covered[p.spot] = true;
-            }
-        }
-        if (places.size() > biggest.size()) {
-            biggest = std::move(places);
-        }
-    }
-    if (biggest.size() < kFewestDice) {
-        return std::nullopt;
-    }
-
+// The board a lattice holds, if it holds one.
+std::optional<Candidate> board_of(const GrayImage& image, std::span<const DieSpot> spots,
+                                  std::vector<Place> lattice, std::size_t min_size,
+                                  std::size_t max_size) {
     std::vector<double> sides;
-    for (const Place& p : biggest) {
+    for (const Place& p : lattice) {
         sides.push_back(spots[p.spot].side);
     }
     std::ranges::nth_element(sides, sides.begin() + static_cast<std::ptrdiff_t>(sides.size() / 2));
     const double side = sides[sides.size() / 2];
 
     // Fit, take in whatever else lies on the fit, and fit again.
-    std::vector<Place> places = std::move(biggest);
+    std::vector<Place> places = std::move(lattice);
     std::optional<Homography> h = fit(places, spots);
     for (int pass = 0; pass < 2 && h; ++pass) {
         std::vector<Place> more = gather(*h, spots, side);
@@ -375,11 +354,13 @@ std::optional<Grid> fit_grid(const GrayImage& image, std::span<const DieSpot> ca
     // What a die on this board looks like, from the dice that were seen.
     std::vector<double> steps;
     std::vector<double> faces;
+    std::vector<double> marks;
     double pitch = 0.0;
     for (const Place& p : places) {
         const Contrast c = contrast_at(image, *h, p.i, p.j);
         steps.push_back(c.edge);
         faces.push_back(c.face);
+        marks.push_back(c.mark);
         const Point a = h->apply({p.i - 0.5, static_cast<double>(p.j)});
         const Point b = h->apply({p.i + 0.5, static_cast<double>(p.j)});
         const Point d = h->apply({static_cast<double>(p.i), p.j - 0.5});
@@ -391,6 +372,8 @@ std::optional<Grid> fit_grid(const GrayImage& image, std::span<const DieSpot> ca
     std::ranges::nth_element(faces, faces.begin() + static_cast<std::ptrdiff_t>(faces.size() / 2));
     const double step = steps[steps.size() / 2];
     const double face = faces[faces.size() / 2];
+    std::ranges::nth_element(marks, marks.begin() + static_cast<std::ptrdiff_t>(marks.size() / 2));
+    const double printed = marks[marks.size() / 2];
     if (!(step > 10.0) || !(pitch > 0.0)) {
         return std::nullopt;
     }
@@ -501,7 +484,58 @@ std::optional<Grid> fit_grid(const GrayImage& image, std::span<const DieSpot> ca
         return std::nullopt;
     }
     grid.corners = rotate_to_upright(corners);
-    return grid;
+    return Candidate{grid, best_score * step * std::max(printed, 1.0)};
+}
+
+}  // namespace
+
+std::optional<Grid> fit_grid(const GrayImage& image, std::span<const DieSpot> candidates,
+                             std::size_t min_size, std::size_t max_size) {
+    std::vector<DieSpot> spots;
+    for (const DieSpot& candidate : candidates) {
+        if (marked(image, candidate)) {
+            spots.push_back(candidate);
+        }
+    }
+    if (spots.size() < kFewestDice || min_size < 2 || max_size < min_size) {
+        return std::nullopt;
+    }
+    // The lattices grown from the dice. A die already in a big one would grow the
+    // same again.
+    std::vector<std::vector<Place>> lattices;
+    std::vector<bool> covered(spots.size(), false);
+    int tries = 0;
+    for (std::size_t seed = 0; seed < spots.size() && tries < 60; ++seed) {
+        if (covered[seed]) {
+            continue;
+        }
+        ++tries;
+        std::vector<Place> places = grow(spots, seed);
+        if (places.size() >= kFewestDice) {
+            for (const Place& p : places) {
+                covered[p.spot] = true;
+            }
+            lattices.push_back(std::move(places));
+        }
+    }
+    // The biggest few are looked at, and the one most like dice is taken: the
+    // squares of a checked cloth make a bigger lattice than a small board, and a
+    // fainter one.
+    std::ranges::stable_sort(lattices, std::ranges::greater{},
+                             [](const std::vector<Place>& l) { return l.size(); });
+    std::optional<Candidate> best;
+    for (std::size_t k = 0; k < lattices.size() && k < kLatticesTried; ++k) {
+        std::optional<Candidate> found =
+            board_of(image, spots, std::move(lattices[k]), min_size, max_size);
+        if (found && found->grid.filled >= kFilledToCompete &&
+            (!best || found->merit > best->merit)) {
+            best = found;
+        }
+    }
+    if (!best) {
+        return std::nullopt;
+    }
+    return best->grid;
 }
 
 }  // namespace sns::scan::detail

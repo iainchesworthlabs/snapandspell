@@ -181,3 +181,21 @@ TEST_CASE("a photograph with its letters beside it is read and judged at any qua
     CHECK(stats_of(results).correct >= 8);
     CHECK(log.str().find("no_letters_given") != std::string::npos);
 }
+
+TEST_CASE("a small board on a checked cloth is not lost to the cloth's own squares",
+          "[scan][finder][bench]") {
+    // The cloth's squares make a bigger lattice than a 3x3's nine dice, and a
+    // fainter one. This tray was read from the cloth until the lattices were
+    // weighed against each other.
+    for (const TraySpec& spec : tray_corpus(TraySplit::check, 10, tray_faces())) {
+        if (spec.condition != TrayCondition::busy || spec.size != 3 || spec.index != 9) {
+            continue;
+        }
+        const Rendered frame = render_tray(spec);
+        const BoardResult result = bench_reading(frame, read_board(frame.image.view()));
+        REQUIRE(result.found);
+        BenchStats stats;
+        stats.add(result);
+        CHECK(stats.correct >= 8);
+    }
+}

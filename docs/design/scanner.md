@@ -11,7 +11,7 @@ Proposals unless marked **Fact**; the marks are the ones on the
 [overview](index.md#how-to-read-these-pages).
 
 **Status, 2026-12-12.** The reader was rebuilt against a benchmark that draws
-dice in real typefaces: on it the reader finds the board and reads 99.4% of the
+dice in real typefaces: on it the reader finds the board and reads 99.5% of the
 tiles ([The benchmark](#the-benchmark)), where the earlier one read 47%. **Every
 frame it has ever read is still a drawing.** What a photograph of real dice gives
 is not known; the owner's photographs are what would say
@@ -474,13 +474,13 @@ thresholds were not set on:
 
 | Confidence | Tiles | Right |
 | --- | ---: | ---: |
-| 0.00 to 0.25 (ringed) | 88 | 70.5% |
-| 0.25 to 0.50 (ringed) | 88 | 84.1% |
-| 0.50 to 0.60 | 903 | 99.7% |
+| 0.00 to 0.25 (ringed) | 85 | 71.8% |
+| 0.25 to 0.50 (ringed) | 83 | 88.0% |
+| 0.50 to 0.60 | 902 | 99.8% |
 | 0.60 to 0.70 | 650 | 99.8% |
 | 0.70 to 0.80 | 503 | 99.8% |
-| 0.80 to 0.90 | 710 | 100.0% |
-| 0.90 to 1.00 | 4,798 | 100.0% |
+| 0.80 to 0.90 | 712 | 100.0% |
+| 0.90 to 1.00 | 4,805 | 100.0% |
 
 On real photographs the scores will be lower, so more tiles will be ringed. Set
 the thresholds again from the first real ones.
@@ -772,7 +772,7 @@ right. *Safe*: found with no wrong tile left unringed.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | The earlier reader (tuning split) | 77.2% | 47.2% | 0.3% | 57.0% | 13.4% | 12.2% |
 | Now, tuning split | 99.2% | 99.6% | 92.5% | 2.3% | under 0.05% | 98.6% |
-| **Now, check split** | **100%** | **99.4%** | **91.7%** | **2.3%** | **0.1%** | **98.6%** |
+| **Now, check split** | **100%** | **99.5%** | **91.9%** | **2.2%** | **0.1%** | **98.9%** |
 
 By condition and size, check split:
 
@@ -784,15 +784,20 @@ By condition and size, check split:
 | glare | 100% | 99.3% | 87.5% | 2.1% | 95.0% |
 | blur | 100% | 99.9% | 97.5% | 1.2% | 100% |
 | dim | 100% | 99.8% | 95.0% | 1.4% | 100% |
-| busy | 100% | 99.1% | 95.0% | 2.6% | 97.5% |
+| busy | 100% | 99.9% | 97.5% | 1.6% | 100% |
 | far | 100% | 99.8% | 95.0% | 2.0% | 97.5% |
 | mixed | 100% | 98.3% | 77.5% | 4.8% | 97.5% |
-| 3x3 | 100% | 98.3% | 94.4% | 4.3% | 97.8% |
+| 3x3 | 100% | 99.1% | 95.6% | 3.3% | 98.9% |
 | 4x4 | 100% | 99.6% | 94.4% | 1.8% | 97.8% |
 | 5x5 | 100% | 99.3% | 85.6% | 2.3% | 98.9% |
 | 6x6 | 100% | 99.7% | 92.2% | 2.0% | 100% |
 | A typeface the reader has | 100% | 99.7% | 94.9% | 0.9% | 99.1% |
-| A typeface it has not | 100% | 99.0% | 86.8% | 4.4% | 97.9% |
+| A typeface it has not | 100% | 99.3% | 87.5% | 4.1% | 98.6% |
+
+One fix was made after looking at the check split: a 3x3 board on a checked cloth
+was lost to the lattice of the cloth's own squares, so the lattices are now weighed
+by how like dice they are and not only by their size. The figures above are with it.
+Nothing else was chosen from that split.
 
 **What each change moved**, on the tuning split:
 
