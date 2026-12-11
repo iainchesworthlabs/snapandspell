@@ -502,8 +502,8 @@ private:
 
     const Dictionary* dictionary_;
     const Dictionary* counted_;  // the standard board's counting words; never null
-    const DiceSets* dice_;     // standard board; may be null on the phonics board
-    const PhaseIndex* phase_;  // phonics board; may be null on the standard board
+    const DiceSets* dice_;       // standard board; may be null on the phonics board
+    const PhaseIndex* phase_;    // phonics board; may be null on the standard board
     SessionOptions options_;
 
     SessionState state_ = SessionState::box;

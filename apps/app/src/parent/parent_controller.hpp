@@ -52,7 +52,8 @@ class ParentController : public QObject {
     Q_PROPERTY(QVariantList gateSpots READ gateSpots NOTIFY gateSpotsChanged)
     // The hold is done and the question after it is not: the screen shows `gateQuestion`, a
     // times table a child of five or six cannot answer, as {left, right, choices}. Always false
-    // unless useGateQuestion(true) was called (the program does; a test of something else need not).
+    // unless useGateQuestion(true) was called (the program does; a test of something else need
+    // not).
     Q_PROPERTY(bool gateAsking READ gateAsking NOTIFY gateQuestionChanged)
     Q_PROPERTY(QVariantMap gateQuestion READ gateQuestion NOTIFY gateQuestionChanged)
 

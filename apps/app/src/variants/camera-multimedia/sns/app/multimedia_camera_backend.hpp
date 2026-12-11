@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include <QMetaObject>
 #include <QList>
+#include <QMetaObject>
 #include <QObject>
 #include <QSize>
 #include <QtGlobal>
@@ -41,10 +41,10 @@ struct CameraPermission {
 [[nodiscard]] std::unique_ptr<CameraBackend> make_camera_backend(CameraPermission permission);
 
 // Which of a camera's formats to ask for, by their sizes: the smallest whose long side is at least
-// `wanted_long_side` (enough letters in the picture for the reader, and not more than it can use), or
-// the largest there is when none reaches it. The first of equals. Nullopt for no formats.
+// `wanted_long_side` (enough letters in the picture for the reader, and not more than it can use),
+// or the largest there is when none reaches it. The first of equals. Nullopt for no formats.
 [[nodiscard]] std::optional<qsizetype> preferred_format_index(const QList<QSize>& sizes,
-                                                             int wanted_long_side = 1280);
+                                                              int wanted_long_side = 1280);
 
 // Shows `from`'s frames in the QML VideoOutput `video_output`. A VideoOutput
 // owns its sink and its "videoSink" property is read-only: it is read here, and

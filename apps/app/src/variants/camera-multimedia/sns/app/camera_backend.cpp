@@ -313,7 +313,8 @@ private:
 
     // Asks for what reading letters wants of a camera, where the device has it: a picture of at
     // least 1280 pixels on the long side, and a focus that keeps finding the board as the hand
-    // moves. Neither is tried on a device that does not offer it; it is the platform's default then.
+    // moves. Neither is tried on a device that does not offer it; it is the platform's default
+    // then.
     static void tune(QCamera& camera, const QCameraDevice& device) {
         const QList<QCameraFormat> formats = device.videoFormats();
         QList<QSize> sizes;

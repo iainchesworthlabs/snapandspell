@@ -2,10 +2,10 @@
 #include "sns/parent_gate.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>
-#include <cstddef>
 
 #include "sns/profiling.hpp"
 
@@ -138,7 +138,6 @@ double Gate::progress(Time now) const noexcept {
     return std::clamp(elapsed / static_cast<double>(hold_.count()), 0.0, 1.0);
 }
 
-
 namespace {
 
 // A small generator that is the same everywhere (the standard's distributions are not).
@@ -189,7 +188,8 @@ GateQuestion make_gate_question(std::uint32_t seed) {
     for (std::size_t i = choices.size() - 1; i > 0; --i) {
         std::swap(choices[i], choices[draw.below(static_cast<std::uint32_t>(i + 1))]);
     }
-    question.right_choice = static_cast<std::size_t>(std::ranges::find(choices, answer) - choices.begin());
+    question.right_choice =
+        static_cast<std::size_t>(std::ranges::find(choices, answer) - choices.begin());
     question.choices = std::move(choices);
     return question;
 }

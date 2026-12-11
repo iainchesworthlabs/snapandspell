@@ -173,7 +173,8 @@ TEST_CASE("the area shuts when the app goes to the background, not when it is on
     }
 }
 
-TEST_CASE("with the question on, the hold is only the first half", "[app][parent][gate][question]") {
+TEST_CASE("with the question on, the hold is only the first half",
+          "[app][parent][gate][question]") {
     ParentController controller;
     controller.useGateQuestion(true, 99);
     CHECK_FALSE(controller.gateAsking());
@@ -214,18 +215,21 @@ TEST_CASE("with the question on, the hold is only the first half", "[app][parent
     CHECK(controller.gateAsking());
 }
 
-TEST_CASE("the assistive-technology action still meets the question", "[app][parent][gate][question]") {
+TEST_CASE("the assistive-technology action still meets the question",
+          "[app][parent][gate][question]") {
     ParentController controller;
     controller.useGateQuestion(true, 5);
     controller.unlockForAssistiveTechnology();
     CHECK_FALSE(controller.unlocked());
     CHECK(controller.gateAsking());
     const QVariantMap question = controller.gateQuestion();
-    CHECK(controller.answerGateQuestion(question.value("left").toInt() * question.value("right").toInt()));
+    CHECK(controller.answerGateQuestion(question.value("left").toInt() *
+                                        question.value("right").toInt()));
     CHECK(controller.unlocked());
 }
 
-TEST_CASE("without the question the hold opens the gate, as it did", "[app][parent][gate][question]") {
+TEST_CASE("without the question the hold opens the gate, as it did",
+          "[app][parent][gate][question]") {
     ParentController controller;
     open_gate(controller);
     CHECK(controller.unlocked());

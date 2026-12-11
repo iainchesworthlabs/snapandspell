@@ -514,7 +514,8 @@ TEST_CASE("the gate opens exactly when two spots were held for the whole time", 
     CHECK(refused > 20);
 }
 
-TEST_CASE("the gate's question is a hard times table with four different answers", "[gate][question]") {
+TEST_CASE("the gate's question is a hard times table with four different answers",
+          "[gate][question]") {
     for (std::uint32_t seed = 0; seed < 500; ++seed) {
         CAPTURE(seed);
         const sns::GateQuestion question = sns::make_gate_question(seed);
@@ -530,7 +531,8 @@ TEST_CASE("the gate's question is a hard times table with four different answers
         CHECK(std::ranges::adjacent_find(sorted) == sorted.end());
         CHECK(sorted.front() > 0);
         // Only one answer is right.
-        CHECK(std::ranges::count_if(question.choices, [&](int c) { return question.is_right(c); }) == 1);
+        CHECK(std::ranges::count_if(question.choices,
+                                    [&](int c) { return question.is_right(c); }) == 1);
     }
 }
 

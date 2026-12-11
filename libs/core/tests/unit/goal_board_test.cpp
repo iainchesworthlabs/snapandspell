@@ -619,7 +619,8 @@ TEST_CASE("an open real board has no goal words", "[goal][real]") {
     CHECK(real.on(real_letters, sns::Level::open).targets.empty());
 }
 
-TEST_CASE("a blocked word on a real board is neither a goal nor a bonus, at any level", "[goal][real]") {
+TEST_CASE("a blocked word on a real board is neither a goal nor a bonus, at any level",
+          "[goal][real]") {
     RealBoard real = real_board();
     REQUIRE(real.lexicon.add_blocked("rat"));
     const sns::GoalBoard board = real.on(real_letters, sns::Level::starter);
@@ -649,8 +650,7 @@ TEST_CASE("a real board takes no more goal words than a made board of its size",
 TEST_CASE("an open board never holds a blocked word, and is the next seed's when it would",
           "[goal][block]") {
     // The whole English dictionary, in which the block list's words are real words.
-    const sns::GoalSources sources{sns::test::shipped_english(), shipped_lexicon(),
-                                   shipped_dice()};
+    const sns::GoalSources sources{sns::test::shipped_english(), shipped_lexicon(), shipped_dice()};
     bool skipped_one = false;
     for (std::size_t size = 4; size <= 5; ++size) {
         for (std::uint32_t seed = 1; seed <= 12; ++seed) {
@@ -661,9 +661,9 @@ TEST_CASE("an open board never holds a blocked word, and is the next seed's when
             for (const sns::FoundWord& word : board->words) {
                 CHECK_FALSE(shipped_lexicon().is_blocked(word.word));
             }
-            const auto standard =
-                sns::deal_standard_board(*shipped_dice().find(size),
-                                         sns::WordSets::standard(sns::test::shipped_english()), seed);
+            const auto standard = sns::deal_standard_board(
+                *shipped_dice().find(size), sns::WordSets::standard(sns::test::shipped_english()),
+                seed);
             REQUIRE(standard.has_value());
             if (sns::test::text_of(standard->board) != sns::test::text_of(board->board)) {
                 skipped_one = true;

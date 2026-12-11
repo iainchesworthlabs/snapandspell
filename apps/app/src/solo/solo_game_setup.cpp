@@ -143,9 +143,9 @@ std::unique_ptr<SoloGame> SoloGameSetup::make() {
     // not the child's to hear of: a new game begins in the box and the old record
     // is cleared by it.
     const sns::SessionData data{.dictionary = dictionary_,
-                               .dice = &dice_,
-                               .phase = phase_,
-                               .counted = counted_ ? &*counted_ : nullptr};
+                                .dice = &dice_,
+                                .phase = phase_,
+                                .counted = counted_ ? &*counted_ : nullptr};
     if (const auto& saved = store_.session()) {
         if (auto snapshot = sns::session_snapshot_of(*saved)) {
             if (!options.help) {

@@ -242,5 +242,4 @@ TEST_CASE("a blocked word on a typed board is real and does not count, named by 
     CHECK(blocked.found.word.empty());
     CHECK(game.found().empty());
     CHECK(game.stars() == 0);
-
 }

@@ -341,8 +341,9 @@ std::expected<void, SessionError> GameSession::shake() {
     auto zone = profiling::zone<"board.deal">();
 
     const bool standard = options_.mode == BoardMode::standard;
-    auto dealt = standard ? deal_standard(*dice_, WordSets{*dictionary_, *counted_}, options_, size_, seed_)
-                          : deal_phonics(*phase_, options_, size_, recent_, seed_);
+    auto dealt =
+        standard ? deal_standard(*dice_, WordSets{*dictionary_, *counted_}, options_, size_, seed_)
+                 : deal_phonics(*phase_, options_, size_, recent_, seed_);
     if (!dealt) {
         return std::unexpected(dealt.error());
     }

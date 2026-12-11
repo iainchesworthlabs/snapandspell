@@ -379,12 +379,12 @@ int main(int argc, char* argv[]) {
     // assistant's board is recorded where Solo Play's is, so the dashboard
     // counts both. The maker is installed before the engine loads, and the
     // engine is gone before the setup and the store it points to (below).
-    const sns::app::ScopedAssistGameMaker assist_maker(
-        [game_setup = setup.solo_setup.get(), &store](sns::Board board) {
-            return std::make_unique<sns::app::AssistGame>(
-                std::move(board), game_setup->dictionary(), game_setup->counted(), store,
-                [] { return device_today(); });
-        });
+    const sns::app::ScopedAssistGameMaker assist_maker([game_setup = setup.solo_setup.get(),
+                                                        &store](sns::Board board) {
+        return std::make_unique<sns::app::AssistGame>(std::move(board), game_setup->dictionary(),
+                                                      game_setup->counted(), store,
+                                                      [] { return device_today(); });
+    });
 
     // The parent area's controller, on the same store, the same calendar and the
     // phases the game plays (none without a phase directory).

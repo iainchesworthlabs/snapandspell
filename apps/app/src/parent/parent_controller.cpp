@@ -2,8 +2,8 @@
 #include "parent_controller.hpp"
 
 #include <QDate>
-#include <QGuiApplication>
 #include <QFile>
+#include <QGuiApplication>
 #include <QLocale>
 #include <QMetaType>
 #include <algorithm>
