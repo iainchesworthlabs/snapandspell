@@ -406,6 +406,34 @@ TestCase {
         compare(parentController.goalLevel, "starter")
     }
 
+    // Free play's settings do nothing on a goal board: they are not shown, and keep their values.
+    function test_freePlaysSettingsAreNotShownOnGoalBoards() {
+        verify(parentController.setSetting("timer", "down"))
+        verify(parentController.setSetting("timerLength", 10))
+        verify(parentController.setSetting("board", "phonics"))
+        const before = JSON.stringify(parentController.settings)
+        fixture.useParentGoals(false)
+        const view = openSettings()
+        for (const key of ["board", "phase", "focusSounds", "timer", "timerLength"])
+            compare(named(view, "setting_" + key).visible, false, key)
+        compare(named(view, "setting_boardSize").visible, true)
+        verify(control(named(view, "setting_boardSize"), ParentWording.boardSizeLabel(6)) !== null)
+        for (const key of ["board", "timer", "timerLength"])
+            compare(parentController.settings[key], JSON.parse(before)[key], key)
+    }
+
+    // Free play's own lines of the week have nothing to say of a week of goal boards.
+    function test_theWeekOfGoalBoardsHasNoFreePlayLines() {
+        fixture.resetParentWithEmptyStore()
+        fixture.useParentGoals(true)
+        const view = area()
+        openGate(view)
+        verify(named(view, "weekCard").visible)
+        const lines = textsShown(named(view, "weekCard"))
+        verify(!lines.some(text => text === ParentWording.startTilesShown(0, 0)))
+        verify(!lines.some(text => text.startsWith(ParentWording.longestWord("").slice(0, 8))))
+    }
+
     function test_eachSettingChangesTheController() {
         const view = openSettings()
         const s = () => parentController.settings

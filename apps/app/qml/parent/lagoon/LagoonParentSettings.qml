@@ -169,8 +169,12 @@ Item {
                         onChosen: value => root.controller.setSetting("help", value)
                     }
 
+                    // The board's kind, with its phase and sounds, and the clock drive free play
+                    // only. Where goal words are played they would do nothing, so they are not
+                    // shown; what is saved for them is left as it is.
                     Setting {
                         objectName: "setting_board"
+                        visible: !root.controller.goalsAvailable
                         stacked: true
                         title: ParentWording.settingsBoard
                         hint: ParentWording.settingsBoardHint
@@ -193,7 +197,7 @@ Item {
 
                     Setting {
                         objectName: "setting_phase"
-                        visible: root.controller.phonicsAvailable
+                        visible: !root.controller.goalsAvailable && root.controller.phonicsAvailable
                         title: ParentWording.settingsPhase
                         options: root.controller.phases.map(name => ({value: name, label: name}))
                         current: root.s.phase
@@ -204,7 +208,7 @@ Item {
                         objectName: "setting_focusSounds"
                         Layout.fillWidth: true
                         compact: root.compact
-                        visible: root.controller.focusChoices.length > 0
+                        visible: !root.controller.goalsAvailable && root.controller.focusChoices.length > 0
                         title: ParentWording.settingsFocus
                         hint: ParentWording.settingsFocusHint
 
@@ -266,7 +270,9 @@ Item {
                         stacked: true
                         title: ParentWording.settingsBoardSize
                         hint: ParentWording.settingsBoardSizeHint
-                        options: (root.s.board === "standard" ? [3, 4, 5, 6] : [3, 4]).map(
+                        // Goal boards come in every size; free play's phonics board in two.
+                        options: (root.controller.goalsAvailable || root.s.board === "standard"
+                                  ? [3, 4, 5, 6] : [3, 4]).map(
                             size => ({value: size, label: ParentWording.boardSizeLabel(size)}))
                         current: root.s.boardSize
                         onChosen: value => root.controller.setSetting("boardSize", value)
@@ -274,6 +280,7 @@ Item {
 
                     Setting {
                         objectName: "setting_timer"
+                        visible: !root.controller.goalsAvailable
                         stacked: true
                         title: ParentWording.settingsTimer
                         hint: ParentWording.settingsTimerHint
@@ -288,7 +295,7 @@ Item {
 
                     Setting {
                         objectName: "setting_timerLength"
-                        visible: root.s.timer === "down"
+                        visible: !root.controller.goalsAvailable && root.s.timer === "down"
                         stacked: true
                         title: ParentWording.settingsTimerLength
                         options: root.controller.timerLengthChoices.map(

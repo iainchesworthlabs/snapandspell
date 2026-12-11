@@ -22,11 +22,11 @@ page without one.
 | [Game, tracing and progress](requirements/game.md) | 74 | 48 | 11 | 8 | 1 | 5 | 1 |
 | [Phonics and the word library](requirements/phonics.md) | 59 | 34 | 14 | 2 | 3 | 3 | 3 |
 | [Scanner and Mode A](requirements/scanner.md) | 61 | 37 | 17 | 3 | 2 | 2 | 0 |
-| [Parent area, dashboard and privacy](requirements/parent.md) | 82 | 56 | 11 | 9 | 1 | 3 | 2 |
+| [Parent area, dashboard and privacy](requirements/parent.md) | 83 | 57 | 11 | 9 | 1 | 3 | 2 |
 | [Application, audio, languages and platforms](requirements/application.md) | 83 | 37 | 35 | 4 | 2 | 5 | 0 |
 | [Performance, constraints and licensing](requirements/performance.md) | 67 | 30 | 25 | 4 | 5 | 1 | 2 |
 | [The collection](requirements/collection.md) | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
-| **All** | **498** | **281** | **136** | **34** | **17** | **21** | **9** |
+| **All** | **499** | **282** | **136** | **34** | **17** | **21** | **9** |
 
 Rows with no test: **27** (Implemented or Partial rows whose "Demonstrated by"
 cell is empty). The check holds this number to the pages: it may fall only by a
