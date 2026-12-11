@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagoon: Real board: no camera (desktop)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../lagoon.css">
+<script>if(location.hash==='#bare')document.documentElement.classList.add('bare')</script>
+</head>
+<body>
+<a class="toall" href="../gallery.html">&#8592; All screens</a>
+<div class="shell">
+<div class="app desk" data-theme="day" dir="ltr" lang="en" style="width:1160px;height:740px;--s:1.0">
+
+<style>
+.sc-steps{display:flex;align-items:center;justify-content:center;gap:10px;list-style:none;margin:0;padding:0;color:var(--on-ground);font:600 calc(18px*var(--s))/1 var(--display)}
+.pp .sc-steps{gap:7px;font-size:calc(15px*var(--s))}
+.sc-step{display:flex;align-items:center;gap:8px}.pp .sc-step{gap:6px}
+.sc-num{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--on-ground);font:700 calc(17px*var(--s))/1 var(--reading)}
+.pp .sc-num{width:28px;height:28px;font-size:calc(14px*var(--s))}
+.sc-step.now .sc-num{background:var(--primary);color:var(--on-primary);border:3px solid var(--on-ground)}
+.sc-step.now b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px}
+.sc-step.done .sc-num{background:var(--paper);color:var(--text);border-color:var(--paper)}
+.sc-step b{font-weight:600}
+.sc-link{width:34px;height:4px;border-radius:2px;background:var(--on-ground);opacity:.55}.pp .sc-link{width:18px}
+.sc-view{position:relative;overflow:hidden;border-radius:32px;border:6px solid var(--tray);box-shadow:0 8px 0 rgba(4,36,46,.45),0 18px 30px rgba(4,36,46,.30);min-height:0;min-width:0}
+.pp .sc-view{border-radius:24px;border-width:5px}
+.sc-view>svg{position:absolute;inset:0;width:100%;height:100%}
+.sc-art{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+.sc-art>svg{width:100%;height:100%}
+.sc-say{max-width:34em;margin:0 auto;text-align:center;text-wrap:balance}
+.sc-panel{display:flex;flex-direction:column;gap:14px;padding:20px}
+.pp .sc-panel{gap:8px;padding:12px;border-radius:18px}
+.sc-sizehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sc-sizes{display:flex;gap:8px;flex-wrap:nowrap}
+.sc-sizes .opt{flex:1;min-width:0;padding:4px 6px;white-space:nowrap}
+.sc-sizes .opt.on{flex:1.35}
+.sc-hint{display:flex;align-items:center;gap:12px;font:400 calc(18px*var(--s))/1.4 var(--reading)}
+.pp .sc-hint{gap:10px;font-size:calc(15px*var(--s))}
+.sc-ask{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--selected);color:var(--on-selected)}
+.pp .sc-ask{width:28px;height:28px}
+.sc-sheethead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sc-keys{display:grid;gap:8px}
+.pp .sc-keys{gap:6px}
+.sc-key{position:relative;display:grid;place-items:center;height:60px;border-radius:14px;background:var(--paper);color:var(--text);border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);font:700 calc(28px*var(--s))/1 var(--reading)}
+.pp .sc-key{height:48px;font-size:calc(23px*var(--s));border-radius:12px}
+.sc-key.on{background:var(--selected);color:var(--on-selected);border:4px solid var(--text)}
+.sc-key.on .icon{position:absolute;top:3px;inset-inline-end:3px;width:15px;height:15px}
+.sc-think{display:flex;gap:12px}
+.sc-think .sc-key{width:96px;height:72px;font-size:calc(36px*var(--s))}
+.pp .sc-think .sc-key{width:80px;height:56px;font-size:calc(28px*var(--s))}
+.sc-other{display:flex;gap:10px;align-items:center}
+.sc-other .sc-key{width:76px;height:56px;flex:none}
+.pp .sc-other .sc-key{width:56px;height:48px}
+.sc-field{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:56px;border-radius:14px;background:var(--paper);border:2px solid var(--edge);color:var(--text-soft);font:400 calc(17px*var(--s))/1 var(--reading);white-space:nowrap}
+.pp .sc-field{height:48px;font-size:calc(15px*var(--s))}
+.pp .btn.sc-start{padding:6px 8px;gap:8px;font-size:calc(21px*var(--s))}
+.pp .btn.sc-start .icon{width:24px;height:24px}
+.sc-bonus{flex-wrap:nowrap;justify-content:flex-start;padding:4px 12px;border-radius:18px;background:var(--paper);overflow:hidden;min-width:0}
+.sc-bonus .lbl{color:var(--text-soft);line-height:1.1}
+.pp .sc-bonus{padding:2px 8px;border-radius:12px}
+.tl .sc-goals .slot{min-height:46px}
+.pp .sc-bar .btn.m{font-size:calc(17px*var(--s));padding:4px 12px}
+.pp .sc-goals .goalhead{align-items:center}
+.pp .sc-goals .level{min-height:28px;font-size:calc(14px*var(--s));padding:2px 10px}
+</style><header class="topbar" style="height:80px;padding:0 24px"><span class="btn secondary round " style="width:64px;height:64px" aria-label="Back"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></span><h1 class="bartitle">Set up a board</h1><span class="grow"></span><ol class="sc-steps"><li class="sc-step now"><span class="sc-num">1</span><b>Place</b></li><li class="sc-link"></li><li class="sc-step "><span class="sc-num">2</span><b>Check</b></li><li class="sc-link"></li><li class="sc-step "><span class="sc-num">3</span><b>Play</b></li></ol></header><main style="display:flex;gap:24px;padding:0 24px;align-items:center;height:636px"><div class="sc-art" style="flex:1.25;height:500px"><svg viewBox="0 0 520 320" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="260" cy="290" rx="240" ry="22" fill="#04242E" opacity=".25"/><g transform="rotate(-7 170 186)"><rect x="56" y="82" width="228" height="228" rx="30" fill="#04242E" opacity=".45"/><rect x="56" y="72" width="228" height="228" rx="30" fill="#08414F"/><g transform="translate(104 120)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">C</text></g><g transform="translate(170 120)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">A</text></g><g transform="translate(236 120)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">T</text></g><g transform="translate(104 186)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">B</text></g><g transform="translate(170 186)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">E</text></g><g transform="translate(236 186)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">D</text></g><g transform="translate(104 252)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">S</text></g><g transform="translate(170 252)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">U</text></g><g transform="translate(236 252)"><rect x="-28.0" y="-23.52" width="56" height="56" rx="12.32" fill="#CDB98F"/><rect x="-28.0" y="-28.0" width="56" height="56" rx="12.32" fill="#FFF9EC"/><text transform="rotate(0)" y="11.76" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="33.6" fill="#17324D">N</text></g></g><g transform="translate(268 20) rotate(6 92 76)"><rect x="0" y="36" width="184" height="124" rx="28" fill="#04242E" opacity=".3"/><path d="M50 28 L64 6 Q68 0 76 0 H108 Q116 0 120 6 L134 28Z" fill="#DDF6F3" stroke="#17324D" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="24" width="184" height="124" rx="28" fill="#DDF6F3" stroke="#17324D" stroke-width="7"/><circle cx="92" cy="86" r="40" fill="#5E8C94" stroke="#17324D" stroke-width="7"/><circle cx="92" cy="86" r="18" fill="#17324D"/><circle cx="101" cy="77" r="7" fill="#fff"/><circle cx="156" cy="52" r="8" fill="#17324D"/><path d="M8 160 L176 12" stroke="#DDF6F3" stroke-width="30" stroke-linecap="round"/><path d="M8 160 L176 12" stroke="#B92D62" stroke-width="15" stroke-linecap="round"/></g><svg class="pip " x="392" y="188" width="112" height="112" viewBox="0 0 100 100" overflow="visible" aria-hidden="true"><ellipse class="pipshadow" cx="50" cy="95" rx="27" ry="4.5" fill="#04242E" opacity=".28"/><g class="pipbody"><path d="M43.5 9.5 Q50 4.5 56.5 9.5 L84 30 Q90.5 35 88.5 42.5 L77.5 79 Q75.5 86 68.5 88 Q50 93.5 31.5 88 Q24.5 86 22.5 79 L11.5 42.5 Q9.5 35 16 30 Z" fill="#FF5D8F" stroke="#8E1D49" stroke-width="3.5" stroke-linejoin="round"/><path d="M45 12 Q50 9 55 12 L82 32 Q86 36 81 36.5 Q50 43 19 36.5 Q14 36 18 32 Z" fill="#FF9BBB"/><path d="M30 26 L44 15.5" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="23" cy="66" r="5" fill="#FFC4D8"/><circle cx="77" cy="66" r="5" fill="#FFC4D8"/><circle cx="35" cy="51" r="12" fill="#fff" stroke="#8E1D49" stroke-width="2"/><g class="pupil"><circle cx="38.5" cy="46.5" r="6.8" fill="#17324D"/><circle cx="40.9" cy="43.9" r="2.3" fill="#fff"/></g><circle cx="65" cy="51" r="12" fill="#fff" stroke="#8E1D49" stroke-width="2"/><g class="pupil"><circle cx="68.5" cy="46.5" r="6.8" fill="#17324D"/><circle cx="70.9" cy="43.9" r="2.3" fill="#fff"/></g><path d="M44 72 Q50 70 57 71" fill="none" stroke="#17324D" stroke-width="4" stroke-linecap="round"/><ellipse cx="66" cy="83" rx="8.5" ry="7" transform="rotate(-20 66 83)" fill="#FF5D8F" stroke="#8E1D49" stroke-width="3"/></g><circle cx="83" cy="19" r="3" fill="#fff"/><circle cx="90" cy="11" r="4.2" fill="#fff"/><circle cx="97" cy="1" r="5" fill="#fff"/></svg></svg></div><section class="panel col" style="flex:1;gap:22px;padding:36px 32px"><h2 class="t-title" style="text-align:center">No camera</h2><p class="t-body sc-say">No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</p><div class="col" style="gap:20px;margin-top:8px"><span class="btn primary l block " style=""><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10 H6.1 M10 10 H10.1 M14 10 H14.1 M18 10 H18.1 M8 14 H16"/></svg><span>Type in your board</span></span><span class="btn secondary m block " style=""><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12 A7.5 7.5 0 1 1 17 6.4"/><path d="M17.5 2.5 V7 H13"/></svg><span>Try camera again</span></span></div></section></main>
+
+</div>
+</div>
+</body>
+</html>

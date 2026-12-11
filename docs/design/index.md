@@ -37,6 +37,7 @@ not removed.
 
 | [Application](application.md) | Screens, touch targets, type and school fonts, languages and right-to-left, the Jewel Box design system, colour, motion, accessibility, sound, privacy built in and checked, the user-study plan, Qt modules |
 | [Dashboard](dashboard.md) | The parent area: the gate, what is shown and how it is worded, settings, what is deferred |
+| [Lagoon](lagoon/DESIGN.md) | The look of 1.0, which replaces Toybox: tokens, type, motion ([spec](lagoon/motion.md), [playable](lagoon/motion.html)), Pip, tile states, every screen with its mockup ([gallery](lagoon/gallery.html)), the icon and a [sound brief](lagoon/sound.md). **Signed off 2026-12-11, not built** |
 | [Toybox Pixel restyle](toybox/DESIGN.md) | The new look (the Snake package's Toybox Pixel style): tokens shared with Snake and the ones added here, type and why the dice stay in Andika, tile states, every screen with its mockup (`toybox/gallery.html`), the web build, languages and fonts, the decisions. **Proposal until built** |
 | [The parent area as built](parent-area.md) | The store, the gate, the dashboard's numbers, the screens and the privacy checks as built: the choices made, what each test holds, what is for the reviewer, what is not verified |
 | [Scanner](scanner.md) | Mode A's board reader: the library, the confirm-and-correct model, the camera and reader interfaces, the accuracy target and the synthetic corpus, what was measured, and what the iPad still has to do |

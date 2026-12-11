@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagoon: Licences (tablet landscape)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../lagoon.css">
+<script>if(location.hash==='#bare')document.documentElement.classList.add('bare')</script>
+</head>
+<body>
+<a class="toall" href="../gallery.html">&#8592; All screens</a>
+<div class="shell">
+<div class="app tl" data-theme="day" dir="ltr" lang="en" style="width:1112px;height:834px;--s:1.0">
+<div class="statusbar" style="height:24px" dir="ltr"><span>9:41</span><span class="sysdots"><i></i><i></i><i></i></span></div>
+<style>
+.pa-main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.pa-cut{overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 44px),transparent)}
+.pa-cuttop{overflow:hidden;-webkit-mask-image:linear-gradient(0deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(0deg,#000 calc(100% - 44px),transparent)}
+.pa-thumb{position:absolute;inset-inline-end:6px;width:6px;border-radius:3px;background:var(--on-ground);opacity:.55}
+.pa-tabrow{flex:none;padding:0 24px 14px;display:flex;justify-content:center}
+.pp .pa-tabrow{padding:2px 16px 12px}
+.pp .pa-tabrow .tabs{width:100%;flex-wrap:nowrap;gap:6px;justify-content:space-between}
+.pp .pa-tabrow .tab{padding:0 9px;font-size:15px;flex:1 1 auto;justify-content:center}
+.pa-stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+.pp .pa-stack{gap:14px}
+.pa-h{font:600 calc(24px*var(--s))/1.2 var(--display);color:var(--on-ground)}
+.pp .pa-h{font-size:calc(20px*var(--s))}
+.pa-sub{color:var(--on-ground);font:400 calc(18px*var(--s))/1.4 var(--reading)}
+.pp .pa-sub{font-size:calc(16px*var(--s))}
+.pa-card{padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+.pp .pa-card{padding:14px 16px;gap:8px;border-radius:18px}
+.pa-card h2{font:600 calc(23px*var(--s))/1.2 var(--display)}
+.pp .pa-card h2{font-size:calc(19px*var(--s))}
+.pa-card p{font:400 calc(18px*var(--s))/1.45 var(--reading)}
+.pp .pa-card p{font-size:calc(16px*var(--s))}
+.pa-card p.caption{font-size:calc(15px*var(--s));color:var(--text-soft)}
+.pa-group{padding:6px 22px;display:flex;flex-direction:column}
+.pp .pa-group{padding:4px 14px;border-radius:18px}
+.pa-group .row{padding:12px 0}
+.pp .pa-group .rowtext h3{font-size:calc(17px*var(--s))}
+.pp .pa-group .opt{font-size:calc(16px*var(--s));padding:4px 12px}
+.pp .pa-group .seg{gap:6px}
+
+/* the gate */
+.pa-gate{display:flex;align-items:center;justify-content:center;gap:48px;padding:40px 48px;text-align:center;flex-direction:column}
+.pa-gate.wide{flex-direction:row;gap:56px;text-align:start}
+.pp .pa-gate{gap:22px;padding:26px 20px}
+.pa-words{display:flex;flex-direction:column;gap:12px;max-width:440px}
+.pa-words .lead{font:700 calc(24px*var(--s))/1.35 var(--reading)}
+.pp .pa-words .lead{font-size:calc(20px*var(--s))}
+.pa-keys{display:flex;align-items:center;gap:12px;font:400 calc(15px*var(--s))/1.4 var(--reading);color:var(--text-soft);text-align:start;border-top:2px solid color-mix(in srgb,var(--edge) 30%,transparent);padding-top:14px}
+.pa-gate:not(.wide) .pa-keys{justify-content:center}
+.pa-hold{position:relative;flex:none;display:grid;place-items:center}
+.pa-hold svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.pa-disc{position:relative;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;
+  background:var(--primary);color:var(--on-primary);box-shadow:0 8px 0 var(--primary-shade),0 14px 22px rgba(4,36,46,.28);font:600 calc(28px*var(--s))/1.15 var(--display)}
+.pp .pa-disc{font-size:calc(23px*var(--s))}
+.pa-disc.sunk{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 var(--primary-shade)}
+.pa-holdnote{font:700 calc(18px*var(--s))/1.3 var(--reading);text-align:center}
+
+/* dashboard */
+.pa-feature{border:4px solid var(--primary)}
+.pa-actions{display:flex;flex-wrap:wrap;gap:12px;padding-top:4px;padding-bottom:5px}
+.pa-actions .btn{min-height:52px}
+.pp .pa-actions{gap:8px}.pp .pa-actions .btn{padding:6px 14px;font-size:calc(17px*var(--s))}.pp .pa-actions .pa-go{flex:1}
+.pa-fams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pa-fam{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:16px;padding:8px 12px;min-height:60px;min-width:0}
+.pp .pa-fam{gap:8px;padding:6px 8px;min-height:56px;border-radius:12px}
+.pa-fam .who{display:flex;flex-direction:column;min-width:0;flex:1}
+.pa-fam .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pa-fam b{font:600 calc(17px*var(--s))/1.25 var(--display)}
+.pp .pa-fam b{font-size:calc(15px*var(--s))}
+.pa-fam .n{font:700 calc(18px*var(--s))/1 var(--reading)}
+.pa-fam .ex{font:400 calc(15px*var(--s))/1.35 var(--reading);color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-fam.none{background:transparent;border:2px dashed color-mix(in srgb,var(--edge) 55%,transparent)}
+.pa-levelrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pa-card .level{background:var(--tray);color:#fff}
+.pa-levelrow .level .pebbles i{border-color:#fff}.pa-levelrow .level .pebbles i.on{border-color:var(--primary)}
+.pa-sound{display:flex;gap:16px;align-items:center;background:var(--paper);border-radius:16px;padding:8px 16px}
+.pa-sound .g{font:700 calc(30px*var(--s))/1 var(--reading);min-width:48px;text-align:center}
+.pa-foot{color:var(--on-ground);font:400 calc(15px*var(--s))/1.4 var(--reading)}
+
+/* settings */
+.pa-levels{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pa-levels.list{grid-template-columns:minmax(0,1fr);gap:8px}
+.pa-lv{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;background:var(--paper);border:2px solid var(--edge);min-height:64px;min-width:0}
+.pa-lv.on{border:4px solid var(--text);padding:10px;background:color-mix(in srgb,var(--selected) 12%,var(--paper))}
+.pp .pa-lv{gap:2px;padding:9px 12px}.pp .pa-lv.on{padding:7px 10px}
+.pa-lv .head{display:flex;align-items:center;gap:8px;font:600 calc(20px*var(--s))/1.15 var(--display)}
+.pa-lv .mark{margin-inline-start:auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;flex:none}
+.pa-lv.on .mark{background:var(--selected);color:var(--on-selected);border-color:var(--selected)}
+.pa-lv p{font:400 calc(15px*var(--s))/1.35 var(--reading);color:var(--text-soft);hyphens:auto}
+.pa-lv .pebbles i{border-color:var(--text)}
+.pa-lv .pebbles i.on{background:var(--primary);border-color:var(--text)}
+.pa-toggles{display:flex;flex-wrap:wrap;gap:8px}
+.pa-notes{font:400 calc(15px*var(--s))/1.45 var(--reading);margin-top:2px}
+.pa-resets{padding:16px 22px;display:flex;flex-wrap:wrap;gap:12px}
+.pp .pa-resets{padding:14px;flex-direction:column;border-radius:18px}
+
+/* about, licences */
+.pa-mono{font:400 calc(14px*var(--s))/1.6 'Courier New',monospace;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.pa-box{position:relative;flex:1;min-height:0;background:var(--paper);color:var(--text);border-radius:18px;border:2px solid var(--edge);overflow:hidden}
+.pa-box pre{margin:0;padding:16px 28px 16px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pp .pa-box pre{padding:12px 20px 12px 12px;font-size:calc(14px*var(--s))}
+.pa-box .bar{position:absolute;top:10px;bottom:10px;right:8px;width:8px;border-radius:4px;background:color-mix(in srgb,var(--edge) 20%,transparent)}
+.pa-box .bar i{display:block;height:18%;border-radius:4px;background:var(--edge)}
+.pa-box .fade{position:absolute;left:0;right:24px;bottom:0;height:40px;background:linear-gradient(transparent,var(--paper))}
+
+.pa-sheetbtns{display:flex;gap:12px;justify-content:flex-end;padding-bottom:4px}
+.pp .pa-sheetbtns>.btn{flex:1}
+</style><header class="topbar" style="height:80px;padding:0 24px"><span class="btn secondary round " style="width:64px;height:64px" aria-label="Back"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></span><h1 class="bartitle">Parent area</h1><span class="grow"></span><nav class="tabs"><span class="tab">Dashboard</span><span class="tab">Settings</span><span class="tab">About</span><span class="tab on">Licences</span></nav></header><main style="flex:1;min-height:0;display:flex;gap:24px;padding:8px 24px 24px;align-items:stretch"><div class="col" style="width:370px;flex:none"><section class="panel pa-card" style="flex:none"><h2>Licences</h2><p>This program is free software. You can redistribute it and change it under the terms of the GNU General Public License, version 3, or (at your option) any later version.</p><p>It is built with Qt. The English word list is ENABLE, a public-domain list. The licences of everything in a package are listed with the package.</p><p>Everything this build includes, and the licence of each part:</p></section></div><div class="col" style="flex:1"><div class="pa-box"><pre class="pa-mono">Snap and Spell 1.0.0 - notices for the Windows build
+====================================
+
+This file is installed beside the programs as NOTICES.txt. It is also embedded in the application as :/notices/NOTICES.txt, so the About screen shows the same text without a file to find.
+
+It covers the programs and data this build packages. Where a part is used only to build or test the project, and is not in a package, this file says so.
+
+Snap and Spell and the sns library
+------------------------------------
+
+Copyright (C) Iain Chesworth and contributors. https://github.com/iainchesworthlabs/snapandspell
+
+The project is free software under the GNU General Public License, version 3, or (at your option) any later version. The full text is LICENSE.txt beside this file. The source is the repository named above, at the version this build was made from.
+
+SnapAndSpell, the application binary
+------------------------------------
+
+THE APPLICATION BINARY, SnapAndSpell, IS CONVEYED UNDER GPL-3.0 OR LATER, like the source files it is built from. It links Qt under the GNU Lesser General Public License, version 3, which the GPL version 3 allows it to be combined with; the Qt section below says which modules and how. The board is drawn in 2D with Qt Quick alone: the program does not link Qt Quick 3D, which The Qt Company offers only under the GPL version 3 or a commercial licence.
+
+Qt 6.12.0
+------------------
+
+The SnapAndSpell package includes the Qt 6.12.0 libraries, plugins and QML modules the application loads: the Qt6*.dll files beside the program, and the platforms/, imageformats/, iconengines/, multimedia/, sensors/, texttospeech/ and qml/ directories, which the program finds through the qt.conf written beside it. Which files those are is decided by Qt&#x27;s own deployment tool, which reads the built program and scans the QML it imports, so the contents follow the application. The application links Qt Core, Gui, Qml, Quick, Quick Controls 2, Multimedia, Sensors and TextToSpeech; its screens import QtQuick, QtQuick.Controls, QtQuick.Layouts and QtQuick.Shapes, together with the platform, image-format, icon-engine, style, multimedia, sensor and text-to-speech plugins those need.
+
+Copyright (C) The Qt Company Ltd. and other contributors.
+
+The modules the application uses under the LGPL - Core, Gui, Qml, Quick, Quick Controls 2, Multimedia, Sensors and TextToSpeech - are used under the GNU Lesser General Public License, version 3, reproduced at the end of this file. Qt also offers them under the GPL version 2 or 3, or a commercial licence; the LGPL is the option this package uses for them. Multimedia, Sensors and TextToSpeech are the application&#x27;s feedback engines: short sounds and the platform&#x27;s own speech are output only, and no audio is captured.
+
+The Qt libraries are linked dynamically, and you may replace them with a modified Qt 6 that is binary-compatible with this version: the program loads the DLLs from the directory it is in, through the qt.conf beside it, so a replacement of the same name is used. The complete corresponding source of this exact Qt version is published by The Qt Company at https://download.qt.io/archive/qt/6.12/6.12.0/single/ and this project will also supply it on request, through the repository&#x27;s issue tracker, for as long as this package is offered.
+
+No Qt translation catalogue (qtbase_*.qm and the rest) is installed or merged: the interface&#x27;s translations are the project&#x27;s own, and its catalogue is embedded in the application.
+
+Qt is a trademark of The Qt Company Ltd. Qt&#x27;s build tools (moc, rcc, windeployqt and others) are GPL-3.0 with Qt&#x27;s exception; they are used to build the package and are not in it.
+
+Qt contains third-party code of its own - PCRE2, zlib, FreeType, HarfBuzz, libpng, libjpeg-turbo, the Unicode character database and many more - each part under its own terms. The SPDX documents in the Qt 6.12.0 kit this package was built against (sbom/*.spdx.json) are the record of which parts it carries, and Qt&#x27;s attribution for each, with the full text of every licence named, is at https://doc.qt.io/qt-6/licenses-used-in-qt.html
+
+The English word list: ENABLE
+------------------------------------
+
+dictionaries/en.txt is ENABLE, the Enhanced North American Benchmark Lexicon (enable1.txt), 172,823 words, kept unmodified. Its SHA-256 is 3F16130220645692ED49C7134E24A18504C2CA55B3C012F7290E3E77C63B1A89; where it was fetched from, when, and how the hash was taken are recorded in data/README.md in the source.
+
+Its originators released it into the public domain: anyone is free to use or distribute it with no fee, registration or credit required. It is a separate work from this program and is not covered by the GPL. The public-domain statement is the one published with the list; it has not been independently verified, and the chain of title is not recorded in this repository (docs/licensing.md, &quot;The word list&quot;).
+
+The dice in dice/ are the project&#x27;s own work, made by tools/data/make_dice.ps1 from published Scrabble-style English letter counts, not from this word list and not from a copied printed die set. data/README.md records the method.</pre><span class="fade"></span><span class="bar"><i></i></span></div></div></main>
+<div class="homebar" style="height:20px"><i></i></div>
+</div>
+</div>
+</body>
+</html>

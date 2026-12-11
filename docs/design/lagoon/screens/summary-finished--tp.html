@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagoon: Board finished early (tablet portrait)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../lagoon.css">
+<script>if(location.hash==='#bare')document.documentElement.classList.add('bare')</script>
+</head>
+<body>
+<a class="toall" href="../gallery.html">&#8592; All screens</a>
+<div class="shell">
+<div class="app tp" data-theme="day" dir="ltr" lang="en" style="width:834px;height:1112px;--s:1.0">
+<div class="statusbar" style="height:24px" dir="ltr"><span>9:41</span><span class="sysdots"><i></i><i></i><i></i></span></div>
+<style>
+.hm-main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+/* the treasure box */
+.hm-chest{display:block;max-width:100%;overflow:visible}
+.hm-fill{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative}
+.hm-fill>svg{position:absolute;inset:0;width:100%;height:100%}
+/* home */
+.hm-play{display:flex;flex-direction:column;min-height:0;min-width:0;padding:20px;gap:14px}
+.pp .hm-play{padding:12px;gap:8px}
+.hm-scene{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:24px;padding:18px;gap:8px;
+  background:radial-gradient(110% 90% at 50% 0%,var(--ground-glow),transparent 70%),var(--ground-bottom);color:var(--on-ground)}
+.pp .hm-scene{padding:10px;border-radius:18px}
+.hm-cast{flex:1;min-height:0;display:flex;align-items:flex-end;gap:8px}
+.hm-cast .hm-fill{align-self:stretch}
+.hm-words{display:flex;flex-direction:column;gap:4px;text-align:start}
+.hm-link{display:flex;align-items:center;gap:16px;min-height:96px;padding:14px 18px;min-width:0}
+.pp .hm-link{min-height:68px;padding:8px 12px;gap:10px;flex:none}
+.tl .hm-link,.desk .hm-link{flex-wrap:wrap;align-content:center;min-height:150px;row-gap:10px;padding:14px 20px}
+.tl .hm-link>:first-child,.desk .hm-link>:first-child{flex-basis:100%}
+.desk .hm-link{min-height:132px}
+.desk .hm-link .hm-disc{width:48px;height:48px;flex-basis:48px;margin-inline-end:calc(100% - 48px)}
+.tl .hm-link .hm-disc{flex-basis:64px;margin-inline-end:calc(100% - 64px)}
+.hm-link .hm-name{flex:1;min-width:0}
+.hm-side>.hm-link{flex:1}.hm-side>.hm-grown{flex:none}
+.hm-link.flip-arrow>.icon:last-child{transform:scaleX(-1)}
+.hm-gems{display:flex;gap:2px;flex:none}
+.hm-disc{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:2px solid var(--edge)}
+.pp .hm-disc{width:44px;height:44px}
+.hm-grown{display:flex;gap:16px;padding:18px;min-width:0;align-items:center;border-radius:24px;
+  background:rgba(4,36,46,.34);border:2px dashed rgba(255,255,255,.6);color:var(--on-ground)}
+.pp .hm-grown{padding:10px 12px;gap:10px;border-radius:18px}
+.hm-grown .hm-disc{background:transparent;border-color:rgba(255,255,255,.6)}
+.hm-tag{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font:600 calc(15px*var(--s))/1.2 var(--display);
+  padding:3px 10px;border-radius:999px;background:var(--paper);color:var(--text)}
+.hm-foot{text-align:center;opacity:.9}
+/* box */
+.hm-sizes{display:flex;gap:14px}
+.hm-size{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;min-height:104px;padding:10px;position:relative;
+  border-radius:24px;background:var(--paper);color:var(--text);border:2px solid var(--edge);box-shadow:0 5px 0 rgba(4,36,46,.42);
+  font:700 calc(32px*var(--s))/1 var(--reading)}
+.pp .hm-size{min-height:72px;border-radius:18px;font-size:calc(24px*var(--s));gap:10px}
+.hm-size.on{background:var(--selected);color:var(--on-selected);border:4px solid var(--text)}
+.hm-size.dim{background:var(--disabled-fill);color:var(--disabled-ink);border:2px dashed var(--disabled-ink);box-shadow:none}
+.hm-size.dim.on{border:4px solid var(--disabled-ink)}
+.hm-size .hm-tick{position:absolute;top:-8px;inset-inline-end:-6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--paper);color:var(--text);border:3px solid var(--text)}
+/* summary */
+.hm-won{display:flex;flex-direction:column;gap:12px;padding:20px;width:100%}
+.pp .hm-won{padding:12px;gap:8px}
+.hm-won .slot{min-height:64px}.pp .hm-won .slot{min-height:48px}
+.hm-won .bonus{padding-top:6px}
+.hm-over{position:relative;z-index:31!important}
+.app>header:has(~.hm-over){z-index:31}
+.hm-cheer{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.pp .hm-cheer{gap:12px}
+.hm-cheer .bubble{font-size:calc(36px*var(--s));padding:16px 28px}
+.pp .hm-cheer .bubble{font-size:calc(24px*var(--s));padding:10px 16px}
+/* jewels */
+.hm-shelves{display:grid;gap:12px;align-content:start}
+.hm-shelf{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 12px 12px;border-radius:18px;
+  background:var(--panel);color:var(--text);box-shadow:0 5px 0 rgba(4,36,46,.30);min-width:0}
+.hm-shelfhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hm-shelfhead h3{font:600 calc(20px*var(--s))/1.2 var(--display)}
+.hm-places{display:flex;justify-content:space-between;gap:4px;border-bottom:6px solid color-mix(in srgb,var(--edge) 55%,transparent);border-radius:3px;padding-bottom:3px}
+.hm-place{display:flex;flex-direction:column;align-items:center;gap:1px;flex:1;min-width:0;color:var(--edge)}
+.hm-place b{font:700 calc(18px*var(--s))/1.15 var(--reading);color:var(--text);height:1.15em}
+.hm-total{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 16px;border-radius:18px;
+  background:rgba(4,36,46,.34);color:var(--on-ground);min-width:0}
+.hm-total .t-num{font-size:calc(52px*var(--s))}
+.pp .hm-total .t-num{font-size:calc(38px*var(--s))}
+.hm-more{position:absolute!important;left:0;right:0;bottom:0;height:32px;background:linear-gradient(transparent,var(--ground-bottom));z-index:3!important}
+.desk .hm-shelf{gap:4px;padding:8px 12px}
+.hm-sockets{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;color:var(--edge)}
+/* history */
+.hm-past .tray{box-shadow:inset 0 3px 0 rgba(0,0,0,.2),0 4px 0 rgba(4,36,46,.45)!important}
+.hm-boards{display:grid;gap:20px 16px;justify-items:center}
+.pp .hm-boards{gap:14px 10px}
+.hm-past{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pp .hm-past{gap:10px}
+.hm-past p{font:700 calc(17px*var(--s))/1.2 var(--reading)}
+.pp .hm-past p{font-size:calc(15px*var(--s))}
+.hm-past .hm-gems{margin-top:-8px;min-height:22px}
+.hm-sheethead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+</style><header class="topbar" style="height:80px;padding:0 24px"><span class="btn secondary round " style="width:64px;height:64px" aria-label="Back"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></span><span class="grow"></span></header><main class="hm-main hm-over" style="padding:0 97px 24px;justify-content:space-between;gap:10px"><div class="hm-cheer"><div class="bubble down "><span>You found 3 words!</span></div><svg class="pip " width="270" height="270" viewBox="0 0 100 100" overflow="visible" aria-hidden="true"><ellipse class="pipshadow" cx="50" cy="95" rx="27" ry="4.5" fill="#04242E" opacity=".28"/><g class="pipbody"><path d="M43.5 9.5 Q50 4.5 56.5 9.5 L84 30 Q90.5 35 88.5 42.5 L77.5 79 Q75.5 86 68.5 88 Q50 93.5 31.5 88 Q24.5 86 22.5 79 L11.5 42.5 Q9.5 35 16 30 Z" fill="#FF5D8F" stroke="#8E1D49" stroke-width="3.5" stroke-linejoin="round"/><path d="M45 12 Q50 9 55 12 L82 32 Q86 36 81 36.5 Q50 43 19 36.5 Q14 36 18 32 Z" fill="#FF9BBB"/><path d="M30 26 L44 15.5" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="23" cy="66" r="5" fill="#FFC4D8"/><circle cx="77" cy="66" r="5" fill="#FFC4D8"/><path d="M26 55 Q35 43 44 55" fill="none" stroke="#17324D" stroke-width="5" stroke-linecap="round"/><path d="M56 55 Q65 43 74 55" fill="none" stroke="#17324D" stroke-width="5" stroke-linecap="round"/><path d="M39 66 Q50 85 61 66 Z" fill="#17324D" stroke="#17324D" stroke-width="3" stroke-linejoin="round"/><path d="M45 75 Q50 71 55 75 Q50 78 45 75Z" fill="#FF7B6B"/></g></svg></div><section class="hm-won panel"><h2 class="t-heading">My words</h2><div class="slots" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="slot full" style="grid-column:1/-1"><svg class="jewel " width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><path d="M16.0 2.5 L29.8 12.5 L24.5 28.7 L7.5 28.7 L2.2 12.5 Z" fill="#FF5D8F" stroke="#B92D62" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.0 2.5 L29.8 12.5 L24.5 28.7 L7.5 28.7 L2.2 12.5 Z" fill="#fff" opacity=".5" transform="translate(16 12) scale(.5 .34) translate(-16 -16)"/><circle cx="12" cy="11" r="1.8" fill="#fff"/></svg><span class="word" dir="ltr">ant</span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 7"/></svg></div><div class="slot full" style="grid-column:1/-1"><svg class="jewel " width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 A13.5 13.5 0 1 1 15.99 2.5Z" fill="#FF9442" stroke="#A8500B" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 2.5 A13.5 13.5 0 1 1 15.99 2.5Z" fill="#fff" opacity=".5" transform="translate(16 12) scale(.5 .34) translate(-16 -16)"/><circle cx="12" cy="11" r="1.8" fill="#fff"/></svg><span class="word" dir="ltr">pie</span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 7"/></svg></div><div class="slot full" style="grid-column:1/-1"><svg class="jewel " width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3.5 H22 Q28.5 3.5 28.5 10 V22 Q28.5 28.5 22 28.5 H10 Q3.5 28.5 3.5 22 V10 Q3.5 3.5 10 3.5Z" fill="#4FB4FF" stroke="#15639F" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 3.5 H22 Q28.5 3.5 28.5 10 V22 Q28.5 28.5 22 28.5 H10 Q3.5 28.5 3.5 22 V10 Q3.5 3.5 10 3.5Z" fill="#fff" opacity=".5" transform="translate(16 12) scale(.5 .34) translate(-16 -16)"/><circle cx="12" cy="11" r="1.8" fill="#fff"/></svg><span class="word" dir="ltr">mop</span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 7"/></svg></div></div><div class="bonus"><svg class="jewel " width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M16.0 2.0 L20.1 11.3 L30.3 12.4 L22.7 19.2 L24.8 29.1 L16.0 24.0 L7.2 29.1 L9.3 19.2 L1.7 12.4 L11.9 11.3 Z" fill="#FFC83D" stroke="#9A6400" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.0 2.0 L20.1 11.3 L30.3 12.4 L22.7 19.2 L24.8 29.1 L16.0 24.0 L7.2 29.1 L9.3 19.2 L1.7 12.4 L11.9 11.3 Z" fill="#fff" opacity=".5" transform="translate(16 12) scale(.5 .34) translate(-16 -16)"/><circle cx="12" cy="11" r="1.8" fill="#fff"/></svg><span class="lbl">Bonus words</span><span class="chip word" dir="ltr">tin</span></div><p class="t-body soft" style="text-align:center">Your words are safe in your collection.</p></section><div class="col" style="gap:18px;width:100%"><span class="btn primary l block " style=""><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12 A7.5 7.5 0 1 1 17 6.4"/><path d="M17.5 2.5 V7 H13"/></svg><span>Play again</span></span><span class="btn secondary m block " style=""><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 L12 4 L20.5 11 M6 9.5 V20 H18 V9.5"/></svg><span>Home</span></span></div></main>
+<div class="homebar" style="height:20px"><i></i></div>
+</div>
+</div>
+</body>
+</html>

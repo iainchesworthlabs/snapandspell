@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagoon: About (desktop)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../lagoon.css">
+<script>if(location.hash==='#bare')document.documentElement.classList.add('bare')</script>
+</head>
+<body>
+<a class="toall" href="../gallery.html">&#8592; All screens</a>
+<div class="shell">
+<div class="app desk" data-theme="day" dir="ltr" lang="en" style="width:1160px;height:740px;--s:1.0">
+
+<style>
+.pa-main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.pa-cut{overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 44px),transparent)}
+.pa-cuttop{overflow:hidden;-webkit-mask-image:linear-gradient(0deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(0deg,#000 calc(100% - 44px),transparent)}
+.pa-thumb{position:absolute;inset-inline-end:6px;width:6px;border-radius:3px;background:var(--on-ground);opacity:.55}
+.pa-tabrow{flex:none;padding:0 24px 14px;display:flex;justify-content:center}
+.pp .pa-tabrow{padding:2px 16px 12px}
+.pp .pa-tabrow .tabs{width:100%;flex-wrap:nowrap;gap:6px;justify-content:space-between}
+.pp .pa-tabrow .tab{padding:0 9px;font-size:15px;flex:1 1 auto;justify-content:center}
+.pa-stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+.pp .pa-stack{gap:14px}
+.pa-h{font:600 calc(24px*var(--s))/1.2 var(--display);color:var(--on-ground)}
+.pp .pa-h{font-size:calc(20px*var(--s))}
+.pa-sub{color:var(--on-ground);font:400 calc(18px*var(--s))/1.4 var(--reading)}
+.pp .pa-sub{font-size:calc(16px*var(--s))}
+.pa-card{padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+.pp .pa-card{padding:14px 16px;gap:8px;border-radius:18px}
+.pa-card h2{font:600 calc(23px*var(--s))/1.2 var(--display)}
+.pp .pa-card h2{font-size:calc(19px*var(--s))}
+.pa-card p{font:400 calc(18px*var(--s))/1.45 var(--reading)}
+.pp .pa-card p{font-size:calc(16px*var(--s))}
+.pa-card p.caption{font-size:calc(15px*var(--s));color:var(--text-soft)}
+.pa-group{padding:6px 22px;display:flex;flex-direction:column}
+.pp .pa-group{padding:4px 14px;border-radius:18px}
+.pa-group .row{padding:12px 0}
+.pp .pa-group .rowtext h3{font-size:calc(17px*var(--s))}
+.pp .pa-group .opt{font-size:calc(16px*var(--s));padding:4px 12px}
+.pp .pa-group .seg{gap:6px}
+
+/* the gate */
+.pa-gate{display:flex;align-items:center;justify-content:center;gap:48px;padding:40px 48px;text-align:center;flex-direction:column}
+.pa-gate.wide{flex-direction:row;gap:56px;text-align:start}
+.pp .pa-gate{gap:22px;padding:26px 20px}
+.pa-words{display:flex;flex-direction:column;gap:12px;max-width:440px}
+.pa-words .lead{font:700 calc(24px*var(--s))/1.35 var(--reading)}
+.pp .pa-words .lead{font-size:calc(20px*var(--s))}
+.pa-keys{display:flex;align-items:center;gap:12px;font:400 calc(15px*var(--s))/1.4 var(--reading);color:var(--text-soft);text-align:start;border-top:2px solid color-mix(in srgb,var(--edge) 30%,transparent);padding-top:14px}
+.pa-gate:not(.wide) .pa-keys{justify-content:center}
+.pa-hold{position:relative;flex:none;display:grid;place-items:center}
+.pa-hold svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.pa-disc{position:relative;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;
+  background:var(--primary);color:var(--on-primary);box-shadow:0 8px 0 var(--primary-shade),0 14px 22px rgba(4,36,46,.28);font:600 calc(28px*var(--s))/1.15 var(--display)}
+.pp .pa-disc{font-size:calc(23px*var(--s))}
+.pa-disc.sunk{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 var(--primary-shade)}
+.pa-holdnote{font:700 calc(18px*var(--s))/1.3 var(--reading);text-align:center}
+
+/* dashboard */
+.pa-feature{border:4px solid var(--primary)}
+.pa-actions{display:flex;flex-wrap:wrap;gap:12px;padding-top:4px;padding-bottom:5px}
+.pa-actions .btn{min-height:52px}
+.pp .pa-actions{gap:8px}.pp .pa-actions .btn{padding:6px 14px;font-size:calc(17px*var(--s))}.pp .pa-actions .pa-go{flex:1}
+.pa-fams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pa-fam{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:16px;padding:8px 12px;min-height:60px;min-width:0}
+.pp .pa-fam{gap:8px;padding:6px 8px;min-height:56px;border-radius:12px}
+.pa-fam .who{display:flex;flex-direction:column;min-width:0;flex:1}
+.pa-fam .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pa-fam b{font:600 calc(17px*var(--s))/1.25 var(--display)}
+.pp .pa-fam b{font-size:calc(15px*var(--s))}
+.pa-fam .n{font:700 calc(18px*var(--s))/1 var(--reading)}
+.pa-fam .ex{font:400 calc(15px*var(--s))/1.35 var(--reading);color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-fam.none{background:transparent;border:2px dashed color-mix(in srgb,var(--edge) 55%,transparent)}
+.pa-levelrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pa-card .level{background:var(--tray);color:#fff}
+.pa-levelrow .level .pebbles i{border-color:#fff}.pa-levelrow .level .pebbles i.on{border-color:var(--primary)}
+.pa-sound{display:flex;gap:16px;align-items:center;background:var(--paper);border-radius:16px;padding:8px 16px}
+.pa-sound .g{font:700 calc(30px*var(--s))/1 var(--reading);min-width:48px;text-align:center}
+.pa-foot{color:var(--on-ground);font:400 calc(15px*var(--s))/1.4 var(--reading)}
+
+/* settings */
+.pa-levels{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pa-levels.list{grid-template-columns:minmax(0,1fr);gap:8px}
+.pa-lv{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;background:var(--paper);border:2px solid var(--edge);min-height:64px;min-width:0}
+.pa-lv.on{border:4px solid var(--text);padding:10px;background:color-mix(in srgb,var(--selected) 12%,var(--paper))}
+.pp .pa-lv{gap:2px;padding:9px 12px}.pp .pa-lv.on{padding:7px 10px}
+.pa-lv .head{display:flex;align-items:center;gap:8px;font:600 calc(20px*var(--s))/1.15 var(--display)}
+.pa-lv .mark{margin-inline-start:auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;flex:none}
+.pa-lv.on .mark{background:var(--selected);color:var(--on-selected);border-color:var(--selected)}
+.pa-lv p{font:400 calc(15px*var(--s))/1.35 var(--reading);color:var(--text-soft);hyphens:auto}
+.pa-lv .pebbles i{border-color:var(--text)}
+.pa-lv .pebbles i.on{background:var(--primary);border-color:var(--text)}
+.pa-toggles{display:flex;flex-wrap:wrap;gap:8px}
+.pa-notes{font:400 calc(15px*var(--s))/1.45 var(--reading);margin-top:2px}
+.pa-resets{padding:16px 22px;display:flex;flex-wrap:wrap;gap:12px}
+.pp .pa-resets{padding:14px;flex-direction:column;border-radius:18px}
+
+/* about, licences */
+.pa-mono{font:400 calc(14px*var(--s))/1.6 'Courier New',monospace;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.pa-box{position:relative;flex:1;min-height:0;background:var(--paper);color:var(--text);border-radius:18px;border:2px solid var(--edge);overflow:hidden}
+.pa-box pre{margin:0;padding:16px 28px 16px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pp .pa-box pre{padding:12px 20px 12px 12px;font-size:calc(14px*var(--s))}
+.pa-box .bar{position:absolute;top:10px;bottom:10px;right:8px;width:8px;border-radius:4px;background:color-mix(in srgb,var(--edge) 20%,transparent)}
+.pa-box .bar i{display:block;height:18%;border-radius:4px;background:var(--edge)}
+.pa-box .fade{position:absolute;left:0;right:24px;bottom:0;height:40px;background:linear-gradient(transparent,var(--paper))}
+
+.pa-sheetbtns{display:flex;gap:12px;justify-content:flex-end;padding-bottom:4px}
+.pp .pa-sheetbtns>.btn{flex:1}
+</style><header class="topbar" style="height:80px;padding:0 24px"><span class="btn secondary round " style="width:64px;height:64px" aria-label="Back"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></span><h1 class="bartitle">Parent area</h1><span class="grow"></span><nav class="tabs"><span class="tab">Dashboard</span><span class="tab">Settings</span><span class="tab on">About</span><span class="tab">Licences</span></nav></header><main class="pa-main"><div class="pa-main" style="align-items:center;padding-top:8px"><div class="pa-stack" style="width:1000px;flex:none"><div class="col" style="gap:4px;color:var(--on-ground)"><h2 class="t-title">Snap and Spell</h2><p class="pa-sub">A word-finding game for young readers, played with a grown-up.</p></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start"><div class="pa-stack"><section class="panel pa-card"><p><b>Snap and Spell, version 1.0.0</b></p><div class="pa-mono soft">release v1.0.0 &middot; commit e2babf0<br>branch main &middot; windows-x64, msvc<br>language en (system)</div></section><section class="panel pa-card"><h2>Licence and source</h2><p>This program is free software. You can redistribute it and change it under the terms of the GNU General Public License, version 3, or (at your option) any later version.</p><p>The source code is public. This version is the release and the commit shown above, at:</p><div class="pa-mono">github.com/<wbr>iainchesworthlabs/<wbr>snapandspell</div></section></div><div class="pa-stack"><section class="panel pa-card"><div class="line" style="gap:10px"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5"/></svg><h2>Privacy</h2></div><p><b>Kept on this device. No recording, no network. Nothing moves between devices.</b></p><p>This app keeps what this screen shows, on this device only: the words found, the size of each board, the day, whether a start tile was shown, the stars and stickers, the last twenty boards and your settings.</p><p>It does not record sound or pictures, does not use the network and sends nothing anywhere. It does not keep how long anyone plays.</p><p>Nothing moves between devices. A new device starts fresh.</p></section></div></div></div></div></main>
+
+</div>
+</div>
+</body>
+</html>

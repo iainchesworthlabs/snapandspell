@@ -1,0 +1,224 @@
+{
+  "name": "Lagoon",
+  "version": "1.0-draft1",
+  "note": "The values of the Lagoon design system. source/make_mockups.py writes lagoon.css from this file; source/contrast.py checks every ratio under contrast.",
+
+  "color": {
+    "note": "Each role has a day and a night value. A screen names a role, never a hex value.",
+    "day": {
+      "groundTop": "#0F7C88",
+      "groundBottom": "#0B5568",
+      "groundGlow": "#149AA6",
+      "onGround": "#FFFFFF",
+      "panel": "#DDF6F3",
+      "paper": "#FFFFFF",
+      "text": "#17324D",
+      "textSoft": "#3F5A70",
+      "edge": "#3E7580",
+      "tile": "#FFF9EC",
+      "tileShade": "#E6D8BC",
+      "tileInk": "#17324D",
+      "primary": "#FFC83D",
+      "primaryShade": "#D9971A",
+      "onPrimary": "#17324D",
+      "selected": "#6444E0",
+      "onSelected": "#FFFFFF",
+      "success": "#54E0AE",
+      "successShade": "#2AAE80",
+      "onSuccess": "#17324D",
+      "alert": "#B92D62",
+      "focus": "#17324D",
+      "focusOnGround": "#FFFFFF",
+      "tray": "#08414F",
+      "shadow": "#04242E",
+      "scrim": "#04242E",
+      "disabledFill": "#C6DEDC",
+      "disabledInk": "#17324D"
+    },
+    "night": {
+      "groundTop": "#0E3743",
+      "groundBottom": "#071E29",
+      "groundGlow": "#124857",
+      "onGround": "#EAF7F5",
+      "panel": "#143F4E",
+      "paper": "#1C4D5E",
+      "text": "#EAF7F5",
+      "textSoft": "#A9CDD2",
+      "edge": "#86B8BF",
+      "tile": "#F4EAD3",
+      "tileShade": "#CDBD9C",
+      "tileInk": "#17324D",
+      "primary": "#FFC83D",
+      "primaryShade": "#C2850F",
+      "onPrimary": "#17324D",
+      "selected": "#B9A8FF",
+      "onSelected": "#17324D",
+      "success": "#54E0AE",
+      "successShade": "#229A70",
+      "onSuccess": "#17324D",
+      "alert": "#FF8FB3",
+      "focus": "#EAF7F5",
+      "focusOnGround": "#EAF7F5",
+      "tray": "#031219",
+      "shadow": "#010A0E",
+      "scrim": "#010A0E",
+      "disabledFill": "#2A5360",
+      "disabledInk": "#EAF7F5"
+    },
+    "brand": {
+      "note": "The palette the direction was agreed in. Roles above are made from it; groundTop and selected are deepened so that white text passes 4.5:1.",
+      "lagoon": "#149AA6",
+      "deep": "#0B5568",
+      "tile": "#FFF9EC",
+      "tileShade": "#E6D8BC",
+      "ink": "#17324D",
+      "mango": "#FFC83D",
+      "berry": "#FF5D8F",
+      "mint": "#54E0AE",
+      "grape": "#7A5AF8",
+      "foam": "#DDF6F3"
+    }
+  },
+
+  "jewel": {
+    "note": "One jewel for each word family in data/lexicon/categories, plus the bonus star. Shape names the family; colour repeats it and never carries it alone.",
+    "animals":   { "shape": "pentagon", "fill": "#FF5D8F", "edge": "#B92D62" },
+    "body":      { "shape": "heart",    "fill": "#FF7B6B", "edge": "#B03A30" },
+    "clothes":   { "shape": "diamond",  "fill": "#FFC83D", "edge": "#9A6400" },
+    "colors":    { "shape": "drop",     "fill": "#C07BFF", "edge": "#6C2FB0" },
+    "family":    { "shape": "oval",     "fill": "#5EE0E6", "edge": "#137B83" },
+    "food":      { "shape": "round",    "fill": "#FF9442", "edge": "#A8500B" },
+    "home":      { "shape": "cushion",  "fill": "#4FB4FF", "edge": "#15639F" },
+    "nature":    { "shape": "leaf",     "fill": "#54E0AE", "edge": "#127A56" },
+    "shapes":    { "shape": "triangle", "fill": "#8C74FF", "edge": "#4528B0" },
+    "transport": { "shape": "hexagon",  "fill": "#FFE45C", "edge": "#8A7000" },
+    "bonus":     { "shape": "star",     "fill": "#FFC83D", "edge": "#9A6400" }
+  },
+
+  "shape": {
+    "radius": { "xs": 8, "s": 12, "m": 18, "l": 24, "xl": 32, "pill": 999 },
+    "tileRadiusShare": 0.26,
+    "tileGapShare": 0.036,
+    "trayPaddingShare": 0.042,
+    "edgeControl": 2,
+    "edgeSelected": 4,
+    "focusWidth": 4,
+    "focusGap": 3
+  },
+
+  "spacing": { "1": 4, "2": 8, "3": 12, "4": 16, "5": 24, "6": 32, "7": 48, "8": 64 },
+
+  "touch": { "min": 48, "child": 64, "primary": 96, "primaryPhone": 72, "gap": 8, "note": "primaryPhone: on a window narrower than 600 the main action is 72 high and full width, so the board keeps its size." },
+
+  "elevation": {
+    "note": "Soft and physical: a solid lip below (the object's own thickness) and a blurred drop (its height). The shadow colour is color.shadow.",
+    "0": { "lip": 0, "dropY": 0, "blur": 0, "opacity": 0 },
+    "1": { "lip": 3, "dropY": 4, "blur": 8, "opacity": 0.22, "use": "chips, small buttons" },
+    "2": { "lip": 6, "dropY": 8, "blur": 14, "opacity": 0.30, "use": "tiles, buttons, panels" },
+    "3": { "lip": 8, "dropY": 16, "blur": 32, "opacity": 0.40, "use": "sheets, dialogs, a tile under a finger" }
+  },
+
+  "type": {
+    "faces": {
+      "display": { "family": "Fredoka", "weights": [500, 600, 700], "use": "titles, headings, buttons, labels, Pip's speech in Latin and Hebrew" },
+      "reading": { "family": "Andika", "weights": [400, 700], "use": "dice letters, every word a child reads, every numeral, sentences" }
+    },
+    "scripts": {
+      "he": ["Fredoka (display)", "Noto Sans Hebrew (reading)"],
+      "yi": ["Noto Sans Hebrew (display and reading: Fredoka lacks U+05F0 and U+05F2)"],
+      "zh_CN": ["Noto Sans SC subset (display Bold, reading Regular)"],
+      "ja": ["Noto Sans JP subset (display Bold, reading Regular)"]
+    },
+    "roles": {
+      "display":  { "face": "display", "size": 48, "weight": 700, "line": 1.1,  "phone": 34 },
+      "title":    { "face": "display", "size": 32, "weight": 600, "line": 1.15, "phone": 26 },
+      "heading":  { "face": "display", "size": 24, "weight": 600, "line": 1.2,  "phone": 20 },
+      "buttonL":  { "face": "display", "size": 30, "weight": 600, "line": 1.1,  "phone": 24 },
+      "buttonM":  { "face": "display", "size": 22, "weight": 600, "line": 1.1,  "phone": 20 },
+      "buttonS":  { "face": "display", "size": 18, "weight": 600, "line": 1.1 },
+      "label":    { "face": "display", "size": 16, "weight": 500, "line": 1.2 },
+      "speech":   { "face": "reading", "size": 26, "weight": 700, "line": 1.25, "phone": 20 },
+      "word":     { "face": "reading", "size": 30, "weight": 700, "line": 1.1,  "phone": 22 },
+      "numeral":  { "face": "reading", "size": 36, "weight": 700, "line": 1.0 },
+      "body":     { "face": "reading", "size": 18, "weight": 400, "line": 1.5 },
+      "caption":  { "face": "reading", "size": 15, "weight": 400, "line": 1.4 },
+      "tile":     { "face": "reading", "size": "0.56 x tile", "weight": 700 }
+    },
+    "minimum": 14,
+    "textScales": [1.0, 1.25, 1.5]
+  },
+
+  "motion": {
+    "note": "Milliseconds, except where a name says otherwise. motion.md says what each number does; motion.html plays them, reading these values.",
+    "curve": {
+      "settle": { "qt": "Easing.OutBack, overshoot 1.7", "css": "cubic-bezier(.34,1.56,.64,1)" },
+      "pop": { "qt": "Easing.OutBack, overshoot 2.6", "css": "cubic-bezier(.34,1.95,.55,1)" },
+      "rise": { "qt": "Easing.OutQuad", "css": "cubic-bezier(.25,.46,.45,.94)" },
+      "fall": { "qt": "Easing.InQuad", "css": "cubic-bezier(.55,.085,.68,.53)" },
+      "glide": { "qt": "Easing.InOutCubic", "css": "cubic-bezier(.65,0,.35,1)" },
+      "out": { "qt": "Easing.OutCubic", "css": "cubic-bezier(.22,.61,.36,1)" }
+    },
+    "spring": {
+      "touch": { "spring": 5.0, "damping": 0.32, "mass": 1.0, "epsilon": 0.005 },
+      "follow": { "spring": 3.0, "damping": 0.35, "mass": 1.0, "epsilon": 0.01 }
+    },
+    "shake": { "duration": 700, "angles": [0, -7, 6, -5, 4, -2, 0], "lift": 14 },
+    "drop": { "fall": 380, "squash": 80, "rebound": 110, "settle": 160, "stagger": 55, "staggerTotalMax": 700, "spinDegrees": 35, "squashX": 1.12, "squashY": 0.86, "reboundLift": 0.07 },
+    "press": { "down": 90, "scale": 0.93 },
+    "path": { "colour": 80, "grow": 220, "scale": 1.04, "badge": 160, "badgeDelay": 40, "ribbon": 120, "release": 150, "semitones": [0, 2, 4, 7, 9, 12, 14, 16] },
+    "found": { "stagger": 70, "up": 160, "down": 140, "squash": 70, "settle": 150, "hop": 0.18, "hold": 400, "fade": 200, "speakAt": 350 },
+    "flight": { "delay": 250, "duration": 650, "arc": 120, "peakScale": 1.5, "spinDegrees": 360, "slotPop": 300, "slotScale": 1.1 },
+    "bonus": { "flight": 550, "chip": 260 },
+    "wrong": { "wiggle": 360, "angles": [0, -6, 5, -3, 2, 0], "shift": 0.05, "hold": 600, "fade": 200 },
+    "hint": { "arrive": 300, "pulse": 900, "pulses": 3, "pulseScale": 1.08, "secondAfter": 400 },
+    "cleared": { "after": 200, "waveStagger": 60, "confettiPieces": 120, "confettiLife": 1800, "gravity": 1400, "sheetAt": 1500 },
+    "screen": { "enter": 320, "exit": 120, "slide": 40, "sheet": 320, "scrim": 200 },
+    "pip": { "breath": 1600, "breaths": 3, "breathScale": 1.03, "blink": 180, "blinkMin": 3000, "blinkMax": 6000, "blinkStopsAfter": 30000, "sleepAfter": 45000, "lookMax": 5, "lookReturn": 600, "crouch": 90, "leap": 200, "land": 180, "squash": 80, "settle": 200, "leapShare": 0.22, "cheerHold": 1200 },
+    "reduced": { "fade": 200, "screenFade": 120, "markHold": 900 }
+  },
+
+  "contrast": {
+    "note": "WCAG 2.x ratios. min is 4.5 for text, 3 for large text (24 px, or 19 px bold) and for non-text marks. Checked by source/contrast.py.",
+    "pairs": [
+      { "scheme": "day", "fg": "onGround", "bg": "groundTop", "min": 4.5, "ratio": 4.93, "use": "text on the ground, at its lightest" },
+      { "scheme": "day", "fg": "onGround", "bg": "groundBottom", "min": 4.5, "ratio": 8.35, "use": "text on the ground, at its darkest" },
+      { "scheme": "day", "fg": "text", "bg": "panel", "min": 4.5, "ratio": 11.60, "use": "text on a panel" },
+      { "scheme": "day", "fg": "text", "bg": "paper", "min": 4.5, "ratio": 13.13, "use": "text on a card, a slot, a button" },
+      { "scheme": "day", "fg": "textSoft", "bg": "panel", "min": 4.5, "ratio": 6.38, "use": "secondary text on a panel" },
+      { "scheme": "day", "fg": "textSoft", "bg": "paper", "min": 4.5, "ratio": 7.22, "use": "secondary text on a card" },
+      { "scheme": "day", "fg": "tileInk", "bg": "tile", "min": 4.5, "ratio": 12.51, "use": "a letter on a tile" },
+      { "scheme": "day", "fg": "tileInk", "bg": "tileShade", "min": 4.5, "ratio": 9.32, "use": "a letter over the tile's lip" },
+      { "scheme": "day", "fg": "onPrimary", "bg": "primary", "min": 4.5, "ratio": 8.49, "use": "main button; a tile in the path" },
+      { "scheme": "day", "fg": "onSuccess", "bg": "success", "min": 4.5, "ratio": 7.91, "use": "a tile of a found word" },
+      { "scheme": "day", "fg": "onSelected", "bg": "selected", "min": 4.5, "ratio": 6.10, "use": "the chosen option; a badge" },
+      { "scheme": "day", "fg": "alert", "bg": "paper", "min": 4.5, "ratio": 5.81, "use": "a destructive button's edge and mark" },
+      { "scheme": "day", "fg": "alert", "bg": "tile", "min": 3, "ratio": 5.54, "use": "the not-a-word ring on a tile (non-text)" },
+      { "scheme": "day", "fg": "edge", "bg": "panel", "min": 3, "ratio": 4.57, "use": "a control's edge on a panel (non-text)" },
+      { "scheme": "day", "fg": "edge", "bg": "paper", "min": 3, "ratio": 5.17, "use": "a control's edge on a card (non-text)" },
+      { "scheme": "day", "fg": "tile", "bg": "groundTop", "min": 3, "ratio": 4.70, "use": "a tile or card against the ground (non-text)" },
+      { "scheme": "day", "fg": "primary", "bg": "groundBottom", "min": 3, "ratio": 5.40, "use": "the main button against the ground (non-text)" },
+      { "scheme": "day", "fg": "primary", "bg": "tray", "min": 3, "ratio": 7.23, "use": "the path ribbon and hint ring in the tray (non-text)" },
+      { "scheme": "day", "fg": "tile", "bg": "tray", "min": 3, "ratio": 10.65, "use": "a tile against the tray (non-text)" },
+
+      { "scheme": "night", "fg": "onGround", "bg": "groundTop", "min": 4.5, "ratio": 11.62, "use": "text on the ground" },
+      { "scheme": "night", "fg": "onGround", "bg": "groundBottom", "min": 4.5, "ratio": 15.59, "use": "text on the ground" },
+      { "scheme": "night", "fg": "text", "bg": "panel", "min": 4.5, "ratio": 10.33, "use": "text on a panel" },
+      { "scheme": "night", "fg": "text", "bg": "paper", "min": 4.5, "ratio": 8.41, "use": "text on a card" },
+      { "scheme": "night", "fg": "textSoft", "bg": "panel", "min": 4.5, "ratio": 6.67, "use": "secondary text on a panel" },
+      { "scheme": "night", "fg": "textSoft", "bg": "paper", "min": 4.5, "ratio": 5.43, "use": "secondary text on a card" },
+      { "scheme": "night", "fg": "tileInk", "bg": "tile", "min": 4.5, "ratio": 10.97, "use": "a letter on a tile" },
+      { "scheme": "night", "fg": "onPrimary", "bg": "primary", "min": 4.5, "ratio": 8.49, "use": "main button; a tile in the path" },
+      { "scheme": "night", "fg": "onSuccess", "bg": "success", "min": 4.5, "ratio": 7.91, "use": "a tile of a found word" },
+      { "scheme": "night", "fg": "onSelected", "bg": "selected", "min": 4.5, "ratio": 6.32, "use": "the chosen option; a badge" },
+      { "scheme": "night", "fg": "alert", "bg": "panel", "min": 4.5, "ratio": 5.31, "use": "a destructive button's edge and mark" },
+      { "scheme": "night", "fg": "edge", "bg": "panel", "min": 3, "ratio": 5.20, "use": "a control's edge (non-text)" },
+      { "scheme": "night", "fg": "edge", "bg": "paper", "min": 3, "ratio": 4.23, "use": "a control's edge on a card (non-text)" },
+      { "scheme": "night", "fg": "tile", "bg": "groundTop", "min": 3, "ratio": 10.66, "use": "a tile against the ground (non-text)" },
+      { "scheme": "night", "fg": "primary", "bg": "tray", "min": 3, "ratio": 12.30, "use": "the path ribbon in the tray (non-text)" }
+    ],
+    "forbidden": [
+      { "scheme": "day", "fg": "onGround", "bg": "groundGlow", "ratio": 3.39, "why": "groundGlow is light for decoration; no text sits on it" },
+      { "scheme": "day", "fg": "primary", "bg": "groundTop", "ratio": 3.19, "why": "mango text on the ground fails 4.5; mango is a fill" }
+    ]
+  }
+}
