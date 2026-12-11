@@ -24,4 +24,4 @@ jobs:
     name: zizmor
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/zizmor.yml@e15f14812b7446517252d6677abf755698d57986 # v0.1.18
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/zizmor.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
