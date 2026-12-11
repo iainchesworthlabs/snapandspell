@@ -139,12 +139,43 @@ set_source_files_properties(
     qml/solo/SoloWording.qml
     PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
 
+# My jewels in Lagoon (qml/solo/Collection*.qml). Two singletons, one of them
+# wording, and none for qmltc: they instantiate the Lagoon kit's types, which are
+# another module's.
+set_source_files_properties(
+    qml/solo/CollectionMemory.qml
+    qml/solo/CollectionWording.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(
+    qml/solo/CollectionEmpty.qml
+    qml/solo/CollectionJewel.qml
+    qml/solo/CollectionMemory.qml
+    qml/solo/CollectionPlace.qml
+    qml/solo/CollectionShelf.qml
+    qml/solo/CollectionView.qml
+    qml/solo/CollectionWording.qml
+    qml/solo/LagoonJewelsScreen.qml
+    PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
+
 # The kit's files are listed once, in qml/kit/kit_files.cmake: the previews and
 # the Qt Quick Test module embed the same set.
 include("${CMAKE_CURRENT_SOURCE_DIR}/qml/kit/kit_files.cmake")
 set(SNS_APP_KIT_SOURCES "")
 foreach(_sns_kit_file IN LISTS SNS_KIT_QML_FILES)
     list(APPEND SNS_APP_KIT_SOURCES "qml/kit/${_sns_kit_file}")
+endforeach()
+
+# Solo Play in Lagoon, goal-word boards (qml/solo/lagoon_play_files.cmake). It
+# instantiates the Lagoon kit's types, another module's, so the type compiler is
+# not used on it, as for the other screens that do that.
+include("${CMAKE_CURRENT_SOURCE_DIR}/qml/solo/lagoon_play_files.cmake")
+set(SNS_APP_LAGOON_PLAY_SOURCES "")
+foreach(_sns_play_file IN LISTS SNS_LAGOON_PLAY_QML_FILES)
+    set_source_files_properties("qml/solo/${_sns_play_file}" PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
+    list(APPEND SNS_APP_LAGOON_PLAY_SOURCES "qml/solo/${_sns_play_file}")
+endforeach()
+foreach(_sns_play_file IN LISTS SNS_LAGOON_PLAY_QML_SINGLETONS)
+    set_source_files_properties("qml/solo/${_sns_play_file}" PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 endforeach()
 
 qt_add_qml_module(SnapAndSpell
@@ -154,13 +185,24 @@ qt_add_qml_module(SnapAndSpell
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/src/parent"
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/src/scan"
     IMPORT_PATH "${SNS_SCENE_IMPORT_DIR}"
+    # The Lagoon kit (added below), for qmllint and the QML compiler.
+    IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/qml/lagoon"
     QML_FILES
+        ${SNS_APP_LAGOON_PLAY_SOURCES}
         qml/Home.qml
         qml/HomeWording.qml
         qml/Main.qml
         ${SNS_APP_KIT_SOURCES}
         qml/solo/BoardScene.qml
         qml/solo/BoardThumb.qml
+        qml/solo/CollectionEmpty.qml
+        qml/solo/CollectionJewel.qml
+        qml/solo/CollectionMemory.qml
+        qml/solo/CollectionPlace.qml
+        qml/solo/CollectionShelf.qml
+        qml/solo/CollectionView.qml
+        qml/solo/CollectionWording.qml
+        qml/solo/LagoonJewelsScreen.qml
         qml/solo/FlatBoard.qml
         qml/solo/HistorySheet.qml
         qml/solo/JewelsScreen.qml
@@ -206,26 +248,48 @@ qt_add_qml_module(SnapAndSpell
         src/system_motion.cpp
         src/system_motion.hpp)
 
+# Lagoon's Home (docs/design/lagoon/DESIGN.md, section 10), in qml/home, with the picture of the
+# treasure box (tools/design/make_home_chest.py). It imports the Lagoon module, whose compiled
+# classes qmltc cannot reference, and its wording carries qsTr(), so none of it is type-compiled.
+include("${CMAKE_CURRENT_SOURCE_DIR}/qml/home/home_files.cmake")
+set(SNS_APP_HOME_SOURCES "")
+foreach(_sns_home_file IN LISTS SNS_HOME_QML_FILES)
+    list(APPEND SNS_APP_HOME_SOURCES "qml/home/${_sns_home_file}")
+endforeach()
+set_source_files_properties(${SNS_APP_HOME_SOURCES} PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
+set_source_files_properties(qml/home/LagoonHomeWording.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+qt_target_qml_sources(SnapAndSpell
+    QML_FILES ${SNS_APP_HOME_SOURCES}
+    RESOURCES qml/home/home-chest.png)
+
 # GCC rejects qmlcachegen's output under -Werror, so generated files are built without it.
 icl_relax_generated_warnings(SnapAndSpell)
 
 # The type compiler's generated C++ reads Qt's private headers (cmake/FindQt6.cmake).
 sns_enable_qmltc_private_headers(SnapAndSpell)
 
-# The feedback sounds, embedded as :/sounds/<name>.wav. They are placeholders
-# made by tools/sounds/make_sounds.ps1 and owned by the project (notices/
-# fragments/assets.txt); the phoneme clips and cheers the reviewer will record
-# replace them later. A build without Qt Multimedia still emits no sound, but
-# the files travel in the application either way: they are tiny, and the
-# silent variant is a build fact, not a different game.
-set(SNS_SOUND_NAMES tap rattle letter land cheer tick chime cleared)
+# The feedback sounds and the music bed, embedded as :/sounds/<name>.wav. All are
+# synthesised by tools/design/make_sounds.py and owned by the project (notices/
+# fragments/assets.txt). A build without Qt Multimedia still emits no sound, but
+# the files travel in the application either way: they are small, and the silent
+# variant is a build fact, not a different game.
+set(SNS_SOUND_NAMES
+    tap tap-2
+    rattle rattle-2 rattle-3
+    land land-2 land-3 land-4
+    letter letter-2 letter-3 letter-4 letter-5 letter-6 letter-7 letter-8
+    cheer cheer-2 cheer-3
+    jewel bonus bonus-2 hint tick chime cleared cleared-2
+    pip pip-2 pip-3
+    already not-a-word screen
+    music-home)
 set(SNS_SOUND_FILES "")
 foreach(SNS_SOUND_NAME IN LISTS SNS_SOUND_NAMES)
     set(SNS_SOUND_FILE "${PROJECT_SOURCE_DIR}/assets/sounds/${SNS_SOUND_NAME}.wav")
     if(NOT EXISTS "${SNS_SOUND_FILE}")
         message(FATAL_ERROR
             "The feedback sound ${SNS_SOUND_FILE} is missing. Regenerate the "
-            "placeholders with tools/sounds/make_sounds.ps1 (docs/building.md, "
+            "set with tools/design/make_sounds.py (docs/building.md, "
             "\"The Qt Quick window\").")
     endif()
     list(APPEND SNS_SOUND_FILES "${SNS_SOUND_FILE}")
@@ -458,6 +522,6 @@ endif()
 sns_add_notices_resource(SnapAndSpell)
 
 # The Lagoon component kit (SnapAndSpell.Lagoon), a module of its own in qml/lagoon,
-# and its gallery. No screen imports it yet.
+# and its gallery. Solo Play's goal-word screens are the first to import it.
 add_subdirectory(qml/lagoon)
 target_link_libraries(SnapAndSpell PRIVATE sns_lagoonplugin)

@@ -16,6 +16,9 @@
 namespace sns::app {
 namespace {
 
+// How many boards the earlier-boards sheet is given.
+constexpr qsizetype most_earlier_boards = 12;
+
 // A word as the screens show it: the library's are upper-case.
 [[nodiscard]] QString shown(std::string_view word) {
     return to_qstring(word).toLower();
@@ -105,6 +108,11 @@ void GoalModel::storeEdited() {
         return;
     }
     readStores();
+    // The parent reset what is kept: the boards of this run go with it.
+    if (!earlier_boards_.isEmpty() && totalJewels() == 0 && totalStars() == 0) {
+        earlier_boards_.clear();
+        emit earlierBoardsChanged();
+    }
     emit collectionChanged();
     refreshSaveStatus();
 }
@@ -350,8 +358,11 @@ void GoalModel::submitPath() {
     } else {
         emit bonusFound(word, traced, play.cleared);
     }
-    emit cue(QStringLiteral("word"), word);
+    // A bonus word has a sound of its own, which says the word too.
+    emit cue(play.find == sns::GoalFind::bonus ? QStringLiteral("bonus") : QStringLiteral("word"),
+             word);
     if (play.cleared) {
+        rememberBoard();
         setState(State::cleared);
         emit cue(QStringLiteral("cleared"), {});
     }
@@ -471,6 +482,36 @@ void GoalModel::refreshSaveStatus() {
     }
 }
 
+void GoalModel::rememberBoard() {
+    if (!session_) {
+        return;
+    }
+    QStringList found;
+    for (int row = 0; row < slot_model_.count(); ++row) {
+        const QModelIndex at = slot_model_.index(row);
+        if (slot_model_.data(at, GoalSlotModel::foundRole).toBool()) {
+            found.append(slot_model_.data(at, GoalSlotModel::familyRole).toString());
+        }
+    }
+    for (std::size_t i = 0; i < session_->bonus_words().size(); ++i) {
+        found.append(QStringLiteral("bonus"));
+    }
+    if (found.isEmpty()) {
+        return;
+    }
+    QVariantMap board;
+    board.insert(QStringLiteral("rows"), rows());
+    board.insert(QStringLiteral("columns"), columns());
+    board.insert(QStringLiteral("tiles"), tiles_);
+    board.insert(QStringLiteral("words"), static_cast<int>(found.size()));
+    board.insert(QStringLiteral("found"), found);
+    earlier_boards_.prepend(board);
+    if (earlier_boards_.size() > most_earlier_boards) {
+        earlier_boards_.removeLast();
+    }
+    emit earlierBoardsChanged();
+}
+
 // --- help ---------------------------------------------------------------------
 
 QString GoalModel::helpLevel() const {
@@ -573,6 +614,7 @@ void GoalModel::finish() {
     }
     clearHelp();
     clearPath();
+    rememberBoard();
     setState(State::resting);
 }
 
@@ -585,6 +627,9 @@ void GoalModel::again() {
 void GoalModel::back() {
     if (state_ != State::making && state_ != State::shaking && state_ != State::playing) {
         return;
+    }
+    if (state_ == State::playing) {
+        rememberBoard();
     }
     ++job_serial_;
     job_.reset();

@@ -1,0 +1,1 @@
+**A new home screen is on its way.** Pip says hello beside the treasure box, one big button starts a game, the board size can be chosen there, and My jewels, earlier boards and the grown-ups' real board are each one press away.

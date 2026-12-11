@@ -1,0 +1,1 @@
+**My jewels is a collection of shelves.** Each word family has a shelf with its own jewel shape, bonus words are stars, and a tap on a word reads it aloud. There are no scores. Words you found before goal words arrived are kept on a shelf called Earlier words.

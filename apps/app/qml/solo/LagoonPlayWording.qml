@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+pragma Singleton
+import QtQuick
+
+// Every sentence of the Lagoon play flow: the box, the board, the summary and the earlier boards.
+// What Pip says is one sentence of eight words or fewer, in words a six-year-old knows
+// (docs/design/lagoon/DESIGN.md, section 9). A clue never has the word it is a clue for: it says the
+// word's family and how long it is.
+QtObject {
+    // --- the bar ------------------------------------------------------------
+    readonly property string back: qsTr("Back")
+    readonly property string close: qsTr("Close")
+    readonly property string finish: qsTr("Finish")
+    readonly property string grownUps: qsTr("For grown-ups")
+
+    function levelName(level) {
+        return level === "explorer" ? qsTr("Explorer") : level === "open" ? qsTr("Open") : qsTr("Starter");
+    }
+    function levelDescription(level) {
+        return qsTr("Level: %1").arg(levelName(level));
+    }
+
+    // --- the box ------------------------------------------------------------
+    readonly property string pickOne: qsTr("Pick one. Then shake!")
+    readonly property string shakeShake: qsTr("Shake, shake, shake!")
+    readonly property string lookInside: qsTr("Ooh, look inside!")
+    readonly property string hereCome: qsTr("Here come the letters!")
+    readonly property string chooseBoard: qsTr("Choose a board")
+    readonly property string shake: qsTr("Shake")
+    readonly property string shakingBox: qsTr("Shaking the box…")
+    readonly property string boardFailed: qsTr("Let's shake again!")
+
+    function sizeName(size) {
+        return qsTr("%1 by %1 board").arg(size);
+    }
+
+    // --- playing ------------------------------------------------------------
+    readonly property string wordsToFind: qsTr("Words to find")
+    readonly property string wordsFound: qsTr("Words I found")
+    readonly property string bonusWords: qsTr("Bonus words")
+    readonly property string helpMe: qsTr("Help me")
+    readonly property string clear: qsTr("Clear")
+    readonly property string done: qsTr("Done")
+    readonly property string board: qsTr("The letter board")
+
+    readonly property string howMany: qsTr("How many can you find?")
+    readonly property string youFoundIt: qsTr("You found it!")
+    readonly property string notThatOne: qsTr("Hmm, not that one.")
+    readonly property string foundBefore: qsTr("You found that one already!")
+
+    function canYouFind(count) {
+        return count === 1 ? qsTr("Can you find my word?") : qsTr("Can you find my %1 words?").arg(count);
+    }
+    function bonusFound(word) {
+        return qsTr("%1! A bonus word!").arg(word.charAt(0).toUpperCase() + word.slice(1));
+    }
+    function countOf(found, all) {
+        return qsTr("%1 of %2").arg(found).arg(all);
+    }
+
+    // The help: the family of the word and how many letters it has.
+    function clue(family, letters) {
+        switch (family) {
+        case "animals":
+            return qsTr("An animal with %1 letters.").arg(letters);
+        case "body":
+            return qsTr("Part of your body. %1 letters.").arg(letters);
+        case "clothes":
+            return qsTr("Something to wear. %1 letters.").arg(letters);
+        case "colors":
+            return qsTr("A colour with %1 letters.").arg(letters);
+        case "family":
+            return qsTr("A family word. %1 letters.").arg(letters);
+        case "food":
+            return qsTr("Something to eat. %1 letters.").arg(letters);
+        case "home":
+            return qsTr("Something at home. %1 letters.").arg(letters);
+        case "nature":
+            return qsTr("Something outside. %1 letters.").arg(letters);
+        case "shapes":
+            return qsTr("A shape with %1 letters.").arg(letters);
+        case "transport":
+            return qsTr("Something that goes. %1 letters.").arg(letters);
+        default:
+            return qsTr("A word with %1 letters.").arg(letters);
+        }
+    }
+
+    function familyName(family) {
+        switch (family) {
+        case "animals":
+            return qsTr("Animals");
+        case "body":
+            return qsTr("My body");
+        case "clothes":
+            return qsTr("Clothes");
+        case "colors":
+            return qsTr("Colours");
+        case "family":
+            return qsTr("Family");
+        case "food":
+            return qsTr("Food");
+        case "home":
+            return qsTr("Home things");
+        case "nature":
+            return qsTr("Outside");
+        case "shapes":
+            return qsTr("Shapes");
+        case "transport":
+            return qsTr("Things that go");
+        case "bonus":
+            return qsTr("Bonus word");
+        default:
+            return qsTr("A word");
+        }
+    }
+
+    // What a screen reader says of a goal word's place.
+    function slotName(family, letters, found, word) {
+        return found ? qsTr("Found: %1").arg(word)
+                     : qsTr("%1, %2 letters, not found yet").arg(familyName(family)).arg(letters);
+    }
+    function tileName(letter, order) {
+        return order > 0 ? qsTr("%1, letter %2 of your word").arg(letter).arg(order) : letter;
+    }
+    readonly property string startHere: qsTr("Start here")
+    readonly property string thenThis: qsTr("Then this one")
+
+    // --- after a board ------------------------------------------------------
+    readonly property string myWords: qsTr("My words")
+    readonly property string playAgain: qsTr("Play again")
+    readonly property string home: qsTr("Home")
+    readonly property string wordsSafe: qsTr("Your words are safe in your collection.")
+
+    function allFound(count) {
+        return count === 1 ? qsTr("You found my word!") : qsTr("You found all %1 words!").arg(count);
+    }
+    function someFound(count) {
+        if (count === 0)
+            return qsTr("Shall we try another one?");
+        return count === 1 ? qsTr("You found 1 word!") : qsTr("You found %1 words!").arg(count);
+    }
+
+    // --- earlier boards -----------------------------------------------------
+    readonly property string earlierBoards: qsTr("Earlier boards")
+    readonly property string noBoards: qsTr("Your boards will wait here.")
+
+    function boardCaption(size, words) {
+        return words === 1 ? qsTr("%1 × %1, 1 word").arg(size) : qsTr("%1 × %1, %2 words").arg(size).arg(words);
+    }
+}

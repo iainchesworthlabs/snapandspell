@@ -18,6 +18,8 @@ add_library(sns_feedback STATIC
     feedback_engine.hpp
     motion_source.cpp
     motion_source.hpp
+    music_bed.cpp
+    music_bed.hpp
     sound_engine.cpp
     sound_engine.hpp
     sound_sequence_player.cpp

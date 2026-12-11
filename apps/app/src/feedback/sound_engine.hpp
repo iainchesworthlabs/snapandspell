@@ -44,6 +44,16 @@ public:
     using Output = std::function<void(const QString& asset, double volume)>;
     void setOutput(Output output);
 
+    // The music bed: plays `asset` round and round, or changes its volume while
+    // it plays. Not counted: plays() is the cues.
+    void loop(const QString& asset, double volume);
+    void stopLoop();
+
+    // Where the loop goes instead of the backend; a volume of 0 is a stop. With
+    // an Output set and no LoopOutput, the loop goes nowhere: a test that asked
+    // for silence gets it.
+    void setLoopOutput(Output output);
+
 signals:
     // A play was asked for, with the asset and the volume it was asked at.
     void played(const QString& asset, double volume);

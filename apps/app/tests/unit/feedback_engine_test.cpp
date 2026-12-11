@@ -14,6 +14,8 @@
 #include "demo_data.hpp"
 #include "fake_clips.hpp"
 #include "feedback_engine.hpp"
+#include "parent_controller.hpp"
+#include "test_support.hpp"
 
 // The wiring behind Feedback.cue: the parent's settings map in, and the sound,
 // speech and haptics requests out. The sounds themselves need a speaker and the
@@ -448,4 +450,216 @@ TEST_CASE("with clips the word waits for the sounds, and the next word stops the
     }
     REQUIRE(rig.heard.speech.size() == 1);
     CHECK(rig.heard.speech[0].first == QStringLiteral("stain"));
+}
+
+// --- Lagoon: takes, the climbing trace and the music bed -------------------------
+
+namespace {
+
+[[nodiscard]] QStringList names(const Heard& heard) {
+    QStringList list;
+    for (const auto& sound : heard.sounds) {
+        list.append(sound.first);
+    }
+    return list;
+}
+
+}  // namespace
+
+TEST_CASE("the notes of a trace climb, stay at the top, and start again after a find",
+          "[app][feedback]") {
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+
+    for (int i = 0; i < 9; ++i) {
+        engine.cue(QStringLiteral("tile"), QStringLiteral("a"));
+    }
+    CHECK(names(heard) == QStringList{"letter", "letter-2", "letter-3", "letter-4", "letter-5",
+                                      "letter-6", "letter-7", "letter-8", "letter-8"});
+
+    heard.sounds.clear();
+    engine.cue(QStringLiteral("word"), QStringLiteral("sat"));
+    engine.cue(QStringLiteral("tile"), QStringLiteral("a"));
+    CHECK(names(heard) == QStringList{"cheer", "letter"});
+}
+
+TEST_CASE("a trace cue puts the next note where the path now is, and plays nothing",
+          "[app][feedback]") {
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+
+    engine.cue(QStringLiteral("tile"), QStringLiteral("c"));
+    engine.cue(QStringLiteral("trace"), QStringLiteral("1"));
+    engine.cue(QStringLiteral("tile"), QStringLiteral("a"));
+    engine.cue(QStringLiteral("tile"), QStringLiteral("t"));
+    // Back one tile, then another joins: it takes the third note again.
+    engine.cue(QStringLiteral("trace"), QStringLiteral("2"));
+    engine.cue(QStringLiteral("tile"), QStringLiteral("p"));
+    // Let go on something that is not a word.
+    engine.cue(QStringLiteral("trace"), QStringLiteral("0"));
+    engine.cue(QStringLiteral("tile"), QStringLiteral("s"));
+    // A damaged length is the beginning, not a crash.
+    engine.cue(QStringLiteral("trace"), QStringLiteral("-4"));
+    engine.cue(QStringLiteral("tile"), QStringLiteral("s"));
+
+    CHECK(names(heard) ==
+          QStringList{"letter", "letter-2", "letter-3", "letter-3", "letter", "letter"});
+}
+
+TEST_CASE("a cue with several takes plays them in turn, and a new board starts the finds again",
+          "[app][feedback]") {
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+
+    for (int i = 0; i < 4; ++i) {
+        engine.cue(QStringLiteral("word"), QStringLiteral("sat"));
+    }
+    CHECK(names(heard) == QStringList{"cheer", "cheer-2", "cheer-3", "cheer"});
+
+    heard.sounds.clear();
+    engine.cue(QStringLiteral("word"), QStringLiteral("sat"));
+    engine.cue(QStringLiteral("rattle"), QString());
+    engine.cue(QStringLiteral("word"), QStringLiteral("sat"));
+    engine.cue(QStringLiteral("cleared"), QString());
+    engine.cue(QStringLiteral("cleared"), QString());
+    CHECK(names(heard) == QStringList{"cheer-2", "rattle", "cheer", "cleared", "cleared-2"});
+}
+
+TEST_CASE("the music bed is off until Music is on, a screen wants it and Sound is on",
+          "[app][feedback][music]") {
+    using namespace std::chrono_literals;
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+    std::vector<double> volumes;
+    engine.soundEngine().setLoopOutput([&volumes](const QString& asset, double volume) {
+        CHECK(asset == QStringLiteral("music-home"));
+        volumes.push_back(volume);
+    });
+    CHECK_FALSE(engine.musicEnabled());
+
+    engine.setMusicWanted(true);
+    engine.musicBed().advance(1s);
+    CHECK(volumes.empty());  // wanted, but the parent has not turned it on
+
+    engine.setMusicEnabled(true);
+    engine.musicBed().advance(1s);
+    REQUIRE_FALSE(volumes.empty());
+    CHECK(volumes.back() == 0.5);  // half way through the 2 s fade
+    engine.musicBed().advance(1s);
+    CHECK(volumes.back() == 1.0);
+    CHECK(engine.soundsPlayed() == 0);  // the bed is not a cue
+
+    // A board: it fades out quickly and stops.
+    engine.setMusicWanted(false);
+    engine.musicBed().advance(300ms);
+    CHECK(volumes.back() > 0.0);
+    CHECK(volumes.back() < 1.0);
+    engine.musicBed().advance(300ms);
+    CHECK(volumes.back() == 0.0);
+    CHECK_FALSE(engine.musicBed().playing());
+
+    // Home again, then the master switch goes off: silent at once.
+    engine.setMusicWanted(true);
+    engine.musicBed().advance(2s);
+    engine.setSettings(
+        parent_settings(false, true, QStringLiteral("full"), QStringLiteral("full")));
+    CHECK(volumes.back() == 0.0);
+    CHECK_FALSE(engine.musicBed().playing());
+}
+
+TEST_CASE("the engine follows the Music setting the parent area shows", "[app][feedback][music]") {
+    using namespace std::chrono_literals;
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+    double volume = 0.0;
+    engine.soundEngine().setLoopOutput([&volume](const QString&, double v) { volume = v; });
+    engine.setMusicWanted(true);
+    int changes = 0;
+    QObject::connect(&engine, &FeedbackEngine::musicEnabledChanged, &engine, [&] { ++changes; });
+
+    QVariantMap settings =
+        parent_settings(true, true, QStringLiteral("full"), QStringLiteral("full"));
+    settings.insert(QStringLiteral("music"), true);
+    engine.setSettings(settings);
+    CHECK(engine.musicEnabled());
+    engine.musicBed().advance(2s);
+    CHECK(volume == 1.0);
+
+    // A map that says nothing about it changes nothing.
+    engine.setSettings(
+        parent_settings(true, false, QStringLiteral("full"), QStringLiteral("full")));
+    CHECK(engine.musicEnabled());
+
+    settings.insert(QStringLiteral("music"), false);
+    engine.setSettings(settings);
+    CHECK_FALSE(engine.musicEnabled());
+    engine.musicBed().advance(1s);
+    CHECK(volume == 0.0);
+    CHECK(changes == 2);
+}
+
+TEST_CASE("Music turned on in the parent area reaches the engine, and is on in the next run",
+          "[app][feedback][music]") {
+    const sns::app::test::TempDirectory directory;
+    const auto file = directory.path() / "store.sns";
+    // As Main.qml wires them: the engine is given the controller's settings, now
+    // and whenever they change.
+    const auto wire = [](sns::app::ParentController& controller, FeedbackEngine& engine) {
+        engine.setSettings(controller.settings());
+        QObject::connect(&controller, &sns::app::ParentController::settingsChanged, &engine,
+                         [&controller, &engine] { engine.setSettings(controller.settings()); });
+    };
+    {
+        sns::app::ParentController controller;
+        controller.openStore(file);
+        FeedbackEngine engine;
+        wire(controller, engine);
+        CHECK_FALSE(engine.musicEnabled());
+
+        REQUIRE(controller.setSetting(QStringLiteral("music"), true));
+        CHECK(engine.musicEnabled());
+        REQUIRE(controller.setSetting(QStringLiteral("music"), false));
+        CHECK_FALSE(engine.musicEnabled());
+        REQUIRE(controller.setSetting(QStringLiteral("music"), true));
+    }
+    sns::app::ParentController next;
+    next.openStore(file);
+    FeedbackEngine engine;
+    wire(next, engine);
+    CHECK(engine.musicEnabled());
+}
+
+TEST_CASE("the music bed steps back under speech and fades away without a touch",
+          "[app][feedback][music]") {
+    using namespace std::chrono_literals;
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+    double volume = 0.0;
+    engine.soundEngine().setLoopOutput([&volume](const QString&, double v) { volume = v; });
+    engine.setMusicEnabled(true);
+    engine.setMusicWanted(true);
+    engine.musicBed().advance(2s);
+    REQUIRE(volume == 1.0);
+
+    engine.cue(QStringLiteral("speak"), QStringLiteral("box"));
+    CHECK(volume == sns::app::MusicBed::ducked);
+    engine.musicBed().advance(2s);
+    CHECK(volume == 1.0);
+
+    // Three minutes with no touch.
+    engine.musicBed().advance(3min);
+    engine.musicBed().advance(1s);
+    CHECK(volume == 0.0);
+    CHECK_FALSE(engine.musicBed().playing());
+
+    // A touch brings it back.
+    engine.touched();
+    engine.musicBed().advance(2s);
+    CHECK(volume == 1.0);
 }

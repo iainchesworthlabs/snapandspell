@@ -187,7 +187,7 @@ app and scanner suites' CTest labels (`camera`, `app`, `solo`, ...).
 | `tools/checks/check_platform_isolation.ps1` | The source tree | See below: `platform.isolation` |
 | `tools/data/check_wordlists.ps1` | `data/dictionaries` and `data/lexicon` | `data.wordlists`: lowercase a-z, sorted, unique, and every lexicon word in the dictionary |
 | `tools/data/make_dice.ps1 -Check` | `data/dice` | `data.dice`: each file is what the tool makes from the fixed Scrabble-style table, so a changed generator or a hand edit fails |
-| `tools/sounds/make_sounds.ps1 -Check` | `assets/sounds` | `data.sounds`: each placeholder WAV is exactly what the tool writes, byte for byte |
+| `tools/design/make_sounds.py --check` | `assets/sounds` | `data.sounds`: each WAV is exactly what the tool writes, byte for byte, and every sound the cue policy names is made |
 | `tools/data/check_phonics.ps1` | `data/phonics` | See below: `data.phonics` |
 | `tools/data/test_check_phonics.ps1` | The phonics checker itself | See below: `data.phonics.checker` |
 
@@ -294,7 +294,8 @@ below describe at length are marked "below":
 | `requirements.matrix`, `requirements.matrix.selftest` | [The requirements matrix](#the-requirements-matrix) | Nothing |
 | `data.phonics.review_gate.selftest`, `data.phonics.review_gate` | The release build's review gate, held to cases (always) and to the data there is (only when `SNS_REQUIRE_REVIEWED_PHONICS` is on): [Phonics data](#phonics-data-the-checker-and-the-review-gate) | Nothing: a CMake script |
 | `i18n.catalogues` | [The interface's languages](#the-interfaces-languages) | `SNS_BUILD_APP`, and Qt's Linguist tools (skipped, exit 4, without) |
-| `data.dice`, `data.wordlists`, `data.sounds`, `data.phonics`, `data.phonics.checker`, `platform.isolation`, `release.tooling` | Rows of [What there is](#what-there-is), and below | PowerShell 7 (`release.tooling` also bash, gpg, jq and git, and is skipped, exit 77, where one is missing) |
+| `data.sounds` | Below | Python 3 |
+| `data.dice`, `data.wordlists`, `data.phonics`, `data.phonics.checker`, `platform.isolation`, `release.tooling` | Rows of [What there is](#what-there-is), and below | PowerShell 7 (`release.tooling` also bash, gpg, jq and git, and is skipped, exit 77, where one is missing) |
 
 **`platform.fragments`** runs `tests/platform/check_fragments.cmake`. A build
 only includes the one `platform.cmake` for the platform it targets, so a typo in
@@ -310,11 +311,13 @@ also checks that `cmake/Platform.cmake` has a branch selecting each
 fragment, and that every branch has a fragment. It runs on whatever host runs
 the tests, so a Linux machine checks the Windows and macOS fragments.
 
-**`data.sounds`** runs `tools/sounds/make_sounds.ps1 -Check`, which regenerates
-the eight placeholder feedback WAVs in memory and compares them with the
-checked-in `assets/sounds/*.wav`: a hand-edited file, a missing cue or a script
-change that was not committed is a failed test. It is registered only when
-`pwsh` is found, like the data checks.
+**`data.sounds`** runs `tools/design/make_sounds.py --check`, which synthesises
+every sound in memory and compares it with the checked-in `assets/sounds/*.wav`:
+a hand-edited file, a missing or unknown one, or a script change that was not
+committed is a failed test. So is a name in the cue policy
+(`libs/core/src/feedback.cpp`) or the resource list (`apps/app/CMakeLists.txt`)
+that the script does not make. It needs Python 3 and nothing else, and is
+registered only when CMake finds an interpreter.
 
 **`platform.isolation`** runs `tools/checks/check_platform_isolation.ps1`
 against the source tree. It is registered only when `pwsh` is found. What it
@@ -569,9 +572,18 @@ Windows leg (`Screenshots (Windows)`, which never fails the leg) and keeps them 
 it is not part of `all`. It is how a change to the look is compared with the one before it, and the
 Toybox restyle ([design](design/toybox/DESIGN.md)) is checked against its mockups with it.
 
+Solo Play in Lagoon adds `lagoon-<screen>--<variant>.png`, named after the renders in
+`docs/design/lagoon/screens` (the variants are `tp` tablet portrait, `tl` landscape, `pp` phone, `desk`), of
+every state of the box, the playing screen, the summary and the earlier boards. `quick.lagoon_play` drives a
+goal board through those screens from the box to cleared.
+
 The pictures use the application's own board scene (the pixel scene draws without a GPU), and the
 last five are frames of its play: the closed box, a shake, the lid lifting, the drop under way and the
 settled board.
+
+The Lagoon collection has pictures of its own, `lagoon-jewels-*.png`: the data of the design's renders at the
+four window sizes, empty and full, night, right to left, 150 % text and a phone on its side. Its suite is
+`quick.collection`.
 
 ### The Lagoon gallery
 

@@ -20,6 +20,8 @@ set(SNS_ALLOW_LETTER_SPACING
 )
 
 set(SNS_ALLOW_HEX_COLOUR
+    # The treasure box is a drawing: its wood and gold are its own, not roles of the design.
+    "solo/LagoonChest.qml=12"
 )
 
 set(SNS_ALLOW_BARE_TEXT

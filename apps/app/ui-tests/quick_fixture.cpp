@@ -3,6 +3,8 @@
 
 #include <QDir>
 #include <QQmlContext>
+#include <array>
+#include <string_view>
 #include <utility>
 
 #include "../tests/unit/fake_camera.hpp"
@@ -54,6 +56,8 @@ void QuickFixture::reset() {
     resetParent(true);
     resetScan();
     resetAssist();
+    goals_.reset();
+    setContextProperty("goals", &goals_);
 }
 
 void QuickFixture::useLanguage(const QString& setting) {
@@ -94,6 +98,44 @@ void QuickFixture::resetParent(bool busy) {
 
 void QuickFixture::resetParentWithEmptyStore() {
     resetParent(false);
+}
+
+void QuickFixture::useParentGoals(bool played) {
+    // TEST DATA: the words of the design's own dashboard, and "zig", which is in no family.
+    struct Word {
+        sns::Category category;
+        std::string_view word;
+    };
+    static constexpr std::array words{
+        Word{sns::Category::animals, "ant"}, Word{sns::Category::animals, "cat"},
+        Word{sns::Category::animals, "dog"}, Word{sns::Category::animals, "hen"},
+        Word{sns::Category::animals, "pig"}, Word{sns::Category::animals, "rat"},
+        Word{sns::Category::body, "arm"},    Word{sns::Category::body, "lip"},
+        Word{sns::Category::clothes, "hat"}, Word{sns::Category::clothes, "pin"},
+        Word{sns::Category::colors, "red"},  Word{sns::Category::family, "dad"},
+        Word{sns::Category::family, "mum"},  Word{sns::Category::food, "egg"},
+        Word{sns::Category::food, "jam"},    Word{sns::Category::food, "pea"},
+        Word{sns::Category::food, "pie"},    Word{sns::Category::home, "bed"},
+        Word{sns::Category::home, "cup"},    Word{sns::Category::home, "mop"},
+        Word{sns::Category::home, "pan"},    Word{sns::Category::home, "tap"},
+        Word{sns::Category::nature, "mud"},  Word{sns::Category::nature, "sea"},
+        Word{sns::Category::nature, "sun"},  Word{sns::Category::transport, "van"},
+    };
+    for (const Word& entry : words) {
+        static_cast<void>(parent_->lexicon.add(entry.category, entry.word));
+    }
+    if (played) {
+        bool helped = true;
+        for (const Word& entry : words) {
+            parent_->goals.record_goal(entry.word, helped, today_);
+            helped = false;
+        }
+        parent_->goals.record_goal("zig", false, today_);
+        parent_->goals.record_bonus("tin", today_);
+        parent_->goals.record_bonus("net", today_);
+        parent_->goals.record_cleared(today_);
+    }
+    parent_->controller.useGoalProgress(&parent_->goals, &parent_->lexicon);
 }
 
 void QuickFixture::resetScan() {

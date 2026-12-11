@@ -15,13 +15,14 @@
         <translation>הלוחות שלי</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location filename="../qml/home/LagoonHomeWording.qml" line="+21"/>
+        <location filename="../qml/kit/AppBar.qml" line="+10"/>
         <location line="+1"/>
         <source>My jewels</source>
         <translation>התכשיטים שלי</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location filename="../qml/kit/AppBar.qml" line="+25"/>
         <location line="+1"/>
         <source>For grown-ups</source>
         <translation>למבוגרים</translation>
@@ -44,6 +45,139 @@
     </message>
 </context>
 <context>
+    <name>CollectionWording</name>
+    <message>
+        <location filename="../qml/solo/CollectionWording.qml" line="+10"/>
+        <source>My jewels</source>
+        <translation>התכשיטים שלי</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Back</source>
+        <translation>חזרה</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>jewel collected</source>
+        <translation>תכשיט נאסף</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>jewels collected</source>
+        <translation>תכשיטים נאספו</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>1 jewel collected</source>
+        <translation>תכשיט אחד נאסף</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 jewels collected</source>
+        <translation>%1 תכשיטים נאספו</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Animals</source>
+        <translation>בעלי חיים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>My body</source>
+        <translation>הגוף שלי</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Clothes</source>
+        <translation>בגדים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Colours</source>
+        <translation>צבעים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Family</source>
+        <translation>משפחה</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Food</source>
+        <translation>אוכל</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Home things</source>
+        <translation>דברים בבית</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Outside</source>
+        <translation>בחוץ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shapes</source>
+        <translation>צורות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Things that go</source>
+        <translation>דברים שנוסעים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Bonus words</source>
+        <translation>מילות בונוס</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Earlier words</source>
+        <translation>מילים קודמות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>More words</source>
+        <translation>עוד מילים</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1: 1 word</source>
+        <translation>%1: מילה אחת</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1: %2 words</source>
+        <translation>%1: %2 מילים</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1, new</source>
+        <translation>%1, חדש</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Let’s find your first jewel!</source>
+        <translation>בואו נמצא תכשיט ראשון!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your jewel box is waiting</source>
+        <translation>קופסת התכשיטים שלך מחכה</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Play a board and the words you find will fill this shelf.</source>
+        <translation>שחקו בלוח, והמילים שתמצאו ימלאו את המדף הזה.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Play</source>
+        <translation>לְשַׂחֵק</translation>
+    </message>
+</context>
+<context>
     <name>Home</name>
     <message>
         <location filename="../qml/Home.qml" line="+171"/>
@@ -52,37 +186,43 @@
         <translation>לְנַעֵר. לִמצוֹא. לֶאֱסוֹף.</translation>
     </message>
     <message>
-        <location line="-210"/>
+        <location filename="../qml/home/LagoonHomeWording.qml" line="-3"/>
+        <location filename="../qml/Home.qml" line="-210"/>
         <source>Shake the box. Find words. Collect jewels.</source>
         <translation>נער את הקופסה. מצא מילים. אסוף תכשיטים.</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../qml/Home.qml" line="+1"/>
         <source>Play</source>
         <translation>לְשַׂחֵק</translation>
     </message>
     <message>
-        <location line="+105"/>
+        <location filename="../qml/Home.qml" line="+105"/>
         <source>A word-finding game for young readers</source>
         <translation>משחק למציאת מילים לקוראים צעירים</translation>
     </message>
     <message>
-        <location line="-104"/>
+        <location filename="../qml/home/LagoonHomeWording.qml" line="+7"/>
+        <location filename="../qml/Home.qml" line="-104"/>
         <source>Use the camera, or type the board. A grown-up sets&#xa0;this&#xa0;up.</source>
         <translation>משתמשים במצלמה או מקלידים את הלוח. מבוגר מגדיר&#xa0;זאת.</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../qml/Home.qml" line="+1"/>
         <source>Continue</source>
         <translation>לְהַמשִׁיך</translation>
     </message>
     <message>
-        <location line="+163"/>
+        <location line="-14"/>
+        <location filename="../qml/Home.qml" line="+163"/>
         <source>Snap and Spell</source>
         <translation>Snap and Spell</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+16"/>
+        <location filename="../qml/Home.qml" line="+7"/>
         <location line="+116"/>
         <source>Everything stays on this device.</source>
         <translation>הכל נשאר במכשיר הזה.</translation>
@@ -180,12 +320,13 @@
         <translation>%1 כוכבים</translation>
     </message>
     <message>
-        <location line="-21"/>
+        <location filename="../qml/home/LagoonHomeWording.qml" line="+5"/>
+        <location filename="../qml/solo/JewelsWording.qml" line="-21"/>
         <source>%1 × %2</source>
         <translation>%1 × %2</translation>
     </message>
     <message>
-        <location line="-20"/>
+        <location filename="../qml/solo/JewelsWording.qml" line="-20"/>
         <source>Stars</source>
         <translation>כוכבים</translation>
     </message>
@@ -271,9 +412,647 @@
     </message>
 </context>
 <context>
+    <name>LagoonHomeWording</name>
+    <message>
+        <location filename="../qml/home/LagoonHomeWording.qml" line="-19"/>
+        <source>Hello! Shall we play?</source>
+        <translation>שלום! נשחק?</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Starter</source>
+        <translation>מתחילים</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Explorer</source>
+        <translation>חוקרים</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open</source>
+        <comment>the level with no goal words</comment>
+        <translation>חופשי</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Level: %1</source>
+        <translation>רמה: %1</translation>
+    </message>
+</context>
+<context>
+    <name>LagoonParentWording</name>
+    <message>
+        <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
+        <source>Keep holding until the ring is full</source>
+        <extracomment>Under the gate&apos;s button while it is held.</extracomment>
+        <translation>להמשיך ללחוץ עד שהטבעת מתמלאת</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Level</source>
+        <extracomment>How hard the words are that the game asks for: a setting, and a heading on the dashboard.</extracomment>
+        <translation>רמה</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Which words the game asks your child to find.</source>
+        <translation>אילו מילים המשחק מבקש מהילד למצוא.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change</source>
+        <extracomment>The button on the dashboard that goes to the level setting.</extracomment>
+        <translation>שינוי</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Starter</source>
+        <extracomment>The first level.</extracomment>
+        <translation>מתחילים</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Explorer</source>
+        <extracomment>The second level.</extracomment>
+        <translation>חוקרים</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open</source>
+        <extracomment>The third level: any word, nothing asked for.</extracomment>
+        <translation>חופשי</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Words of 3 letters, each with a slot to fill.</source>
+        <translation>מילים בנות 3 אותיות, לכל אחת מקום למלא.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Words of 4 and 5 letters, each with a slot to fill.</source>
+        <translation>מילים בנות 4 ו־5 אותיות, לכל אחת מקום למלא.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Any word in the dictionary. No slots to fill.</source>
+        <translation>כל מילה שבמילון. בלי מקומות למלא.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Goal words found, by family</source>
+        <translation>מילות מטרה שנמצאו, לפי קבוצה</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Animals</source>
+        <translation>בעלי חיים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Body</source>
+        <translation>גוף</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Clothes</source>
+        <translation>בגדים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Colours</source>
+        <translation>צבעים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Family</source>
+        <translation>משפחה</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Food</source>
+        <translation>אוכל</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Home</source>
+        <translation>בַּיִת</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Nature</source>
+        <translation>טבע</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shapes</source>
+        <translation>צורות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Transport</source>
+        <translation>תחבורה</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Other words</source>
+        <extracomment>Words the game asked for that belong to no family.</extracomment>
+        <translation>מילים אחרות</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>1 board cleared</source>
+        <translation>לוח אחד הושלם</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 boards cleared</source>
+        <translation>%1 לוחות הושלמו</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>1 jewel</source>
+        <translation>תכשיט אחד</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 jewels</source>
+        <translation>%1 תכשיטים</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>1 new word</source>
+        <translation>מילה חדשה אחת</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 new words</source>
+        <translation>%1 מילים חדשות</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Also on goal boards: %1.</source>
+        <translation>גם בלוחות המטרה: %1.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>This week: %1.</source>
+        <translation>השבוע: %1.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Help was shown for %1 of %2 goal words.</source>
+        <translation>עזרה הוצגה עבור %1 מתוך %2 מילות מטרה.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1?</source>
+        <extracomment>%1 is the name of a reset button, for example &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>%1?</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Music</source>
+        <translation>מוזיקה</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A calm tune on the home screen.</source>
+        <translation>מנגינה רגועה במסך הבית.</translation>
+    </message>
+</context>
+<context>
+    <name>LagoonPlayWording</name>
+    <message>
+        <location filename="../qml/solo/LagoonPlayWording.qml" line="+11"/>
+        <source>Back</source>
+        <translation>חזרה</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close</source>
+        <translation>סגירה</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Finish</source>
+        <translation>לסיים</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>For grown-ups</source>
+        <translation>למבוגרים</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Explorer</source>
+        <translation>חוקרים</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Open</source>
+        <translation>חופשי</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Starter</source>
+        <translation>מתחילים</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Level: %1</source>
+        <translation>רמה: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Pick one. Then shake!</source>
+        <translation>בוחרים אחד. ואז מנערים!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Shake, shake, shake!</source>
+        <translation>לנער, לנער, לנער!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ooh, look inside!</source>
+        <translation>או, תראו בפנים!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Here come the letters!</source>
+        <translation>הנה באות האותיות!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose a board</source>
+        <translation>בחר לוח</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Shake</source>
+        <translation>לנער</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Shaking the box…</source>
+        <translation>מנערים את הקופסה…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Let&apos;s shake again!</source>
+        <translation>בואו ננער שוב!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 by %1 board</source>
+        <translation>לוח %1 על %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Words to find</source>
+        <translation>מילים למצוא</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words I found</source>
+        <translation>מילים שמצאתי</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bonus words</source>
+        <translation>מילות בונוס</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Help me</source>
+        <translation>עזרה</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Clear</source>
+        <translation>מחיקה</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Done</source>
+        <translation>סיום</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The letter board</source>
+        <translation>לוח האותיות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>How many can you find?</source>
+        <translation>כמה אפשר למצוא?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You found it!</source>
+        <translation>מצאתם!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hmm, not that one.</source>
+        <translation>הממ, לא זו.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You found that one already!</source>
+        <translation>את זו כבר מצאתם!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Can you find my word?</source>
+        <translation>תמצאו את המילה שלי?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Can you find my %1 words?</source>
+        <translation>תמצאו את %1 המילים שלי?</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1! A bonus word!</source>
+        <translation>%1! מילת בונוס!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 of %2</source>
+        <translation>%1 מתוך %2</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>An animal with %1 letters.</source>
+        <translation>חיה עם %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Part of your body. %1 letters.</source>
+        <translation>חלק מהגוף. %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Something to wear. %1 letters.</source>
+        <translation>משהו ללבוש. %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A colour with %1 letters.</source>
+        <translation>צבע עם %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A family word. %1 letters.</source>
+        <translation>מילה של משפחה. %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Something to eat. %1 letters.</source>
+        <translation>משהו לאכול. %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Something at home. %1 letters.</source>
+        <translation>משהו בבית. %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Something outside. %1 letters.</source>
+        <translation>משהו בחוץ. %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A shape with %1 letters.</source>
+        <translation>צורה עם %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Something that goes. %1 letters.</source>
+        <translation>משהו שנוסע. %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A word with %1 letters.</source>
+        <translation>מילה עם %1 אותיות.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Animals</source>
+        <translation>בעלי חיים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>My body</source>
+        <translation>הגוף שלי</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Clothes</source>
+        <translation>בגדים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Colours</source>
+        <translation>צבעים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Family</source>
+        <translation>משפחה</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Food</source>
+        <translation>אוכל</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Home things</source>
+        <translation>דברים בבית</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Outside</source>
+        <translation>בחוץ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shapes</source>
+        <translation>צורות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Things that go</source>
+        <translation>דברים שנוסעים</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Bonus word</source>
+        <translation>מילת בונוס</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A word</source>
+        <translation>מילה</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Found: %1</source>
+        <translation>נמצאה: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1, %2 letters, not found yet</source>
+        <translation>%1, ‏%2 אותיות, עוד לא נמצאה</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1, letter %2 of your word</source>
+        <translation>%1, אות %2 במילה שלך</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Start here</source>
+        <translation>מתחילים כאן</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Then this one</source>
+        <translation>ואז זו</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>My words</source>
+        <translation>המילים שלי</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Play again</source>
+        <translation>לשחק שוב</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Home</source>
+        <translation>בַּיִת</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your words are safe in your collection.</source>
+        <translation>המילים שלך שמורות באוסף שלך.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>You found my word!</source>
+        <translation>מצאתם את המילה שלי!</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>You found all %1 words!</source>
+        <translation>מצאת את כל %1 המילים!</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Shall we try another one?</source>
+        <translation>ננסה עוד אחד?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You found 1 word!</source>
+        <translation>מצאתם מילה אחת!</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>You found %1 words!</source>
+        <translation>מצאתם %1 מילים!</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Earlier boards</source>
+        <translation>לוחות קודמים</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your boards will wait here.</source>
+        <translation>הלוחות שלך יחכו כאן.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 × %1, 1 word</source>
+        <translation>%1 × %1, מילה אחת</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 × %1, %2 words</source>
+        <translation>%1 × %1, %2 מילים</translation>
+    </message>
+</context>
+<context>
+    <name>LagoonScanWording</name>
+    <message>
+        <location filename="../qml/scan/LagoonScanWording.qml" line="+11"/>
+        <source>Set up a board</source>
+        <translation>הגדר לוח</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Camera not allowed</source>
+        <translation>אין הרשאה למצלמה</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Camera did not start</source>
+        <translation>המצלמה לא הופעלה</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Help me</source>
+        <extracomment>The button that lights the tile a word starts on.</extracomment>
+        <translation>עזרה</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>How many can you find?</source>
+        <translation>כמה אפשר למצוא?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You found it!</source>
+        <translation>מצאתם!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You have that one!</source>
+        <extracomment>A word that is already on the list was traced again.</extracomment>
+        <translation>זו כבר אצלכם!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hmm, not that one.</source>
+        <translation>הממ, לא זו.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Start at the shining tile.</source>
+        <extracomment>The help lit the tile a word starts on.</extracomment>
+        <translation>מתחילים באריח הזוהר.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>%n word(s) found</source>
+        <extracomment>How many words are on the list, for a screen reader.</extracomment>
+        <translation>
+            <numerusform>מילה אחת נמצאה</numerusform>
+            <numerusform>%n מילים נמצאו</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="+48"/>
+        <location filename="../qml/Main.qml" line="+49"/>
         <source>Snap and Spell</source>
         <translation>Snap and Spell</translation>
     </message>
@@ -576,12 +1355,13 @@
         <translation>פונטיקה דורשת את נתוני הפונטיקה, שאינם כלולים בגרסה הזו.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location filename="../qml/home/LagoonHomeWording.qml" line="-16"/>
+        <location filename="../qml/parent/ParentWording.qml" line="+1"/>
         <source>Board size</source>
         <translation>גודל הלוח</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location filename="../qml/parent/ParentWording.qml" line="+1"/>
         <source>The size the box offers first.</source>
         <translation>הגודל שהקופסה מציעה ראשון.</translation>
     </message>
@@ -1351,12 +2131,13 @@
         <translation>חזרה</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location filename="../qml/home/LagoonHomeWording.qml" line="-9"/>
+        <location filename="../qml/solo/SoloWording.qml" line="+1"/>
         <source>Earlier boards</source>
         <translation>לוחות קודמים</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location filename="../qml/solo/SoloWording.qml" line="+1"/>
         <source>For grown-ups</source>
         <translation>למבוגרים</translation>
     </message>
@@ -1373,13 +2154,14 @@
         <translation>נערו את הקופסה כדי להתחיל</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location filename="../qml/home/LagoonHomeWording.qml" line="+15"/>
+        <location filename="../qml/solo/SoloWording.qml" line="+4"/>
         <source>%1 by %1 board</source>
         <extracomment>The size of the board: &quot;3 by 3 board&quot;.</extracomment>
         <translation>לוח %1 על %1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location filename="../qml/solo/SoloWording.qml" line="+4"/>
         <source>Choose a board</source>
         <extracomment>The box panel&apos;s title over the row of board sizes.</extracomment>
         <translation>בחר לוח</translation>

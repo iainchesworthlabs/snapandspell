@@ -323,6 +323,28 @@ TEST_CASE("each setting can be changed by its name and is kept in the store",
     CHECK(f.controller.property("language").toString() == "he");
 }
 
+TEST_CASE("Music is off until a parent turns it on, and is kept in the store",
+          "[app][parent][settings][music]") {
+    Fixture f;
+    CHECK(f.controller.settings().contains("music"));
+    CHECK_FALSE(f.controller.settings().value("music").toBool());
+
+    CHECK_FALSE(f.controller.setSetting("music", "yes"));
+    CHECK_FALSE(f.store.settings().music);
+
+    CHECK(f.controller.setSetting("music", true));
+    CHECK(f.store.settings().music);
+    CHECK(f.controller.settings().value("music").toBool());
+
+    // The resets clear what was played, not what the parent chose.
+    f.controller.resetBoardsAndFinds();
+    f.controller.resetStarsAndStickers();
+    CHECK(f.controller.settings().value("music").toBool());
+
+    CHECK(f.controller.setSetting("music", false));
+    CHECK_FALSE(f.store.settings().music);
+}
+
 TEST_CASE("numbers from QML arrive as doubles and are accepted when whole",
           "[app][parent][settings]") {
     ParentController controller;

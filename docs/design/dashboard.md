@@ -130,6 +130,7 @@ use this sound yet".
 | Sound it out | Full, the word only, off | Full |
 | Celebration sounds | Full, quiet, off | Full |
 | Sound, Vibration | On, off | On |
+| Music | On, off | Off |
 | Shake the device | On, off | On |
 | Motion | System, reduced | System |
 | Colour scheme | System, light, dark | System |

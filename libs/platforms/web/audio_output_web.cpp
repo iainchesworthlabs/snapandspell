@@ -61,6 +61,68 @@ EM_JS(void, sns_web_audio_play, (const char* name, const unsigned char* data, in
     });
 });
 
+// The one loop. A call while it plays only moves its volume; a call before the file is decoded
+// leaves the volume to start at. Stopping forgets the loop, so a decode that finishes afterwards
+// starts nothing.
+EM_JS(void, sns_web_audio_loop, (const char* name, const unsigned char* data, int size, double volume), {
+    const key = UTF8ToString(name);
+    const sns = (Module.snsWebAudio = Module.snsWebAudio || {context: null, buffers: {}, pending: {}});
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) {
+        return;
+    }
+    if (!sns.context) {
+        sns.context = new Context();
+    }
+    const context = sns.context;
+    if (context.state === 'suspended') {
+        context.resume();
+    }
+    if (sns.loop && sns.loop.key === key) {
+        sns.loop.volume = volume;
+        if (sns.loop.gain) {
+            sns.loop.gain.gain.value = volume;
+        }
+        return;
+    }
+    if (sns.loop && sns.loop.source) {
+        sns.loop.source.stop();
+    }
+    const loop = (sns.loop = {key: key, volume: volume, source: null, gain: null});
+    const start = (buffer) => {
+        if (sns.loop !== loop) {
+            return;
+        }
+        loop.source = context.createBufferSource();
+        loop.gain = context.createGain();
+        loop.gain.gain.value = loop.volume;
+        loop.source.buffer = buffer;
+        loop.source.loop = true;
+        loop.source.connect(loop.gain);
+        loop.gain.connect(context.destination);
+        loop.source.start();
+    };
+    if (sns.buffers[key]) {
+        start(sns.buffers[key]);
+        return;
+    }
+    const copy = HEAPU8.slice(data, data + size).buffer;
+    context.decodeAudioData(copy).then((buffer) => {
+        sns.buffers[key] = buffer;
+        start(buffer);
+    }, () => {});
+});
+
+EM_JS(void, sns_web_audio_stop_loop, (), {
+    const sns = Module.snsWebAudio;
+    if (sns && sns.loop) {
+        if (sns.loop.source) {
+            sns.loop.source.stop();
+        }
+        sns.loop = null;
+    }
+});
+
 }  // namespace
 // clang-format on
 
@@ -77,6 +139,19 @@ void play_wav(std::string_view name, std::span<const std::byte> wav, double volu
     const std::string key(name);
     sns_web_audio_play(key.c_str(), reinterpret_cast<const unsigned char*>(wav.data()),
                        static_cast<int>(wav.size()), std::clamp(volume, 0.0, 1.0));
+}
+
+void loop_wav(std::string_view name, std::span<const std::byte> wav, double volume) {
+    if (wav.empty() || !audio_output_available()) {
+        return;
+    }
+    const std::string key(name);
+    sns_web_audio_loop(key.c_str(), reinterpret_cast<const unsigned char*>(wav.data()),
+                       static_cast<int>(wav.size()), std::clamp(volume, 0.0, 1.0));
+}
+
+void stop_loop() {
+    sns_web_audio_stop_loop();
 }
 
 }  // namespace sns::platform

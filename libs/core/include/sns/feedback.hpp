@@ -2,6 +2,7 @@
 #pragma once
 
 #include <optional>
+#include <span>
 #include <string_view>
 
 #include "sns/settings.hpp"
@@ -34,6 +35,14 @@ enum class FeedbackCue {
     tick,
     chime,
     cleared,
+    // Lagoon's (docs/design/lagoon/sound.md).
+    jewel,       // the jewel reaches its slot
+    bonus,       // a bonus word; `detail` is the word
+    hint,        // help was asked for
+    pip,         // Pip arrives
+    already,     // a word that is already found
+    not_a_word,  // "not-a-word": the brief has this silent, so no screen need emit it
+    screen,      // one screen gives way to another
 };
 
 [[nodiscard]] std::string_view to_string(FeedbackCue cue) noexcept;
@@ -69,6 +78,10 @@ struct CuePlan {
     // A short asset under assets/sounds, played through Qt Multimedia.
     bool sound = false;
     std::string_view asset;
+    // Every take of that sound, `asset` first: the notes a trace climbs through
+    // for "tile", and for the others variations the player takes in turn, so a
+    // sound heard often is not the same every time. Empty when `sound` is false.
+    std::span<const std::string_view> takes;
     // The volume of both the asset and any speech, 0 to 1. quiet_volume for a
     // celebration the parent set to quiet.
     double volume = 1.0;
@@ -83,18 +96,21 @@ struct CuePlan {
     HapticCue haptic = HapticCue::none;
 };
 
-// The plan for a cue. `detail` is the word for "word", the letters for "tile",
+// The plan for a cue. `detail` is the word for "word" and "bonus", the letters for "tile",
 // the pitch for "tile-landed" and the name for "speak"; the others ignore it.
 //
 // The rules, all from the design's table:
 //   - the master Sound switch silences every asset and every spoken word;
-//   - Celebration sounds off silences the cheer, the chime and the cleared
-//     notes but not the platform's speech, which Sound it out governs;
+//   - Celebration sounds off silences the cheer, the jewel, the bonus, the
+//     chime and the cleared tune but not the platform's speech, which Sound it
+//     out governs;
+//   - a bonus word is said as a goal word is;
 //   - quiet lowers both the celebration asset and the spoken word;
 //   - Sound it out full and word both say the word; off says nothing;
 //   - Vibration off drops every haptic and changes no sound;
 //   - a real word that is not today's is a soft tick and nothing else;
-//   - not a word has no cue at all (the model does not emit one).
+//   - not a word makes no sound today: the models emit no cue for it. The
+//     "not-a-word" row exists for a screen that is later decided to want one.
 [[nodiscard]] CuePlan plan_cue(FeedbackCue cue, std::string_view detail,
                                const FeedbackSettings& settings);
 

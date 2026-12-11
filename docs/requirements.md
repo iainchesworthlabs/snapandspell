@@ -19,15 +19,16 @@ page without one.
 | Area | Rows | Implemented | Partial | Decided | Deferred | Not built | Doc only |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Board, dice and shake](requirements/board.md) | 62 | 39 | 13 | 4 | 3 | 2 | 1 |
-| [Game, tracing and progress](requirements/game.md) | 69 | 38 | 16 | 8 | 1 | 5 | 1 |
+| [Game, tracing and progress](requirements/game.md) | 74 | 48 | 11 | 8 | 1 | 5 | 1 |
 | [Phonics and the word library](requirements/phonics.md) | 59 | 34 | 14 | 2 | 3 | 3 | 3 |
-| [Scanner and Mode A](requirements/scanner.md) | 56 | 35 | 14 | 3 | 2 | 2 | 0 |
-| [Parent area, dashboard and privacy](requirements/parent.md) | 74 | 48 | 11 | 9 | 1 | 3 | 2 |
-| [Application, audio, languages and platforms](requirements/application.md) | 78 | 35 | 32 | 4 | 2 | 5 | 0 |
+| [Scanner and Mode A](requirements/scanner.md) | 59 | 35 | 17 | 3 | 2 | 2 | 0 |
+| [Parent area, dashboard and privacy](requirements/parent.md) | 81 | 54 | 12 | 9 | 1 | 3 | 2 |
+| [Application, audio, languages and platforms](requirements/application.md) | 81 | 35 | 35 | 4 | 2 | 5 | 0 |
 | [Performance, constraints and licensing](requirements/performance.md) | 67 | 30 | 25 | 4 | 5 | 1 | 2 |
-| **All** | **465** | **259** | **125** | **34** | **17** | **21** | **9** |
+| [The collection](requirements/collection.md) | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
+| **All** | **493** | **275** | **137** | **34** | **17** | **21** | **9** |
 
-Rows with no test: **28** (Implemented or Partial rows whose "Demonstrated by"
+Rows with no test: **27** (Implemented or Partial rows whose "Demonstrated by"
 cell is empty). The check holds this number to the pages: it may fall only by a
 test being cited, and rise never.
 

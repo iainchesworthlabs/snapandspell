@@ -1,0 +1,430 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+pragma ComponentBehavior: Bound
+import QtQuick
+import SnapAndSpell
+import SnapAndSpell.Lagoon
+
+// The playing screen of a goal game (DESIGN.md, section 3): Pip, the words to find, the board and
+// Help me, Clear and Done. In portrait they stack, with the board over the actions; in landscape the
+// board takes the height on the leading side and the rest stands beside it.
+//
+// It answers what the game says of a path handed in - a goal word, a bonus word, one found before,
+// no word - with the tiles, the jewel's flight, the slot and Pip (motion.md). The game has counted
+// the word already; nothing here is waited for, and the next word can begin at once. A cleared board
+// is celebrated and then the game is told (GoalModel.celebrated()).
+Item {
+    id: root
+
+    required property var goal
+    // The layer above the whole screen that owns what flies.
+    required property var motion
+
+    signal backRequested
+    signal parentRequested
+
+    readonly property bool compact: root.width < LagoonTheme.compactWidth || root.height < 500
+    readonly property bool portrait: root.height > root.width
+    readonly property real edge: root.compact ? LagoonTheme.screenEdgeCompact : LagoonTheme.screenEdge
+    readonly property real gap: root.compact ? LagoonTheme.space2 : 14
+    readonly property bool openLevel: root.goal.boardLevel === "open"
+    readonly property bool playing: root.goal.state === "playing"
+
+    readonly property real pipSize: {
+        if (root.height < 500)
+            return 48;
+        if (root.compact)
+            return root.height < 760 || LagoonTheme.textScale > 1.2 ? 56 : 72;
+        if (!root.portrait)
+            return 92;
+        return root.height < 900 ? 80 : 104;
+    }
+
+    // --- the sizes -----------------------------------------------------------
+    // The board is the largest thing on the screen: what the rest does not need is its.
+    readonly property real besideMinimum: Math.min(root.width * 0.36,
+        (root.width < 1000 ? 280 : 340) * (1 + (LagoonTheme.textScale - 1) * 0.3))
+    readonly property real boardSide: {
+        if (root.portrait) {
+            const room = root.height - bar.height - pipRow.height - goals.height - goals.lip - actions.height
+                         - 3 * root.gap - root.bottomGap;
+            return Math.max(120, Math.min(root.width - 2 * root.edge, root.compact ? 460 : 560, room));
+        }
+        return Math.max(120, Math.min(root.height - bar.height - root.bottomGap - LagoonTheme.space1,
+                                      root.width - 3 * root.edge - root.besideMinimum));
+    }
+    readonly property real bottomGap: root.compact ? LagoonTheme.space3 : LagoonTheme.space5
+    readonly property real besideWidth: root.portrait ? root.width - 2 * root.edge
+                                        : Math.min(520, root.width - root.boardSide - 3 * root.edge)
+    // Where the board and the column beside it begin, in landscape; the pair is centred.
+    readonly property real spread: Math.max(0, (root.width - 3 * root.edge - root.boardSide - root.besideWidth) / 2)
+    readonly property real boardLeft: root.portrait ? (root.width - root.boardSide) / 2
+        : LagoonTheme.rightToLeft ? root.width - root.edge - root.spread - root.boardSide : root.edge + root.spread
+    readonly property real besideLeft: root.portrait ? root.edge
+        : LagoonTheme.rightToLeft ? root.edge + root.spread : root.width - root.edge - root.spread - root.besideWidth
+    readonly property int goalColumns: {
+        if (root.portrait)
+            return root.compact ? 2 : 3;
+        if (root.openLevel)
+            return 2;
+        // Up to five in one column beside the board, where there is the height for it.
+        const count = root.goal.targetCount;
+        const need = (count + 2) * (LagoonTheme.slotHeight + 8) * Math.max(1, LagoonTheme.textScale * 0.9);
+        return !root.compact && count <= 5 && root.boardSide - pipRow.height - actions.height >= need ? 1 : 2;
+    }
+
+    // --- what Pip says -------------------------------------------------------
+    // What just happened, until it has been said.
+    property string news: ""
+    property string newsPose: "idle"
+    property bool celebrating: false
+    property int hintSeen: 0
+
+    readonly property string tracedWord: {
+        const letters = [];
+        for (const index of root.goal.path)
+            letters.push(String(root.goal.tiles[index] ?? "").toLowerCase());
+        return letters.join("");
+    }
+    readonly property bool tracing: root.goal.path.length > 0
+    readonly property string clue: root.goal.hintLevel > 0
+        ? LagoonPlayWording.clue(root.goal.hintFamily, root.goal.hintLetters) : ""
+    readonly property string says: {
+        if (root.celebrating)
+            return LagoonPlayWording.allFound(root.goal.targetCount > 0 ? root.goal.targetCount : root.goal.stars);
+        if (root.tracing)
+            return root.tracedWord.split("").join(" ");
+        if (root.news !== "")
+            return root.news;
+        if (root.clue !== "")
+            return root.clue;
+        return root.openLevel ? LagoonPlayWording.howMany : LagoonPlayWording.canYouFind(root.goal.targetCount);
+    }
+    readonly property string pose: root.celebrating ? "cheer"
+        : root.tracing ? "look"
+        : root.news !== "" ? root.newsPose
+        : root.clue !== "" ? "thinking"
+        : root.openLevel ? "happy" : "idle"
+
+    function tell(line, pose, time) {
+        root.news = line;
+        root.newsPose = pose;
+        newsTimer.interval = time;
+        newsTimer.restart();
+    }
+
+    function hush() {
+        newsTimer.stop();
+        root.news = "";
+    }
+
+    // --- what flies ----------------------------------------------------------
+    function fly(family, from, to, options) {
+        // The kit's layer has no plain jewel: it is flown as another and redrawn.
+        root.motion.fly(family === "" ? "home" : family, from, to, options);
+        if (family === "" && !LagoonTheme.reducedMotion && root.motion.flyers.length > 0) {
+            const flyer = root.motion.flyers[root.motion.flyers.length - 1];
+            flyer.children[0].visible = false;
+            plainStone.createObject(flyer, {"size": flyer.size});
+        }
+    }
+
+    Component {
+        id: plainStone
+        LagoonPlayJewel {
+            anchors.centerIn: parent
+        }
+    }
+
+    // --- a cleared board -----------------------------------------------------
+    function celebrate() {
+        if (root.celebrating || root.goal.state !== "cleared")
+            return;
+        clearedAfter.stop();
+        clearedAnyway.stop();
+        root.celebrating = true;
+        root.hush();
+        LagoonTheme.cue("cleared");
+        if (!LagoonTheme.reducedMotion) {
+            board.wave();
+            const top = board.mapToItem(root.motion, board.width / 2, 0);
+            root.motion.celebrate(top.x, top.y);
+        }
+        pip.cheer(2);
+        summaryAfter.interval = LagoonTheme.reducedMotion ? 600 : LagoonTheme.cleared.sheetAt;
+        summaryAfter.restart();
+    }
+
+    // The celebration is over, watched or not.
+    function finishCelebration() {
+        clearedAfter.stop();
+        clearedAnyway.stop();
+        summaryAfter.stop();
+        if (root.goal.state === "cleared")
+            root.goal.celebrated();
+    }
+
+    // Leaving the screen: what was on its way has arrived.
+    function settle() {
+        root.motion.finish();
+        board.clearMarks();
+        root.hush();
+        if (root.goal.state === "cleared")
+            root.finishCelebration();
+    }
+
+    function fresh() {
+        clearedAfter.stop();
+        clearedAnyway.stop();
+        summaryAfter.stop();
+        root.celebrating = false;
+        root.hintSeen = 0;
+        root.hush();
+    }
+
+    Timer {
+        id: newsTimer
+        onTriggered: root.news = ""
+    }
+    Timer {
+        id: clearedAfter
+        interval: LagoonTheme.cleared.after
+        onTriggered: root.celebrate()
+    }
+    // Should the last jewel never say that it landed.
+    Timer {
+        id: clearedAnyway
+        interval: 2000
+        onTriggered: root.celebrate()
+    }
+    Timer {
+        id: summaryAfter
+        onTriggered: root.finishCelebration()
+    }
+
+    Connections {
+        target: root.goal
+
+        function onBoardChanged() {
+            root.fresh();
+        }
+        function onStateChanged() {
+            if (root.goal.state === "cleared")
+                clearedAnyway.restart();
+        }
+        function onPathChanged() {
+            // So the next tile's note is the one for its place, also after a step back.
+            LagoonTheme.cue("trace", String(root.goal.path.length));
+            if (root.goal.path.length > 0) {
+                root.hush();
+                pip.touched();
+            }
+        }
+        function onGoalFound(slot, word, family, path, cleared) {
+            board.mark(path, "found");
+            root.tell(LagoonPlayWording.youFoundIt, "cheer", 1800);
+            pip.cheer();
+            const target = goals.slotAt(slot);
+            root.fly(family, board.tileAt(path[path.length - 1]), target ? target.jewelItem : null, {
+                "delay": LagoonTheme.flight.delay,
+                "size": root.compact ? 34 : 44,
+                "arrived": () => {
+                    goals.receive(slot);
+                    if (cleared)
+                        clearedAfter.restart();
+                }
+            });
+        }
+        function onBonusFound(word, path, cleared) {
+            board.mark(path, "found");
+            root.tell(LagoonPlayWording.bonusFound(word), "happy", 1800);
+            root.fly("bonus", board.tileAt(path[path.length - 1]), goals.bonusTarget(), {
+                "duration": LagoonTheme.bonus.flight,
+                "size": root.compact ? 30 : 40,
+                "arrived": () => {
+                    goals.addBonus(word);
+                    if (cleared)
+                        clearedAfter.restart();
+                }
+            });
+        }
+        function onAlreadyFound(word, slot, path) {
+            goals.nudge(slot);
+            root.tell(LagoonPlayWording.foundBefore, "happy", 1800);
+            LagoonTheme.cue("already");
+        }
+        function onNotAWord(path) {
+            board.mark(path, "wrong");
+            root.tell(LagoonPlayWording.notThatOne, "thinking",
+                      LagoonTheme.reducedMotion ? LagoonTheme.reduced.markHold
+                                                : LagoonTheme.wrong.wiggle + LagoonTheme.wrong.hold);
+        }
+        function onHelpChanged() {
+            const level = root.goal.hintLevel;
+            if (level > root.hintSeen) {
+                root.hush();
+                LagoonTheme.cue("hint");
+                if (level === 1)
+                    LagoonTheme.cue("speak", root.clue);
+            }
+            root.hintSeen = level;
+        }
+    }
+
+    LagoonPlayBar {
+        id: bar
+        width: parent.width
+        compact: root.compact
+        level: root.goal.boardLevel
+        showFinish: true
+        onBackRequested: root.backRequested()
+        onFinishRequested: root.goal.finish()
+        onGrownUpsRequested: root.parentRequested()
+    }
+
+    // --- Pip -----------------------------------------------------------------
+    Row {
+        id: pipRow
+        x: LagoonTheme.rightToLeft ? root.besideLeft + root.besideWidth - width : root.besideLeft
+        y: bar.height
+        height: Math.max(root.pipSize, bubble.implicitHeight + 6)
+        spacing: root.compact ? 10 : LagoonTheme.space4
+        LayoutMirroring.enabled: LagoonTheme.rightToLeft
+
+        Pip {
+            id: pip
+            anchors.verticalCenter: parent.verticalCenter
+            size: root.pipSize
+            pose: root.pose
+            looking: board.fingerDown
+            lookAt: {
+                const at = board.fingerDown ? board.mapToItem(pip, board.finger.x, board.finger.y) : Qt.point(0, 0);
+                return Qt.point(at.x - pip.width / 2, at.y - pip.height / 2);
+            }
+        }
+        SpeechBubble {
+            id: bubble
+            objectName: "playBubble"
+            anchors.verticalCenter: parent.verticalCenter
+            compact: root.compact || !root.portrait
+            maximumWidth: root.besideWidth - root.pipSize - pipRow.spacing
+            text: root.says
+        }
+    }
+
+    LagoonPlayGoals {
+        id: goals
+        objectName: "playGoals"
+        goal: root.goal
+        x: root.besideLeft
+        y: pipRow.y + pipRow.height + root.gap
+        width: root.besideWidth
+        compact: root.compact || (!root.portrait && root.height < 700)
+        columns: root.goalColumns
+        open: root.openLevel
+        openRows: root.portrait ? 2 : 3
+        onSlotAsked: index => root.goal.askAbout(index)
+    }
+
+    LagoonPlayBoard {
+        id: board
+        objectName: "playBoard"
+        goal: root.goal
+        interactive: root.playing
+        tabStop: true
+        focus: true
+        x: root.boardLeft
+        width: root.boardSide
+        // In portrait, in the middle of what is left between the words and the buttons.
+        y: {
+            if (!root.portrait)
+                return bar.height;
+            const top = goals.y + goals.height + goals.lip;
+            return top + Math.max(root.gap / 2, (actions.y - top - height) / 2);
+        }
+    }
+
+    // --- Help me, Clear, Done ------------------------------------------------
+    Item {
+        id: actions
+
+        readonly property real space: root.compact ? LagoonTheme.space2 : LagoonTheme.space4
+        // The least width a button's words need on one line.
+        function least(button) {
+            return button.implicitWidth - 2 * button.sidePadding + 20;
+        }
+        readonly property real helpLeast: root.goal.helpAllowed ? least(help) + space : 0
+        readonly property real spare: width - helpLeast - least(clearButton) - space - least(done)
+        // Beside the board they stack, Help me over Clear and Done; under it too, when large
+        // text leaves no room for the three in a row.
+        readonly property bool stacked: !root.portrait || spare < 0
+        readonly property real helpRoom: root.goal.helpAllowed ? help.width + space : 0
+
+        // `from` is measured from the leading edge.
+        function place(from, wide) {
+            return LagoonTheme.rightToLeft ? width - from - wide : from;
+        }
+
+        x: root.besideLeft
+        width: root.besideWidth
+        height: stacked ? done.height + (root.goal.helpAllowed ? help.height + 14 : 0) : done.height
+        y: root.portrait ? root.height - height - root.bottomGap
+                         : bar.height + Math.max(root.boardSide - height,
+                                                 goals.y + goals.height + goals.lip + 8 - bar.height)
+
+        LagoonButton {
+            id: help
+            objectName: "helpButton"
+            visible: root.goal.helpAllowed
+            compact: root.compact
+            iconName: "help"
+            text: LagoonPlayWording.helpMe
+            enabled: root.playing
+            width: actions.stacked ? actions.width
+                                   : Math.min(implicitWidth, actions.least(help) + actions.spare * 0.4)
+            height: root.compact && !actions.stacked ? LagoonTheme.targetPrimaryCompact : LagoonTheme.targetChild
+            x: actions.place(0, width)
+            y: actions.stacked ? 0 : (actions.height - height) / 2
+            onClicked: root.goal.askHelp()
+        }
+        LagoonButton {
+            id: clearButton
+            objectName: "clearButton"
+            compact: root.compact
+            text: LagoonPlayWording.clear
+            enabled: root.tracing
+            width: actions.stacked ? Math.min(implicitWidth, actions.width * 0.4)
+                                   : Math.min(implicitWidth, actions.least(clearButton) + actions.spare * 0.3)
+            height: root.compact && !actions.stacked ? LagoonTheme.targetPrimaryCompact : LagoonTheme.targetChild
+            x: actions.place(actions.stacked ? 0 : actions.helpRoom, width)
+            y: actions.stacked ? done.y + (done.height - height) / 2 : (actions.height - height) / 2
+            onClicked: root.goal.clearPath()
+        }
+        LagoonButton {
+            id: done
+            objectName: "doneButton"
+            readonly property real from: (actions.stacked ? 0 : actions.helpRoom) + clearButton.width + actions.space
+            kind: "primary"
+            target: "main"
+            // Beside the board a short window has room for the lower button only.
+            compact: root.compact || (actions.stacked && root.height < 700)
+            iconName: "check"
+            text: LagoonPlayWording.done
+            enabled: root.tracing
+            width: actions.width - from
+            x: actions.place(from, width)
+            y: actions.height - height
+            onClicked: root.goal.done()
+        }
+    }
+
+    // A press anywhere during the celebration brings the summary at once.
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.goal.state === "cleared"
+        z: 10
+        onClicked: {
+            root.motion.finish();
+            root.finishCelebration();
+        }
+    }
+}

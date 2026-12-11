@@ -13,9 +13,12 @@
 #include "demo_data.hpp"
 #include "language_manager.hpp"
 #include "parent_controller.hpp"
+#include "quick_goals.hpp"
 #include "scan_model.hpp"
 #include "sns/calendar.hpp"
 #include "sns/dictionary.hpp"
+#include "sns/goal_store.hpp"
+#include "sns/lexicon.hpp"
 #include "sns/phase_data.hpp"
 #include "sns/store.hpp"
 #include "solo_model.hpp"
@@ -37,6 +40,7 @@ class CameraSource;
 //   assistModel      AssistModel, with a round maker over a test dictionary and store
 //   languageManager  LanguageManager, so a suite can apply Hebrew or Yiddish
 //   fixture          this object, for reset() and the few things only C++ can do
+//   goals            makes goal-word games and knows their answers (quick_goals.hpp)
 //
 // The Feedback seam's engine (kit/Feedback.qml) is left null here: the suites
 // record the cue signal and nothing plays or speaks, which is the quiet engine
@@ -85,6 +89,10 @@ public:
     // A parent area with nothing played yet: the dashboard's empty case.
     Q_INVOKABLE void resetParentWithEmptyStore();
 
+    // Gives the parent area goal-word progress, kept in memory: none found yet, or, with `played`,
+    // some words of most families, one in no family and a cleared board this week.
+    Q_INVOKABLE void useParentGoals(bool played);
+
     // A draft as the reader would hand it to the check screen: a 2x2 with three
     // doubtful tiles. ScanModel::useReading() is the camera's path and is not
     // invokable from QML, so a suite asks for it here.
@@ -109,6 +117,9 @@ private:
     struct ParentData {
         sns::PhaseSet phases = sns::app::demo::phases();
         sns::Store store = sns::Store::in_memory();
+        // Handed to the controller only by useParentGoals().
+        sns::GoalStore goals = sns::GoalStore::in_memory();
+        sns::Lexicon lexicon;
         sns::app::ParentController controller;
     };
 
@@ -144,6 +155,7 @@ private:
     std::vector<std::shared_ptr<AssistData>> assist_data_;
     std::optional<sns::app::ScopedAssistGameMaker> assist_maker_;
 
+    QuickGoals goals_;
     std::unique_ptr<sns::app::LanguageManager> language_;
     QQmlEngine* engine_ = nullptr;
     qint64 clock_ = 1000;

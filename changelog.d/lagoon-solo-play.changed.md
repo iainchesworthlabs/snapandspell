@@ -1,0 +1,1 @@
+**Solo Play has a new look and a new game.** Each board asks for a few words: shake the treasure box, trace a word, and watch its jewel fly to its place while Pip cheers. Help says the word's family, how long it is and where it starts. Any other real word earns a star, a cleared board gets confetti, and earlier boards are one press from Home.

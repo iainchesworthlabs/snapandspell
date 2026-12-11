@@ -149,6 +149,9 @@ struct Settings {
     SoundItOut sound_it_out = SoundItOut::full;
     CelebrationSounds celebration_sounds = CelebrationSounds::full;
     bool sound = true;
+    // The music bed on Home (docs/design/lagoon/sound.md). Off until a parent
+    // turns it on; `sound` off silences it too.
+    bool music = false;
     bool vibration = true;
     bool shake = true;  // shake the device to roll
     MotionSetting motion = MotionSetting::system;

@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "quick_goals.hpp"
+
+#include <QQmlEngine>
+#include <QVariantMap>
+#include <algorithm>
+#include <filesystem>
+#include <span>
+#include <utility>
+
+#include "goal_context.hpp"
+#include "qt_text.hpp"
+#include "sns/calendar.hpp"
+#include "sns/goal_board.hpp"
+
+namespace {
+
+struct Data {
+    sns::Lexicon lexicon;
+    sns::DiceSets dice;
+    sns::Dictionary dictionary;
+};
+
+// The shipped lists and dice, loaded once. A suite cannot run without them.
+const Data& data() {
+    static const Data loaded = [] {
+        const std::filesystem::path root{SNS_QUICK_DATA_DIRECTORY};
+        auto lexicon = sns::Lexicon::load_directory(root / "lexicon");
+        auto dice = sns::DiceSets::load_directory(root / "dice");
+        if (!lexicon || !dice) {
+            qFatal("The children's lists or the dice could not be read from the source tree.");
+        }
+        sns::Dictionary dictionary;
+        for (const sns::LexiconWord& entry : lexicon->words()) {
+            static_cast<void>(dictionary.insert(entry.word));
+        }
+        return Data{*std::move(lexicon), *std::move(dice), std::move(dictionary)};
+    }();
+    return loaded;
+}
+
+sns::GoalSources sources() {
+    return {data().dictionary, data().lexicon, data().dice};
+}
+
+QVariantList indices(std::span<const sns::Position> path, int columns) {
+    QVariantList list;
+    for (const sns::Position& position : path) {
+        list.append(static_cast<int>(position.row) * columns + static_cast<int>(position.column));
+    }
+    return list;
+}
+
+}  // namespace
+
+struct QuickGoals::Game {
+    sns::Store store = sns::Store::in_memory();
+    sns::GoalStore progress = sns::GoalStore::in_memory();
+    std::unique_ptr<sns::app::GoalModel> model;
+};
+
+QuickGoals::QuickGoals(QObject* parent) : QObject(parent) {}
+
+QuickGoals::~QuickGoals() = default;
+
+void QuickGoals::reset() {}
+
+sns::app::GoalModel* QuickGoals::make(int seed, const QString& level, int size) {
+    auto game = std::make_unique<Game>();
+    const sns::app::GoalContext context{.dictionary = &data().dictionary,
+                                        .lexicon = &data().lexicon,
+                                        .dice = &data().dice,
+                                        .progress = &game->progress,
+                                        .store = &game->store,
+                                        .today = [] { return sns::day_from_civil(2026, 10, 16); },
+                                        .seed = static_cast<std::uint32_t>(seed)};
+    game->model = std::make_unique<sns::app::GoalModel>(context);
+    game->model->setLevel(level);
+    game->model->chooseSize(size);
+    sns::app::GoalModel* model = game->model.get();
+    QQmlEngine::setObjectOwnership(model, QQmlEngine::CppOwnership);
+    games_.push_back(std::move(game));
+    return model;
+}
+
+QVariantList QuickGoals::answers(sns::app::GoalModel* game) const {
+    QVariantList list;
+    const auto level = sns::level_from_string(sns::app::to_utf8(game->boardLevel()));
+    if (!level) {
+        return list;
+    }
+    const auto board = sns::make_goal_board(sources(), static_cast<std::size_t>(game->columns()),
+                                            *level, game->seed());
+    if (!board) {
+        return list;
+    }
+    for (const sns::GoalTarget& target : board->targets) {
+        QVariantMap answer;
+        answer.insert(QStringLiteral("word"), sns::app::to_qstring(target.word).toLower());
+        answer.insert(
+            QStringLiteral("family"),
+            target.category ? sns::app::to_qstring(sns::to_string(*target.category)) : QString{});
+        answer.insert(QStringLiteral("path"), indices(target.path, game->columns()));
+        list.append(answer);
+    }
+    return list;
+}
+
+QVariantList QuickGoals::bonusAnswers(sns::app::GoalModel* game) const {
+    QVariantList list;
+    const auto level = sns::level_from_string(sns::app::to_utf8(game->boardLevel()));
+    if (!level) {
+        return list;
+    }
+    const auto board = sns::make_goal_board(sources(), static_cast<std::size_t>(game->columns()),
+                                            *level, game->seed());
+    if (!board) {
+        return list;
+    }
+    for (const sns::FoundWord& found : board->words) {
+        if (std::ranges::find(board->targets, found.word, &sns::GoalTarget::word) !=
+            board->targets.end()) {
+            continue;
+        }
+        QVariantMap answer;
+        answer.insert(QStringLiteral("word"), sns::app::to_qstring(found.word).toLower());
+        answer.insert(QStringLiteral("path"), indices(found.path, game->columns()));
+        list.append(answer);
+    }
+    return list;
+}
