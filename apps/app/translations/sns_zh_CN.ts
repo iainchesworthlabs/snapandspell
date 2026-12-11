@@ -446,7 +446,7 @@
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
         <source>One more thing for grown-ups</source>
         <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
-        <translation>还有一件事，请大人完成</translation>
+        <translation>还有一步，请大人完成</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1801,7 +1801,7 @@
         <location line="+2"/>
         <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
         <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
-        <translation>把设备举在棋盘上方，让整个棋盘都在画面里，并避免灯光在骰子上反光。</translation>
+        <translation>请把设备放在棋盘上方，让整个棋盘都在框里，别让亮光照在骰子上发亮。</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1821,7 +1821,7 @@
     <message>
         <location line="+4"/>
         <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
-        <translation>相机未被允许，所以无法读取棋盘。大人可以在设备设置中允许相机，然后再试一次。图片不会被保存或发送。你也可以手动输入棋盘。</translation>
+        <translation>相机未被允许，所以无法读取棋盘。大人可以在设备设置中允许相机，然后再试一次。拍到的内容不会被保存或发送。你也可以手动输入棋盘。</translation>
     </message>
     <message>
         <location line="+4"/>

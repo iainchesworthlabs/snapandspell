@@ -190,7 +190,7 @@ public:
 
     // Whether the hold has to be followed by the question (sns::make_gate_question). On in the
     // program. `seed` makes the questions repeatable, which a test wants; 0 draws from the clock.
-    void useGateQuestion(bool on, std::uint32_t seed = 0);
+    Q_INVOKABLE void useGateQuestion(bool on, std::uint32_t seed = 0);
     // The child-proof answer: a choice of the question. Right opens the gate; wrong asks a new
     // question and returns false.
     Q_INVOKABLE bool answerGateQuestion(int choice);
