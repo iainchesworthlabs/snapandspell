@@ -10,6 +10,10 @@ import SnapAndSpell.Lagoon
 // pixels per point and SNS_SHOTS_DIR to a directory named after the set. The window is the set's size in
 // points, so each PNG comes out at the store's pixel size.
 //
+// The set is in the order the stores show it, and a listing is judged by its first two or three: the
+// playing comes first, and Home, whose "Play with a real board" card would make the camera the story,
+// comes after it.
+//
 // The screens are the application's own, driven through the fixture the suites use. The words in the
 // collection and on the grown-ups' dashboard are the fixture's made-up play.
 TestCase {
@@ -79,10 +83,6 @@ TestCase {
         const o = createTemporaryObject(component, safe,
                                         Object.assign({ width: safe.width, height: height }, props || {}))
         verify(o !== null)
-        // A screen that paints the water again inside the safe area leaves a seam against the window's; the
-        // pictures keep the window's only.
-        for (const item of allItems(o))
-            if (String(item).startsWith("LagoonBackground")) item.visible = false
         return o
     }
     // TestCase.grabImage() answers at the size in points; grabToImage() draws at the pixel size, the size
@@ -134,7 +134,7 @@ TestCase {
         wait(1500)
     }
 
-    Component { id: homeComponent; LagoonHome { controller: parentController; showSizeChoice: false } }
+    Component { id: homeComponent; LagoonHome { controller: parentController; showSizeChoice: false; showBackground: false } }
     Component {
         id: homeGoalComponent
         QtObject {
@@ -145,7 +145,7 @@ TestCase {
         }
     }
     Component { id: soloComponent; LagoonSoloScreen { showBackground: false } }
-    Component { id: collectionComponent; CollectionView { } }
+    Component { id: collectionComponent; CollectionView { showBackground: false } }
     Component {
         id: collectionGoals
         QtObject {
@@ -162,43 +162,43 @@ TestCase {
             function refresh() {}
         }
     }
-    Component { id: parentComponent; LagoonParentArea { } }
+    Component { id: parentComponent; LagoonParentArea { showBackground: false } }
 
-    function test_1_home() {
+    function test_6_home() {
         const goal = createTemporaryObject(homeGoalComponent, testCase)
         const home = make(homeComponent, { goal: goal })
         tryCompare(home, "arrived", 1, 5000)
-        shot("1-home")
+        shot("6-home")
     }
-    function test_2_tracing() {
+    function test_1_tracing() {
         const play = playScreen()
         twoFound(play)
         for (const index of play.answers[2].path) play.game.tapTile(index)
-        shot("2-tracing")
+        shot("1-tracing")
     }
-    function test_3_found() {
+    function test_2_found() {
         const play = playScreen()
         twoFound(play)
         hand(play.game, play.answers[2].path)
-        shot("3-word-found")
+        shot("2-word-found")
     }
-    function test_4_help() {
+    function test_3_help() {
         const play = playScreen()
         twoFound(play)
         play.game.askHelp()
         play.game.askHelp()
-        shot("4-help")
+        shot("3-help")
     }
-    function test_5_cleared() {
+    function test_4_cleared() {
         const play = playScreen()
         const bonus = goals.bonusAnswers(play.game)
         hand(play.game, bonus[0].path)
         hand(play.game, bonus[1].path)
         for (const answer of play.answers) hand(play.game, answer.path)
         tryCompare(play.game, "state", "resting", 5000)
-        shot("5-board-cleared")
+        shot("4-board-cleared")
     }
-    function test_6_collection() {
+    function test_5_collection() {
         CollectionMemory.forget()
         const drawn = {animals: ["ant", "cat", "dog", "pig"], body: ["leg", "arm", "lip"], clothes: ["pin", "hat"],
                        colors: ["red"], family: ["mum", "dad"], food: ["pie", "egg", "jam"],
@@ -216,7 +216,7 @@ TestCase {
             {collection: collection, collectionBonus: bonus, totalJewels: jewels, totalStars: bonus.length})
         const controller = createTemporaryObject(collectionController, testCase)
         make(collectionComponent, {goals: model, controller: controller}, true)
-        shot("6-my-jewels")
+        shot("5-my-jewels")
     }
     function test_7_grown_ups() {
         fixture.useSavedParentStore()

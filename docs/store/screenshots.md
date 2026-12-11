@@ -39,15 +39,18 @@ later. This script does not make it.
 
 | File | Screen | Suggested caption or alt text |
 | --- | --- | --- |
-| `1-home.png` | Home | Pip is ready to play. |
-| `2-tracing.png` | A word being traced across the letters | Slide a finger across the letters to spell a word. |
-| `3-word-found.png` | The moment a word is found | Each hidden word found becomes a jewel. |
-| `4-help.png` | Help, showing where a word starts | Stuck? Pip gives a clue. |
-| `5-board-cleared.png` | The board cleared | All the words found. |
-| `6-my-jewels.png` | The collection | A collection of jewels to fill. |
+| `1-tracing.png` | A word being traced across the letters | Slide a finger across the letters to spell a word. |
+| `2-word-found.png` | The moment a word is found | Each hidden word found becomes a jewel. |
+| `3-help.png` | Help, showing where a word starts | Stuck? Pip gives a clue. |
+| `4-board-cleared.png` | The board cleared | All the words found. |
+| `5-my-jewels.png` | The collection | A collection of jewels to fill. |
+| `6-home.png` | Home | Pip is ready to play. |
 | `7-grown-ups.png` | The dashboard in the grown-ups area | Grown-ups can see the words their child has found. |
 
-The words in `6-my-jewels.png` and `7-grown-ups.png` are made-up play from the test data, not a child's.
+Upload them in this order: the first ones are what a shopper sees, and they are the playing. Home comes late
+because its "Play with a real board" card would make the camera the story.
+
+The words in `5-my-jewels.png` and `7-grown-ups.png` are made-up play from the test data, not a child's.
 
 The screens are `apps/app/ui-tests/store_screens.qml`. They are plain: no caption band and no device frame.
 The pictures have no status bar, and they are drawn on a computer, not on a device, so compare them with the
