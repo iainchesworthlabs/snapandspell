@@ -765,6 +765,21 @@
     </message>
     <message>
         <location line="+3"/>
+        <source>No hidden words here. Find any word!</source>
+        <translation>かくれたことばはないよ。ことばをみつけて！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your board hides 1 word!</source>
+        <translation>ことばが1つかくれているよ！</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Your board hides %1 words!</source>
+        <translation>ことばが%1つかくれているよ！</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>わたしのことば、みつけられる？</translation>
     </message>

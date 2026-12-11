@@ -56,8 +56,9 @@ Slots lay out by count: up to five in one column beside the board (tablet landsc
 otherwise a grid of two (phone, desktop) or three (tablet portrait) columns whose last cell is the bonus words. With
 six or more goal words the landscape column becomes the two-column grid.
 
-On a **real board** the goal words are those from the family lists that can be traced on it, at the parent's level.
-If it holds fewer than three, the screen shows the Open layout and says nothing about it.
+On a **real board** the goal words are those from the family lists that can be traced on it, at the parent's level
+([the rule](../game.md#goal-words-on-a-real-board)). A board with fewer than the usual number has that many slots.
+One with none shows the Open layout, and Pip says "No hidden words here. Find any word!"
 
 The rules, the lists and the stored data are the library's, designed elsewhere; this page only says how they look.
 

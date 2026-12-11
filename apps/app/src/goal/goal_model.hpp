@@ -31,6 +31,9 @@ namespace sns::app {
 //    │                       last goal word ──▶ cleared ──celebrated()──▶ resting
 //    └──────────────── again() ◀──────────────────── finish() ◀─────────────┘
 //
+// playBoard() puts a real board a grown-up confirmed on the table, with no box
+// and no shake: any state -> playing. It is played and kept as a made one is.
+//
 // back() returns to the box from making, shaking or playing. Nothing waits for a
 // word to be shown: a find is counted as the path is handed in, and the next
 // path may begin at once.
@@ -103,9 +106,10 @@ class GoalModel : public QObject {
 
     // The boards left behind since the program started, newest first, for the
     // earlier-boards sheet: `rows`, `columns`, `tiles`, `words` (how many were
-    // found) and `found` (each find's family, "" for a goal word in none and
-    // "bonus" for a bonus word). Held in memory only; nothing of it is saved. A
-    // board with nothing found on it is not listed.
+    // found), `found` (each find's family, "" for a goal word in none and
+    // "bonus" for a bonus word) and `order`, which is larger for a board left
+    // later, across every GoalModel of the run. Held in memory only; nothing of
+    // it is saved. A board with nothing found on it is not listed.
     Q_PROPERTY(QVariantList earlierBoards READ earlierBoards NOTIFY earlierBoardsChanged)
 
     // The progress could not be written to its file.
@@ -163,6 +167,13 @@ public:
     Q_INVOKABLE void start();
     // The scene's dice are still: shaking -> playing.
     Q_INVOKABLE void sceneSettled();
+
+    // --- a real board
+    // Plays the board of these letters, at the parent's level, with the goal
+    // words it holds (sns::goal_board_on). The board already being played is
+    // taken up where it was left. False, and nothing changed, when the model is
+    // not available or the letters are not a square board.
+    Q_INVOKABLE bool playBoard(int rows, int columns, const QStringList& letters);
 
     // --- making a word, as SoloModel takes it. Pixels from the board's top left.
     Q_INVOKABLE void setGeometry(qreal tile, qreal gap);
@@ -231,6 +242,8 @@ private:
 
     void setState(State state);
     void boardMade(GoalBoardResult result);
+    // The board's session, tiles and slots; the caller says what happens next.
+    void putOnTable(sns::GoalBoard board);
     void applyEvent(PathTracer::Event event);
     void submitPath();
     void resetTracer();
@@ -261,6 +274,8 @@ private:
     std::uint64_t job_serial_ = 0;
     std::optional<sns::GoalSession> session_;
 
+    // The board on the table is a real one.
+    bool real_ = false;
     QStringList tiles_;
     QVariantList faces_;
     QVariantList up_;

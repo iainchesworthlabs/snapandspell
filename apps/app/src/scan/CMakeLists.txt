@@ -46,6 +46,7 @@ list(APPEND SNS_SCAN_QML_FILES
     LagoonAssistScreen.qml
     LagoonCheckScreen.qml
     LagoonLetterPicker.qml
+    LagoonRealBoardScreen.qml
     LagoonRingedQuestion.qml
     LagoonScanScreen.qml
     LagoonScanWording.qml

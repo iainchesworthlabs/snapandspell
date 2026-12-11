@@ -5,7 +5,7 @@ import SnapAndSpell
 import SnapAndSpell.Lagoon
 
 // After a board: Pip's headline, the words found with their jewels, the bonus words, and Play again
-// over Home. Cleared and finished early are the same screen, and Pip is as glad of either. There are
+// (after a real board, New board) over Home. Cleared and finished early are the same screen, and Pip is as glad of either. There are
 // no points, and nothing says what was missed.
 Item {
     id: root
@@ -13,6 +13,8 @@ Item {
     required property var goal
     // Every word was found.
     property bool cleared: false
+    // What the main button says.
+    property string againText: LagoonPlayWording.playAgain
 
     signal closed
     signal playAgain
@@ -24,7 +26,8 @@ Item {
     readonly property real side: root.portrait ? (root.compact ? root.edge : Math.min(97, root.width * 0.12)) : 56
     readonly property real halfWidth: root.portrait ? root.width - 2 * root.side : (root.width - 2 * root.side - 40) / 2
     readonly property real panelWidth: Math.min(640, root.halfWidth)
-    readonly property bool openLevel: root.goal.boardLevel === "open"
+    // No goal words to list: an Open board, or a real board that holds none.
+    readonly property bool openLevel: root.goal.boardLevel === "open" || root.goal.targetCount === 0
 
     // [{word, family}], gathered when the screen is shown.
     property var words: []
@@ -283,7 +286,7 @@ Item {
             target: "main"
             compact: root.compact
             iconName: "retry"
-            text: LagoonPlayWording.playAgain
+            text: root.againText
             onClicked: root.playAgain()
         }
         LagoonPlayButton {

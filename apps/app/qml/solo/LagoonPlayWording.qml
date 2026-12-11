@@ -48,6 +48,11 @@ QtObject {
     readonly property string notThatOne: qsTr("Hmm, not that one.")
     readonly property string foundBefore: qsTr("You found that one already!")
 
+    // A real board, which hides what it hides.
+    readonly property string noHiddenWords: qsTr("No hidden words here. Find any word!")
+    function boardHides(count) {
+        return count === 1 ? qsTr("Your board hides 1 word!") : qsTr("Your board hides %1 words!").arg(count);
+    }
     function canYouFind(count) {
         return count === 1 ? qsTr("Can you find my word?") : qsTr("Can you find my %1 words?").arg(count);
     }

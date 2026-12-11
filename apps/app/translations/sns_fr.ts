@@ -765,6 +765,21 @@
     </message>
     <message>
         <location line="+3"/>
+        <source>No hidden words here. Find any word!</source>
+        <translation>Pas de mot caché ici. Trouve un mot !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your board hides 1 word!</source>
+        <translation>Ton plateau cache 1 mot !</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Your board hides %1 words!</source>
+        <translation>Ton plateau cache %1 mots !</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>Peux-tu trouver mon mot ?</translation>
     </message>

@@ -765,6 +765,21 @@
     </message>
     <message>
         <location line="+3"/>
+        <source>No hidden words here. Find any word!</source>
+        <translation>דאָ איז נישטאָ קיין באַהאַלטן וואָרט. געפֿין אַ וואָרט!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your board hides 1 word!</source>
+        <translation>דײַן ברעט באַהאַלט 1 וואָרט!</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Your board hides %1 words!</source>
+        <translation>דײַן ברעט באַהאַלט %1 ווערטער!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>קענסטו געפֿינען מײַן וואָרט?</translation>
     </message>

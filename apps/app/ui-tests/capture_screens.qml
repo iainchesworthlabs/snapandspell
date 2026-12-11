@@ -560,6 +560,56 @@ TestCase {
         testCase.height = 740
     }
 
+    // The real board played with goal words (LagoonRealBoardScreen.qml), as `lagoon-real-*.png`: the
+    // start, a word found, a board with no list word, and the cleared board's summary.
+    Component { id: lagoonRealComponent; LagoonRealBoardScreen { } }
+    function test_99_lagoon_real_board_data() {
+        const tp = {w: 834, h: 1112}, tl = {w: 1112, h: 834}, pp = {w: 393, h: 852}, side = {w: 852, h: 393}
+        const row = (tag, size, extra) => Object.assign({tag: "lagoon-real-" + tag}, size, extra || {})
+        return [
+            row("start--tp", tp), row("start--tl", tl), row("start--pp", pp), row("start--side", side),
+            row("found--tp", tp, {found: 2}), row("found--pp", pp, {found: 2}),
+            row("none--tp", tp, {none: true}), row("none--pp", pp, {none: true}),
+            row("cleared--tp", tp, {found: 3}), row("cleared--pp", pp, {found: 3}),
+            row("hebrew--tp", tp, {language: "he", found: 1}), row("hebrew--pp", pp, {language: "he"}),
+            row("chinese--pp", pp, {language: "zh_CN"}), row("japanese--pp", pp, {language: "ja"})
+        ]
+    }
+    function test_99_lagoon_real_board(data) {
+        const language = data.language || "en"
+        fixture.useLanguage(language)
+        LagoonTheme.language = language
+        LagoonTheme.rightToLeft = language === "he"
+        LagoonTheme.colourScheme = "light"
+        LagoonTheme.reducedMotion = true
+        testCase.width = data.w
+        testCase.height = data.h
+        const letters = data.none ? ["X", "X", "X", "X", "X", "X", "X", "X", "X"]
+                                  : ["C", "A", "T", "D", "O", "G", "P", "I", "G"]
+        verify(assistModel.begin(3, 3, letters))
+        const game = goals.make(7, "starter", 3)
+        const screen = make(lagoonRealComponent,
+                            {assist: assistModel, goal: game, rightToLeft: language === "he"}, data.w, data.h)
+        const answers = goals.answersOn(game)
+        for (let i = 0; i < (data.found || 0); ++i) {
+            for (const index of answers[i].path)
+                game.tapTile(index)
+            game.done()
+        }
+        // A cleared board is on its summary once the celebration is over.
+        if (data.found === 3)
+            tryCompare(game, "state", "resting", 8000)
+        wait(data.found ? 2200 : 300)
+        shot(screen, data.tag)
+        fixture.useLanguage("en")
+        LagoonTheme.language = "en"
+        LagoonTheme.rightToLeft = false
+        LagoonTheme.colourScheme = "system"
+        LagoonTheme.reducedMotion = false
+        testCase.width = 1160
+        testCase.height = 740
+    }
+
     // The parent area in Lagoon, as `lagoon-parent*.png`, named after the renders of
     // docs/design/lagoon/screens (<screen>--<size>), and after them night, right-to-left, 150 % text and
     // empty.
