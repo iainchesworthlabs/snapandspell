@@ -212,6 +212,8 @@ Item {
                 clearedAnyway.restart();
         }
         function onPathChanged() {
+            // So the next tile's note is the one for its place, also after a step back.
+            LagoonTheme.cue("trace", String(root.goal.path.length));
             if (root.goal.path.length > 0) {
                 root.hush();
                 pip.touched();
@@ -235,7 +237,6 @@ Item {
         function onBonusFound(word, path, cleared) {
             board.mark(path, "found");
             root.tell(LagoonPlayWording.bonusFound(word), "happy", 1800);
-            LagoonTheme.cue("bonus");
             root.fly("bonus", board.tileAt(path[path.length - 1]), goals.bonusTarget(), {
                 "duration": LagoonTheme.bonus.flight,
                 "size": root.compact ? 30 : 40,
@@ -249,7 +250,7 @@ Item {
         function onAlreadyFound(word, slot, path) {
             goals.nudge(slot);
             root.tell(LagoonPlayWording.foundBefore, "happy", 1800);
-            LagoonTheme.cue("tick");
+            LagoonTheme.cue("already");
         }
         function onNotAWord(path) {
             board.mark(path, "wrong");

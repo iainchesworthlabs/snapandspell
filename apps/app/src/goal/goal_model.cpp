@@ -358,7 +358,9 @@ void GoalModel::submitPath() {
     } else {
         emit bonusFound(word, traced, play.cleared);
     }
-    emit cue(QStringLiteral("word"), word);
+    // A bonus word has a sound of its own, which says the word too.
+    emit cue(play.find == sns::GoalFind::bonus ? QStringLiteral("bonus") : QStringLiteral("word"),
+             word);
     if (play.cleared) {
         rememberBoard();
         setState(State::cleared);

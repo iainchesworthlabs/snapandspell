@@ -18,6 +18,8 @@ FocusScope {
     // A GoalModel, for the level the grown-up chose and the board size. Null shows neither.
     property var goal: null
     property bool showSizeChoice: true
+    // False where whoever shows the page brings it on (the window's own screen transition).
+    property bool entersItself: true
     // How long Pip says hello before settling into the idle breathing; a test shortens it.
     property int greetHold: 2400
 
@@ -57,7 +59,10 @@ FocusScope {
         // The keyboard starts on Play. Said here, once the button is inside the scroller's focus scope:
         // `focus: true` on the button itself is dropped while the card is being put together.
         playCard.playButton.focus = true;
-        entrance.start();
+        if (root.entersItself)
+            entrance.start();
+        else
+            root.arrived = 1;
     }
 
     NumberAnimation {

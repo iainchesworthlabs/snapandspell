@@ -386,7 +386,7 @@ TestCase {
                 lagoonShot(screen, data.tag)
             }
         } else if (data.name === "history") {
-            const home = make(homeComponent, {}, data.w, data.h)
+            const home = make(lagoonHomeComponent, { goal: game }, data.w, data.h)
             const sheet = make(lagoonHistoryComponent, { goal: game }, data.w, data.h)
             const older = []
             for (const board of [["SATPINEOM", 5], ["DOGUCNSAH", 3], ["BEDRUNMAP", 4],
@@ -646,7 +646,7 @@ TestCase {
     Component { id: lagoonScanComponent; LagoonScanScreen { } }
     Component { id: lagoonAssistComponent; LagoonAssistScreen { } }
 
-    function test_98_lagoon_scan_data() {
+    function test_97_lagoon_scan_data() {
         const sizes = {tp: {w: 834, h: 1112}, tl: {w: 1112, h: 834}, pp: {w: 393, h: 852},
                        pl: {w: 852, h: 393}, desk: {w: 1160, h: 740}, small: {w: 360, h: 640}}
         const rows = []
@@ -708,7 +708,7 @@ TestCase {
             assistModel.tapTile(at[letter])
     }
 
-    function test_98_lagoon_scan(data) {
+    function test_97_lagoon_scan(data) {
         const state = data.state
         const camera = state === "camera" || state === "reading" || state === "read-failed"
         if (camera && !fixture.mediaBackendAvailable)

@@ -20,6 +20,8 @@ TestCase {
     Component { id: historyComponent; LagoonHistorySheet { } }
     SignalSpy { id: cues; target: LagoonTheme; signalName: "cued" }
     SignalSpy { id: homes; signalName: "homeRequested" }
+    // What the game itself asks to be heard.
+    SignalSpy { id: gameCues; signalName: "cue" }
 
     function init() {
         fixture.reset()
@@ -242,8 +244,11 @@ TestCase {
         const answer = goals.answers(round.game)[0]
         hand(round, answer.path)
         tryCompare(panel(round), "shownCount", 1)
+        cues.clear()
         hand(round, answer.path)
         verify(panel(round).slotAt(0).wiggling, "the slot answers")
+        verify(cued("already"))
+        verify(cued("trace"))
         compare(bubbleText(round), "You found that one already!")
         compare(round.game.foundCount, 1)
     }
@@ -260,12 +265,20 @@ TestCase {
             bonus = goals.bonusAnswers(round.game)
         }
         verify(bonus.length > 0)
+        gameCues.target = round.game
+        gameCues.clear()
         hand(round, bonus[0].path)
         compare(round.game.stars, 1)
         compare(panel(round).shownBonus.length, 1)
         compare(panel(round).shownCount, 0)
         verify(bubbleText(round).indexOf("A bonus word!") > 0)
-        verify(cued("bonus"))
+        // One sound for it, the bonus one, and from one place.
+        const heard = []
+        for (let i = 0; i < gameCues.count; ++i)
+            heard.push(gameCues.signalArguments[i][0])
+        verify(heard.indexOf("bonus") >= 0, heard)
+        verify(heard.indexOf("word") < 0, heard)
+        verify(!cued("bonus"))
     }
 
     function test_help_is_the_family_and_the_length_and_never_the_word() {

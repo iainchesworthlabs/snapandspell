@@ -1,14 +1,14 @@
 # The collection (My jewels in Lagoon)
 
-Verified at 2026-12-11, commit 0b3a760 plus this page's own change. The Lagoon collection screen. It is built and tested;
-the window still shows the Toybox screen until `Main.qml` makes `LagoonJewelsScreen` in its place. Design:
+Verified at 2026-12-11, commit 0b3a760 plus this page's own change. The Lagoon collection screen, which
+the window shows. Design:
 [Lagoon](../design/lagoon/DESIGN.md), sections 7, 9 and 14, and its screens `jewels` and `jewels-empty`.
 How to read this table, the status words and the reference format are on
 [Requirements and traceability](../requirements.md).
 
 | ID | Requirement | Status | Implemented in | Demonstrated by | Notes |
 |---|---|---|---|---|---|
-| R-COL-01 | The collection has a shelf for each word family, with the family's jewel shape and the words found as goals under their jewels, five places to a row and a sixth word starting another; a place still waiting is the same shape, dashed (Lagoon DESIGN.md, 14). | Partial | `apps/app/qml/solo/CollectionView.qml`<br>`apps/app/qml/solo/CollectionShelf.qml` | `apps/app/ui-tests/tst_collection.qml::test_aShelfForEachFamilyAndTheBonusWords`<br>`apps/app/ui-tests/tst_collection.qml::test_theSixthWordStartsASecondRow` | Not yet the screen the window shows. Large text and long words take fewer places to a row. |
+| R-COL-01 | The collection has a shelf for each word family, with the family's jewel shape and the words found as goals under their jewels, five places to a row and a sixth word starting another; a place still waiting is the same shape, dashed (Lagoon DESIGN.md, 14). | Partial | `apps/app/qml/solo/CollectionView.qml`<br>`apps/app/qml/solo/CollectionShelf.qml` | `apps/app/ui-tests/tst_collection.qml::test_aShelfForEachFamilyAndTheBonusWords`<br>`apps/app/ui-tests/tst_collection.qml::test_theSixthWordStartsASecondRow` | Large text and long words take fewer places to a row. |
 | R-COL-02 | A goal word in no family earns a plain jewel and is on a shelf of its own (owner, 2026-12-11). | Partial | `apps/app/qml/solo/CollectionJewel.qml` | `apps/app/ui-tests/tst_collection.qml::test_aWordInNoFamilyIsOnAShelfWithThePlainJewel` | The shelf's name, "More words", and the eight-sided shape await the owner's eye. |
 | R-COL-03 | Bonus words are on a shelf of stars; they are not counted as jewels (Lagoon DESIGN.md, 7). | Partial | `apps/app/qml/solo/CollectionView.qml` | `apps/app/ui-tests/tst_collection.qml::test_aShelfForEachFamilyAndTheBonusWords` | The render's total counts the stars too; this one counts jewels only. |
 | R-COL-04 | The collection shows no score: no points, stars to chase, best boards or weekly bars (Lagoon DESIGN.md, 14, decision 4). | Partial | `apps/app/qml/solo/CollectionView.qml` | `apps/app/ui-tests/tst_collection.qml::test_aShelfForEachFamilyAndTheBonusWords` | The one number is how many jewels there are. That nothing else is drawn is seen in the screenshots, not asserted. |

@@ -222,7 +222,8 @@ signals:
     void alreadyFound(const QString& word, int slot, const QVariantList& path);
     void notAWord(const QVariantList& path);
 
-    // "rattle", "tile" (detail: its letters), "word" (the word), "cleared".
+    // "rattle", "tile" (detail: its letters), "word" (a goal word), "bonus" (a
+    // bonus word), "cleared".
     void cue(const QString& kind, const QString& detail);
 
 private:

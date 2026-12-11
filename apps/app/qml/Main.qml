@@ -47,7 +47,7 @@ ApplicationWindow {
     minimumHeight: desktopWindow ? Theme.desktopMinHeight : 0
     visible: true
     title: qsTr("Snap and Spell")
-    color: Navigation.screen === "solo" && goalGame.available ? LagoonTheme.groundBottom : Theme.page
+    color: LagoonTheme.groundBottom
 
     // Solo Play is goal-word boards, in Lagoon. The game lives for the whole run,
     // so a board in play survives a trip to home and back.
@@ -70,8 +70,9 @@ ApplicationWindow {
     }
 
     // Free play, Toybox's Solo Play: what is shown when the program has no
-    // children's lists to make goal boards from. It also holds the boards of free
-    // play the store keeps, which the earlier boards list.
+    // children's lists to make goal boards from, and what the smoke run plays. It
+    // also holds the boards of free play the store keeps, which the earlier boards
+    // list.
     SoloModel {
         id: soloGame
         onCue: (kind, detail) => Feedback.cue(kind, detail)
@@ -275,19 +276,34 @@ ApplicationWindow {
         }
     }
 
+    // The music bed plays on Home, the box and My jewels, and not on a board or in
+    // the grown-ups' screens (docs/design/lagoon/sound.md). It is off unless
+    // something turns FeedbackEngine.musicEnabled on, and no setting does yet.
+    Binding {
+        target: window.feedback
+        property: "musicWanted"
+        value: Navigation.screen === "home" || Navigation.screen === "jewels"
+               || (Navigation.screen === "solo" && goalGame.state === "box")
+    }
+    // One screen giving way to another is heard.
+    Connections {
+        target: Navigation
+        function onScreenChanged() {
+            Feedback.cue("screen", "");
+        }
+    }
+
     // The screens sit inside the device's safe area (the notch or the Dynamic
     // Island, the rounded corners, the home indicator, the status bar); `stage`
-    // only reads it, as it is the whole window. What shows in the margin is the
-    // window's own page colour.
+    // only reads it, as it is the whole window.
     Item {
         id: stage
         anchors.fill: parent
     }
-    // Lagoon's water fills the margins of the safe area too.
+    // Lagoon's water fills the margins of the safe area, and stays still while one
+    // screen gives way to the next.
     LagoonBackground {
         anchors.fill: stage
-        opacity: goalGame.available && !window.smoke ? soloScreen.opacity : 0
-        visible: opacity > 0
     }
 
     // Esc, and the system's back key, go back. A screen that has a deeper state
@@ -459,8 +475,13 @@ ApplicationWindow {
 
     Component {
         id: homeScreen
-        Home {
+        LagoonHome {
             controller: window.parentController
+            goal: goalGame.available ? goalGame : null
+            // The box has the choice of board size.
+            showSizeChoice: false
+            // It arrives as every screen here does, by the shell's transition.
+            entersItself: false
             onSoloRequested: Navigation.go("solo")
             onParentRequested: Navigation.go("parent")
             onCollectionRequested: Navigation.go("jewels")
@@ -468,11 +489,13 @@ ApplicationWindow {
             // taken into the box to look at a list. Back, Escape and Close
             // return to Home.
             onBoardsRequested: boardsSheet.open = true
+            // Pip arrives.
+            Component.onCompleted: Feedback.cue("pip", "")
         }
     }
     Component {
         id: jewelsScreen
-        JewelsScreen {
+        LagoonJewelsScreen {
             controller: window.parentController
             onClosed: Navigation.back()
             onPlayRequested: Navigation.go("solo")
@@ -481,9 +504,9 @@ ApplicationWindow {
     Component {
         id: scanScreen
         // Mode A: the camera's ready screen and the check screen are one screen
-        // (ScanScreen); the check screen's "Yes, play" hands the confirmed board
-        // to the assistant and shows it.
-        ScanScreen {
+        // (LagoonScanScreen); the check screen's "Yes, play" hands the confirmed
+        // board to the assistant and shows it.
+        LagoonScanScreen {
             scan: scanGame
             assist: assistGame
             rightToLeft: window.languageManager.rightToLeft
@@ -495,7 +518,7 @@ ApplicationWindow {
     }
     Component {
         id: assistScreen
-        AssistScreen {
+        LagoonAssistScreen {
             assist: assistGame
             rightToLeft: window.languageManager.rightToLeft
             // The check screen is where the person came from, with the board it
@@ -513,7 +536,7 @@ ApplicationWindow {
     Component {
         id: parentScreen
         // Back goes where the person came from, home or the box.
-        ParentArea {
+        LagoonParentArea {
             controller: window.parentController
             rightToLeft: window.languageManager.rightToLeft
             onClosed: Navigation.back()
