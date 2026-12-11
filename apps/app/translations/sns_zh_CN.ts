@@ -444,6 +444,18 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
+        <source>One more thing for grown-ups</source>
+        <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
+        <translation>还有一件事，请大人完成</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>What is %1 × %2?</source>
+        <extracomment>The question; %1 and %2 are numbers from 6 to 9, for example &quot;What is 7 × 8?&quot;.</extracomment>
+        <translation>%1 × %2 等于多少？</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Keep holding until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>按住直到圆环填满</translation>
@@ -1786,6 +1798,12 @@
         <translation>把棋盘放进框内</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
+        <translation>把设备举在棋盘上方，让整个棋盘都在画面里，并避免灯光在骰子上反光。</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Capture</source>
         <translation>拍摄</translation>
@@ -1801,7 +1819,12 @@
         <translation>正在读取棋盘…</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+4"/>
+        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <translation>相机未被允许，所以无法读取棋盘。大人可以在设备设置中允许相机，然后再试一次。图片不会被保存或发送。你也可以手动输入棋盘。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>I could not read the board. Try again, or type it in.</source>
         <translation>我无法读取棋盘。请重试，或手动输入。</translation>
     </message>
@@ -1843,12 +1866,7 @@
         <translation>未找到摄像头。如果此设备有摄像头，它可能被遮挡或正被其他应用使用。您可以输入您的棋盘。</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>The camera is not allowed. Allow it in your device settings, then try again. You can type in your board.</source>
-        <translation>未允许使用摄像头。请在设备设置中允许使用，然后重试。您可以输入您的棋盘。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
         <translation>摄像头没有启动。请关闭正在使用它的其他应用后重试，或输入您的棋盘。</translation>
     </message>
