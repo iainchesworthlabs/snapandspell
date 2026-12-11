@@ -110,7 +110,7 @@ to be confirmed on the first device.
 | Making a standard board (**standard**, the default) | 50 ms | A roll of dice and one solve; the solve is the cost (worst measured 0.85 ms on a 6x6 of random letters; the dice's worst solves are in [The game rows](#the-game-rows)). The session's whole deal, measured: 0.05 ms on a 3x3 to 0.67 ms on a 6x6 |
 | Solving any board | 50 ms | Worst measured 1.7 ms; a multiple of 5 gives 9 ms |
 | Start of the sound-it-out sequence after the finger lifts | 100 ms | Proposal |
-| Capture to the check screen (the single capture) | 3 s | Proposal. **Measured, desktop only:** the portable reader reads a 4x4 frame in 45 to 50 ms and a 6x6 in 61 to 69 ms (MSVC, Release, [Scanner design](scanner.md#what-was-measured)). The read runs on a worker thread named `scan`, not on the GUI thread. A tablet and Vision's speed on dice are **unmeasured** |
+| Capture to the check screen (the single capture) | 3 s | Proposal. **Measured, desktop only:** the portable reader reads a 4x4 frame in about 75 ms and a 6x6 in about 140 ms (MSVC, Release, [Scanner design](scanner.md#what-was-measured)). The read runs on a worker thread named `scan`, not on the GUI thread. A tablet and Vision's speed on dice are **unmeasured** |
 | Camera frame, after the MVP | 33 ms, all of it | Cubeulator's `DirectScan` budget |
 | Memory for the dictionary | 32 MB | Measured 17.7 MB; a compact trie is an option if a device needs it |
 

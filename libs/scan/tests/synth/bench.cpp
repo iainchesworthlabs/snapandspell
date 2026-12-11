@@ -311,10 +311,13 @@ void print_report(const std::vector<BoardResult>& results, std::ostream& out) {
     print_group(out, "size", results, [](const BoardResult& b) {
         return std::to_string(b.size) + "x" + std::to_string(b.size);
     });
-    print_group(out, "typeface", results, [](const BoardResult& b) { return b.face; });
-    print_group(out, "templates", results, [](const BoardResult& b) {
-        return std::string(b.known_face ? "has this face" : "has not");
-    });
+    // A photograph's typeface is whatever its dice have: nothing to group by.
+    if (std::ranges::any_of(results, [](const BoardResult& b) { return b.face != "photo"; })) {
+        print_group(out, "typeface", results, [](const BoardResult& b) { return b.face; });
+        print_group(out, "templates", results, [](const BoardResult& b) {
+            return std::string(b.known_face ? "has this face" : "has not");
+        });
+    }
 
     std::map<std::string, std::size_t> confusions;
     std::map<std::string, std::size_t> sure;

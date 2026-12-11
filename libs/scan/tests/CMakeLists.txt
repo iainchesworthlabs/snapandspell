@@ -26,8 +26,10 @@ target_link_libraries(sns_scan_synth
         sns::coverage)
 
 add_executable(sns_scan_tests
+    scan_bench_test.cpp
     scan_confirmation_test.cpp
     scan_corpus_test.cpp
+    scan_face_test.cpp
     scan_finder_test.cpp
     scan_geometry_test.cpp
     scan_glyph_test.cpp
