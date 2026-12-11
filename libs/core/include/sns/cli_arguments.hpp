@@ -2,12 +2,14 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <expected>
 #include <filesystem>
 #include <optional>
 #include <span>
 #include <string>
 
+#include "sns/level.hpp"
 #include "sns/solver.hpp"
 
 namespace sns {
@@ -20,6 +22,11 @@ struct CliArguments {
     std::size_t repeat = 1;
     // The rows of the board, one per line.
     std::string board_text;
+    // --goal: print a goal-word board of this level, with its targets, in place of
+    // solving one. It takes no rows; --size and --seed go with it only.
+    std::optional<Level> goal;
+    std::size_t size = smallest_goal_size;
+    std::uint32_t seed = 1;
     bool help = false;
     bool version = false;
 };

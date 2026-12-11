@@ -38,6 +38,13 @@ in the [product requirements](../product-requirements.md).
 > weakness it carries. A fourth difference, a **help** the parent sets in three
 > steps, is recorded there as D12 for the author to confirm.
 
+> **Decided 2026-12-11: goal-word boards.** Solo Play gets a new core loop: a
+> board with a few target words to find, at a level the parent chooses
+> ([Goal-word boards](#goal-word-boards)). It changes what Solo Play's standard
+> board asks of the child at two of the three levels; the third, **Open**, is the
+> standard board as it was. **The library is built; no screen is.** The rest of
+> this page describes the game the screens play today.
+
 ## What the first release plays
 
 Section 12 narrows the full brief. Where this page says **MVP** it means that
@@ -114,6 +121,53 @@ Why this is the answer to questions 3, 16 and 61:
   Recommended: an inflection of a viable word is viable, earns stars, and
   shares its base word's sticker (the `base` field in
   [Phonics](phonics.md#the-data)).
+
+## Goal-word boards
+
+Decided by the author on 2026-12-11. A standard board holds tens or hundreds of
+words and says nothing about which to look for; a goal board holds a few words
+the child is asked to find.
+
+- Each Solo Play board is made around **target words** from the children's lists
+  (`data/lexicon`), shown to the child as **empty slots**.
+- Any other dictionary word on the board is a **bonus find, never an error**.
+- The board is **cleared** when every target is found.
+- Help is a **clue by category and the start tile**: "a 3-letter animal", with
+  the tile it starts on lit. Never the word.
+- A **parent chooses the level**:
+
+| Level | Targets | 3x3 | 4x4 | 5x5 | 6x6 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| **Starter** | Three letters, from the early-reader tier | 3 | 5 | 7 | 8 |
+| **Explorer** | Four and five letters, from any of the lists | 3 | 5 | 7 | 8 |
+| **Open** | None: the standard board against the full dictionary, unchanged | | | | |
+
+The counts are what a board aims for; one whose words would not all fit holds
+fewer, and never none. The counts are the library's choice within the decided
+range of 3 to 8, and are the author's to change.
+
+| A traced path | What the child gets (design) |
+| --- | --- |
+| A target not found before | Its slot fills |
+| Another dictionary word of three letters or more | A bonus |
+| A word already found | A reminder, nothing lost |
+| Anything else | As on the standard board: the path fades |
+
+**As built (the library only, `sns/goal_board.hpp`).** The board is made, a trace
+is classified, the cleared condition and the clue are answered, and `sns-cli
+--goal` prints a board with its targets. **Not built:** every screen, the
+parent's level setting, saving a goal board, and the app loading the lists.
+
+Open questions the library does not settle:
+
+- **Starter's clue often has no category.** Only 7 of the 91 three-letter words
+  of the early-reader tier are in a category (`fly`, `jam`, `nut`, `red`, `sky`,
+  `sun`, `van`), so most Starter clues can only say "a 3-letter word".
+- **Unsuitable words are fewer, not absent.** There is no block list; the filler
+  is chosen to add the fewest words that are on no children's list, and the
+  [accepted risk](mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown)
+  still applies to a bonus find.
+- What stars a bonus find earns, and whether it is read aloud.
 
 ## Stars, tiers and stickers
 

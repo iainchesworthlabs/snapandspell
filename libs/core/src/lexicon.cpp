@@ -144,6 +144,18 @@ std::size_t Lexicon::size(Category category) const noexcept {
     return counts_[index_of(category)];
 }
 
+std::vector<LexiconWord> Lexicon::words() const {
+    std::vector<LexiconWord> result;
+    result.reserve(words_.size());
+    for (const auto& [word, entry] : words_) {
+        result.push_back({word, entry.core, categories_of(word)});
+    }
+    // The map's order is each standard library's own; a seeded board must not
+    // depend on it.
+    std::ranges::sort(result, {}, &LexiconWord::word);
+    return result;
+}
+
 bool Lexicon::is_core(std::string_view word) const {
     const auto found = words_.find(lower(word));
     return found != words_.end() && found->second.core;

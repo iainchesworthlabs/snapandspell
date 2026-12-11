@@ -59,6 +59,14 @@ enum class LexiconError {
 
 [[nodiscard]] std::string_view to_string(LexiconError error) noexcept;
 
+// A word of the lexicon and what the lists say of it. Its length is
+// word.size().
+struct LexiconWord {
+    std::string word;                  // lower-case
+    bool core = false;                 // in the early-reader tier
+    std::vector<Category> categories;  // in the order of `categories`; may be empty
+};
+
 class Lexicon {
 public:
     // Adds a word to a category, and to the lexicon. False, and nothing added, for an empty word or
@@ -76,6 +84,9 @@ public:
     [[nodiscard]] std::size_t size() const noexcept { return words_.size(); }
     [[nodiscard]] std::size_t size(Category category) const noexcept;
     [[nodiscard]] std::size_t core_size() const noexcept { return core_count_; }
+
+    // Every word of the lexicon, once, in alphabetical order.
+    [[nodiscard]] std::vector<LexiconWord> words() const;
 
     // Case-insensitive. Whether the word is in the early-reader tier, whether it is in the lexicon
     // at all, and the categories it is in (in the order of `categories`; empty for a word of the

@@ -12,6 +12,7 @@ libs/
   core/                sns:: the game logic. GUI-free and OS-free
     include/sns/         board.hpp  dice.hpp  dice_sets.hpp  dictionary.hpp  scoring.hpp  solver.hpp
                          path.hpp  phase_data.hpp  seeding.hpp  deal.hpp
+                         lexicon.hpp  level.hpp  goal_board.hpp
                          grapheme_binder.hpp  shake.hpp  game_rules.hpp
                          game_session.hpp  sound_it_out.hpp
                          calendar.hpp  settings.hpp  store.hpp  session_store.hpp
@@ -22,12 +23,13 @@ libs/
     src/                 board.cpp  dice.cpp  dice_sets.cpp  dictionary.cpp
                          scoring.cpp  solver.cpp
                          path.cpp  phase_data.cpp  seeding.cpp  deal.cpp
+                         lexicon.cpp  level.cpp  goal_board.cpp
                          grapheme_binder.cpp  shake.cpp  game_rules.cpp
                          game_session.cpp  sound_it_out.cpp
                          settings.cpp  store.cpp  store_format.cpp  session_store.cpp
                          parent_gate.cpp  dashboard.cpp
                          feedback.cpp  motion.cpp  version.cpp
-                         ascii.hpp  draw.hpp (internal)
+                         ascii.hpp  draw.hpp  planter.hpp (internal)
     variants/            profiling-enabled/sns/profiling.hpp   (Tracy behind it)
                          profiling-disabled/sns/profiling.hpp  (empty)
   scan/                sns::scan: finds a board in a camera frame and reads its
@@ -407,6 +409,43 @@ so a seed is the same board on every compiler. `RecentTargets` is the ring
 buffer of the last ten boards' targets, which the caller keeps. What was
 measured of its share and cost is in
 [Testing](testing.md#seeding-what-was-measured).
+
+### Goal-word boards
+
+`make_goal_board(sources, size, level, seed, recent)` (`sns/goal_board.hpp`)
+makes the board of [goal-word Solo Play](design/game.md#goal-word-boards), 3x3 to
+6x6. `sources` is the dictionary, the `Lexicon` and the `DiceSets`. It is a pure
+function of those, the size, the level, the recent targets and the seed.
+
+`Level` (`sns/level.hpp`) is the policy: `may_be_target` says which words of the
+lexicon a level allows, and `target_count` how many a board of each size aims for.
+
+For Starter and Explorer:
+
+1. **Plant** target words as paths of touching tiles with the planter the phonics
+   seeding uses (`src/planter.hpp`), sharing a tile where letters agree; a "qu"
+   takes the Qu tile, and no target is inside another. The words are put in a
+   random order once, those not among the recent targets first, and offered (up to
+   120 of them) to eight plantings, which differ in where the words lie. The one
+   with the most targets, then the fewest words that are on no children's list, is
+   kept.
+2. **Fill** the tiles left, one at a time: every letter on the dice but J, Q, X
+   and Z is tried with a solve, and one of those that adds the fewest unlisted
+   words, or one more, is taken, weighted by how many faces of the dice show it.
+3. **Solve** the board once for its word list and the path of each target.
+
+For Open the board is `deal_standard_board`'s for the seed, with no targets.
+
+`classify_goal_path` answers a trace (target, bonus, already found, not a word),
+`is_goal_cleared` whether every target is found (every word, on a board with no
+targets), and `goal_clue` / `next_goal_clue` give a clue as data: the slot, the
+category if the word has one, the length and the start tile. The sentence is the
+application's to word and translate. The next clue is chosen in the start tile's
+order. What was measured of the share and cost is in
+[Testing](testing.md#goal-word-boards-what-was-measured).
+
+A goal board is not a roll of dice, so it has no `Placement`s for a scene that
+draws the dice tumbling; and `GameSession` does not play one yet.
 
 ### Grapheme blocks
 
@@ -1195,7 +1234,8 @@ These do not exist, and nothing in the tree stands in for them:
   sounds until a phase exists.
 - **Using the child-facing word lists.** `data/lexicon/` holds category and
   early-reader tier lists (animals, colours, shapes, and so on); the library
-  reads them (`sns/lexicon.hpp`) and no screen does yet. The [roadmap](roadmap.md) (M2) covers the lexicon and hints.
+  reads them (`sns/lexicon.hpp`), makes [goal-word boards](#goal-word-boards) from
+  them and `sns-cli --goal` prints one; no screen does yet. The [roadmap](roadmap.md) (M2) covers the lexicon and hints.
 - **A run on a device, Android and phones.** iOS is written and has never run
   on a device; Android is in progress and not built; phone layouts come after 0.1. The web
   build exists ([Playing in a browser](web.md)) and has been run in one desktop browser engine only. Packaging is written for all three desktops: the Windows leg installs, packages

@@ -95,6 +95,22 @@ TEST_CASE("a category hint names the kind, the length and the first letter, neve
     CHECK_FALSE(sns::category_hint({}, sns::FoundWords{}, lexicon).has_value());
 }
 
+TEST_CASE("a lexicon lists each word once, alphabetically, with its tier and categories",
+          "[lexicon]") {
+    const std::vector<sns::LexiconWord> words = small().words();
+    REQUIRE(words.size() == 5);
+    CHECK(words[0].word == "cat");
+    CHECK(words[1].word == "cow");
+    CHECK(words[2].word == "red");
+    CHECK(words[3].word == "sat");
+    CHECK(words[3].core);
+    CHECK(words[3].categories.empty());
+    CHECK(words[4].word == "star");
+    CHECK_FALSE(words[4].core);
+    CHECK(words[4].categories ==
+          std::vector<sns::Category>{sns::Category::shapes, sns::Category::nature});
+}
+
 TEST_CASE("the category of a found word is the first it is in", "[lexicon]") {
     const sns::Lexicon lexicon = small();
     CHECK(sns::category_of("cat", lexicon) == sns::Category::animals);
