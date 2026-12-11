@@ -15,7 +15,7 @@ This policy applies from 11 December 2026.
 
 - The game collects no personal information. We receive nothing from it.
 - It has no accounts, no adverts, no purchases, no chat, no analytics and no crash reports.
-- The game has no network code. It sends nothing from your device.
+- The game has no network code, so it sends nothing from your device. Reading a word aloud is done by your device's own voice (see [Spoken words](#spoken-words)).
 - It does not use your location, microphone, contacts or photo library.
 - What it saves stays on your device, apart from the backups your device itself makes (see below).
 
