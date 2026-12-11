@@ -1222,6 +1222,30 @@ choose the words: JOY came up 83 times in 1000 boards and ARE once. The words ar
 now drawn once and the plantings differ only in layout, at the price of more
 unlisted words.
 
+### In the application
+
+Measured 2026-12-11 on the same machine and compiler, after the generator was
+split into steps (`GoalBoardMaker`; the boards are the same), seeds 1 to 1000.
+"Longest step" is the longest the web build's one thread is held beyond its 8 ms
+slice. "Dice" is the share of boards `place_dice` can show with real faces. The
+harness is not in the repository.
+
+| Size | Level | Time, median / p95 / max (ms) | Longest step (ms) | Dice |
+| --- | --- | --- | ---: | ---: |
+| 3x3 | Starter | 2.2 / 3.0 / 4.1 | 3.2 | 26% |
+| 3x3 | Explorer | 5.1 / 7.1 / 9.2 | 6.9 | 44% |
+| 4x4 | Starter | 5.0 / 9.4 / 16 | 4.2 | 30% |
+| 4x4 | Explorer | 6.3 / 9.4 / 13 | 6.8 | 34% |
+| 5x5 | Starter | 13 / 24 / 60 | 2.7 | 18% |
+| 5x5 | Explorer | 12 / 20 / 32 | 8.5 | 19% |
+| 6x6 | Starter | 28 / 50 / 93 | 2.5 | 42% |
+| 6x6 | Explorer | 35 / 60 / 101 | 7.0 | 25% |
+
+No timing was taken in a browser. Most goal boards cannot be made from the
+project's dice, because the letters are chosen for the words and not rolled. The
+board scene draws each tile's letters and not a die's six faces, so it shows any
+board.
+
 ## The dice: what was measured
 
 The project's dice (`data/dice`) are checked by `dice_data_test.cpp`, which rolls
