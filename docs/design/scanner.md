@@ -523,8 +523,8 @@ screen's *Play with a real board* card asks for the grown-up area
 press-and-hold, a brake against accidents and not security: [Parent
 area](parent-area.md)); the dashboard's *Set up a board* button emits
 `scanRequested`, and `Main.qml` handles it with `onScanRequested:
-Navigation.go("scan")`. The parent area keeps the gate open while the scanner is
-shown, so Back from the scanner returns to the dashboard and not to the gate.
+Navigation.go("scan")`. The gate shuts again on the way there, so Back from the
+scanner lands on the gate and not in the dashboard.
 The scanner is an adult workflow.
 
 | Piece | Where | What it is |

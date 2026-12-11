@@ -343,21 +343,30 @@ TestCase {
         tryVerify(() => named(view, "setting_level") !== null, 5000)
     }
 
-    function test_theRealBoardKeepsTheGateOpenAndBackToPlayShutsIt() {
+    // A child holding the device at the scanner or the real board presses Back until something
+    // happens: what they reach is the gate.
+    function test_theGateShutsOnTheWayToTheRealBoard() {
         const view = area()
         openGate(view)
         scanSpy.target = view
         scanSpy.clear()
         press(named(view, "setUpBoard"))
         compare(scanSpy.count, 1)
-        compare(view.stayUnlockedOnClose, true)
-        view.visible = false
-        compare(parentController.unlocked, true)
-        view.visible = true
+        compare(parentController.unlocked, false)
 
+        // Back from the scanner makes the parent area afresh.
+        view.destroy()
+        const again = area()
+        compare(parentController.unlocked, false)
+        tryVerify(() => named(again, "gateHoldTarget") !== null, 5000)
+        compare(named(again, "setUpBoard"), null)
+    }
+
+    function test_backToPlayShutsTheGate() {
+        const view = area()
+        openGate(view)
         closedSpy.target = view
         closedSpy.clear()
-        wait(100)
         press(named(view, "backToPlay"))
         compare(closedSpy.count, 1)
         compare(parentController.unlocked, false)

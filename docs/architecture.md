@@ -1027,8 +1027,8 @@ control does.
 (`parentRequested`): Mode A is an adult workflow. The parent area shows the gate, and
 once it is open the dashboard's *Set up a board* button emits `scanRequested`, which
 `Main.qml` handles with `onScanRequested: Navigation.go("scan")`. The parent area
-keeps the gate open while the scanner is shown, so Back from the scanner returns to
-the dashboard and not to the gate. `ScanScreen` starts the camera only while its state is
+shuts the gate on the way, so Back from the scanner lands on the gate and not in
+the dashboard. `ScanScreen` starts the camera only while its state is
 `scan.ready`: `open()` starts the application's `CameraSource` when one is set
 (Main.qml makes it), and otherwise enumerates the platform's devices and starts
 the first rear one. `close()` stops it when the screen goes, when the check

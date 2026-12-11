@@ -76,10 +76,11 @@ The parent area is routed from the Solo Play window, on one store.
   choices), so the parent area is in the same light or dark chrome as the rest and
   its pairs are held by the same contrast test
   ([Application](application.md#the-jewel-box-design-system)).
-- **The scanner.** The dashboard's entry for a real board opens Mode A. The
-  parent area keeps the gate open while the scanner is shown (`stayUnlockedOnClose`),
-  so Back from the scanner returns to the dashboard and not to the gate; leaving the
-  parent area from there shuts it. No test drives the route through `Main.qml`.
+- **The scanner.** The dashboard's entry for a real board opens Mode A, and the
+  gate shuts on the way. The device is often handed to the child at the scanner or
+  the real board, so Back from there lands on the gate and never in the parent
+  area. `Main.qml` also shuts it whenever the screen becomes anything but the parent
+  area. No test drives the route through `Main.qml`.
 - **Colour scheme: System, Light or Dark.** System (the default) follows the
   operating system's light or dark setting through `SystemColourScheme` (over
   `QStyleHints::colorScheme`, with a `dark` property that notifies); Light and Dark

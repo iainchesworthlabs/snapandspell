@@ -471,8 +471,8 @@ first screen, and one that the screens made:
 
 - **Entry.** The scanner is an adult's workflow, so the home screen's family
   picture opens the parent gate, and the scan screen is reached from the
-  dashboard once the gate is open. The gate stays open while the scanner is
-  shown, so Back returns to the dashboard and not to the gate. The design above
+  dashboard once the gate is open. The gate shuts again on the way to the
+  scanner, so Back from it lands on the gate and not in the dashboard. The design above
   had the family picture open the scanner directly.
 
 - **Back from `assist.playing`** goes to `scan.check`, where the person came

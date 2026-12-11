@@ -309,9 +309,9 @@ ApplicationWindow {
         target: Navigation
         function onScreenChanged() {
             Feedback.cue("screen", "");
-            // The gate stays open from the parent area through the scanner to the
-            // real board. Home is the child's again, however it was reached.
-            if (Navigation.screen === "home") {
+            // The gate is open only while the parent area is on show, however it
+            // was left: Back from anywhere else must find it shut.
+            if (Navigation.screen !== "parent") {
                 window.parentController.lock();
             }
         }
