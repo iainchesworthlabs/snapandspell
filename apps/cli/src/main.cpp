@@ -7,11 +7,15 @@
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "sns/board.hpp"
 #include "sns/cli_arguments.hpp"
+#include "sns/dice_sets.hpp"
 #include "sns/dictionary.hpp"
+#include "sns/goal_board.hpp"
+#include "sns/lexicon.hpp"
 #include "sns/platform/console.hpp"
 #include "sns/platform/paths.hpp"
 #include "sns/profiling.hpp"
@@ -37,6 +41,9 @@ constexpr std::string_view usage_text =
     "with no spaces is read one letter per tile (TAPE); otherwise tiles are\n"
     "separated by spaces or commas (\"Qu I T\"), so quote such a row.\n"
     "\n"
+    "With --goal it makes a goal-word board instead, and prints it with the words a\n"
+    "child would be asked to find.\n"
+    "\n"
     "Options:\n"
     "  -d, --dictionary <file>  Word list, one word per line. Defaults to\n"
     "                           dictionaries/en.txt beside the executable.\n"
@@ -45,6 +52,9 @@ constexpr std::string_view usage_text =
     "  -r, --repeat <n>         Solve the board n times and print one result\n"
     "                           (default 1). For timing and for profiling: a\n"
     "                           profiler needs about a second to attach.\n"
+    "  -g, --goal <level>       Make a board: starter, explorer or open.\n"
+    "      --size <n>           Its size, 3 to 6 (default 3). With --goal.\n"
+    "      --seed <n>           Its seed (default 1). With --goal.\n"
     "  -h, --help               Show this help.\n"
     "      --version            Show the version.\n";
 
@@ -75,6 +85,66 @@ constexpr std::string_view usage_text =
     return 0;
 }
 
+[[nodiscard]] std::expected<sns::Dictionary, int> load_dictionary(
+    const sns::CliArguments& arguments) {
+    const auto path = arguments.dictionary.value_or(sns::platform::executable_path().parent_path() /
+                                                    "dictionaries" / "en.txt");
+    auto dictionary = sns::Dictionary::load_file(path);
+    if (!dictionary) {
+        std::cerr << std::format("sns-cli: {}: {}\n", path.string(),
+                                 sns::to_string(dictionary.error()));
+        return std::unexpected(exit_dictionary);
+    }
+    return *std::move(dictionary);
+}
+
+// --goal: the board, then a line a target with what its clue would say.
+[[nodiscard]] int run_goal(const sns::CliArguments& arguments, sns::Level level) {
+    const auto dictionary = load_dictionary(arguments);
+    if (!dictionary) {
+        return dictionary.error();
+    }
+    const auto beside = sns::platform::executable_path().parent_path();
+    const auto lexicon = sns::Lexicon::load_directory(beside / "lexicon");
+    if (!lexicon) {
+        std::cerr << std::format("sns-cli: {}: {}\n", (beside / "lexicon").string(),
+                                 sns::to_string(lexicon.error()));
+        return exit_dictionary;
+    }
+    const auto dice = sns::DiceSets::load_directory(beside / "dice");
+    if (!dice) {
+        std::cerr << std::format("sns-cli: {}: {}\n", (beside / "dice").string(),
+                                 sns::to_string(dice.error()));
+        return exit_dictionary;
+    }
+
+    const auto goal =
+        sns::make_goal_board({*dictionary, *lexicon, *dice}, arguments.size, level, arguments.seed);
+    if (!goal) {
+        std::cerr << std::format("sns-cli: {}\n", sns::to_string(goal.error()));
+        return exit_board;
+    }
+
+    std::cout << std::format("{} {}x{}, seed {}\n\n", sns::to_string(level), arguments.size,
+                             arguments.size, arguments.seed);
+    for (std::size_t row = 0; row < goal->board.rows(); ++row) {
+        std::string line;
+        for (std::size_t column = 0; column < goal->board.columns(); ++column) {
+            line += std::format("  {:<3}", goal->board.tile({row, column}));
+        }
+        std::cout << line << '\n';
+    }
+    std::cout << '\n';
+    for (const auto& target : goal->targets) {
+        std::cout << std::format("{:<8}{:<11}{}\n", target.word,
+                                 target.category ? sns::to_string(*target.category) : "-",
+                                 describe_path(target.path));
+    }
+    std::cout << std::format("{} targets, {} words on the board\n", goal->targets.size(),
+                             goal->words.size());
+    return finish_output();
+}
+
 [[nodiscard]] int run(const sns::CliArguments& arguments) {
     auto zone = sns::profiling::zone<"cli.run">();
 
@@ -84,13 +154,9 @@ constexpr std::string_view usage_text =
         return exit_board;
     }
 
-    const auto dictionary_path = arguments.dictionary.value_or(
-        sns::platform::executable_path().parent_path() / "dictionaries" / "en.txt");
-    const auto dictionary = sns::Dictionary::load_file(dictionary_path);
+    const auto dictionary = load_dictionary(arguments);
     if (!dictionary) {
-        std::cerr << std::format("sns-cli: {}: {}\n", dictionary_path.string(),
-                                 sns::to_string(dictionary.error()));
-        return exit_dictionary;
+        return dictionary.error();
     }
 
     // One result is printed whatever the count: the repeats are for a clock
@@ -131,6 +197,9 @@ int run_cli(int argc, char** argv) {
     if (arguments->help) {
         std::cout << usage_text;
         return finish_output();
+    }
+    if (arguments->goal) {
+        return run_goal(*arguments, *arguments->goal);
     }
     if (arguments->board_text.empty()) {
         std::cerr << usage_text;

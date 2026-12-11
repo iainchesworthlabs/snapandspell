@@ -32,6 +32,11 @@ if(SNS_BUILD_CLI)
             bad-scoring
             no-board
             board-error
+            goal
+            goal-open
+            goal-bad-arguments
+            goal-categories
+            goal-errors
             dictionary-error)
         add_test(NAME "system.cli.${_case}"
             COMMAND "${CMAKE_COMMAND}"

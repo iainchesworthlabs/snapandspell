@@ -12,6 +12,8 @@ namespace sns {
 
 std::expected<CliArguments, std::string> parse_cli_arguments(std::span<const std::string> args) {
     CliArguments parsed;
+    // The first option that only --goal takes, for the message without it.
+    std::string_view goal_only;
 
     for (std::size_t i = 0; i < args.size(); ++i) {
         const std::string& arg = args[i];
@@ -69,12 +71,53 @@ std::expected<CliArguments, std::string> parse_cli_arguments(std::span<const std
                 return std::unexpected(
                     std::format("'{}' is not a scoring scheme (boggle or rarity)", *scheme));
             }
+        } else if (arg == "-g" || arg == "--goal") {
+            const auto name = value();
+            if (!name) {
+                return std::unexpected(name.error());
+            }
+            parsed.goal = level_from_string(*name);
+            if (!parsed.goal) {
+                return std::unexpected(
+                    std::format("'{}' is not a level (starter, explorer or open)", *name));
+            }
+        } else if (arg == "--size") {
+            const auto text = value();
+            if (!text) {
+                return std::unexpected(text.error());
+            }
+            const char* const first = text->data();
+            const char* const last = first + text->size();
+            const auto [end, error] = std::from_chars(first, last, parsed.size);
+            if (error != std::errc{} || end != last || parsed.size < smallest_goal_size ||
+                parsed.size > largest_goal_size) {
+                return std::unexpected(std::format("'{}' is not a board size (3 to 6)", *text));
+            }
+            goal_only = "--size";
+        } else if (arg == "--seed") {
+            const auto text = value();
+            if (!text) {
+                return std::unexpected(text.error());
+            }
+            const char* const first = text->data();
+            const char* const last = first + text->size();
+            const auto [end, error] = std::from_chars(first, last, parsed.seed);
+            if (error != std::errc{} || end != last) {
+                return std::unexpected(std::format("'{}' is not a seed", *text));
+            }
+            goal_only = "--seed";
         } else if (arg.size() > 1 && arg.front() == '-') {
             return std::unexpected(std::format("unknown option '{}'", arg));
         } else {
             parsed.board_text += arg;
             parsed.board_text += '\n';
         }
+    }
+    if (!parsed.goal && !goal_only.empty()) {
+        return std::unexpected(std::format("{} goes with --goal", goal_only));
+    }
+    if (parsed.goal && !parsed.board_text.empty()) {
+        return std::unexpected(std::string("--goal makes the board, so it takes no rows"));
     }
     return parsed;
 }

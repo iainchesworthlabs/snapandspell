@@ -200,6 +200,10 @@ to do on the standard board, where every real word of three letters or more coun
 (it answers only a real word of two letters); and no block list means no
 word is withheld, not that none is unsuitable.
 
+**Amended 2026-12-11.** The Starter and Explorer
+[goal-word boards](game.md#goal-word-boards) have a short block list, and none of
+them holds a word of it. The standard board, offered as Open, is as above.
+
 ## What the standard board needed, and what is built
 
 The library has the solver, the path check, the shake detector and the scanner's

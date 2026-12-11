@@ -100,6 +100,26 @@ bool Lexicon::add_core(std::string_view word) {
     return true;
 }
 
+bool Lexicon::add_blocked(std::string_view word) {
+    if (!is_word(word)) {
+        return false;
+    }
+    blocked_.insert(lower(word));
+    return true;
+}
+
+bool Lexicon::add_starter_excluded(std::string_view word) {
+    if (!is_word(word)) {
+        return false;
+    }
+    starter_excluded_.insert(lower(word));
+    return true;
+}
+
+bool Lexicon::is_blocked(std::string_view word) const {
+    return blocked_.contains(lower(word));
+}
+
 std::expected<Lexicon, LexiconError> Lexicon::load_directory(
     const std::filesystem::path& directory) {
     Lexicon lexicon;
@@ -127,6 +147,18 @@ std::expected<Lexicon, LexiconError> Lexicon::load_directory(
         !core) {
         return std::unexpected(core.error());
     }
+    if (auto blocked =
+            read(directory / "blocked.txt",
+                 [&lexicon](std::string_view word) { return lexicon.add_blocked(word); });
+        !blocked) {
+        return std::unexpected(blocked.error());
+    }
+    if (auto excluded =
+            read(directory / "starter-excluded.txt",
+                 [&lexicon](std::string_view word) { return lexicon.add_starter_excluded(word); });
+        !excluded) {
+        return std::unexpected(excluded.error());
+    }
     for (const Category category : categories) {
         const std::filesystem::path path =
             directory / "categories" / (std::string(to_string(category)) + ".txt");
@@ -142,6 +174,18 @@ std::expected<Lexicon, LexiconError> Lexicon::load_directory(
 
 std::size_t Lexicon::size(Category category) const noexcept {
     return counts_[index_of(category)];
+}
+
+std::vector<LexiconWord> Lexicon::words() const {
+    std::vector<LexiconWord> result;
+    result.reserve(words_.size());
+    for (const auto& [word, entry] : words_) {
+        result.push_back({word, entry.core, categories_of(word), starter_excluded_.contains(word)});
+    }
+    // The map's order is each standard library's own; a seeded board must not
+    // depend on it.
+    std::ranges::sort(result, {}, &LexiconWord::word);
+    return result;
 }
 
 bool Lexicon::is_core(std::string_view word) const {

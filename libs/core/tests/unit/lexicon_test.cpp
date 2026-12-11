@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <algorithm>
+#include <array>
 #include <catch2/catch_test_macros.hpp>
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -93,6 +96,86 @@ TEST_CASE("a category hint names the kind, the length and the first letter, neve
     REQUIRE(found.insert("STAR"));
     CHECK_FALSE(sns::category_hint(words, found, lexicon).has_value());
     CHECK_FALSE(sns::category_hint({}, sns::FoundWords{}, lexicon).has_value());
+}
+
+TEST_CASE("a lexicon lists each word once, alphabetically, with its tier and categories",
+          "[lexicon]") {
+    const std::vector<sns::LexiconWord> words = small().words();
+    REQUIRE(words.size() == 5);
+    CHECK(words[0].word == "cat");
+    CHECK(words[1].word == "cow");
+    CHECK(words[2].word == "red");
+    CHECK(words[3].word == "sat");
+    CHECK(words[3].core);
+    CHECK(words[3].categories.empty());
+    CHECK(words[4].word == "star");
+    CHECK_FALSE(words[4].core);
+    CHECK(words[4].categories ==
+          std::vector<sns::Category>{sns::Category::shapes, sns::Category::nature});
+}
+
+TEST_CASE("blocked and excluded words are not words of the lexicon", "[lexicon]") {
+    sns::Lexicon lexicon;
+    REQUIRE(lexicon.add_core("the"));
+    REQUIRE(lexicon.add_starter_excluded("THE"));
+    REQUIRE(lexicon.add_blocked("Darn"));
+    CHECK_FALSE(lexicon.add_blocked("d-n"));
+    CHECK_FALSE(lexicon.add_starter_excluded(""));
+
+    CHECK(lexicon.is_blocked("DARN"));
+    CHECK_FALSE(lexicon.is_blocked("the"));
+    CHECK_FALSE(lexicon.contains("darn"));
+    CHECK(lexicon.size() == 1);
+    REQUIRE(lexicon.words().size() == 1);
+    CHECK(lexicon.words().front().starter_excluded);
+}
+
+TEST_CASE("the shipped lists block no word they teach and exclude only words of the tier",
+          "[lexicon][data]") {
+    const auto lexicon =
+        sns::Lexicon::load_directory(std::filesystem::path(SNS_DATA_DIRECTORY) / "lexicon");
+    REQUIRE(lexicon.has_value());
+    CHECK(lexicon->blocked().size() > 50);
+    std::size_t excluded = 0;
+    for (const sns::LexiconWord& entry : lexicon->words()) {
+        CAPTURE(entry.word);
+        CHECK_FALSE(lexicon->is_blocked(entry.word));
+        if (entry.starter_excluded) {
+            ++excluded;
+            CHECK(entry.core);
+            CHECK(entry.categories.empty());
+        }
+    }
+    CHECK(excluded == 32);
+    // The examples of the decision stay out, and ordinary words of the tier stay in.
+    for (const sns::LexiconWord& entry : lexicon->words()) {
+        if (entry.word == "any" || entry.word == "but" || entry.word == "the") {
+            CHECK(entry.starter_excluded);
+        }
+        if (entry.word == "sit" || entry.word == "run") {
+            CHECK_FALSE(entry.starter_excluded);
+        }
+    }
+}
+
+TEST_CASE("the shipped block list holds the words a child must never meet", "[lexicon][data]") {
+    // The hashes game_rules_test.cpp knows them by (FNV-1a, 64 bit), so that this file
+    // does not spell them out.
+    constexpr std::array<std::uint64_t, 8> never_meet = {
+        0x46f05e18e29ecd13ULL, 0x86585b78dafe862aULL, 0x4c6d7290acc036bfULL, 0x6f0b9ec3c2bac013ULL,
+        0xe0f0c58862cd1066ULL, 0x751c24ef5fd23b69ULL, 0x6acf1218f748a0dbULL, 0xbed4cc0dc4e48700ULL};
+    const auto lexicon =
+        sns::Lexicon::load_directory(std::filesystem::path(SNS_DATA_DIRECTORY) / "lexicon");
+    REQUIRE(lexicon.has_value());
+    std::size_t covered = 0;
+    for (const std::string& word : lexicon->blocked()) {
+        std::uint64_t hash = 0xcbf29ce484222325ULL;
+        for (const char c : word) {
+            hash = (hash ^ static_cast<unsigned char>(c)) * 0x100000001b3ULL;
+        }
+        covered += std::ranges::count(never_meet, hash) > 0 ? 1U : 0U;
+    }
+    CHECK(covered == never_meet.size());
 }
 
 TEST_CASE("the category of a found word is the first it is in", "[lexicon]") {

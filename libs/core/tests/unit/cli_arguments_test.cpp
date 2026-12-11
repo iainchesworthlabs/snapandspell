@@ -92,3 +92,37 @@ TEST_CASE("an option's value is its value even when it looks like an option", "[
     CHECK(parsed->dictionary == std::filesystem::path{"--help"});
     CHECK_FALSE(parsed->help);
 }
+
+TEST_CASE("a goal level asks for a board, with its size and its seed", "[cli][goal]") {
+    const auto parsed =
+        sns::parse_cli_arguments(Args{"--goal", "explorer", "--size", "4", "--seed", "42"});
+    REQUIRE(parsed.has_value());
+    CHECK(parsed->goal == sns::Level::explorer);
+    CHECK(parsed->size == 4);
+    CHECK(parsed->seed == 42);
+
+    const auto defaults = sns::parse_cli_arguments(Args{"-g", "starter"});
+    REQUIRE(defaults.has_value());
+    CHECK(defaults->goal == sns::Level::starter);
+    CHECK(defaults->size == 3);
+    CHECK(defaults->seed == 1);
+}
+
+TEST_CASE("a mistake with --goal is an error that names it", "[cli][goal]") {
+    const auto error_of = [](const Args& args) {
+        const auto parsed = sns::parse_cli_arguments(args);
+        REQUIRE_FALSE(parsed.has_value());
+        return parsed.error();
+    };
+    CHECK(error_of({"--goal"}) == "--goal needs a value");
+    CHECK(error_of({"--goal", "expert"}) == "'expert' is not a level (starter, explorer or open)");
+    CHECK(error_of({"--goal", "open", "--size"}) == "--size needs a value");
+    CHECK(error_of({"--goal", "open", "--size", "2"}) == "'2' is not a board size (3 to 6)");
+    CHECK(error_of({"--goal", "open", "--size", "7"}) == "'7' is not a board size (3 to 6)");
+    CHECK(error_of({"--goal", "open", "--size", "4x4"}) == "'4x4' is not a board size (3 to 6)");
+    CHECK(error_of({"--goal", "open", "--seed"}) == "--seed needs a value");
+    CHECK(error_of({"--goal", "open", "--seed", "-1"}) == "'-1' is not a seed");
+    CHECK(error_of({"--size", "4", "TAPE"}) == "--size goes with --goal");
+    CHECK(error_of({"--seed", "4"}) == "--seed goes with --goal");
+    CHECK(error_of({"--goal", "open", "TAPE"}) == "--goal makes the board, so it takes no rows");
+}

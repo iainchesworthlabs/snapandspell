@@ -1,0 +1,1 @@
+**The library makes goal-word boards.** A Starter or Explorer board holds a few words from the children's lists to find, with other words counting as bonuses and a clue that names a category and lights the first tile. `sns-cli --goal starter --seed 7` prints one. Those boards never hold a word of a short block list. No screen plays them yet.
