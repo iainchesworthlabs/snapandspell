@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagoon: Real board: check it (desktop)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../lagoon.css">
+<script>if(location.hash==='#bare')document.documentElement.classList.add('bare')</script>
+</head>
+<body>
+<a class="toall" href="../gallery.html">&#8592; All screens</a>
+<div class="shell">
+<div class="app desk" data-theme="day" dir="ltr" lang="en" style="width:1160px;height:740px;--s:1.0">
+
+<style>
+.sc-steps{display:flex;align-items:center;justify-content:center;gap:10px;list-style:none;margin:0;padding:0;color:var(--on-ground);font:600 calc(18px*var(--s))/1 var(--display)}
+.pp .sc-steps{gap:7px;font-size:calc(15px*var(--s))}
+.sc-step{display:flex;align-items:center;gap:8px}.pp .sc-step{gap:6px}
+.sc-num{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--on-ground);font:700 calc(17px*var(--s))/1 var(--reading)}
+.pp .sc-num{width:28px;height:28px;font-size:calc(14px*var(--s))}
+.sc-step.now .sc-num{background:var(--primary);color:var(--on-primary);border:3px solid var(--on-ground)}
+.sc-step.now b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px}
+.sc-step.done .sc-num{background:var(--paper);color:var(--text);border-color:var(--paper)}
+.sc-step b{font-weight:600}
+.sc-link{width:34px;height:4px;border-radius:2px;background:var(--on-ground);opacity:.55}.pp .sc-link{width:18px}
+.sc-view{position:relative;overflow:hidden;border-radius:32px;border:6px solid var(--tray);box-shadow:0 8px 0 rgba(4,36,46,.45),0 18px 30px rgba(4,36,46,.30);min-height:0;min-width:0}
+.pp .sc-view{border-radius:24px;border-width:5px}
+.sc-view>svg{position:absolute;inset:0;width:100%;height:100%}
+.sc-art{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+.sc-art>svg{width:100%;height:100%}
+.sc-say{max-width:34em;margin:0 auto;text-align:center;text-wrap:balance}
+.sc-panel{display:flex;flex-direction:column;gap:14px;padding:20px}
+.pp .sc-panel{gap:8px;padding:12px;border-radius:18px}
+.sc-sizehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sc-sizes{display:flex;gap:8px;flex-wrap:nowrap}
+.sc-sizes .opt{flex:1;min-width:0;padding:4px 6px;white-space:nowrap}
+.sc-sizes .opt.on{flex:1.35}
+.sc-hint{display:flex;align-items:center;gap:12px;font:400 calc(18px*var(--s))/1.4 var(--reading)}
+.pp .sc-hint{gap:10px;font-size:calc(15px*var(--s))}
+.sc-ask{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--selected);color:var(--on-selected)}
+.pp .sc-ask{width:28px;height:28px}
+.sc-sheethead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sc-keys{display:grid;gap:8px}
+.pp .sc-keys{gap:6px}
+.sc-key{position:relative;display:grid;place-items:center;height:60px;border-radius:14px;background:var(--paper);color:var(--text);border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);font:700 calc(28px*var(--s))/1 var(--reading)}
+.pp .sc-key{height:48px;font-size:calc(23px*var(--s));border-radius:12px}
+.sc-key.on{background:var(--selected);color:var(--on-selected);border:4px solid var(--text)}
+.sc-key.on .icon{position:absolute;top:3px;inset-inline-end:3px;width:15px;height:15px}
+.sc-think{display:flex;gap:12px}
+.sc-think .sc-key{width:96px;height:72px;font-size:calc(36px*var(--s))}
+.pp .sc-think .sc-key{width:80px;height:56px;font-size:calc(28px*var(--s))}
+.sc-other{display:flex;gap:10px;align-items:center}
+.sc-other .sc-key{width:76px;height:56px;flex:none}
+.pp .sc-other .sc-key{width:56px;height:48px}
+.sc-field{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:56px;border-radius:14px;background:var(--paper);border:2px solid var(--edge);color:var(--text-soft);font:400 calc(17px*var(--s))/1 var(--reading);white-space:nowrap}
+.pp .sc-field{height:48px;font-size:calc(15px*var(--s))}
+.pp .btn.sc-start{padding:6px 8px;gap:8px;font-size:calc(21px*var(--s))}
+.pp .btn.sc-start .icon{width:24px;height:24px}
+.sc-bonus{flex-wrap:nowrap;justify-content:flex-start;padding:4px 12px;border-radius:18px;background:var(--paper);overflow:hidden;min-width:0}
+.sc-bonus .lbl{color:var(--text-soft);line-height:1.1}
+.pp .sc-bonus{padding:2px 8px;border-radius:12px}
+.tl .sc-goals .slot{min-height:46px}
+.pp .sc-bar .btn.m{font-size:calc(17px*var(--s));padding:4px 12px}
+.pp .sc-goals .goalhead{align-items:center}
+.pp .sc-goals .level{min-height:28px;font-size:calc(14px*var(--s));padding:2px 10px}
+</style><header class="topbar" style="height:80px;padding:0 24px"><span class="btn secondary round " style="width:64px;height:64px" aria-label="Back"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></span><h1 class="bartitle">Is this your board?</h1><span class="grow"></span><ol class="sc-steps"><li class="sc-step done"><span class="sc-num"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 7"/></svg></span><b>Place</b></li><li class="sc-link"></li><li class="sc-step now"><span class="sc-num">2</span><b>Check</b></li><li class="sc-link"></li><li class="sc-step "><span class="sc-num">3</span><b>Play</b></li></ol></header><main style="flex:1;display:flex;gap:24px;padding:0 24px;align-items:flex-start"><div class="tray" dir="ltr" style="width:636px;height:636px;border-radius:48px"><div class="tile " style="left:26.7px;top:26.7px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">C</span></div><div class="tile " style="left:178.1px;top:26.7px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">A</span></div><div class="tile " style="left:329.4px;top:26.7px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">I</span></div><div class="tile doubt" style="left:480.8px;top:26.7px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">U</span><span class="badge tr ask" style="width:30px;height:30px;font-size:18px"><svg class="icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9 C8.5 4 15.5 4 15.5 9 C15.5 12 12 12 12 15 M12 19.5 H12.1"/></svg></span></div><div class="tile " style="left:26.7px;top:178.1px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">E</span></div><div class="tile " style="left:178.1px;top:178.1px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">R</span></div><div class="tile " style="left:329.4px;top:178.1px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">N</span></div><div class="tile " style="left:480.8px;top:178.1px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">A</span></div><div class="tile " style="left:26.7px;top:329.4px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">B</span></div><div class="tile doubt" style="left:178.1px;top:329.4px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">O</span><span class="badge tr ask" style="width:30px;height:30px;font-size:18px"><svg class="icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9 C8.5 4 15.5 4 15.5 9 C15.5 12 12 12 12 15 M12 19.5 H12.1"/></svg></span></div><div class="tile " style="left:329.4px;top:329.4px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">T</span></div><div class="tile " style="left:480.8px;top:329.4px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">E</span></div><div class="tile " style="left:26.7px;top:480.8px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">L</span></div><div class="tile " style="left:178.1px;top:480.8px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">A</span></div><div class="tile " style="left:329.4px;top:480.8px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">C</span></div><div class="tile " style="left:480.8px;top:480.8px;width:128.5px;height:128.5px;font-size:71.9px;border-radius:33.4px"><span class="glyph">K</span></div></div><div class="col" style="flex:1;height:636px;justify-content:center;gap:28px"><section class="panel sc-panel"><div class="sc-sizehead"><h2 class="t-heading">Board size</h2></div><div class="sc-sizes"><span class="opt s"><span dir="ltr">3 x 3</span></span><span class="opt s on"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 7"/></svg><span dir="ltr">4 x 4</span></span><span class="opt s"><span dir="ltr">5 x 5</span></span><span class="opt s"><span dir="ltr">6 x 6</span></span></div><span class="btn secondary s block " style=""><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12 A7.5 7.5 0 1 1 7 17.6"/><path d="M6.5 21.5 V17 H11"/></svg><span>Turn the board</span></span><p class="sc-hint"><span class="sc-ask"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9 C8.5 4 15.5 4 15.5 9 C15.5 12 12 12 12 15 M12 19.5 H12.1"/></svg></span><span>A ringed tile may be wrong. Tap it to change the letter.</span></p></section><div class="col" style="gap:18px"><span class="btn primary l block sc-start" style=""><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 L9.5 17.5 L19.5 7"/></svg><span>Start playing</span></span><span class="btn secondary m block " style=""><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12 A7.5 7.5 0 1 1 17 6.4"/><path d="M17.5 2.5 V7 H13"/></svg><span>Scan again</span></span></div></div></main>
+
+</div>
+</div>
+</body>
+</html>

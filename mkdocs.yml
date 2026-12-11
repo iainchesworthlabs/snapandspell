@@ -80,6 +80,10 @@ nav:
       - Board: design/board.md
       - Dice and their faces: design/dice-and-faces.md
       - Application: design/application.md
+      - Lagoon:
+          - Design: design/lagoon/DESIGN.md
+          - Motion: design/lagoon/motion.md
+          - Sound brief: design/lagoon/sound.md
       - Toybox Pixel restyle: design/toybox/DESIGN.md
       - Parent dashboard: design/dashboard.md
       - The parent area as built: design/parent-area.md

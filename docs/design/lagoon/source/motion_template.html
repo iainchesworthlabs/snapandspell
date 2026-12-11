@@ -1,0 +1,487 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- source/motion.py writes ../motion.html from this template. Edit this file, not that one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagoon motion: Snap and Spell</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="lagoon.css">
+<style>
+body{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:16px;color:#EAF7F5}
+#controls{width:300px;display:flex;flex-direction:column;gap:10px;font:16px/1.45 'Andika',system-ui,sans-serif}
+#controls h1{font:700 28px/1.1 'Fredoka',system-ui,sans-serif;margin:0}
+#controls button{font:600 17px 'Fredoka',system-ui,sans-serif;min-height:48px;border-radius:14px;border:2px solid #5B8F98;background:#143F4E;color:#EAF7F5;cursor:pointer}
+#controls button:hover{background:#1C4D5E}
+#controls label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+#controls input{width:22px;height:22px}
+#controls a{color:#9BF0E4}
+#controls p{margin:0;color:#BFE0E2;font-size:14px}
+#log{font:13px/1.5 monospace;color:#9BF0E4;min-height:6em;white-space:pre-line}
+#frame{position:relative}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:36px;user-select:none;-webkit-user-select:none}
+#boardwrap{position:relative;touch-action:none}
+.tile{cursor:pointer;transition:background-color .08s,color .08s}
+button.btn{cursor:pointer;font-family:var(--display)}
+button.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(4,36,46,.42)}
+.bonuscell{flex-wrap:nowrap;padding:4px 12px;border-radius:18px;background:var(--paper);overflow:hidden;min-width:0}
+.bonuscell .lbl{color:var(--text-soft)}
+.fly{position:absolute;left:0;top:0;width:36px;height:36px;z-index:40;pointer-events:none}
+#confetti{position:absolute;inset:0;z-index:30;pointer-events:none}
+.ribbon polyline{transition:none}
+#cover{position:absolute!important;z-index:25!important;inset:0;display:none;place-items:center;background:rgba(4,36,46,.68)}
+#cover .sheet{width:520px;align-items:center;text-align:center}
+.pipbody{transform-origin:50% 92%;transform-box:view-box}
+</style>
+</head>
+<body>
+<div id="frame"><div id="stage" class="app tp" data-theme="day" style="width:834px;height:1112px">
+<!--STAGE-->
+<canvas id="confetti" width="834" height="1112"></canvas>
+<div id="cover"><div class="sheet"><div id="coverpip"></div><h2 class="t-display">You found them all!</h2><p class="t-speech">Five new jewels.</p><button type="button" id="again" class="btn primary l block"><span>Play again</span></button></div></div>
+</div></div>
+<aside id="controls">
+  <h1>Lagoon motion</h1>
+  <p>Drag across the letters, or tap them one at a time and press Done. The goal words are ant, pie, pin, tap and mop; try tin for a bonus word.</p>
+  <button type="button" data-run="demo">Play the whole sequence</button>
+  <button type="button" data-run="drop">1. Shake and drop</button>
+  <button type="button" data-run="found">2. Trace and find a word</button>
+  <button type="button" data-run="wrong">3. Not a word</button>
+  <button type="button" data-run="cleared">4. Clear the board</button>
+  <label><input type="checkbox" id="reduced"> Reduced motion</label>
+  <label><input type="checkbox" id="slow"> Quarter speed</label>
+  <label><input type="checkbox" id="night"> Night</label>
+  <label><input type="checkbox" id="sound" checked> Sound (rough stand-ins)</label>
+  <div id="log" aria-live="off"></div>
+  <p>The numbers are those of <a href="lagoon-tokens.json">lagoon-tokens.json</a>, "motion". <a href="gallery.html">All screens</a>.</p>
+</aside>
+<script>
+"use strict";
+const D = /*DATA*/null;
+const M = D.motion;
+const C = Object.fromEntries(Object.entries(M.curve).map(([k, v]) => [k, v.css]));
+const $ = id => document.getElementById(id);
+const stage = $("stage"), frame = $("frame"), wrap = $("boardwrap"), tray = wrap.firstElementChild;
+const tiles = [...tray.querySelectorAll(".tile")];
+const slots = Object.fromEntries([...stage.querySelectorAll(".slot")].map(s => [s.dataset.word, s]));
+const emptySlot = Object.fromEntries(Object.entries(slots).map(([w, s]) => [w, s.innerHTML]));
+const bonusCell = $("bonuscell"), bonusEmpty = bonusCell.innerHTML;
+let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, slow = false, soundOn = true;
+let scale = 1, path = [], dragging = false, moved = false, found = new Set(), bonus = [], busy = 0;
+$("reduced").checked = reduced;
+
+function fit() {
+  const room = innerWidth > 1000 ? innerWidth - 360 : innerWidth - 32;
+  scale = Math.min(1, room / 834, Math.max(.5, (innerHeight - 32) / 1112));
+  stage.style.transform = `scale(${scale})`;
+  frame.style.width = 834 * scale + "px";
+  frame.style.height = 1112 * scale + "px";
+}
+addEventListener("resize", fit); fit();
+
+const T = ms => ms * (slow ? 4 : 1);
+const wait = ms => new Promise(r => setTimeout(r, T(ms)));
+function anim(el, frames, ms, opts = {}) {
+  const a = el.animate(frames, { duration: T(ms), ...opts, delay: T(opts.delay || 0) });
+  return a.finished.catch(() => {});
+}
+function log(line) { const l = $("log"); l.textContent = (line + "\n" + l.textContent).split("\n").slice(0, 6).join("\n"); }
+
+/* ---------------------------------------------------------------- sound */
+let ac = null;
+function tone(freq, at = 0, len = .22, type = "triangle", gain = .14) {
+  if (!soundOn) return;
+  try {
+    ac = ac || new AudioContext();
+    const t = ac.currentTime + T(at * 1000) / 1000, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain, t + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .03);
+  } catch (e) { /* no audio: the picture carries everything */ }
+}
+const note = semis => 392 * Math.pow(2, semis / 12);
+const CUE = {
+  rattle() { for (let i = 0; i < 12; i++) tone(150 + Math.random() * 120, i * .055, .05, "square", .05); },
+  "tile-landed"() { tone(170 + Math.random() * 60, 0, .09, "sine", .2); },
+  tile(n) { tone(note(M.path.semitones[Math.min(n, M.path.semitones.length - 1)]), 0, .22); },
+  word() { [0, 4, 7, 12].forEach((s, i) => tone(note(s + 5), i * .07, .3)); },
+  jewel() { tone(note(24), 0, .5, "sine"); tone(note(31), .03, .4, "sine", .07); },
+  bonus() { tone(note(12), 0, .2, "sine"); tone(note(19), .1, .35, "sine"); },
+  hint() { tone(note(9), 0, .3, "sine"); tone(note(14), .14, .4, "sine"); },
+  cleared() { [0, 4, 7, 12, 7, 12, 16].forEach((s, i) => tone(note(s + 5), i * .13, .45)); },
+  tap() { tone(520, 0, .07, "sine", .08); },
+};
+function cue(name, arg) { log("cue: " + name + (arg === undefined ? "" : " " + (arg + 1))); CUE[name](arg); }
+
+/* ---------------------------------------------------------------- Pip */
+let pipState = "idle", pipBack = 0, blinkTimer = 0, idleTimer = 0, sleepTimer = 0, lastTouch = Date.now();
+function pip(state, holdMs) {
+  pipState = state;
+  $("pip").innerHTML = D.pip[state];
+  clearTimeout(pipBack);
+  if (holdMs) pipBack = setTimeout(() => pip("idle"), T(holdMs));
+}
+const pipBody = () => $("pip").querySelector(".pipbody");
+function breathe() {
+  if (reduced) return;
+  anim(pipBody(), [{ transform: "scale(1,1)" }, { transform: `scale(${2 - M.pip.breathScale - .015},${M.pip.breathScale})` }, { transform: "scale(1,1)" }],
+    M.pip.breath, { iterations: M.pip.breaths, easing: "ease-in-out" });
+}
+function blinkLater() {
+  clearTimeout(blinkTimer);
+  const gap = M.pip.blinkMin + Math.random() * (M.pip.blinkMax - M.pip.blinkMin);
+  blinkTimer = setTimeout(() => {
+    if (Date.now() - lastTouch > M.pip.blinkStopsAfter) return;
+    if (!reduced && pipState === "idle") { $("pip").innerHTML = D.pip.blink; setTimeout(() => pipState === "idle" && ($("pip").innerHTML = D.pip.idle), M.pip.blink); }
+    blinkLater();
+  }, gap);
+}
+function awake() {
+  lastTouch = Date.now();
+  if (pipState === "sleepy") pip("idle");
+  blinkLater();
+  clearTimeout(idleTimer); idleTimer = setTimeout(breathe, 1500);
+  clearTimeout(sleepTimer); sleepTimer = setTimeout(() => pip("sleepy"), M.pip.sleepAfter);
+}
+function lookAt(clientX, clientY) {
+  if (reduced) return;
+  if (pipState !== "look") pip("look");
+  const r = $("pip").getBoundingClientRect(), dx = clientX - (r.left + r.width / 2), dy = clientY - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy) || 1, k = Math.min(M.pip.lookMax, d / 40);
+  $("pip").querySelectorAll(".pupil").forEach(p => p.setAttribute("transform", `translate(${dx / d * k + 4},${dy / d * k - 3})`));
+}
+function pipCheer() {
+  pip("cheer", M.pip.cheerHold);
+  if (reduced) return;
+  const p = M.pip, total = p.crouch + p.leap + p.land + p.squash + p.settle, at = x => x / total;
+  anim(pipBody(), [
+    { transform: "translateY(0) scale(1,1)", easing: C.rise },
+    { transform: "translateY(0) scale(1.12,.86)", offset: at(p.crouch), easing: C.rise },
+    { transform: `translateY(${-p.leapShare * 100}px) scale(.94,1.1)`, offset: at(p.crouch + p.leap), easing: C.fall },
+    { transform: "translateY(0) scale(1,1)", offset: at(p.crouch + p.leap + p.land) },
+    { transform: "translateY(0) scale(1.1,.9)", offset: at(p.crouch + p.leap + p.land + p.squash), easing: C.settle },
+    { transform: "translateY(0) scale(1,1)" }], total);
+}
+const say = text => { $("says").textContent = text; };
+
+/* ---------------------------------------------------------------- the path */
+let ribbon = null;
+function centre(i) {
+  const t = tiles[i];
+  return [t.offsetLeft + t.offsetWidth / 2, t.offsetTop + t.offsetHeight / 2];
+}
+function drawRibbon(grow) {
+  if (!ribbon) {
+    const ns = "http://www.w3.org/2000/svg";
+    ribbon = document.createElementNS(ns, "svg");
+    ribbon.setAttribute("class", "ribbon"); ribbon.setAttribute("width", D.side); ribbon.setAttribute("height", D.side);
+    const line = document.createElementNS(ns, "polyline");
+    line.setAttribute("stroke-width", D.tile * .46);
+    ribbon.appendChild(line); tray.prepend(ribbon);
+  }
+  const line = ribbon.firstChild, pts = path.map(centre);
+  line.setAttribute("points", pts.map(p => p.join(",")).join(" "));
+  line.style.opacity = path.length > 1 ? "" : "0";
+  if (grow && path.length > 1 && !reduced) {
+    const len = line.getTotalLength(), [a, b] = pts.slice(-2), seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    line.style.strokeDasharray = len;
+    anim(line, [{ strokeDashoffset: seg }, { strokeDashoffset: 0 }], M.path.ribbon, { easing: C.out }).then(() => line.style.strokeDasharray = "");
+  }
+}
+function paint(i, state) {
+  const t = tiles[i];
+  t.classList.remove("path", "found", "wrong", "start", "second");
+  t.querySelectorAll(".badge").forEach(b => b.remove());
+  if (!state) return;
+  t.classList.add(state);
+  const size = Math.round(D.tile * .24);
+  const html = { path: `tl num">${path.indexOf(i) + 1}`, found: `tr good">${D.check}`, wrong: 'tr bad">&#10005;', start: 'tl hintmark">&#9654;', second: 'tl hintmark num">2' }[state];
+  t.insertAdjacentHTML("beforeend", `<span class="badge ${html}</span>`.replace(/class="badge (\w+ \w+(?: \w+)?)">/, `class="badge $1" style="width:${size}px;height:${size}px;font-size:${size * .62}px">`));
+}
+const adjacent = (a, b) => a !== b && Math.abs((a / 3 | 0) - (b / 3 | 0)) <= 1 && Math.abs(a % 3 - b % 3) <= 1;
+const word = () => path.map(i => D.letters[i]).join("").toLowerCase();
+
+function extend(i) {
+  const last = path[path.length - 1];
+  if (path.length > 1 && i === path[path.length - 2]) {
+    const gone = path.pop();
+    paint(gone, null);
+    if (!reduced) anim(tiles[gone], [{ transform: `scale(${M.path.scale})` }, { transform: "scale(1)" }], M.path.release);
+  } else if (!path.length || (!path.includes(i) && adjacent(last, i))) {
+    path.push(i); paint(i, "path");
+    if (!reduced) {
+      anim(tiles[i], [{ transform: `scale(${M.press.scale})` }, { transform: `scale(${M.path.scale})` }], M.path.grow, { easing: C.pop });
+      anim(tiles[i].querySelector(".badge"), [{ transform: "scale(0)" }, { transform: "scale(1)" }], M.path.badge, { easing: C.pop, delay: M.path.badgeDelay, fill: "backwards" });
+    }
+  } else return false;
+  cue("tile", path.length - 1); drawRibbon(true); say(word()); return true;
+}
+function clearPath() {
+  path.forEach(i => paint(i, null)); path = []; drawRibbon(false);
+}
+function clearHint() {
+  tiles.forEach((t, i) => { if (t.classList.contains("start") || t.classList.contains("second")) { t.getAnimations().forEach(a => a.cancel()); paint(i, null); } });
+}
+
+/* ---------------------------------------------------------------- word found */
+function hop(i, k) {
+  const f = M.found, total = f.up + f.down + f.squash + f.settle, y = -f.hop * D.tile;
+  return anim(tiles[i], [
+    { transform: "translateY(0) scale(1)", easing: C.rise },
+    { transform: `translateY(${y}px) scale(.96,1.06)`, offset: f.up / total, easing: C.fall },
+    { transform: "translateY(0) scale(1)", offset: (f.up + f.down) / total },
+    { transform: "translateY(4px) scale(1.08,.92)", offset: (f.up + f.down + f.squash) / total, easing: C.settle },
+    { transform: "translateY(0) scale(1)" }], total, { delay: k * f.stagger });
+}
+const local = el => {
+  const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  return [(r.left + r.width / 2 - s.left) / scale, (r.top + r.height / 2 - s.top) / scale];
+};
+async function fly(from, to, family, ms) {
+  const el = document.createElement("div");
+  el.className = "fly"; el.innerHTML = D.jewels[family]; stage.appendChild(el);
+  const [x0, y0] = local(from), [x1, y1] = local(to), cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - M.flight.arc;
+  const frames = [];
+  for (let n = 0; n <= 20; n++) {
+    const t = n / 20, x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+    const s = t < .4 ? .4 + (M.flight.peakScale - .4) * t / .4 : M.flight.peakScale - (M.flight.peakScale - 1) * (t - .4) / .6;
+    frames.push({ transform: `translate(${x - 18}px,${y - 18}px) scale(${s}) rotate(${M.flight.spinDegrees * t}deg)` });
+  }
+  await anim(el, frames, ms, { easing: C.glide, fill: "both" });
+  el.remove();
+}
+function fillSlot(w) {
+  const s = slots[w];
+  s.className = "slot full fresh";
+  s.innerHTML = D.jewels[s.dataset.family] + `<span class="word">${w}</span>` + D.check;
+  $("count").textContent = `${found.size} of ${D.goals.length}`;
+  cue("jewel");
+  if (!reduced) anim(s, [{ transform: "scale(1)" }, { transform: `scale(${M.flight.slotScale})` }, { transform: "scale(1.03)" }], M.flight.slotPop, { easing: C.settle });
+  else anim(s, [{ opacity: 0 }, { opacity: 1 }], M.reduced.fade);
+  setTimeout(() => s.classList.remove("fresh"), T(1600));
+}
+async function celebrate(p, w, isGoal) {
+  busy++;
+  path = []; drawRibbon(false);
+  p.forEach(i => paint(i, "found"));
+  cue(isGoal ? "word" : "bonus");
+  say(w[0].toUpperCase() + w.slice(1) + (isGoal ? "! You found it!" : "! A bonus word!"));
+  if (isGoal) pipCheer(); else pip("happy", M.pip.cheerHold);
+  const hops = reduced ? [] : p.map(hop);
+  const last = tiles[p[p.length - 1]];
+  if (isGoal) {
+    const s = slots[w];
+    if (!reduced) { await wait(M.flight.delay); await fly(last, s.querySelector(".jewel"), s.dataset.family, M.flight.duration); }
+    fillSlot(w);
+  } else {
+    if (!reduced) { await wait(M.flight.delay); await fly(last, bonusCell.querySelector(".jewel"), "bonus", M.bonus.flight); }
+    $("bonuslbl")?.remove();
+    bonusCell.insertAdjacentHTML("beforeend", `<span class="chip word">${w}</span>`);
+    const chips = bonusCell.querySelectorAll(".chip");
+    if (chips.length > 2) chips[0].remove();
+    if (!reduced) anim(bonusCell.lastElementChild, [{ transform: "scale(0)" }, { transform: "scale(1)" }], M.bonus.chip, { easing: C.pop });
+  }
+  const last_one = isGoal && found.size === D.goals.length;
+  await Promise.all(hops);
+  await wait(last_one ? M.cleared.after : M.found.hold);
+  p.forEach(i => { if (!path.includes(i)) paint(i, null); });
+  busy--;
+  if (last_one) await cleared();
+}
+
+/* ---------------------------------------------------------------- not a word */
+async function wrong(p) {
+  path = []; drawRibbon(false);
+  p.forEach(i => paint(i, "wrong"));
+  say("Hmm, not that one."); pip("thinking", M.wrong.wiggle + M.wrong.hold);
+  log("cue: none (a miss is silent)");
+  if (!reduced) p.forEach(i => anim(tiles[i], M.wrong.angles.map((a, n) => ({ transform: `translateX(${(n % 2 ? -1 : 1) * (a ? M.wrong.shift : 0) * D.tile}px) rotate(${a}deg)` })), M.wrong.wiggle));
+  await wait(reduced ? M.reduced.markHold : M.wrong.wiggle + M.wrong.hold);
+  p.forEach(i => { if (!path.includes(i)) paint(i, null); });
+}
+
+function submit() {
+  const p = path.slice(), w = word();
+  if (p.length < 2) { clearPath(); return Promise.resolve(); }
+  clearHint();
+  if (D.goals.some(g => g[0] === w) && !found.has(w)) { found.add(w); return celebrate(p, w, true); }
+  if (found.has(w) || bonus.includes(w)) { clearPath(); say("You already have " + w + "."); return Promise.resolve(); }
+  if (D.bonus.includes(w)) { bonus.push(w); return celebrate(p, w, false); }
+  return wrong(p);
+}
+
+/* ---------------------------------------------------------------- shake and drop */
+function resetBoard() {
+  found = new Set(); bonus = []; clearHint(); clearPath();
+  Object.entries(slots).forEach(([w, s]) => { s.className = "slot"; s.innerHTML = emptySlot[w]; });
+  bonusCell.innerHTML = bonusEmpty;
+  $("count").textContent = `0 of ${D.goals.length}`;
+  $("cover").style.display = "none";
+}
+async function drop() {
+  busy++;
+  resetBoard(); say("Shake, shake, shake!"); pip("happy", 1200);
+  if (reduced) {
+    tiles.forEach(t => anim(t, [{ opacity: 0 }, { opacity: 1 }], M.reduced.fade));
+    await wait(M.reduced.fade);
+  } else {
+    const s = M.shake;
+    cue("rattle");
+    tiles.forEach(t => t.style.visibility = "hidden");
+    await anim(wrap, s.angles.map((a, n) => ({ transform: `translateY(${n % 2 ? -s.lift : 0}px) rotate(${a}deg)` })), s.duration, { easing: "ease-in-out" });
+    const d = M.drop, total = d.fall + d.squash + d.rebound + d.settle;
+    const step = Math.min(d.stagger, d.staggerTotalMax / (tiles.length - 1));
+    const order = tiles.map((_, i) => i).sort(() => Math.random() - .5);
+    await Promise.all(order.map((i, k) => {
+      const spin = (Math.random() - .5) * 2 * d.spinDegrees;
+      setTimeout(() => { tiles[i].style.visibility = ""; }, T(k * step));
+      setTimeout(() => cue("tile-landed"), T(k * step + d.fall));
+      return anim(tiles[i], [
+        { transform: `translateY(${-D.side * 1.2}px) rotate(${spin}deg)`, opacity: 0, easing: C.fall },
+        { opacity: 1, offset: .12 },
+        { transform: "translateY(0) rotate(0) scale(1)", offset: d.fall / total },
+        { transform: `translateY(${D.tile * .05}px) scale(${d.squashX},${d.squashY})`, offset: (d.fall + d.squash) / total, easing: C.rise },
+        { transform: `translateY(${-D.tile * d.reboundLift}px) scale(.97,1.04)`, offset: (d.fall + d.squash + d.rebound) / total, easing: C.settle },
+        { transform: "translateY(0) scale(1)" }], total, { delay: k * step, fill: "backwards" });
+    }));
+  }
+  say("Can you find my 5 words?"); pip("idle"); busy--;
+}
+
+/* ---------------------------------------------------------------- hint */
+function findPath(w) {
+  const W = w.toUpperCase();
+  const go = p => {
+    if (p.length === W.length) return p;
+    for (let i = 0; i < 9; i++) {
+      if (D.letters[i] === W[p.length] && !p.includes(i) && (!p.length || adjacent(p[p.length - 1], i))) {
+        const r = go([...p, i]); if (r) return r;
+      }
+    }
+    return null;
+  };
+  return go([]);
+}
+async function hint() {
+  const w = D.goals.map(g => g[0]).find(g => !found.has(g));
+  if (!w) return;
+  clearPath(); clearHint(); cue("hint");
+  const p = findPath(w), h = M.hint;
+  say(D.clues[w]); pip("thinking", 2500);
+  paint(p[0], "start");
+  if (!reduced) {
+    await anim(tiles[p[0]], [{ transform: "scale(1.25)" }, { transform: "scale(1)" }], h.arrive, { easing: C.out });
+    anim(tiles[p[0]], [{ transform: "scale(1)" }, { transform: `scale(${h.pulseScale})` }, { transform: "scale(1)" }], h.pulse, { iterations: h.pulses, easing: "ease-in-out" });
+  }
+  await wait(h.secondAfter);
+  if (tiles[p[0]].classList.contains("start")) paint(p[1], "second");
+}
+
+/* ---------------------------------------------------------------- cleared */
+const cv = $("confetti"), cx = cv.getContext("2d");
+function confetti() {
+  const c = M.cleared, cols = ["#FF5D8F", "#FFC83D", "#54E0AE", "#B9A8FF", "#4FB4FF"];
+  const bits = Array.from({ length: c.confettiPieces }, () => ({ x: 417 + (Math.random() - .5) * 160, y: 380, vx: (Math.random() - .5) * 760, vy: -Math.random() * 900 - 150, s: 8 + Math.random() * 10, c: cols[Math.random() * cols.length | 0], a: Math.random() * 6, va: (Math.random() - .5) * 12 }));
+  let start = null, prev = null;
+  const tick = now => {
+    start ??= now;
+    const dt = Math.min(.04, (now - (prev ?? now)) / 1000) / (slow ? 4 : 1), age = (now - start) / (slow ? 4 : 1);
+    prev = now;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    if (age > c.confettiLife) return;
+    cx.globalAlpha = Math.min(1, (c.confettiLife - age) / 400);
+    for (const b of bits) {
+      b.vy += c.gravity * dt; b.vx *= .99; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .62); cx.restore();
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+async function cleared() {
+  say("You found them all!"); cue("cleared"); pipCheer();
+  if (!reduced) {
+    confetti();
+    tiles.forEach((t, i) => hop(i, ((i / 3 | 0) + i % 3) * M.cleared.waveStagger / M.found.stagger));
+  }
+  await wait(reduced ? 600 : M.cleared.sheetAt);
+  $("coverpip").innerHTML = D.pip.cheer;
+  const cover = $("cover"), sheet = cover.firstElementChild;
+  cover.style.display = "grid";
+  anim(cover, [{ opacity: 0 }, { opacity: 1 }], reduced ? M.reduced.screenFade : M.screen.scrim);
+  if (!reduced) anim(sheet, [{ transform: "translateY(48px) scale(.96)" }, { transform: "translateY(0) scale(1)" }], M.screen.sheet, { easing: C.settle });
+}
+
+/* ---------------------------------------------------------------- input */
+function tileAt(x, y) {
+  return tiles.findIndex(t => { const r = t.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < r.width * .42; });
+}
+wrap.addEventListener("pointerdown", e => {
+  const i = tileAt(e.clientX, e.clientY);
+  if (i < 0) return;
+  e.preventDefault(); awake(); clearHint();
+  if (path.length) {
+    if (i === path[path.length - 1] && path.length > 1) { submit(); return; }
+    if (!extend(i)) { clearPath(); extend(i); }
+  } else extend(i);
+  dragging = true; moved = false; lookAt(e.clientX, e.clientY);
+  try { wrap.setPointerCapture(e.pointerId); } catch (_) { /* a synthetic event has no pointer */ }
+});
+wrap.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  lookAt(e.clientX, e.clientY);
+  const i = tileAt(e.clientX, e.clientY);
+  if (i >= 0 && i !== path[path.length - 1] && extend(i)) moved = true;
+});
+const up = () => {
+  if (!dragging) return;
+  dragging = false;
+  if (pipState === "look") pipBack = setTimeout(() => pip("idle"), M.pip.lookReturn);
+  if (moved && path.length > 1) submit();
+};
+wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
+$("done").onclick = () => { awake(); cue("tap"); submit(); };
+$("clear").onclick = () => { awake(); cue("tap"); clearPath(); say("Try another one."); };
+$("help").onclick = () => { awake(); hint(); };
+$("again").onclick = () => drop();
+$("reduced").onchange = e => { reduced = e.target.checked; };
+$("slow").onchange = e => { slow = e.target.checked; };
+$("sound").onchange = e => { soundOn = e.target.checked; };
+$("night").onchange = e => { stage.dataset.theme = e.target.checked ? "night" : "day"; };
+
+async function trace(w) {
+  clearPath(); clearHint();
+  for (const i of findPath(w)) {
+    const r = tiles[i].getBoundingClientRect();
+    lookAt(r.left + r.width / 2, r.top + r.height / 2); extend(i); await wait(260);
+  }
+  pip("idle"); await submit();
+}
+async function traceMiss() {
+  clearPath(); clearHint();
+  for (const i of [6, 7, 4]) { extend(i); await wait(260); }
+  await submit();
+}
+let running = false;
+const RUN = {
+  drop,
+  found: async () => { if (found.has("mop")) resetBoard(); await trace("mop"); },
+  wrong: traceMiss,
+  cleared: async () => { for (const [w] of D.goals) if (!found.has(w)) { await trace(w); await wait(150); } },
+  demo: async () => {
+    await drop(); await wait(600); await trace("ant"); await wait(500); await traceMiss(); await wait(400);
+    await trace("tin"); await wait(500); await hint(); await wait(1800); await RUN.cleared();
+  },
+};
+document.querySelectorAll("[data-run]").forEach(b => b.onclick = async () => {
+  if (running || busy) return;
+  running = true; awake(); $("cover").style.display = "none";
+  try { await RUN[b.dataset.run](); } finally { running = false; }
+});
+awake();
+</script>
+</body>
+</html>

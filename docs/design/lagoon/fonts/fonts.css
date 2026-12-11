@@ -1,0 +1,12 @@
+/* Fredoka (SIL OFL, this directory), Andika (SIL OFL, the copy beside the Toybox mockups), Noto Sans
+   Hebrew (SIL OFL, this directory, the application's subset). The Chinese and Japanese pages use the
+   application's own subsets in assets/fonts when the repository is on disk. */
+@font-face{font-family:'Fredoka';src:url('Fredoka-Variable.ttf') format('truetype');font-weight:300 700}
+@font-face{font-family:'Andika';src:url('../../toybox/fonts/Andika-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Andika';src:url('../../toybox/fonts/Andika-Bold.ttf') format('truetype');font-weight:700}
+@font-face{font-family:'Lagoon Hebrew';src:url('NotoSansHebrew-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Lagoon Hebrew';src:url('NotoSansHebrew-Bold.ttf') format('truetype');font-weight:500 700}
+@font-face{font-family:'Lagoon SC';src:url('../../../../assets/fonts/NotoSansSC-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Lagoon SC';src:url('../../../../assets/fonts/NotoSansSC-Bold.ttf') format('truetype');font-weight:500 700}
+@font-face{font-family:'Lagoon JP';src:url('../../../../assets/fonts/NotoSansJP-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Lagoon JP';src:url('../../../../assets/fonts/NotoSansJP-Bold.ttf') format('truetype');font-weight:500 700}

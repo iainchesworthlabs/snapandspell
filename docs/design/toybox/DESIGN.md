@@ -1,5 +1,8 @@
 # Toybox Pixel for Snap and Spell
 
+> **[Lagoon](../lagoon/DESIGN.md) supersedes this page once it is signed off** (proposed 2026-12-11). Until then,
+> Toybox is still what the application looks like.
+
 Status: draft 1 for sign-off, 2026-10-24. Nothing here is built. It describes the restyle that Stage 5 builds, screen by screen, against the application as it is in `develop` (fa1159b) and the screens listed in section 8. The mockups are in `screens/` and `screenshots/`; `gallery.html` is the gallery. The values are in `tokens.json` (Snake, unchanged) and `sns-tokens.json` (what this project adds).
 
 ## 1. What changes and what stays
