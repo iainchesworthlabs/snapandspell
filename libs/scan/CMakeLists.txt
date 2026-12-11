@@ -6,9 +6,13 @@
 add_library(sns_scan STATIC
     src/board_finder.cpp
     src/confirmation.cpp
+    src/faces/face_grotesque.cpp
+    src/faces/face_humanist.cpp
+    src/faces/face_rounded.cpp
     src/geometry.cpp
     src/glyph_reader.cpp
     src/image.cpp
+    src/outline_face.cpp
     src/reader.cpp
     src/segment.cpp
     src/stroke_font.cpp)

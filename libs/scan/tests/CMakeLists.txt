@@ -6,9 +6,16 @@
 # counting that holds the reader to its target. A test tool, never linked into
 # the application.
 add_library(sns_scan_synth STATIC
+    synth/bench.cpp
     synth/evaluate.cpp
+    synth/faces/face_andika.cpp
+    synth/faces/face_lato.cpp
     synth/png.cpp
-    synth/scene.cpp)
+    synth/scene.cpp
+    synth/tray_scene.cpp)
+# The benchmark's trays are shaken from the project's own dice.
+target_compile_definitions(sns_scan_synth PRIVATE
+    "SNS_DICE_DIR=\"${PROJECT_SOURCE_DIR}/data/dice\"")
 target_include_directories(sns_scan_synth PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/synth")
 target_link_libraries(sns_scan_synth
     PUBLIC
@@ -70,6 +77,21 @@ target_link_libraries(sns_scan_render
         sns::sanitizers
         sns::coverage)
 sns_deploy_sanitizer_runtime(sns_scan_render)
+
+# The benchmark (tools/scan/bench.cpp): how well the reader reads drawn trays, or
+# photographs with their truth beside them. A tool like the one above; the floors
+# it is held to in CI are in scan_bench_test.cpp.
+find_package(Threads REQUIRED)
+target_link_libraries(sns_scan_synth PRIVATE Threads::Threads)
+add_executable(sns_scan_bench "${PROJECT_SOURCE_DIR}/tools/scan/bench.cpp")
+set_target_properties(sns_scan_bench PROPERTIES EXCLUDE_FROM_ALL ON)
+target_link_libraries(sns_scan_bench
+    PRIVATE
+        sns_scan_synth
+        sns::warnings
+        sns::sanitizers
+        sns::coverage)
+sns_deploy_sanitizer_runtime(sns_scan_bench)
 
 # The scanner does not write a frame to disk, capture audio or use the network: a
 # scan of its sources and of the camera and board_reader files, and a test that the
