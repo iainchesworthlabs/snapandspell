@@ -166,6 +166,11 @@ $TOOLS/tracy-csvexport -u -p -f "no zone" solve.tracy   # the plot samples (-p n
 $TOOLS/tracy-csvexport -m solve.tracy              # the messages
 ```
 
+On macOS 26.7, a capture started before the program does not wait for it: it
+exits with status 3, saying that the program disconnected during the handshake.
+Start the program first there, or run the capture again. The tests that capture
+try again until it attaches (`tests/profiling/run_capture.cmake`).
+
 What that prints for the zones (a 4x4 built to hold 1,126 words, MSVC, on one
 desktop; the first 160 or so solves were over before the capture attached):
 
