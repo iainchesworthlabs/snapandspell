@@ -99,6 +99,60 @@ TestCase {
     function test_01_home() {
         shot(make(homeComponent), "01-home-light")
     }
+    // Home in Lagoon, as `lagoon-home*--<shape>.png`, named like the renders in
+    // docs/design/lagoon/screens. The level and the size come from a stand-in for the GoalModel.
+    Component { id: lagoonHomeComponent; LagoonHome { controller: parentController } }
+    Component {
+        id: lagoonHomeGoalComponent
+        QtObject {
+            property string state: "box"
+            property string level: "starter"
+            property int boardSize: 3
+            property var sizes: [3, 4, 5, 6]
+        }
+    }
+    function test_01b_lagoon_home_data() {
+        const shapes = {tp: [834, 1112], pp: [393, 852], tl: [1112, 834], desk: [1160, 740], side: [750, 381]}
+        const rows = []
+        function add(name, keys, extra) {
+            for (const key of keys)
+                rows.push(Object.assign({tag: "lagoon-" + name + "--" + key, w: shapes[key][0], h: shapes[key][1]},
+                                        extra))
+        }
+        add("home", ["tp", "pp", "tl", "desk", "side"], {})
+        add("home-night", ["tp", "pp"], {scheme: "dark"})
+        add("home-text150", ["tp", "pp"], {scale: 1.5})
+        add("home-hebrew", ["tp", "pp"], {language: "he", rtl: true})
+        add("home-chinese", ["tp", "pp"], {language: "zh_CN"})
+        add("home-japanese", ["tp", "pp"], {language: "ja"})
+        // The page as the renders draw it, with no level and no size choice.
+        add("home-no-choices", ["tp", "pp"], {bare: true})
+        return rows
+    }
+    function test_01b_lagoon_home(data) {
+        fixture.useLanguage(data.language || "en")
+        LagoonTheme.language = data.language || "en"
+        LagoonTheme.rightToLeft = data.rtl === true
+        LagoonTheme.colourScheme = data.scheme || "light"
+        LagoonTheme.textScale = data.scale || 1.0
+        // Still, so that the picture is a state and not a moment.
+        LagoonTheme.reducedMotion = true
+        testCase.width = data.w
+        testCase.height = data.h
+        const goal = data.bare ? null : createTemporaryObject(lagoonHomeGoalComponent, testCase)
+        const home = make(lagoonHomeComponent, { goal: goal }, data.w, data.h)
+        // The page has arrived: a picture taken before is of it half faded in.
+        tryCompare(home, "arrived", 1, 5000)
+        shot(home, data.tag)
+        fixture.useLanguage("en")
+        LagoonTheme.language = "en"
+        LagoonTheme.rightToLeft = false
+        LagoonTheme.colourScheme = "system"
+        LagoonTheme.textScale = 1.0
+        LagoonTheme.reducedMotion = false
+        testCase.width = 1160
+        testCase.height = 740
+    }
     function test_02_home_dark_small() {
         const h = make(homeComponent, {}, 900, 620)
         shot(h, "02-home-min-size")

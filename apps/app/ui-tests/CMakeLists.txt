@@ -184,6 +184,22 @@ qt_add_qml_module(sns_quick_tests
         "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_layout.cpp"
         "${PROJECT_SOURCE_DIR}/apps/app/src/system_colour_scheme.cpp")
 
+# Lagoon's Home and its picture, flat in the module like the rest.
+include("${SNS_QUICK_TEST_QML_DIR}/home/home_files.cmake")
+set(SNS_QUICK_TEST_HOME_SOURCES "")
+foreach(_file IN LISTS SNS_HOME_QML_FILES ITEMS home-chest.png)
+    set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/home/${_file}"
+        PROPERTIES QT_RESOURCE_ALIAS "${_file}")
+    if(_file MATCHES "[.]qml$")
+        list(APPEND SNS_QUICK_TEST_HOME_SOURCES "${SNS_QUICK_TEST_QML_DIR}/home/${_file}")
+    endif()
+endforeach()
+set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/home/LagoonHomeWording.qml"
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+qt_target_qml_sources(sns_quick_tests
+    QML_FILES ${SNS_QUICK_TEST_HOME_SOURCES}
+    RESOURCES "${SNS_QUICK_TEST_QML_DIR}/home/home-chest.png")
+
 # GCC rejects qmlcachegen's output under -Werror, so generated files are built without it.
 icl_relax_generated_warnings(sns_quick_tests)
 

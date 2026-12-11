@@ -154,6 +154,7 @@ qt_add_qml_module(SnapAndSpell
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/src/parent"
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/src/scan"
     IMPORT_PATH "${SNS_SCENE_IMPORT_DIR}"
+    IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/qml/lagoon"
     QML_FILES
         qml/Home.qml
         qml/HomeWording.qml
@@ -205,6 +206,20 @@ qt_add_qml_module(SnapAndSpell
         src/system_colour_scheme.hpp
         src/system_motion.cpp
         src/system_motion.hpp)
+
+# Lagoon's Home (docs/design/lagoon/DESIGN.md, section 10), in qml/home, with the picture of the
+# treasure box (tools/design/make_home_chest.py). It imports the Lagoon module, whose compiled
+# classes qmltc cannot reference, and its wording carries qsTr(), so none of it is type-compiled.
+include("${CMAKE_CURRENT_SOURCE_DIR}/qml/home/home_files.cmake")
+set(SNS_APP_HOME_SOURCES "")
+foreach(_sns_home_file IN LISTS SNS_HOME_QML_FILES)
+    list(APPEND SNS_APP_HOME_SOURCES "qml/home/${_sns_home_file}")
+endforeach()
+set_source_files_properties(${SNS_APP_HOME_SOURCES} PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
+set_source_files_properties(qml/home/LagoonHomeWording.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+qt_target_qml_sources(SnapAndSpell
+    QML_FILES ${SNS_APP_HOME_SOURCES}
+    RESOURCES qml/home/home-chest.png)
 
 # GCC rejects qmlcachegen's output under -Werror, so generated files are built without it.
 icl_relax_generated_warnings(SnapAndSpell)
