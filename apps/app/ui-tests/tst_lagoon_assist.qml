@@ -343,9 +343,8 @@ TestCase {
         compare(earlier.mapToItem(view, 0, 0).y, 0)
         compare(earlier.height, view.height)
         // The sheet fades in.
-        wait(200)
+        tryVerify(() => textsShown(view).indexOf(ScanWording.historyEmpty) >= 0, 5000)
         const texts = textsShown(view)
-        verify(texts.indexOf(ScanWording.historyEmpty) >= 0)
         verify(texts.indexOf(ScanWording.historyEmptyHint) >= 0)
         keyClick(Qt.Key_Escape)
         compare(earlier.open, false)
@@ -364,9 +363,8 @@ TestCase {
         compare(assistModel.history.length, 1)
         const view = screen()
         click(buttonNamed(view, ScanWording.earlierBoards))
-        wait(200)
         const caption = ScanWording.historyCaption(4, 1)
-        verify(textsShown(view).indexOf(caption) >= 0)
+        tryVerify(() => textsShown(view).indexOf(caption) >= 0, 5000)
         verify(textsShown(view).indexOf(ScanWording.historyEmpty) < 0)
     }
 

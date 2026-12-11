@@ -78,6 +78,13 @@ TestCase {
         mouseClick(item, item.width / 2, item.height / 2)
     }
 
+    // A button in a sheet, once the sheet has faded in: how long that takes is the machine's.
+    function clickWhenShown(root, name) {
+        tryVerify(() => buttonNamed(root, name) !== null, 5000, name)
+        wait(100)
+        click(buttonNamed(root, name))
+    }
+
     function screen(width, height) {
         testCase.width = width || 900
         testCase.height = height || 700
@@ -535,9 +542,8 @@ TestCase {
         const question = sheetTitled(view, ScanWording.ringedTitle)
         compare(question.open, true)
         compare(question.mapToItem(view, 0, 0).y, 0)
-        wait(100)
 
-        click(buttonNamed(view, ScanWording.checkThem))
+        clickWhenShown(view, ScanWording.checkThem)
         compare(question.open, false)
         compare(playSpy.count, 0)
 
@@ -548,8 +554,7 @@ TestCase {
         compare(playSpy.count, 0)
 
         click(yes)
-        wait(100)
-        click(buttonNamed(view, ScanWording.playAnyway))
+        clickWhenShown(view, ScanWording.playAnyway)
         compare(check.askingRinged, false)
         verify(playSpy.count === 1 || check.problem === "noGame")
     }
