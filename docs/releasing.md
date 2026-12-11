@@ -106,9 +106,10 @@ then makes a merge commit on `site` with the tag's tree. `site` is never moved b
 The owner sets up once, before the first release that should publish the site:
 
 1. In `iainchesworthlabs/icl-site`: register the app `snap-and-spell` in `infra/lib/apps.ts` with `publishRef: 'site'`,
-   and deploy the infrastructure, which creates the production and preview deploy roles.
+   and deploy the infrastructure (its `deploy-infra.yml` workflow), which creates the production and preview deploy
+   roles.
 2. Give this repository's OIDC subject claim the keys the roles' trust policy expects:
-   `gh api -X PUT repos/iainchesworthlabs/snapandspell/actions/oidc/customization/sub -F use_default=false -f "include_claim_keys[]=repo" -f "include_claim_keys[]=context" -f "include_claim_keys[]=event_name"`
+   `gh api -X PUT repos/iainchesworthlabs/snapandspell/actions/oidc/customization/sub -F use_default=false -F use_immutable_subject=true -f "include_claim_keys[]=repo" -f "include_claim_keys[]=context" -f "include_claim_keys[]=event_name"`
 3. Set the repository secrets `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`, `DOCS_BUCKET` and `DOCS_DISTRIBUTION_ID`
    (values from the deployed stack). The organisation's `RELEASE_BOT_APP_ID` and `RELEASE_BOT_PRIVATE_KEY` already
    reach this repository.
