@@ -203,8 +203,9 @@ void gaussian_blur(std::vector<float>& image, int width, int height, double sigm
     }
     std::vector<float> across(image.size());
     for (int y = 0; y < height; ++y) {
-        const float* row = image.data() + static_cast<std::size_t>(y) * width;
-        float* out = across.data() + static_cast<std::size_t>(y) * width;
+        const float* row =
+            image.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(width);
+        float* out = across.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(width);
         for (int x = 0; x < width; ++x) {
             float sum = 0.0F;
             for (int k = -radius; k <= radius; ++k) {
@@ -215,12 +216,13 @@ void gaussian_blur(std::vector<float>& image, int width, int height, double sigm
         }
     }
     for (int y = 0; y < height; ++y) {
-        float* out = image.data() + static_cast<std::size_t>(y) * width;
+        float* out = image.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(width);
         std::fill(out, out + width, 0.0F);
         for (int k = -radius; k <= radius; ++k) {
             const float w = kernel[static_cast<std::size_t>(k + radius)];
             const float* row =
-                across.data() + static_cast<std::size_t>(std::clamp(y + k, 0, height - 1)) * width;
+                across.data() + static_cast<std::size_t>(std::clamp(y + k, 0, height - 1)) *
+                                    static_cast<std::size_t>(width);
             for (int x = 0; x < width; ++x) {
                 out[x] += w * row[x];
             }
@@ -241,10 +243,11 @@ void motion_blur(std::vector<float>& image, int width, int height, double length
                 const double t = s - (steps - 1) / 2.0;
                 const int sx = std::clamp(static_cast<int>(std::lround(x + t * dx)), 0, width - 1);
                 const int sy = std::clamp(static_cast<int>(std::lround(y + t * dy)), 0, height - 1);
-                sum += in[static_cast<std::size_t>(sy) * width + static_cast<std::size_t>(sx)];
+                sum += in[static_cast<std::size_t>(sy) * static_cast<std::size_t>(width) +
+                          static_cast<std::size_t>(sx)];
             }
-            image[static_cast<std::size_t>(y) * width + static_cast<std::size_t>(x)] =
-                sum / static_cast<float>(steps);
+            image[static_cast<std::size_t>(y) * static_cast<std::size_t>(width) +
+                  static_cast<std::size_t>(x)] = sum / static_cast<float>(steps);
         }
     }
 }
