@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+pragma ComponentBehavior: Bound
+import QtQuick
+import SnapAndSpell.Lagoon
+
+// The parent area in Lagoon (docs/design/lagoon/DESIGN.md): the gate, then the dashboard, settings, about
+// and licences. It takes ParentArea.qml's place and has its interface: the same properties, signals and
+// behaviour. The dashboard's "Play with a real board" leaves this screen for the scanner while keeping
+// the gate open, so a parent does not have to pass it again on the way back.
+//
+// The look follows LagoonTheme (reducedMotion, textScale, colourScheme, rightToLeft, language), which
+// whoever shows the screen binds to the parent's settings.
+FocusScope {
+    id: root
+
+    required property var controller
+    property var scanModel: null
+    property var assistModel: null
+
+    property string page: "dashboard"
+    property bool rightToLeft: false
+    property bool stayUnlockedOnClose: false
+
+    signal closed
+    signal scanRequested
+
+    readonly property real backButtonX: root.rightToLeft
+                                          ? root.width - bar.edge - bar.backItem.width / 2
+                                          : bar.edge + bar.backItem.width / 2
+    readonly property bool mirrored: LayoutMirroring.enabled
+    // The page on show: the gate, or one of the four.
+    readonly property Item current: screen.item as Item
+
+    LayoutMirroring.enabled: root.rightToLeft
+    LayoutMirroring.childrenInherit: true
+
+    function back() {
+        root.stayUnlockedOnClose = false;
+        root.controller.lock();
+        root.page = "dashboard";
+        root.closed();
+    }
+
+    function show(id) {
+        root.page = id;
+        if (id === "dashboard") {
+            root.controller.refresh();
+        }
+    }
+
+    focus: true
+
+    LagoonBackground {
+        anchors.fill: parent
+    }
+
+    LagoonParentBar {
+        id: bar
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        title: ParentWording.parentArea
+        upright: root.height > root.width
+        current: root.page
+        tabs: root.controller.unlocked
+            ? [{id: "dashboard", label: ParentWording.tabDashboard},
+               {id: "settings", label: ParentWording.tabSettings},
+               {id: "about", label: ParentWording.tabAbout},
+               {id: "licences", label: ParentWording.tabLicences}]
+            : []
+        onBack: root.back()
+        onTabSelected: id => root.show(id)
+    }
+
+    Loader {
+        id: screen
+        anchors.top: bar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        focus: true
+
+        sourceComponent: {
+            if (!root.controller.unlocked) {
+                return gate;
+            }
+            switch (root.page) {
+            case "settings":
+                return settings;
+            case "about":
+                return about;
+            case "licences":
+                return licences;
+            default:
+                return dashboard;
+            }
+        }
+
+        onLoaded: (item as Item).forceActiveFocus()
+    }
+
+    Component {
+        id: gate
+        LagoonParentGate {
+            controller: root.controller
+        }
+    }
+    Component {
+        id: dashboard
+        LagoonParentDashboard {
+            controller: root.controller
+            onScanRequested: {
+                root.stayUnlockedOnClose = true;
+                root.scanRequested();
+            }
+            onPlayRequested: root.back()
+            onLevelRequested: root.show("settings")
+        }
+    }
+    Component {
+        id: settings
+        LagoonParentSettings {
+            controller: root.controller
+        }
+    }
+    Component {
+        id: about
+        LagoonParentAbout {
+            controller: root.controller
+        }
+    }
+    Component {
+        id: licences
+        LagoonParentLicences {
+            controller: root.controller
+        }
+    }
+
+    // The second step of a reset, over the whole area, bar and all.
+    Loader {
+        id: sheet
+        anchors.fill: parent
+        z: 10
+        readonly property var settingsPage: screen.item as LagoonParentSettings
+        active: settingsPage !== null && settingsPage.asking !== ""
+        sourceComponent: LagoonParentResetSheet {
+            label: sheet.settingsPage && sheet.settingsPage.asking === "stars" ? ParentWording.resetStars
+                                                                               : ParentWording.resetBoards
+            says: sheet.settingsPage && sheet.settingsPage.asking === "stars" ? ParentWording.resetStarsSays
+                                                                              : ParentWording.resetBoardsSays
+            onKept: {
+                (screen.item as Item).forceActiveFocus();
+                sheet.settingsPage.keep();
+            }
+            onCleared: {
+                (screen.item as Item).forceActiveFocus();
+                sheet.settingsPage.confirm();
+            }
+        }
+        onLoaded: (item as Item).forceActiveFocus()
+    }
+
+    Keys.onEscapePressed: event => {
+        root.back();
+        event.accepted = true;
+    }
+
+    onVisibleChanged: {
+        if (!root.visible && root.controller && !root.stayUnlockedOnClose) {
+            root.controller.lock();
+        }
+    }
+    Component.onDestruction: {
+        if (root.controller && !root.stayUnlockedOnClose) {
+            root.controller.lock();
+        }
+    }
+}

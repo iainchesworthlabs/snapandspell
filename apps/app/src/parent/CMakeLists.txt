@@ -42,6 +42,40 @@ foreach(_file IN LISTS SNS_PARENT_QML_FILES)
     list(APPEND SNS_PARENT_QML_SOURCES "${SNS_PARENT_QML_DIR}/${_file}")
 endforeach()
 
+# The same area in Lagoon (docs/design/lagoon), which takes the screens above out of the window once
+# Main.qml shows LagoonParentArea. It is in this module so that it keeps ParentWording.qml and the
+# controller; it draws with the kit SnapAndSpell.Lagoon, which whoever shows it links.
+set(SNS_PARENT_LAGOON_QML_FILES
+    LagoonParentAbout.qml
+    LagoonParentArea.qml
+    LagoonParentBar.qml
+    LagoonParentCard.qml
+    LagoonParentChoice.qml
+    LagoonParentDashboard.qml
+    LagoonParentFamilies.qml
+    LagoonParentGate.qml
+    LagoonParentHoldRing.qml
+    LagoonParentIcon.qml
+    LagoonParentLevelPicker.qml
+    LagoonParentLicences.qml
+    LagoonParentOption.qml
+    LagoonParentPage.qml
+    LagoonParentPebbles.qml
+    LagoonParentPlainJewel.qml
+    LagoonParentResetSheet.qml
+    LagoonParentSettingRow.qml
+    LagoonParentSettings.qml
+    LagoonParentTab.qml
+    LagoonParentWording.qml)
+foreach(_file IN LISTS SNS_PARENT_LAGOON_QML_FILES)
+    set_source_files_properties("${SNS_PARENT_QML_DIR}/lagoon/${_file}"
+        PROPERTIES QT_RESOURCE_ALIAS "${_file}")
+    list(APPEND SNS_PARENT_QML_SOURCES "${SNS_PARENT_QML_DIR}/lagoon/${_file}")
+endforeach()
+set_source_files_properties(
+    "${SNS_PARENT_QML_DIR}/lagoon/LagoonParentWording.qml"
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 # The wording is the one singleton of this module: the tokens are the kit's
 # (Theme, in the application's own module).
 set_source_files_properties(
@@ -66,6 +100,7 @@ qt_add_qml_module(sns_parent
     # lives, as for the scan module. The application imports this module back; QML
     # resolves the two at run time from their resources.
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/../.."
+    IMPORT_PATH "${PROJECT_BINARY_DIR}/apps/app/qml/lagoon"
     QML_FILES ${SNS_PARENT_QML_SOURCES}
     SOURCES
         parent_controller.cpp

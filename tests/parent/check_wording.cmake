@@ -14,7 +14,8 @@
 #   2. none of the words an assessment, a grade, a gap or a pull is made of is
 #      in any screen of the parent area ("weak", "mastered", "missed" ...);
 #   3. no other file of the parent area has a sentence of its own: no qsTr()
-#      outside the wording file.
+#      outside the wording files (ParentWording.qml, and
+#      lagoon/LagoonParentWording.qml for what the Lagoon screens add).
 #
 # The test parent.screens checks the same of what is drawn, with data; this
 # checks the source, with none, and runs on every host.
@@ -76,7 +77,8 @@ set(_forbidden
     deficit wrong poor struggl below "time played" minutes hours daily "well done"
     "keep going" "don't" "try again" lives "game over")
 
-file(GLOB _screens "${_directory}/*.qml")
+# The Lagoon parent area is in a folder of its own, with a wording file of its own for what it adds.
+file(GLOB _screens "${_directory}/*.qml" "${_directory}/lagoon/*.qml")
 set(_scanned 0)
 foreach(_screen IN LISTS _screens)
     math(EXPR _scanned "${_scanned} + 1")
@@ -102,7 +104,7 @@ foreach(_screen IN LISTS _screens)
         endforeach()
 
         # --- 3. one place for sentences ---------------------------------------------
-        if(NOT _name STREQUAL "ParentWording.qml" AND _line MATCHES "qsTr[(]")
+        if(NOT _name MATCHES "ParentWording[.]qml$" AND _line MATCHES "qsTr[(]")
             list(APPEND _failures "${_name}:${_number}: a sentence outside ParentWording.qml: ${_line}")
         endif()
     endforeach()

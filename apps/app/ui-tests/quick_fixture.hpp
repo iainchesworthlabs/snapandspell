@@ -17,6 +17,8 @@
 #include "scan_model.hpp"
 #include "sns/calendar.hpp"
 #include "sns/dictionary.hpp"
+#include "sns/goal_store.hpp"
+#include "sns/lexicon.hpp"
 #include "sns/phase_data.hpp"
 #include "sns/store.hpp"
 #include "solo_model.hpp"
@@ -87,6 +89,10 @@ public:
     // A parent area with nothing played yet: the dashboard's empty case.
     Q_INVOKABLE void resetParentWithEmptyStore();
 
+    // Gives the parent area goal-word progress, kept in memory: none found yet, or, with `played`,
+    // some words of most families, one in no family and a cleared board this week.
+    Q_INVOKABLE void useParentGoals(bool played);
+
     // A draft as the reader would hand it to the check screen: a 2x2 with three
     // doubtful tiles. ScanModel::useReading() is the camera's path and is not
     // invokable from QML, so a suite asks for it here.
@@ -111,6 +117,9 @@ private:
     struct ParentData {
         sns::PhaseSet phases = sns::app::demo::phases();
         sns::Store store = sns::Store::in_memory();
+        // Handed to the controller only by useParentGoals().
+        sns::GoalStore goals = sns::GoalStore::in_memory();
+        sns::Lexicon lexicon;
         sns::app::ParentController controller;
     };
 

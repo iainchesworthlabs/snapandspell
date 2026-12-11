@@ -482,6 +482,8 @@ TestCase {
         LagoonTheme.rightToLeft = false
         LagoonTheme.language = "en"
         fixture.useLanguage("en")
+        testCase.width = 1160
+        testCase.height = 740
     }
 
     // My jewels in Lagoon (CollectionView.qml), as `lagoon-jewels-*.png`: the data of the design's renders
@@ -554,6 +556,86 @@ TestCase {
         LagoonTheme.reducedMotion = false
         LagoonTheme.rightToLeft = false
         LagoonTheme.textScale = 1.0
+        testCase.width = 1160
+        testCase.height = 740
+    }
+
+    // The parent area in Lagoon, as `lagoon-parent*.png`, named after the renders of
+    // docs/design/lagoon/screens (<screen>--<size>), and after them night, right-to-left, 150 % text and
+    // empty.
+    Component { id: lagoonParentComponent; LagoonParentArea { } }
+    function test_60_lagoon_parent_data() {
+        const sizes = {tp: [834, 1112], tl: [1112, 834], pp: [393, 852], desk: [1160, 740]}
+        const rows = []
+        const add = (screen, keys, extra) => {
+            for (const key of keys)
+                rows.push(Object.assign({tag: "lagoon-" + screen + "--" + key, screen: screen,
+                                         w: sizes[key][0], h: sizes[key][1]}, extra || {}))
+        }
+        add("parent-gate", ["tp", "tl", "pp", "desk"], {page: "gate"})
+        add("parent-gate-holding", ["tp", "tl", "pp"], {page: "gate", holding: true})
+        add("parent-dashboard", ["tp", "tl", "pp", "desk"], {page: "dashboard"})
+        add("parent-settings", ["tp", "tl", "pp", "desk"], {page: "settings", countDown: true})
+        add("parent-settings-more", ["tp", "tl", "pp"], {page: "settings", countDown: true, toEnd: true})
+        add("parent-settings-german", ["tp", "pp"], {page: "settings", countDown: true, language: "de"})
+        add("parent-about", ["tp", "tl", "pp", "desk"], {page: "about"})
+        add("parent-licences", ["tp", "tl", "pp", "desk"], {page: "licences"})
+        add("parent-reset", ["tp", "tl", "pp"], {page: "settings", toEnd: true, reset: true})
+        add("parent-gate-night", ["tp"], {page: "gate", holding: true, night: true})
+        add("parent-dashboard-night", ["tp", "pp"], {page: "dashboard", night: true})
+        add("parent-settings-night", ["pp"], {page: "settings", night: true})
+        add("parent-dashboard-hebrew", ["tp", "pp"], {page: "dashboard", language: "he"})
+        add("parent-settings-hebrew", ["pp"], {page: "settings", language: "he"})
+        add("parent-gate-text150", ["pp"], {page: "gate", scale: 1.5})
+        add("parent-dashboard-text150", ["pp"], {page: "dashboard", scale: 1.5})
+        add("parent-settings-text150", ["pp"], {page: "settings", scale: 1.5})
+        add("parent-dashboard-empty", ["tp"], {page: "dashboard", empty: true})
+        add("parent-gate-side", ["pp"], {page: "gate", w: 852, h: 393})
+        return rows
+    }
+    function test_60_lagoon_parent(data) {
+        if (data.empty) fixture.resetParentWithEmptyStore()
+        fixture.useParentGoals(!data.empty)
+        if (data.countDown) {
+            parentController.setSetting("timer", "down")
+            parentController.setSetting("timerLength", 5)
+        }
+        const language = data.language || "en"
+        fixture.useLanguage(language)
+        LagoonTheme.language = language
+        LagoonTheme.rightToLeft = language === "he"
+        LagoonTheme.colourScheme = data.night ? "dark" : "light"
+        LagoonTheme.textScale = data.scale || 1.0
+        LagoonTheme.reducedMotion = true
+        testCase.width = data.w
+        testCase.height = data.h
+        const area = make(lagoonParentComponent,
+                          { controller: parentController, rightToLeft: language === "he" }, data.w, data.h)
+        if (data.page !== "gate") {
+            parentController.unlockForAssistiveTechnology()
+            area.show(data.page)
+            wait(200)
+            if (data.toEnd) area.current.toEnd()
+            if (data.reset) area.current.ask("boards")
+            shot(area, data.tag)
+        } else if (data.holding) {
+            const hold = allItems(area).find(item => item.objectName === "gateHoldTarget")
+            wait(100)
+            mousePress(hold, hold.width / 2, hold.height / 2)
+            fixture.advance(1000)
+            parentController.gateTick(parentController.now())
+            shot(area, data.tag)
+            mouseRelease(hold, hold.width / 2, hold.height / 2)
+        } else {
+            shot(area, data.tag)
+        }
+        parentController.lock()
+        fixture.useLanguage("en")
+        LagoonTheme.language = "en"
+        LagoonTheme.rightToLeft = false
+        LagoonTheme.colourScheme = "system"
+        LagoonTheme.textScale = 1.0
+        LagoonTheme.reducedMotion = false
         testCase.width = 1160
         testCase.height = 740
     }
