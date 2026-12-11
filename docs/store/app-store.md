@@ -122,7 +122,7 @@ section, and the rules above are not binding. The children's privacy laws apply 
 At **Starter** (the default) and **Explorer**, no board contains a word on the block list
 (`data/lexicon/blocked.txt`) and none is accepted. At **Open**, and on a real board, any word in the 172,823-word
 dictionary is accepted, shown and can be read aloud, including rude ones. The
-[support page](../support.md#can-my-child-find-a-rude-word) says so. A reviewer of a Kids app could refuse it for
+[support page](https://iainchesworthlabs.com/snap-and-spell/support/#can-my-child-find-a-rude-word) says so. A reviewer of a Kids app could refuse it for
 this. **Owner decides** (it changes the game's behaviour): recommendation, apply the block list at Open and on real
 boards too.
 
