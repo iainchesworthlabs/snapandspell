@@ -618,6 +618,27 @@ TestCase {
         compare(named(view, "versionDetails").text, parentController.versionDetails)
     }
 
+    // The App Store asks for the privacy policy inside the app. Written out, not a link that leaves it.
+    function test_aboutGivesThePrivacyPolicyAndSupportAddresses_data() {
+        return [{tag: "tablet", w: 834, h: 1112}, {tag: "phone", w: 320, h: 693}]
+    }
+    function test_aboutGivesThePrivacyPolicyAndSupportAddresses(data) {
+        const view = area(data.w, data.h)
+        openGate(view)
+        openPage(view, ParentWording.tabAbout)
+        const privacy = named(view, "privacyAddress")
+        const support = named(view, "supportAddress")
+        compare(privacy.text, "iainchesworthlabs.com/snap-and-spell/privacy/")
+        compare(support.text, "iainchesworthlabs.com/snap-and-spell/support/")
+        for (const address of [privacy, support]) {
+            compare(address.textFormat, Text.PlainText)
+            verify(address.visible)
+            const left = address.mapToItem(view, 0, 0).x
+            verify(left >= 0 && left + address.width <= view.width)
+            verify(!allItems(address).some(item => item.pressed !== undefined))
+        }
+    }
+
     function test_theLicencesScrollInTheirOwnBox() {
         const view = area(1112, 834)
         openGate(view)

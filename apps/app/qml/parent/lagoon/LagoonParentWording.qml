@@ -104,6 +104,11 @@ QtObject {
         return qsTr("%1?").arg(label);
     }
 
+    //: In About, before the web address of the privacy policy.
+    readonly property string privacyPolicyAt: qsTr("The privacy policy is at:")
+    //: In About, before the web address of the help page.
+    readonly property string supportAt: qsTr("Help and contact:")
+
     readonly property string settingsMusic: qsTr("Music")
     readonly property string settingsMusicHint: qsTr("A calm tune on the home screen.")
 }

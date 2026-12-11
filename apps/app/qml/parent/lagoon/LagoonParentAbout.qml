@@ -5,7 +5,9 @@ import QtQuick.Layouts
 import SnapAndSpell.Lagoon
 
 // About: the name and what it is, the version as the build stamped it, the licence and where the source
-// is, and privacy. Plain text: no link to anywhere, because the application has nowhere to go.
+// is, and privacy, with where the privacy policy and the help page are (App Review 5.1.1(i) asks for
+// the policy inside the app). Plain text: no link to anywhere, because the application has nowhere to
+// go and a link out of a children's app would need more than the gate in front of it.
 Item {
     id: root
 
@@ -138,6 +140,22 @@ Item {
                 }
                 Paragraph {
                     text: ParentWording.privacyDevice
+                }
+                Paragraph {
+                    text: LagoonParentWording.privacyPolicyAt
+                }
+                Technical {
+                    objectName: "privacyAddress"
+                    text: "iainchesworthlabs.com/snap-and-spell/privacy/"
+                    textFormat: Text.PlainText
+                }
+                Paragraph {
+                    text: LagoonParentWording.supportAt
+                }
+                Technical {
+                    objectName: "supportAddress"
+                    text: "iainchesworthlabs.com/snap-and-spell/support/"
+                    textFormat: Text.PlainText
                 }
             }
         }

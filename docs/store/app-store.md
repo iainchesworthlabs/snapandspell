@@ -7,12 +7,13 @@
 
 ## Before this can be submitted
 
-Two things in the app itself, not in this listing:
+App Review Guideline 5.1.1(i) asks for the privacy policy in App Store Connect *and* in the app. The app has it:
+For grown-ups, About writes out `iainchesworthlabs.com/snap-and-spell/privacy/` and the support page's address,
+behind the grown-up gate.
 
-1. **A privacy policy link inside the app.** App Review Guideline 5.1.1(i) asks for it in App Store Connect *and*
-   in the app. For grown-ups, About describes what is kept but gives no address of the policy. It needs
-   `iainchesworthlabs.com/snap-and-spell/privacy/` on that screen, which is behind the grown-up gate.
-2. **The privacy and support pages must be live.** The website publishes on the first final release
+One thing outside this listing:
+
+1. **The privacy and support pages must be live.** The website publishes on the first final release
    ([Releasing](../releasing.md#the-website)).
 
 ## Names and text

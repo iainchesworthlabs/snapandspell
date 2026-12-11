@@ -16,7 +16,7 @@ Every step to the first TestFlight build and the first Google Play internal test
 | TestFlight build and upload | `release.yml`, behind the variable `SIGN_IOS_UPLOAD` |
 | Signed Android APK and AAB | `release.yml`, job `Build the signed Android packages`, when the four secrets are set |
 | Android: target API 36, camera the only permission, backup off, a version code that differs for each run | `libs/platforms/android/` |
-| Privacy and support pages | `docs/privacy.md`, `docs/support.md` |
+| Privacy and support pages | `docs/privacy.md`, `docs/support.md`; their addresses are written out in About |
 | Listing text and questionnaire answers | `docs/store/` |
 | Screenshots | [Store screenshots](screenshots.md) |
 
@@ -86,15 +86,14 @@ device.
 
 ## The owner does: before either store shows it to the public
 
-1. **Add the privacy policy address inside the app** (About, in the parent area). Apple requires it.
-2. **Decide on rude words** at the Open level and on real boards
+1. **Decide on rude words** at the Open level and on real boards
    ([why](app-store.md#rude-words-settle-before-submitting)).
-3. **Decide on the Kids Category** ([consequences](app-store.md#kids-category)).
-4. Cut the first final release, which publishes the website, and check that the privacy and support addresses open.
-5. Make the screenshots from the version being submitted ([how](screenshots.md)).
-6. App Store Connect: paste the [listing](app-store.md), answer the age rating, App Privacy and content rights,
+2. **Decide on the Kids Category** ([consequences](app-store.md#kids-category)).
+3. Cut the first final release, which publishes the website, and check that the privacy and support addresses open.
+4. Make the screenshots from the version being submitted ([how](screenshots.md)).
+5. App Store Connect: paste the [listing](app-store.md), answer the age rating, App Privacy and content rights,
    set the price and EU trader status, add the review notes, choose the build, submit.
-7. Play Console: complete the store listing and every **App content** declaration, run the closed test if the
+6. Play Console: complete the store listing and every **App content** declaration, run the closed test if the
    account needs it, apply for production, submit.
 
 ## What cannot be checked from this repository
