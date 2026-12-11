@@ -752,6 +752,13 @@ the privacy review before they came back (question 62).
 > the points and the week are shown on the child's "My jewels" screen, which has no
 > gate. The pull this risks is named in D10 and is the first thing to watch in a
 > study with children ([Application](design/application.md#user-study-plan-open)).
+>
+> **Amended 2026-12-11 (decision D10, the owner's sign-off of
+> [Lagoon](design/lagoon/DESIGN.md#14-decided-at-sign-off); not built yet).** This
+> replaces (3): the child's screens show jewels only, with no points, stars, best
+> boards or week on the collection or the end-of-board summary. The parent
+> dashboard shows goal words found by word family in place of the vault and the
+> best boards, and keeps its other lines. Nothing is deleted from the store.
 
 - **No timers or limits.** No ticking countdown clocks, locked session windows
   or sudden "time's up" interruptions: forcing a child off an application with a
