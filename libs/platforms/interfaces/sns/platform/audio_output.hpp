@@ -29,4 +29,11 @@ namespace sns::platform {
 // there is no output, and is safe to call at any time.
 void play_wav(std::string_view name, std::span<const std::byte> wav, double volume);
 
+// Plays the WAV round and round, without a gap, at `volume`: the music bed. A call while it is
+// already playing only changes the volume, so a fade is a run of calls. One loop at a time.
+void loop_wav(std::string_view name, std::span<const std::byte> wav, double volume);
+
+// Stops the loop. Safe when there is none.
+void stop_loop();
+
 }  // namespace sns::platform

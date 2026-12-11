@@ -531,6 +531,10 @@ All sound is **output**. Nothing is captured from the child (section 12.2).
 An error is never scolded (Cubeulator: "An error is not scolded"). Sounds are
 under 300 ms except the sequence and the rattle. No music.
 
+**Lagoon changes this** ([sound brief](lagoon/sound.md), signed off 2026-12-11):
+its cues are longer where it says so, and there is a music bed on Home, off by
+default.
+
 **As built.** The seam is still `Feedback.cue(kind, detail)` in the QML
 (`apps/app/qml/kit/Feedback.qml`); Main.qml installs one `FeedbackEngine` on it
 (`apps/app/src/feedback`), and the engine asks the pure policy
@@ -550,6 +554,23 @@ spoken and which tap of the hand is asked for.
 | `cleared` | `cleared` (Celebration sounds) | - | double tap |
 | `speak` | - | the name or word | none |
 | `tap` | `tap` | - | none |
+| `jewel` | `jewel` (Celebration sounds) | - | none |
+| `bonus` | `bonus` (Celebration sounds) | the word (Sound it out) | medium |
+| `hint` | `hint` | - | none |
+| `pip` | `pip` | - | none |
+| `already` | `already` | - | none |
+| `not-a-word` | `not-a-word` (no screen sends it) | - | none |
+| `screen` | `screen` | - | none |
+
+Several cues have more than one take (`assets/sounds/README.md`), which the
+engine plays in turn; the finds of a new board start from the first again. For
+`tile` the take is the tile's place in the word, a note higher each time, which
+a screen keeps true after a step back by sending `trace` with the path's length.
+
+The **music bed** is one loop (`music-home`), heard when the parent has Music on
+(off by default, and not yet a saved setting), Sound is on, and the screen asks
+for it (`FeedbackEngine.musicEnabled` and `.musicWanted`). It fades in over 2 s,
+drops 8 dB under speech and fades away after 3 minutes without a touch.
 
 The rules are the parent's: **Sound** off silences every asset and every spoken
 word; **Celebration sounds** off drops the cheer, the chime and the cleared
@@ -558,12 +579,12 @@ them at half volume; **Sound it out** full and word both say the word, and off
 does not; **Vibration** off drops every haptic and changes no sound. Nothing is
 played for "not a word".
 
-- **The sound engine** is Qt Multimedia's `QSoundEffect` over the eight
-  placeholder WAVs, one effect per asset. A device with no audio output, or its
+- **The sound engine** is Qt Multimedia's `QSoundEffect` over the WAVs in
+  `assets/sounds`, one effect per file. A device with no audio output, or its
   silent switch on, plays nothing and the game carries on; the engine counts
   requests, not sounds heard. The scene's `tile-landed` cue carries a pitch for
-  its click; the placeholders are one soft click and ignore it until the
-  recorded set exists.
+  its click; it is not read: the four takes of the knock are pitched apart and
+  played in turn.
 - **The voice** is the device's own Qt TextToSpeech engine, whole words and
   sentences only. It is output only: there is no audio input in the engine or
   anywhere else in the application (section 12.2). **The sound-it-out sequence
@@ -575,10 +596,9 @@ played for "not a word".
   word is said at once, as before: the isolated phonemes are the reviewer's
   recording job, and the platform's voice must not substitute letter names for
   them. The standard board's words are always said whole.
-- **The assets** are placeholders made by `tools/sounds/make_sounds.ps1` and
-  owned by the project (`assets/sounds/README.md`, notices). The real phoneme
-  clips and recorded cheers replace them after the literacy review; the file
-  names are the seam. The three Qt modules are optional at build time: their
+- **The assets** are synthesised by `tools/design/make_sounds.py` and owned by
+  the project (`assets/sounds/README.md`, notices). The real phoneme clips join
+  them after the literacy review; the file names are the seam. The three Qt modules are optional at build time: their
   silent variants are chosen by CMake, so a kit without them still builds.
 - **Touch feedback.** `libs/platforms/interfaces/sns/platform/haptics.hpp` is the
   platform interface (`light`, `medium`, `double_tap`). All three desktops

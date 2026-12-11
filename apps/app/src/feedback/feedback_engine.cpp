@@ -3,6 +3,8 @@
 
 #include <QByteArray>
 #include <QString>
+#include <algorithm>
+#include <chrono>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -17,6 +19,14 @@ namespace {
 
 using sns::app::to_qstring;
 using sns::app::to_utf8;
+
+// The one looping file of assets/sounds.
+const QString music_asset = QStringLiteral("music-home");
+
+// About how long the voice takes: there is no word from it when it has finished.
+[[nodiscard]] std::chrono::milliseconds speaking_time(const QString& text) {
+    return std::chrono::milliseconds{700 + 70 * text.size()};
+}
 
 // The map's value for `key`, or `fallback` when the parent area has not filled
 // it or it is not the type the screens write.
@@ -66,10 +76,21 @@ template <typename Value>
 FeedbackEngine::FeedbackEngine(QObject* parent)
     : QObject(parent),
       sequence_([this](const QString& word, double volume) { speech_.say_word(word, volume); }),
+      music_([this](double volume) {
+          if (volume > 0.0) {
+              sound_.loop(music_asset, volume);
+          } else {
+              sound_.stopLoop();
+          }
+      }),
       settings_map_{{QStringLiteral("sound"), true},
                     {QStringLiteral("celebrationSounds"), QStringLiteral("full")},
                     {QStringLiteral("soundItOut"), QStringLiteral("full")},
-                    {QStringLiteral("vibration"), true}} {}
+                    {QStringLiteral("vibration"), true}} {
+    // Speech always wins: the bed steps back while anything is said.
+    connect(&speech_, &Speech::spoken, this,
+            [this](const QString& text) { music_.duck(speaking_time(text)); });
+}
 
 FeedbackEngine::~FeedbackEngine() = default;
 
@@ -81,7 +102,65 @@ void FeedbackEngine::setSettings(const QVariantMap& settings) {
     settings_ = policy_settings(settings_map_);
     phonics_board_ =
         settings_map_.value(QStringLiteral("board")).toString() == QStringLiteral("phonics");
+    music_.setAllowed(music_enabled_ && settings_.sound);
     emit settingsChanged();
+}
+
+void FeedbackEngine::setMusicEnabled(bool enabled) {
+    if (enabled == music_enabled_) {
+        return;
+    }
+    music_enabled_ = enabled;
+    music_.setAllowed(music_enabled_ && settings_.sound);
+    emit musicEnabledChanged();
+}
+
+void FeedbackEngine::setMusicWanted(bool wanted) {
+    if (wanted == music_wanted_) {
+        return;
+    }
+    music_wanted_ = wanted;
+    music_.setWanted(wanted);
+    emit musicWantedChanged();
+}
+
+std::string_view FeedbackEngine::nextTake(sns::FeedbackCue cue, const sns::CuePlan& plan) {
+    if (cue == sns::FeedbackCue::tile) {
+        // The note of the tile's place in the trace; past the eighth, the top one stays.
+        return plan.takes[std::min(trace_length_, plan.takes.size() - 1)];
+    }
+    return plan.takes[next_take_[cue]++ % plan.takes.size()];
+}
+
+void FeedbackEngine::follow(sns::FeedbackCue cue) {
+    switch (cue) {
+        case sns::FeedbackCue::tile:
+            ++trace_length_;
+            return;
+        case sns::FeedbackCue::rattle:
+            // A new board: its finds start the rising phrase again.
+            next_take_.erase(sns::FeedbackCue::word);
+            next_take_.erase(sns::FeedbackCue::bonus);
+            trace_length_ = 0;
+            return;
+        case sns::FeedbackCue::word:
+        case sns::FeedbackCue::bonus:
+        case sns::FeedbackCue::tick:
+        case sns::FeedbackCue::already:
+        case sns::FeedbackCue::not_a_word:
+        case sns::FeedbackCue::cleared:
+            trace_length_ = 0;
+            return;
+        case sns::FeedbackCue::speak:
+        case sns::FeedbackCue::tap:
+        case sns::FeedbackCue::tile_landed:
+        case sns::FeedbackCue::chime:
+        case sns::FeedbackCue::jewel:
+        case sns::FeedbackCue::hint:
+        case sns::FeedbackCue::pip:
+        case sns::FeedbackCue::screen:
+            return;
+    }
 }
 
 int FeedbackEngine::soundsPlayed() const {
@@ -113,18 +192,28 @@ int FeedbackEngine::utterances() const noexcept {
 void FeedbackEngine::cue(const QString& kind, const QString& detail) {
     // A moment's whole answer: the policy, the sound, the voice and the buzz.
     const auto zone = sns::profiling::zone<"feedback.play">();
+    if (kind == QStringLiteral("trace")) {
+        trace_length_ = static_cast<std::size_t>(std::max(detail.toInt(), 0));
+        return;
+    }
     const auto parsed = sns::feedback_cue_from_string(to_utf8(kind));
     if (!parsed) {
         return;
+    }
+
+    if (*parsed == sns::FeedbackCue::tap || *parsed == sns::FeedbackCue::tile ||
+        *parsed == sns::FeedbackCue::hint || *parsed == sns::FeedbackCue::speak) {
+        music_.touched();
     }
 
     const sns::CuePlan plan = sns::plan_cue(*parsed, to_utf8(detail), settings_);
     bool asked = false;
 
     if (plan.sound) {
-        sound_.play(to_qstring(plan.asset), plan.volume);
+        sound_.play(to_qstring(nextTake(*parsed, plan)), plan.volume);
         asked = true;
     }
+    follow(*parsed);
     if (plan.speak_word) {
         asked = sayFoundWord(detail, plan.volume) || asked;
     } else if (plan.speak_text) {

@@ -244,11 +244,11 @@ The camera's Qt Multimedia plugins and QML module are deployed beside the window
 (`qml/QtMultimedia`, `plugins/multimedia`) and the package check requires them
 ([Packaging](#packaging)).
 
-The sound assets are the project's own
-placeholders: `tools/sounds/make_sounds.ps1` writes `assets/sounds/*.wav`
-(16-bit PCM mono, deterministic; `-Check` proves the checked-in files), and the
-build embeds them as `:/sounds/<name>.wav`. The real phoneme clips and cheers
-replace them after the literacy review. `sns_unit_tests "[feedback],[motion],[haptics]"`
+The sounds are the project's own:
+`python3 tools/design/make_sounds.py` writes `assets/sounds/*.wav`
+(deterministic, Python's standard library only; `--check` proves the checked-in
+files), and the build embeds them as `:/sounds/<name>.wav`. The phoneme clips
+join them after the literacy review. `sns_unit_tests "[feedback],[motion],[haptics]"`
 and `sns_app_tests "[feedback],[motion]"` run the policy and the processing
 without a speaker or a sensor; `ctest -L camera` runs the camera's cases and
 `camera.screens` draws the live view headless from a fake source.

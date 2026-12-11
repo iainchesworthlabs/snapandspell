@@ -51,9 +51,9 @@ A board in play, in Solo Play at its smallest window (more in
 | Catch2 unit, scanner, app and performance tests, Quick Test suites for the QML, and the repository checks (platform isolation, privacy, packaging, translations, toolchain pins) | `tests`, `tools/checks` | Pass in CI on Windows, Linux and macOS (what each leg runs: [docs/ci.md](docs/ci.md)) |
 | An iOS build for TestFlight | `libs/platforms/ios`, `.github/workflows/release.yml` | Written; the App Store signing, the upload and the install have **never run** ([docs/ios-install.md](docs/ios-install.md)) |
 
-The sound cues are placeholder WAVs owned by the project
-(`assets/sounds`, written by `tools/sounds/make_sounds.ps1`); the phoneme clips
-and recorded cheers are the reviewer's recording job, and the sound-it-out
+The sounds are synthesised by the project's own script
+(`assets/sounds`, written by `tools/design/make_sounds.py`); the phoneme clips
+are the reviewer's recording job, and the sound-it-out
 sequence is built but has no sounds to play. Haptics is a no-op on the desktops
 and its Android/iOS backends wait for those targets. Nothing captures audio.
 
@@ -212,9 +212,7 @@ tools/
   package/        check_package.ps1, the packaged programs' check
   policy/         check_text_policy.ps1, the rule for commit and PR text
   release/ repo/  signing, SBOM and release checks; the repository rulesets
-  design/ scan/ sounds/
-                  the Toybox fonts and pixel art, the scanner's corpus renderer,
-                  the feedback sounds
+  design/ scan/   the fonts, pixel art and sounds; the scanner's corpus renderer
 .github/          CI workflows, rulesets and pinned requirements
 docs/             this documentation (mkdocs-material)
 ```

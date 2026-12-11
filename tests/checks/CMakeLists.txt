@@ -343,14 +343,6 @@ if(SNS_PWSH)
             "${PROJECT_SOURCE_DIR}/tools/data/check_wordlists.ps1"
             -Root "${PROJECT_SOURCE_DIR}")
 
-    # The feedback sounds are what tools/sounds/make_sounds.ps1 writes: the
-    # placeholders are committed, and a hand-edited one (or a name the script
-    # does not know) is a failed test rather than a game with a missing cue.
-    add_test(NAME data.sounds
-        COMMAND "${SNS_PWSH}" -NoProfile -File
-            "${PROJECT_SOURCE_DIR}/tools/sounds/make_sounds.ps1"
-            -Root "${PROJECT_SOURCE_DIR}" -Check)
-
     # The phonics data under data/phonics, and the checker that reads it. There
     # is none yet: the files have to be written and reviewed by a person
     # qualified to do it. With the review gate on (a release configuration),
@@ -394,8 +386,19 @@ if(SNS_PWSH)
     set_tests_properties(data.phonics.checker PROPERTIES COST 40)
 
     list(APPEND SNS_QUALITY_TESTS
-        data.dice data.wordlists data.sounds data.phonics data.phonics.checker
+        data.dice data.wordlists data.phonics data.phonics.checker
         policy.text platform.isolation release.tooling)
+endif()
+
+# The sounds are what tools/design/make_sounds.py writes, byte for byte, and every
+# sound the cue policy names is among them: a hand-edited file or a missing one is a
+# failed test rather than a game with a silent cue. Python's standard library only.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME data.sounds
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/design/make_sounds.py" --check)
+    set_tests_properties(data.sounds PROPERTIES TIMEOUT 300 COST 30)
+    list(APPEND SNS_QUALITY_TESTS data.sounds)
 endif()
 
 # What the hardening flags (cmake/Hardening.cmake) did to the built command line, read back

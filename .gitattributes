@@ -16,7 +16,7 @@ CMakeLists.txt text
 *.ico binary
 *.qm  binary
 *.ktx binary
-# The feedback sounds are PCM WAV: a line-ending or encoding conversion would
+# The sounds are WAV: a line-ending or encoding conversion would
 # make them undecodable, and data.sounds compares their bytes.
 *.wav binary
 

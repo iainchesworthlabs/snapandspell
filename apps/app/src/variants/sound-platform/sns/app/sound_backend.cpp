@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sns/app/sound_backend.hpp"
 
-#include <QByteArray>
 #include <QFile>
 #include <QString>
 #include <cstddef>
@@ -15,6 +14,24 @@
 // build without sound is still a working game.
 
 namespace sns::app {
+namespace {
+
+// The resource the Multimedia variant plays, by the same stem; empty if there is none.
+[[nodiscard]] QByteArray read_asset(std::string_view asset) {
+    const QString stem = QString::fromUtf8(asset.data(), static_cast<qsizetype>(asset.size()));
+    QFile file(QStringLiteral(":/sounds/") + stem + QStringLiteral(".wav"));
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    return file.readAll();
+}
+
+[[nodiscard]] std::span<const std::byte> as_span(const QByteArray& bytes) {
+    return {reinterpret_cast<const std::byte*>(bytes.constData()),
+            static_cast<std::size_t>(bytes.size())};
+}
+
+}  // namespace
 
 SoundBackend::SoundBackend() = default;
 
@@ -28,18 +45,27 @@ void SoundBackend::play(std::string_view asset, double volume) {
     if (!available()) {
         return;
     }
-    // The same resource the Multimedia variant plays, by the same stem.
-    const QString stem = QString::fromUtf8(asset.data(), static_cast<qsizetype>(asset.size()));
-    QFile file(QStringLiteral(":/sounds/") + stem + QStringLiteral(".wav"));
-    if (!file.open(QIODevice::ReadOnly)) {
+    const QByteArray bytes = read_asset(asset);
+    if (!bytes.isEmpty()) {
+        sns::platform::play_wav(asset, as_span(bytes), volume);
+    }
+}
+
+void SoundBackend::loop(std::string_view asset, double volume) {
+    if (!available()) {
         return;
     }
-    const QByteArray bytes = file.readAll();
-    sns::platform::play_wav(
-        asset,
-        std::span<const std::byte>(reinterpret_cast<const std::byte*>(bytes.constData()),
-                                   static_cast<std::size_t>(bytes.size())),
-        volume);
+    if (loop_asset_ != asset) {
+        loop_asset_ = asset;
+        loop_bytes_ = read_asset(asset);
+    }
+    if (!loop_bytes_.isEmpty()) {
+        sns::platform::loop_wav(asset, as_span(loop_bytes_), volume);
+    }
+}
+
+void SoundBackend::stop_loop() {
+    sns::platform::stop_loop();
 }
 
 }  // namespace sns::app
