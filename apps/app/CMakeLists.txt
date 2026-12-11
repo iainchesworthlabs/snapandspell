@@ -139,6 +139,24 @@ set_source_files_properties(
     qml/solo/SoloWording.qml
     PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
 
+# My jewels in Lagoon (qml/solo/Collection*.qml). Two singletons, one of them
+# wording, and none for qmltc: they instantiate the Lagoon kit's types, which are
+# another module's.
+set_source_files_properties(
+    qml/solo/CollectionMemory.qml
+    qml/solo/CollectionWording.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(
+    qml/solo/CollectionEmpty.qml
+    qml/solo/CollectionJewel.qml
+    qml/solo/CollectionMemory.qml
+    qml/solo/CollectionPlace.qml
+    qml/solo/CollectionShelf.qml
+    qml/solo/CollectionView.qml
+    qml/solo/CollectionWording.qml
+    qml/solo/LagoonJewelsScreen.qml
+    PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
+
 # The kit's files are listed once, in qml/kit/kit_files.cmake: the previews and
 # the Qt Quick Test module embed the same set.
 include("${CMAKE_CURRENT_SOURCE_DIR}/qml/kit/kit_files.cmake")
@@ -167,6 +185,7 @@ qt_add_qml_module(SnapAndSpell
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/src/parent"
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/src/scan"
     IMPORT_PATH "${SNS_SCENE_IMPORT_DIR}"
+    # The Lagoon kit (added below), for qmllint and the QML compiler.
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/qml/lagoon"
     QML_FILES
         ${SNS_APP_LAGOON_PLAY_SOURCES}
@@ -176,6 +195,14 @@ qt_add_qml_module(SnapAndSpell
         ${SNS_APP_KIT_SOURCES}
         qml/solo/BoardScene.qml
         qml/solo/BoardThumb.qml
+        qml/solo/CollectionEmpty.qml
+        qml/solo/CollectionJewel.qml
+        qml/solo/CollectionMemory.qml
+        qml/solo/CollectionPlace.qml
+        qml/solo/CollectionShelf.qml
+        qml/solo/CollectionView.qml
+        qml/solo/CollectionWording.qml
+        qml/solo/LagoonJewelsScreen.qml
         qml/solo/FlatBoard.qml
         qml/solo/HistorySheet.qml
         qml/solo/JewelsScreen.qml

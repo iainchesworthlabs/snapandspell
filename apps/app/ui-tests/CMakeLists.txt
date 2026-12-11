@@ -175,6 +175,25 @@ foreach(_file IN ITEMS Home.qml HomeWording.qml)
     list(APPEND SNS_QUICK_TEST_QML_SOURCES "${SNS_QUICK_TEST_QML_DIR}/${_file}")
 endforeach()
 
+# My jewels in Lagoon. LagoonJewelsScreen.qml is not here: it makes a GoalModel,
+# which this program does not carry, and the suites give CollectionView their own data.
+foreach(_file IN ITEMS
+        CollectionEmpty.qml
+        CollectionJewel.qml
+        CollectionMemory.qml
+        CollectionPlace.qml
+        CollectionShelf.qml
+        CollectionView.qml
+        CollectionWording.qml)
+    set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/solo/${_file}"
+        PROPERTIES QT_RESOURCE_ALIAS "${_file}")
+    list(APPEND SNS_QUICK_TEST_QML_SOURCES "${SNS_QUICK_TEST_QML_DIR}/solo/${_file}")
+endforeach()
+set_source_files_properties(
+    "${SNS_QUICK_TEST_QML_DIR}/solo/CollectionMemory.qml"
+    "${SNS_QUICK_TEST_QML_DIR}/solo/CollectionWording.qml"
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 # The stub scene is test support: part of the test module, beside the screens that take it.
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/StubBoardScene.qml"
     PROPERTIES QT_RESOURCE_ALIAS "StubBoardScene.qml")

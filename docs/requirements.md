@@ -25,7 +25,8 @@ page without one.
 | [Parent area, dashboard and privacy](requirements/parent.md) | 74 | 48 | 11 | 9 | 1 | 3 | 2 |
 | [Application, audio, languages and platforms](requirements/application.md) | 78 | 35 | 32 | 4 | 2 | 5 | 0 |
 | [Performance, constraints and licensing](requirements/performance.md) | 67 | 30 | 25 | 4 | 5 | 1 | 2 |
-| **All** | **470** | **269** | **120** | **34** | **17** | **21** | **9** |
+| [The collection](requirements/collection.md) | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
+| **All** | **480** | **269** | **130** | **34** | **17** | **21** | **9** |
 
 Rows with no test: **27** (Implemented or Partial rows whose "Demonstrated by"
 cell is empty). The check holds this number to the pages: it may fall only by a

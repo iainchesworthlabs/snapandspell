@@ -581,6 +581,10 @@ The pictures use the application's own board scene (the pixel scene draws withou
 last five are frames of its play: the closed box, a shake, the lid lifting, the drop under way and the
 settled board.
 
+The Lagoon collection has pictures of its own, `lagoon-jewels-*.png`: the data of the design's renders at the
+four window sizes, empty and full, night, right to left, 150 % text and a phone on its side. Its suite is
+`quick.collection`.
+
 ### The Lagoon gallery
 
 The Lagoon kit (`apps/app/qml/lagoon`, the module `SnapAndSpell.Lagoon`; [design](design/lagoon/DESIGN.md))
