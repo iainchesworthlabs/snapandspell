@@ -163,10 +163,12 @@ Open questions the library does not settle:
 - **Starter's clue often has no category.** Only 7 of the 91 three-letter words
   of the early-reader tier are in a category (`fly`, `jam`, `nut`, `red`, `sky`,
   `sun`, `van`), so most Starter clues can only say "a 3-letter word".
-- **Unsuitable words are fewer, not absent.** There is no block list; the filler
-  is chosen to add the fewest words that are on no children's list, and the
+- **Unsuitable words are not kept off.** There is no block list, so the
   [accepted risk](mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown)
-  still applies to a bonus find.
+  still applies to a bonus find. Starter boards hold far fewer words from outside
+  the lists than Open boards, but some known-unsuitable words are *more* common on
+  small goal boards: about 2% of 3x3 goal boards against 0.7% of Open ones
+  ([measured](../testing.md#goal-word-boards-what-was-measured)).
 - What stars a bonus find earns, and whether it is read aloud.
 
 ## Stars, tiers and stickers
