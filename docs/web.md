@@ -65,7 +65,8 @@ attaches it as `SnapAndSpell-<version>-web.zip` ([Releasing](releasing.md)).
 
 **The address is the company website: `https://iainchesworthlabs.com/snap-and-spell/play/`**, a folder of a private
 S3 bucket behind CloudFront, beside the product's pages ([The website](ci.md#the-website)). The game there is the one
-of the last final release. A pull request preview has the pages only, because previews block every script.
+of the latest final release: the website downloads the `SnapAndSpell-<version>-web.zip` that release attached and never
+builds the game, and before the first final release `play/` holds a page that says the game is coming. A pull request preview has the pages only, because previews block every script.
 
 What the website serves differs from the bundle in one way. CloudFront does not compress a file over 10 MB, and the
 program is about 31 MB, so `libs/platforms/web/packaging/site_bundle.py` stores it as `SnapAndSpell.wasm.gz` and names
