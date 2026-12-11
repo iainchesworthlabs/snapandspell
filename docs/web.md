@@ -46,7 +46,7 @@ web build's author and not yet confirmed by the owner (a loader of the project's
 ## What it keeps, and where
 
 The program's one file, its store (the child's words and stars and the grown-ups' settings), is written to
-`/persist` in the program's own file system. `sns-boot.js` makes `/persist` a directory of the browser's
+`/snap-and-spell` in the program's own file system. `sns-boot.js` makes `/snap-and-spell` a directory of the browser's
 **IndexedDB** before the program starts, reads what an earlier visit left there, and writes it back every
 four seconds and when the page is hidden or closed. So:
 
@@ -98,7 +98,7 @@ call only to a secure page, and `localhost` counts as one.
 On a Linux machine with Emscripten 5.0.5 and Qt 6.12.0's `wasm_singlethread` kit, the program was built, linked
 and run in a headless Chromium (software WebGL): Home, Solo Play's box screen, the shake and the drop of the 2D
 scene, the board, the parent gate (held for two seconds), the parent dashboard and Mode A's setup screen
-("No camera", "Type in your board") drew with the bundled fonts; the store file was written under `/persist`
+("No camera", "Type in your board") drew with the bundled fonts; the store file was written under `/persist` (the directory's name then)
 and was there after a reload. Not run: Safari, Firefox, any phone or tablet browser, a real GPU, touch input,
 or a long game. [CI](ci.md#what-the-web-has-and-has-not-shown) says which of this a workflow repeats: the build, the
 bundle's checks and the start of the page in Chrome run on every change that touches the web build.

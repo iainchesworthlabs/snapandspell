@@ -32,7 +32,7 @@ constexpr auto executable_name = "SnapAndSpell";
 // and the program's per-user data lives below it: sns-boot.js sets XDG_DATA_HOME to it, which is
 // where Qt's AppLocalDataLocation (the store's directory, apps/app/src/main.cpp) comes from.
 // tests/platform/check_web.cmake holds this, platform.cmake and sns-boot.js to one name.
-constexpr auto persistent_directory = "/persist";
+constexpr auto persistent_directory = "/snap-and-spell";
 
 // Copies the resources to the in-memory file system and says where they are. The dictionary
 // loader opens a file by path, and nothing in a resource tree is one. If a file cannot be
