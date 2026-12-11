@@ -611,7 +611,37 @@
         <translation>%1?</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>The privacy policy is at:</source>
+        <extracomment>In About, before the web address of the privacy policy.</extracomment>
+        <translation>מדיניות הפרטיות נמצאת בכתובת:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Help and contact:</source>
+        <extracomment>In About, before the web address of the help page.</extracomment>
+        <translation>עזרה ויצירת קשר:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>זה מוחק את הלוחות הקודמים ואת מספר הלוחות ששוחקו. התכשיטים, הכוכבים והתכשיטים שלי נשארים.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
+        <translation>זה מוחק את התכשיטים, את הכוכבים, את המדבקות ואת כל המילים בתכשיטים שלי. מספר הלוחות ששוחקו נשאר.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <extracomment>In About, under Privacy.</extracomment>
+        <translation>האפליקציה שומרת רק במכשיר הזה: את המילים שנמצאו ואת הימים שבהם נמצאו, את התכשיטים והכוכבים, כמה לוחות שוחקו, כמה פעמים נעשה שימוש בעזרה ואת ההגדרות שלכם.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Music</source>
         <translation>מוזיקה</translation>
     </message>

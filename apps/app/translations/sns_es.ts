@@ -611,7 +611,37 @@
         <translation>¿%1?</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>The privacy policy is at:</source>
+        <extracomment>In About, before the web address of the privacy policy.</extracomment>
+        <translation>La política de privacidad está en:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Help and contact:</source>
+        <extracomment>In About, before the web address of the help page.</extracomment>
+        <translation>Ayuda y contacto:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>Esto borra los tableros anteriores y la cuenta de tableros jugados. Las joyas, las estrellas y Mis joyas se quedan.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
+        <translation>Esto borra las joyas, las estrellas, los adhesivos y todas las palabras de Mis joyas. La cuenta de tableros jugados se queda.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <extracomment>In About, under Privacy.</extracomment>
+        <translation>Esta aplicación guarda solo en este dispositivo: las palabras encontradas y los días en que se encontraron, las joyas y las estrellas, cuántos tableros se jugaron, cuántas veces se usó la ayuda y tus ajustes.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Music</source>
         <translation>Música</translation>
     </message>

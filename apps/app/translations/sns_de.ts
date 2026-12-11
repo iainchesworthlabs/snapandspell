@@ -611,7 +611,37 @@
         <translation>%1?</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>The privacy policy is at:</source>
+        <extracomment>In About, before the web address of the privacy policy.</extracomment>
+        <translation>Die Datenschutzerklärung finden Sie unter:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Help and contact:</source>
+        <extracomment>In About, before the web address of the help page.</extracomment>
+        <translation>Hilfe und Kontakt:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>Dies löscht die früheren Bretter und die Zahl der gespielten Bretter. Juwelen, Sterne und „Meine Juwelen“ bleiben.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
+        <translation>Dies löscht die Juwelen, die Sterne, die Aufkleber und jedes Wort in „Meine Juwelen“. Die Zahl der gespielten Bretter bleibt.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <extracomment>In About, under Privacy.</extracomment>
+        <translation>Diese App speichert nur auf diesem Gerät: die gefundenen Wörter und die Tage, an denen sie gefunden wurden, die Juwelen und Sterne, wie viele Bretter gespielt wurden, wie oft Hilfe genutzt wurde und Ihre Einstellungen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Music</source>
         <translation>Musik</translation>
     </message>

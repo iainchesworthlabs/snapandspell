@@ -611,7 +611,37 @@
         <translation>%1？</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>The privacy policy is at:</source>
+        <extracomment>In About, before the web address of the privacy policy.</extracomment>
+        <translation>プライバシーのせつめいはこちら:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Help and contact:</source>
+        <extracomment>In About, before the web address of the help page.</extracomment>
+        <translation>たすけとおといあわせ:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>まえのボードと、あそんだボードのかずをけします。宝石、ほし、わたしの宝石はそのままです。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
+        <translation>宝石、ほし、シール、それにわたしの宝石のことばをぜんぶけします。あそんだボードのかずはそのままです。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <extracomment>In About, under Privacy.</extracomment>
+        <translation>このアプリは、この端末のなかだけにほぞんします: みつけたことばとその日づけ、宝石とほし、あそんだボードのかず、たすけをつかったかいすう、それにせっていです。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Music</source>
         <translation>おんがく</translation>
     </message>

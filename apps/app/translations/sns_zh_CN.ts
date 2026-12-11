@@ -611,7 +611,37 @@
         <translation>%1？</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>The privacy policy is at:</source>
+        <extracomment>In About, before the web address of the privacy policy.</extracomment>
+        <translation>隐私条款在这里：</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Help and contact:</source>
+        <extracomment>In About, before the web address of the help page.</extracomment>
+        <translation>帮助：</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>这会清除以前的棋盘和玩过几个棋盘的记录。珠宝、星星和我的珠宝会保留。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
+        <translation>这会清除珠宝、星星、贴纸以及我的珠宝里的所有词语。玩过几个棋盘的记录会保留。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <extracomment>In About, under Privacy.</extracomment>
+        <translation>此应用仅在此设备上保存：找到的词语和找到它们的日期、珠宝和星星、玩过多少个棋盘、使用帮助的次数以及您的设置。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Music</source>
         <translation>音乐</translation>
     </message>

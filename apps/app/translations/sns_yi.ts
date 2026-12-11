@@ -611,7 +611,37 @@
         <translation>%1?</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>The privacy policy is at:</source>
+        <extracomment>In About, before the web address of the privacy policy.</extracomment>
+        <translation>די פּריוואַטקייט־פּאָליטיק איז אויף:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Help and contact:</source>
+        <extracomment>In About, before the web address of the help page.</extracomment>
+        <translation>הילף און קאָנטאַקט:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>דאָס מעקט אויס די פֿריִערדיקע ברעטער און די צאָל געשפּילטע ברעטער. בריליאַנטן, שטערנס און מײַנע בריליאַנטן בלײַבן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
+        <translation>דאָס מעקט אויס די בריליאַנטן, די שטערנס, די סטיקערס און יעדעס וואָרט אין מײַנע בריליאַנטן. די צאָל געשפּילטע ברעטער בלײַבט.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <extracomment>In About, under Privacy.</extracomment>
+        <translation>דער אַפּ היט נאָר אויף דעם אַפּאַראַט: די געפֿונענע ווערטער און די טעג ווען מען האָט זיי געפֿונען, די בריליאַנטן און שטערנס, וויפֿל ברעטער מען האָט געשפּילט, ווי אָפֿט מען האָט גענוצט הילף, און אייערע סעטינגס.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Music</source>
         <translation>מוזיק</translation>
     </message>
