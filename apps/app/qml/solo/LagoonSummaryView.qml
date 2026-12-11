@@ -108,7 +108,8 @@ Item {
 
         x: root.portrait ? root.side
                          : LagoonTheme.rightToLeft ? root.width - root.side - width : root.side
-        y: root.portrait ? bar.height - (root.compact ? 6 : 0)
+        // On a phone it comes up as far as the foot of the bar's buttons, no further.
+        y: root.portrait ? bar.height - (root.compact ? 2 : 0)
                          : bar.height + Math.max(0, (buttons.y - bar.height - height) / 2)
         width: root.halfWidth
         height: bubbleRoom + pipSize

@@ -18,6 +18,10 @@ Item {
     property bool showGrownUps: true
     // The earlier boards, by their picture alone.
     property bool showBoards: false
+    property bool showLevel: true
+    // What the buttons take at each end, with a gap: what is between them is free.
+    readonly property real leadingRoom: root.edge + backButton.width + (root.compact ? LagoonTheme.space2 : 14)
+    readonly property real trailingRoom: root.edge + trailing.width + (root.compact ? LagoonTheme.space2 : 14)
 
     readonly property real edge: root.compact ? LagoonTheme.screenEdgeCompact : LagoonTheme.screenEdge
 
@@ -49,7 +53,7 @@ Item {
         anchors.left: backButton.right
         anchors.leftMargin: root.compact ? LagoonTheme.space2 : 14
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.level !== ""
+        visible: root.showLevel && root.level !== ""
         level: root.level
         compact: root.compact
     }

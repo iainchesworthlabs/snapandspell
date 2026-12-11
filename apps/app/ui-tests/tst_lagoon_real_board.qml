@@ -167,26 +167,73 @@ TestCase {
         compare(closed.count, 0)
     }
 
-    // Not a phone on its side: there Solo Play's playing screen, which this one is, puts Clear and
-    // Done past the bottom edge, on a made board as much as on a real one.
-    function test_thePlayingScreenFits_data() {
-        return SizeMatrix.sizes.filter(size => size.h >= 500).map(size => ({
+    // The matrix's sizes and the other phones on their side.
+    function shapes() {
+        return SizeMatrix.sizes.concat([{w: 736, h: 414, scale: 1.0}, {w: 812, h: 375, scale: 1.0},
+                                        {w: 932, h: 430, scale: 1.0}]).map(size => ({
             tag: size.w + "x" + size.h + " text " + Math.round(size.scale * 100) + "%",
             w: size.w, h: size.h, scale: size.scale
         }))
+    }
+    function box(screen, target) {
+        const at = target.mapToItem(screen, 0, 0)
+        return {x: at.x, y: at.y, w: target.width, h: target.height}
+    }
+    function inside(screen, data, name) {
+        const target = item(screen, name)
+        verify(target !== null, name)
+        const at = box(screen, target)
+        verify(at.x >= -0.5 && at.x + at.w <= data.w + 0.5, name + " across " + at.x)
+        verify(at.y >= -0.5 && at.y + at.h <= data.h + 0.5, name + " down " + at.y + " + " + at.h)
+        return at
+    }
+    function apart(screen, names) {
+        for (let i = 0; i < names.length; ++i) {
+            for (let j = i + 1; j < names.length; ++j) {
+                const a = box(screen, item(screen, names[i]))
+                const b = box(screen, item(screen, names[j]))
+                const over = a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5
+                           && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5
+                verify(!over, names[i] + " lies on " + names[j])
+            }
+        }
+    }
+
+    function test_thePlayingScreenFits_data() {
+        return shapes()
     }
 
     function test_thePlayingScreenFits(data) {
         LagoonTheme.textScale = data.scale
         const play = show(letters, null, data.w, data.h)
         wait(150)
-        for (const name of ["backButton", "finishButton", "boardsButton", "helpButton", "clearButton",
-                            "doneButton", "playBoard"]) {
-            const target = item(play.screen, name)
-            verify(target !== null, name)
-            const at = target.mapToItem(play.screen, 0, 0)
-            verify(at.x >= -0.5 && at.x + target.width <= data.w + 0.5, name + " across " + at.x)
-            verify(at.y >= -0.5 && at.y + target.height <= data.h + 0.5, name + " down " + at.y)
+        const names = ["backButton", "finishButton", "boardsButton", "helpButton", "clearButton",
+                       "doneButton", "playBoard", "playGoals", "playBubble"]
+        for (const name of names) {
+            const at = inside(play.screen, data, name)
+            if (name.endsWith("Button"))
+                verify(at.w >= 48 && at.h >= 48, name + " is " + at.w + "x" + at.h)
         }
+        apart(play.screen, names)
+        // Tiles a child can put a finger on.
+        verify(item(play.screen, "playBoard").width / 3 >= 48, "board " + item(play.screen, "playBoard").width)
+    }
+
+    function test_theSummaryFits_data() {
+        return shapes()
+    }
+
+    function test_theSummaryFits(data) {
+        LagoonTheme.textScale = data.scale
+        const play = show(letters, null, data.w, data.h)
+        for (const answer of goals.answersOn(play.game))
+            trace(play.game, answer.path)
+        tryCompare(play.game, "state", "resting", 8000)
+        tryVerify(() => item(play.screen, "playAgainButton") !== null)
+        wait(600)
+        const names = ["backButton", "playAgainButton", "homeButton", "summaryBubble"]
+        for (const name of names)
+            inside(play.screen, data, name)
+        apart(play.screen, names)
     }
 }

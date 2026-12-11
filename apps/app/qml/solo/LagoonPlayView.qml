@@ -6,7 +6,9 @@ import SnapAndSpell.Lagoon
 
 // The playing screen of a goal game (DESIGN.md, section 3): Pip, the words to find, the board and
 // Help me, Clear and Done. In portrait they stack, with the board over the actions; in landscape the
-// board takes the height on the leading side and the rest stands beside it.
+// board takes the height on the leading side and the rest stands beside it. A phone on its side has
+// no height for Pip over the words, so Pip speaks from the bar and Help me, Clear and Done stand in
+// one row.
 //
 // It answers what the game says of a path handed in - a goal word, a bonus word, one found before,
 // no word - with the tiles, the jewel's flight, the slot and Pip (motion.md). The game has counted
@@ -28,6 +30,8 @@ Item {
 
     readonly property bool compact: root.width < LagoonTheme.compactWidth || root.height < 500
     readonly property bool portrait: root.height > root.width
+    // A phone on its side. Not "not portrait": an item with no size yet is neither.
+    readonly property bool low: root.width > root.height && root.height < 500
     readonly property real edge: root.compact ? LagoonTheme.screenEdgeCompact : LagoonTheme.screenEdge
     readonly property real gap: root.compact ? LagoonTheme.space2 : 14
     // A real board that holds no goal word is laid out and played as an Open one.
@@ -69,6 +73,9 @@ Item {
     readonly property real besideLeft: root.portrait ? root.edge
         : LagoonTheme.rightToLeft ? root.edge + root.spread : root.width - root.edge - root.spread - root.besideWidth
     readonly property int goalColumns: {
+        // Three across once two would take more rows than a low window has.
+        if (root.low)
+            return !root.openLevel && root.goal.targetCount > 3 ? 3 : 2;
         if (root.portrait)
             return root.compact ? 2 : 3;
         if (root.openLevel)
@@ -290,6 +297,7 @@ Item {
         showFinish: true
         showGrownUps: !root.realBoard
         showBoards: root.realBoard
+        showLevel: !root.low
         onBoardsRequested: root.boardsRequested()
         onBackRequested: root.backRequested()
         onFinishRequested: root.goal.finish()
@@ -299,8 +307,12 @@ Item {
     // --- Pip -----------------------------------------------------------------
     Row {
         id: pipRow
-        x: LagoonTheme.rightToLeft ? root.besideLeft + root.besideWidth - width : root.besideLeft
-        y: bar.height
+        // In a low window, in the room the bar has between its buttons.
+        readonly property real barFrom: LagoonTheme.rightToLeft ? bar.trailingRoom : bar.leadingRoom
+        readonly property real barRoom: root.width - bar.leadingRoom - bar.trailingRoom
+        x: root.low ? (LagoonTheme.rightToLeft ? barFrom + barRoom - width : barFrom)
+           : LagoonTheme.rightToLeft ? root.besideLeft + root.besideWidth - width : root.besideLeft
+        y: root.low ? Math.max(0, (bar.height - height) / 2) : bar.height
         height: Math.max(root.pipSize, bubble.implicitHeight + 6)
         spacing: root.compact ? 10 : LagoonTheme.space4
         LayoutMirroring.enabled: LagoonTheme.rightToLeft
@@ -321,7 +333,9 @@ Item {
             objectName: "playBubble"
             anchors.verticalCenter: parent.verticalCenter
             compact: root.compact || !root.portrait
-            maximumWidth: root.besideWidth - root.pipSize - pipRow.spacing
+            // In the bar it keeps to the bar's height, whatever the text size.
+            maximumHeight: root.low ? bar.height - lip : 0
+            maximumWidth: (root.low ? pipRow.barRoom : root.besideWidth) - root.pipSize - pipRow.spacing
             text: root.says
         }
     }
@@ -331,7 +345,8 @@ Item {
         objectName: "playGoals"
         goal: root.goal
         x: root.besideLeft
-        y: pipRow.y + pipRow.height + root.gap
+        y: root.low ? Math.max(bar.height, pipRow.y + pipRow.height + LagoonTheme.space1)
+                    : pipRow.y + pipRow.height + root.gap
         width: root.besideWidth
         compact: root.compact || (!root.portrait && root.height < 700)
         columns: root.goalColumns
@@ -371,7 +386,8 @@ Item {
         readonly property real spare: width - helpLeast - least(clearButton) - space - least(done)
         // Beside the board they stack, Help me over Clear and Done; under it too, when large
         // text leaves no room for the three in a row.
-        readonly property bool stacked: !root.portrait || spare < 0
+        // In a low window they are in one row, Help me by its picture alone.
+        readonly property bool stacked: !root.low && (!root.portrait || spare < 0)
         readonly property real helpRoom: root.goal.helpAllowed ? help.width + space : 0
 
         // `from` is measured from the leading edge.
@@ -382,7 +398,7 @@ Item {
         x: root.besideLeft
         width: root.besideWidth
         height: stacked ? done.height + (root.goal.helpAllowed ? help.height + 14 : 0) : done.height
-        y: root.portrait ? root.height - height - root.bottomGap
+        y: root.portrait || root.low ? root.height - height - root.bottomGap
                          : bar.height + Math.max(root.boardSide - height,
                                                  goals.y + goals.height + goals.lip + 8 - bar.height)
 
@@ -392,11 +408,14 @@ Item {
             visible: root.goal.helpAllowed
             compact: root.compact
             iconName: "help"
-            text: LagoonPlayWording.helpMe
+            text: root.low ? "" : LagoonPlayWording.helpMe
+            accessibleName: LagoonPlayWording.helpMe
             enabled: root.playing
-            width: actions.stacked ? actions.width
-                                   : Math.min(implicitWidth, actions.least(help) + actions.spare * 0.4)
-            height: root.compact && !actions.stacked ? LagoonTheme.targetPrimaryCompact : LagoonTheme.targetChild
+            width: root.low ? LagoonTheme.targetChild
+                 : actions.stacked ? actions.width
+                 : Math.min(implicitWidth, actions.least(help) + actions.spare * 0.4)
+            height: root.compact && !actions.stacked && !root.low ? LagoonTheme.targetPrimaryCompact
+                                                                  : LagoonTheme.targetChild
             x: actions.place(0, width)
             y: actions.stacked ? 0 : (actions.height - height) / 2
             onClicked: root.goal.askHelp()
@@ -407,9 +426,11 @@ Item {
             compact: root.compact
             text: LagoonPlayWording.clear
             enabled: root.tracing
-            width: actions.stacked ? Math.min(implicitWidth, actions.width * 0.4)
-                                   : Math.min(implicitWidth, actions.least(clearButton) + actions.spare * 0.3)
-            height: root.compact && !actions.stacked ? LagoonTheme.targetPrimaryCompact : LagoonTheme.targetChild
+            width: actions.stacked || root.low
+                   ? Math.min(implicitWidth, actions.width * 0.4)
+                   : Math.min(implicitWidth, actions.least(clearButton) + actions.spare * 0.3)
+            height: root.compact && !actions.stacked && !root.low ? LagoonTheme.targetPrimaryCompact
+                                                                  : LagoonTheme.targetChild
             x: actions.place(actions.stacked ? 0 : actions.helpRoom, width)
             y: actions.stacked ? done.y + (done.height - height) / 2 : (actions.height - height) / 2
             onClicked: root.goal.clearPath()
@@ -426,6 +447,7 @@ Item {
             text: LagoonPlayWording.done
             enabled: root.tracing
             width: actions.width - from
+            height: root.low ? LagoonTheme.targetChild : implicitHeight
             x: actions.place(from, width)
             y: actions.height - height
             onClicked: root.goal.done()
