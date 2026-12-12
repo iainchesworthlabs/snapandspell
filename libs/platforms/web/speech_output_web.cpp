@@ -44,7 +44,7 @@ EM_JS(int, sns_web_speech_available, (), {
         return s;
     };
     const pick = () => {
-        const device = tagOf(navigator.language || '');
+        const device = tagOf(navigator.language || "");
         let best = null;
         let bestScore = 0;
         for (const v of window.speechSynthesis.getVoices()) {
@@ -71,7 +71,7 @@ EM_JS(int, sns_web_speech_available, (), {
 // Returns the number of bytes written before the zero.
 EM_JS(int, sns_web_speech_voice_name, (char* out, int capacity), {
     const sns = Module.snsWebSpeech;
-    const name = sns && sns.voice ? sns.voice.name : '';
+    const name = sns && sns.voice ? sns.voice.name : "";
     const bytes = new TextEncoder().encode(name);
     const n = Math.min(bytes.length, capacity - 1);
     HEAPU8.set(bytes.subarray(0, n), out);
