@@ -26,6 +26,8 @@ add_library(sns_feedback STATIC
     sound_sequence_player.hpp
     speech.cpp
     speech.hpp
+    voice_choice.cpp
+    voice_choice.hpp
     "${SNS_SOUND_VARIANT_DIR}/sns/app/sound_backend.cpp"
     "${SNS_SPEECH_VARIANT_DIR}/sns/app/speech_backend.cpp"
     "${SNS_MOTION_VARIANT_DIR}/sns/app/motion_backend.cpp")

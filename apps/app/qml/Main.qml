@@ -538,6 +538,7 @@ ApplicationWindow {
         // Back goes where the person came from, home or the box.
         LagoonParentArea {
             controller: window.parentController
+            feedback: window.feedback
             rightToLeft: window.languageManager.rightToLeft
             onClosed: Navigation.back()
             // The scanner is an adult workflow behind the gate. The parent

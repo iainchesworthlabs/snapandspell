@@ -12,6 +12,8 @@ Item {
     id: root
 
     required property var controller
+    // The name of the voice that says the words, or "" where there is none.
+    property string voiceName: ""
 
     readonly property var s: controller.settings
     readonly property bool wide: width > height && width >= 900
@@ -362,6 +364,23 @@ Item {
                         options: root.onOff()
                         current: root.s.shake
                         onChosen: value => root.controller.setSetting("shake", value)
+                    }
+                    // Not a setting: the device's voice, named so that one that sounds wrong can be told
+                    // from the rest, and what to do about it.
+                    LagoonParentSettingRow {
+                        objectName: "setting_voice"
+                        Layout.fillWidth: true
+                        compact: root.compact
+                        title: LagoonParentWording.settingsVoice
+                        hint: root.voiceName.length > 0 ? LagoonParentWording.settingsVoiceHint : ""
+                        LagoonLabel {
+                            objectName: "setting_voice_name"
+                            Layout.fillWidth: true
+                            role: "caption"
+                            text: root.voiceName.length > 0 ? root.voiceName : LagoonParentWording.settingsVoiceNone
+                            color: LagoonTheme.textSoft
+                            wrapMode: Text.WordWrap
+                        }
                     }
                 }
 

@@ -620,6 +620,21 @@
         <source>A calm tune on the home screen.</source>
         <translation>Un air calme sur l’écran d’accueil.</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Voice for words</source>
+        <translation>Voix pour les mots</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <translation>Ajoutez une voix anglaise plus claire, Enhanced ou Premium, dans les réglages d’accessibilité de l’appareil, puis rouvrez le jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No voice on this device</source>
+        <translation>Aucune voix sur cet appareil</translation>
+    </message>
 </context>
 <context>
     <name>LagoonPlayWording</name>

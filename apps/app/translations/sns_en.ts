@@ -620,6 +620,21 @@
         <source>A calm tune on the home screen.</source>
         <translation>A calm tune on the home screen.</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Voice for words</source>
+        <translation>Voice for words</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <translation>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No voice on this device</source>
+        <translation>No voice on this device</translation>
+    </message>
 </context>
 <context>
     <name>LagoonPlayWording</name>

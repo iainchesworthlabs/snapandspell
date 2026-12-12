@@ -163,6 +163,15 @@ TEST_CASE("a found word at full volume asks for the cheer and the voice, once ea
     CHECK(heard.requests == 1);
 }
 
+TEST_CASE("an engine whose voice is put in its place names no voice", "[app][feedback]") {
+    // The tests' speech is a function, not an engine: naming the voice must not make a real one.
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+    CHECK(engine.voiceName().isEmpty());
+    CHECK(engine.speech().voiceName().isEmpty());
+}
+
 TEST_CASE("a quiet celebration is half as loud, in the cheer and in the word", "[app][feedback]") {
     FeedbackEngine engine;
     Heard heard;

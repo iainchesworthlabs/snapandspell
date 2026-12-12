@@ -24,6 +24,8 @@ public:
     SpeechBackend& operator=(const SpeechBackend&) = delete;
 
     [[nodiscard]] bool available() const;
+    // The name of the voice that says the words, or empty with no engine. Makes the engine.
+    [[nodiscard]] QString voice_name() const;
     void say(const QString& text, double volume);
     void stop();
 

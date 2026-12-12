@@ -620,6 +620,21 @@
         <source>A calm tune on the home screen.</source>
         <translation>主页上播放舒缓的音乐。</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Voice for words</source>
+        <translation>读单词的声音</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <translation>请在设备设置中找到更好听的 Enhanced 或 Premium 英语声音，然后重新打开游戏。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No voice on this device</source>
+        <translation>此设备上没有语音</translation>
+    </message>
 </context>
 <context>
     <name>LagoonPlayWording</name>

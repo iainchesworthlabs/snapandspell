@@ -620,6 +620,21 @@
         <source>A calm tune on the home screen.</source>
         <translation>ホーム画面で静かな曲がながれます。</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Voice for words</source>
+        <translation>ことばを読むこえ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <translation>端末の設定で、はっきりした英語のこえ（Enhanced または Premium）を入れて、ゲームをもういちど開いてください。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No voice on this device</source>
+        <translation>この端末には、こえがありません</translation>
+    </message>
 </context>
 <context>
     <name>LagoonPlayWording</name>
