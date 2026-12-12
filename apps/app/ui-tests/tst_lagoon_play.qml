@@ -335,16 +335,48 @@ TestCase {
         compare(round.game.state, "box")
     }
 
-    function test_back_leaves_a_board_in_play_for_the_next_visit() {
+    // Back is one page back: the board goes to the box, where the size is chosen; what was found
+    // stays in the collection and the board is listed with the earlier ones.
+    function test_back_from_a_board_in_play_goes_to_the_box() {
         const round = make()
         shake(round)
         hand(round, goals.answers(round.game)[0].path)
         homes.target = round.screen
         homes.clear()
         press(page(round.screen, "playPage"), "backButton")
+        compare(homes.count, 0)
+        compare(round.game.state, "box")
+        compare(round.game.earlierBoards.length, 1)
+        tryVerify(() => item(round.screen, "size4") !== null)
+        press(round.screen, "size4")
+        compare(round.game.boardSize, 4)
+    }
+
+    function test_back_from_the_box_goes_home() {
+        const round = make()
+        homes.target = round.screen
+        homes.clear()
+        press(page(round.screen, "boxPage"), "backButton")
         compare(homes.count, 1)
-        compare(round.game.state, "playing")
-        compare(round.game.foundCount, 1)
+        compare(round.game.state, "box")
+    }
+
+    function test_the_summary_can_change_the_board_size() {
+        const round = make()
+        shake(round)
+        hand(round, goals.answers(round.game)[0].path)
+        press(round.screen, "finishButton")
+        tryCompare(round.game, "state", "resting", 5000)
+        const summary = page(round.screen, "summaryView")
+        tryVerify(() => item(summary, "changeSizeButton") !== null)
+        homes.target = round.screen
+        homes.clear()
+        press(summary, "changeSizeButton")
+        compare(homes.count, 0)
+        compare(round.game.state, "box")
+        tryVerify(() => item(round.screen, "size4") !== null)
+        press(round.screen, "size4")
+        compare(round.game.boardSize, 4)
     }
 
     function test_the_size_is_chosen_in_the_box() {
@@ -449,6 +481,7 @@ TestCase {
         tryVerify(() => item(summary, "playAgainButton") !== null)
         wait(50)
         inside(item(summary, "playAgainButton"), "Play again")
+        inside(item(summary, "changeSizeButton"), "Change board size")
         inside(item(summary, "homeButton"), "Home")
     }
 }

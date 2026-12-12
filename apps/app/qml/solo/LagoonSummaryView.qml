@@ -16,6 +16,8 @@ Item {
 
     signal closed
     signal playAgain
+    // Back to the box, to choose another size of board.
+    signal sizeRequested
     signal homeRequested
 
     readonly property bool compact: root.width < LagoonTheme.compactWidth || root.height < 500
@@ -285,6 +287,13 @@ Item {
             iconName: "retry"
             text: LagoonPlayWording.playAgain
             onClicked: root.playAgain()
+        }
+        LagoonPlayButton {
+            objectName: "changeSizeButton"
+            width: parent.width
+            compact: root.compact
+            text: LagoonPlayWording.changeSize
+            onClicked: root.sizeRequested()
         }
         LagoonPlayButton {
             objectName: "homeButton"

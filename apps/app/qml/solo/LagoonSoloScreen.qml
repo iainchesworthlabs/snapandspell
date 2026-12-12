@@ -9,7 +9,8 @@ import SnapAndSpell.Lagoon
 // the drop), the playing screen (and the cleared board's celebration), or the summary. What flies
 // is on one layer above all three, so a celebration survives the change of page.
 //
-// Leaving the screen keeps the board in play for the next visit; anything still moving is finished.
+// Leaving the screen (to Home or the grown-ups' area) keeps the board in play for the next visit; anything
+// still moving is finished. Back, by contrast, steps back through the pages: board, box, Home.
 FocusScope {
     id: root
 
@@ -33,23 +34,24 @@ FocusScope {
     LayoutMirroring.enabled: LagoonTheme.rightToLeft
     LayoutMirroring.childrenInherit: true
 
+    // One step back is one screen back: a board goes back to the box (where the size is chosen, and
+    // a board in play is put away with what was found on it), the summary goes to the box, and only
+    // the box goes home. Nothing is left waiting behind Home's Play button.
     function back() {
         switch (root.goalState) {
         case "making":
         case "shaking":
+        case "playing":
             root.goal.back();
             break;
         case "cleared":
             playView.settle();
             root.goal.again();
-            root.homeRequested();
             break;
         case "resting":
             root.goal.again();
-            root.homeRequested();
             break;
         default:
-            // The box, and a board in play, which waits for the next visit.
             root.homeRequested();
         }
     }
@@ -162,6 +164,7 @@ FocusScope {
             cleared: root.wasCleared
             onClosed: root.goal.again()
             onPlayAgain: root.goal.start()
+            onSizeRequested: root.goal.again()
             onHomeRequested: {
                 root.goal.again();
                 root.homeRequested();
