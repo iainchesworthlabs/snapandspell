@@ -416,11 +416,8 @@ TestCase {
         press(round.screen, "finishButton")
         const sheet = createTemporaryObject(historyComponent, testCase,
             { goal: round.game, width: testCase.width, height: testCase.height })
-        sheet.older = [{ rows: 3, columns: 3, tiles: ["S", "A", "T", "P", "I", "N", "E", "O", "M"],
-                         found: ["sat", "tin"] }]
-        compare(sheet.boards.length, 2)
+        compare(sheet.boards.length, 1)
         compare(sheet.boards[0].words, 1)
-        compare(sheet.boards[1].words, 2)
         sheet.open = true
         waitForRendering(sheet)
         keyClick(Qt.Key_Escape)
@@ -433,7 +430,9 @@ TestCase {
         const rows = []
         const shapes = [{ key: "tablet-portrait", w: 834, h: 1112 }, { key: "tablet-landscape", w: 1112, h: 834 },
                         { key: "phone", w: 393, h: 852 }, { key: "desktop", w: 1160, h: 740 },
-                        { key: "desktop-min", w: 900, h: 620 }]
+                        { key: "desktop-min", w: 900, h: 620 },
+                        { key: "phone-side-small", w: 667, h: 375 }, { key: "phone-side", w: 844, h: 390 },
+                        { key: "phone-side-large", w: 932, h: 430 }]
         for (const shape of shapes)
             for (const scale of [1.0, 1.5])
                 for (const rtl of [false, true])
@@ -467,6 +466,10 @@ TestCase {
         }
         const words = panel(round)
         const wordsAt = inside(words, "the words")
+        // And of the buttons under them.
+        const helpAt = item(view, "helpButton").mapToItem(round.screen, 0, 0)
+        verify(helpAt.y >= wordsAt.y + words.height - 1, "the words are clear of the buttons: they end at "
+               + (wordsAt.y + words.height) + ", the buttons begin at " + helpAt.y)
         verify(wordsAt.y + words.height <= boardAt.y + 1 || wordsAt.x >= boardAt.x + board.width - 1
                || wordsAt.x + words.width <= boardAt.x + 1, "the words are clear of the board")
         verify(board.tileSide >= 44, "a tile is " + board.tileSide)

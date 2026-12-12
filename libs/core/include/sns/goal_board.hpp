@@ -35,7 +35,7 @@
 // that, chosen as often as it is a face of the standard dice; J, Q, X and Z are
 // never filler.
 //
-// No Starter or Explorer board holds a word of the block list
+// No board of any level holds a word of the block list
 // (data/lexicon/blocked.txt): a word with one inside it, either way round, is
 // never a target, a filler letter that would spell one is passed over, and a
 // board that still has one is thrown away and made again from the next seed.
@@ -46,9 +46,9 @@
 // the same board on every compiler.
 //
 // At Level::open there are no targets: the board is deal_standard_board's for
-// the seed, and it is cleared as the standard board is, when every word on it is
-// found. The block list does not touch it (docs/design/mvp-library.md,
-// "Accepted risk").
+// the seed (or for the next seed, while it spells a blocked word), and it is
+// cleared as the standard board is, when every word on it is found. The block
+// list applies here as at the other levels (the owner's decision of 2026-12-12).
 
 namespace sns {
 
@@ -99,6 +99,26 @@ enum class GoalError {
                                                                   std::uint32_t seed,
                                                                   const RecentTargets& recent = {});
 
+// The goal board of a board that is already there: a real box of letter dice
+// that a grown-up has confirmed. Nothing is planted or filled; the targets are
+// words of the lexicon that happen to be on it, chosen by this rule:
+//
+//   1. A target is a word that may_be_target at the level, is on the board, and
+//      spells no blocked word, either way round.
+//   2. Shorter words come first; of those as long as each other, the words that
+//      are in a family (DOG before DIG: it can be pictured and clued), then the
+//      early-reader words, then in alphabetical order.
+//   3. They are taken in that order, passing over a word that holds, or is held
+//      in, one already taken, up to target_count(level, side), where side is
+//      the board's shorter side held to the sizes of a goal board.
+//
+// A board with fewer has fewer slots, and one with none has no targets: it is
+// then played for its words alone, and cleared when every one is found. At
+// Level::open there are never targets. At every level a blocked word is
+// not among `words`, so the help cannot lead to one. The slots are in
+// make_goal_board's order.
+[[nodiscard]] GoalBoard goal_board_on(const GoalSources& sources, Board board, Level level);
+
 // make_goal_board a piece at a time, for a caller that may not hold its thread
 // for as long as a whole board takes: the web build has one thread, and a
 // thread making a board has to be able to stop. Each step() does a small piece
@@ -133,8 +153,8 @@ enum class GoalFind {
     target,         // a target not found before: its slot fills
     bonus,          // another dictionary word, not found before
     already_found,  // a target or a bonus word found before on this board
-    not_a_word,     // anything else: two letters, a path that is not a path, and at
-                    // starter and explorer a blocked word
+    not_a_word,     // anything else: two letters, a path that is not a path, and a
+                    // blocked word
 };
 
 [[nodiscard]] std::string_view to_string(GoalFind find) noexcept;
@@ -155,7 +175,7 @@ struct GoalTrace {
 
 // Classifies a traced path. `found` is the words found so far on this board; it
 // is only read, so the caller inserts the word of a target or a bonus. A blocked
-// word is never a bonus on a starter or explorer board, and is not handed back;
+// word is never a bonus at any level, and is not handed back;
 // no board made here holds one, so this is for a board from anywhere else.
 [[nodiscard]] GoalTrace classify_goal_path(const GoalBoard& board, std::span<const Position> path,
                                            const GoalSources& sources, const FoundWords& found);

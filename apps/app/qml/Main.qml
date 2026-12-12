@@ -43,11 +43,17 @@ ApplicationWindow {
 
     width: 1160
     height: 740
-    minimumWidth: desktopWindow ? Theme.desktopMinWidth : 0
-    minimumHeight: desktopWindow ? Theme.desktopMinHeight : 0
+    minimumWidth: desktopWindow ? LagoonTheme.desktopMinWidth : 0
+    minimumHeight: desktopWindow ? LagoonTheme.desktopMinHeight : 0
     visible: true
     title: qsTr("Snap and Spell")
     color: LagoonTheme.groundBottom
+    // ApplicationWindow would inset its content by the safe area. SafeStage does that
+    // instead, so that the water reaches the edges of the screen.
+    topPadding: 0
+    leftPadding: 0
+    rightPadding: 0
+    bottomPadding: 0
 
     // Solo Play is goal-word boards, in Lagoon. The game lives for the whole run,
     // so a board in play survives a trip to home and back.
@@ -61,6 +67,18 @@ ApplicationWindow {
             }
         }
     }
+    // The real board a grown-up set up, played the same way and kept in the same
+    // progress. A game of its own, so that a board waiting in Solo Play stays.
+    GoalModel {
+        id: realGame
+        onCue: (kind, detail) => {
+            if (kind !== "cleared") {
+                Feedback.cue(kind, detail);
+            }
+        }
+        // Home shows the totals through the other game.
+        onCollectionChanged: goalGame.storeEdited()
+    }
     // What the Lagoon screens and components ask to be heard.
     Connections {
         target: LagoonTheme
@@ -69,20 +87,10 @@ ApplicationWindow {
         }
     }
 
-    // Free play, Toybox's Solo Play: what is shown when the program has no
-    // children's lists to make goal boards from, and what the smoke run plays. It
-    // also holds the boards of free play the store keeps, which the earlier boards
-    // list.
-    SoloModel {
-        id: soloGame
-        onCue: (kind, detail) => Feedback.cue(kind, detail)
-    }
-
     // Mode A, the Family Companion. The check screen's draft and the camera's
-    // little lifecycle are ScanModel's; the confirmed board and the tray are the
-    // assistant's. Both live for the run, so the draft survives a trip to the
-    // parent area or home; the assistant's round is recorded when its screen is
-    // left (assist.leave()).
+    // little lifecycle are ScanModel's; the confirmed board is the assistant's,
+    // which only holds it until realGame is handed it. Both live for the run, so
+    // the draft survives a trip to the parent area or home.
     //
     // The camera is made here and handed to the model, which starts it only while
     // scan.ready is shown and stops it as soon as a frame is in hand. A kit
@@ -97,16 +105,15 @@ ApplicationWindow {
     }
     AssistModel {
         id: assistGame
-        onCue: (kind, detail) => Feedback.cue(kind, detail)
     }
 
     // ---- The smoke run (--smoke): the workload a capture attaches to ------------
     // main.cpp sets this before the window is completed; the frames are counted
     // by FrameProfiler in C++, which prints the report and quits. This gives the
-    // counter work: Solo Play is shown, the box is shaken whenever it is ready,
-    // and a board that has settled is put away again, so a capture sees the
-    // scene's whole cycle. The seed is fixed for a smoke run (main.cpp), so the
-    // boards are the same on every run.
+    // counter work: Solo Play is shown, a board is made whenever the box is
+    // ready, and a board that has been played a while is put away again, so a
+    // capture sees the whole cycle. The seed is fixed for a smoke run (main.cpp),
+    // so the boards are the same on every run.
     property bool smoke: false
 
     function startSmoke() {
@@ -114,12 +121,15 @@ ApplicationWindow {
         smokeTimer.running = true;
     }
 
+    // Quarter-seconds a board has been in play in a smoke run.
+    property int smokePlayed: 0
+
     Component.onCompleted: {
         // main.cpp applied this before the engine loaded; doing it again is the
         // same language and changes nothing. Kept here so the window is right
-        // even when its owner did not (the stub shells).
+        // even when its owner did not.
         languageManager.apply(parentController.language);
-        // The one seam every cue goes through (kit/Feedback.qml), and the
+        // The one seam every cue goes through (Feedback.qml), and the
         // parent's settings that decide what a cue plays and says.
         Feedback.engine = feedback;
         feedback.settings = parentController.settings;
@@ -157,76 +167,28 @@ ApplicationWindow {
         repeat: true
         running: false
         onTriggered: {
-            if (soloGame.state === "box") {
-                soloGame.shake();
-            } else if (soloGame.state === "playing") {
-                soloGame.lidOn();
+            if (!goalGame.available) {
+                return;
+            }
+            if (goalGame.state === "box") {
+                window.smokePlayed = 0;
+                goalGame.start();
+            } else if (goalGame.state === "playing") {
+                // A few seconds of the board, and then the box again.
+                if (++window.smokePlayed >= 12) {
+                    goalGame.back();
+                }
             }
         }
     }
 
-    // What the parent chooses for the whole program: the Motion setting and the Text
-    // size. Reduced forces reduced motion on; System follows what the operating
-    // system asks for (SystemMotion), and the system's text size is not read.
-    Binding {
-        target: Theme
-        property: "reducedMotion"
-        value: window.parentController.reducedMotion
-               || (window.parentController.motion === "system" && SystemMotion.reduced)
-    }
-    Binding {
-        target: Theme
-        property: "textScale"
-        value: window.parentController.textScale
-    }
-
-    // The parent's Colour scheme setting: System follows the operating system,
-    // Light and Dark are the person's choice for every screen's chrome.
-    Binding {
-        target: Theme
-        property: "colourScheme"
-        value: window.parentController.colourScheme
-    }
-
-    // The parent's clock for solo boards: off, a count-up, or a count-down of
-    // the minutes chosen. Solo Play reads it from the model the board is made
-    // from; a board in play keeps the clock it began with.
-    Binding {
-        target: soloGame
-        property: "clockMode"
-        value: window.parentController.soloClock
-    }
-    Binding {
-        target: soloGame
-        property: "clockMinutes"
-        value: window.parentController.soloClockMinutes
-    }
-
-    // The parent's help level for Solo Play: off, the start tile alone, or the
-    // start tile and its first two letters. Applied at once, as the parent's
-    // other switches are.
-    Binding {
-        target: soloGame
-        property: "helpLevel"
-        value: window.parentController.helpLevel
-    }
-
-    // The interface's direction: the screens' positioners, icons and the split
-    // read this; the window's anchors follow the same choice through
-    // LayoutMirroring on the shell.
-    Binding {
-        target: Theme
-        property: "rightToLeft"
-        value: window.languageManager.rightToLeft
-    }
-    // The language, for which bundled face a glyph the house faces lack is drawn in.
-    Binding {
-        target: Theme
-        property: "language"
-        value: window.languageManager.code
-    }
-
-    // The same five choices for the Lagoon screens.
+    // What the parent chooses for the whole program: the Motion setting (Reduced
+    // forces reduced motion on; System follows what the operating system asks
+    // for, SystemMotion), the Text size, the Colour scheme (System follows the
+    // operating system), the interface's direction (the screens' positioners,
+    // icons and the split read it; the window's anchors follow the same choice
+    // through LayoutMirroring on the shell) and the language, for which bundled
+    // face a glyph the house faces lack is drawn in.
     Binding {
         target: LagoonTheme
         property: "reducedMotion"
@@ -258,13 +220,18 @@ ApplicationWindow {
         property: "helpLevel"
         value: window.parentController.helpLevel
     }
+    Binding {
+        target: realGame
+        property: "helpLevel"
+        value: window.parentController.helpLevel
+    }
 
     // A setting the parent changed, or a reset, is read by the next game.
     Connections {
         target: window.parentController
         function onStoreEdited() {
-            soloGame.storeEdited();
             goalGame.storeEdited();
+            realGame.storeEdited();
         }
         // The Language setting is applied at once: the catalogue is installed and
         // this window's direction and every qsTr binding follow. The board and its
@@ -290,160 +257,171 @@ ApplicationWindow {
         target: Navigation
         function onScreenChanged() {
             Feedback.cue("screen", "");
+            // The gate is open only while the parent area is on show, however it
+            // was left: Back from anywhere else must find it shut.
+            if (Navigation.screen !== "parent") {
+                window.parentController.lock();
+            }
         }
     }
 
-    // The screens sit inside the device's safe area (the notch or the Dynamic
-    // Island, the rounded corners, the home indicator, the status bar); `stage`
-    // only reads it, as it is the whole window.
-    Item {
-        id: stage
+    // The water over the whole window, and the screens inside the device's safe area.
+    // The water stays still while one screen gives way to the next.
+    SafeStage {
         anchors.fill: parent
-    }
-    // Lagoon's water fills the margins of the safe area, and stays still while one
-    // screen gives way to the next.
-    LagoonBackground {
-        anchors.fill: stage
-    }
-
-    // Esc, and the system's back key, go back. A screen that has a deeper state
-    // (a path being made, a sheet) takes the key first and lets it through when it
-    // has nothing to undo.
-    FocusScope {
-        id: shell
-        anchors.fill: parent
-        anchors.leftMargin: stage.SafeArea.margins.left
-        anchors.rightMargin: stage.SafeArea.margins.right
-        anchors.topMargin: stage.SafeArea.margins.top
-        anchors.bottomMargin: stage.SafeArea.margins.bottom
         focus: true
 
-        // Hebrew and Yiddish read right to left: the window's layout follows, and
-        // its children inherit the mirroring (anchors flip, RTL layouts order their
-        // children from the right). The board containers switch it off again where
-        // a mirrored anchor would move a tile (qml/solo/FlatBoard.qml).
-        LayoutMirroring.enabled: window.languageManager.rightToLeft
-        LayoutMirroring.childrenInherit: true
-
-        // Solo Play's screen is made once, at start-up, and kept for the run, so a
-        // board in play is there on the next visit. Hidden, it is not drawn.
-        Loader {
-            id: soloScreen
-
-            anchors.fill: parent
-            opacity: 0
-            visible: opacity > 0
-            enabled: Navigation.screen === "solo"
-            // The smoke run's workload is still free play: the profiling test reads its
-            // zones (tests/profiling/check_trace.cmake).
-            sourceComponent: goalGame.available && !window.smoke ? goalSoloComponent : freeSoloComponent
-        }
-
-        // The screen on show, untyped: a screen with a deeper state has a back().
-        readonly property var current: Navigation.screen === "solo" ? soloScreen.item : screens.item
-
-        function goBack() {
-            if (current && typeof current.back === "function") {
-                current.back();
-            } else {
-                Navigation.back();
-            }
-        }
-
-        Keys.onEscapePressed: event => {
-            if (Navigation.screen !== "home") {
-                goBack();
-                event.accepted = true;
-            }
-        }
-        Keys.onBackPressed: event => {
-            if (Navigation.screen !== "home") {
-                goBack();
-                event.accepted = true;
-            }
-        }
-
-        Loader {
-            id: screens
+        // Esc, and the system's back key, go back. A screen that has a deeper state
+        // (a path being made, a sheet) takes the key first and lets it through when it
+        // has nothing to undo.
+        FocusScope {
+            id: shell
             anchors.fill: parent
             focus: true
-            asynchronous: true
-            visible: Navigation.screen !== "solo"
-            // Each screen arrives as Lagoon's screens do (LagoonEntrance) rather than
-            // replacing the last in one frame, and takes the keyboard.
-            onLoaded: {
-                Profiler.begin("ui.screen");
+
+            // Hebrew and Yiddish read right to left: the window's layout follows, and
+            // its children inherit the mirroring (anchors flip, RTL layouts order their
+            // children from the right). The board containers switch it off again where
+            // a mirrored anchor would move a tile (qml/solo/FlatBoard.qml).
+            LayoutMirroring.enabled: window.languageManager.rightToLeft
+            LayoutMirroring.childrenInherit: true
+
+            // Solo Play's screen is made once, at start-up, and kept for the run, so a
+            // board in play is there on the next visit. Hidden, it is not drawn.
+            Loader {
+                id: soloScreen
+
+                anchors.fill: parent
+                opacity: 0
+                visible: opacity > 0
+                enabled: Navigation.screen === "solo"
+                // Without the children's lists there is no game to play: a kind message.
+                sourceComponent: goalGame.available ? goalSoloComponent : noListsComponent
+            }
+
+            // The screen on show, untyped: a screen with a deeper state has a back().
+            readonly property var current: Navigation.screen === "solo" ? soloScreen.item : screens.item
+
+            function goBack() {
+                if (current && typeof current.back === "function") {
+                    current.back();
+                } else {
+                    Navigation.back();
+                }
+            }
+
+            Keys.onEscapePressed: event => {
+                if (Navigation.screen !== "home") {
+                    goBack();
+                    event.accepted = true;
+                }
+            }
+            Keys.onBackPressed: event => {
+                if (Navigation.screen !== "home") {
+                    goBack();
+                    event.accepted = true;
+                }
+            }
+
+            Loader {
+                id: screens
+                anchors.fill: parent
+                focus: true
+                // Not asynchronous: that leaves the water bare for twice as long as making
+                // the screen takes (seconds, in a Debug build). The screen being left stays
+                // until the next is whole (screens.arrive_whole holds this).
+                asynchronous: false
+                visible: Navigation.screen !== "solo"
+                // Each screen arrives as Lagoon's screens do (LagoonEntrance) rather than
+                // replacing the last in one frame, and takes the keyboard.
+                onLoaded: {
+                    Profiler.begin("ui.screen");
+                    if (Navigation.screen !== "solo") {
+                        // Later: on the way back the screen changes before the history does,
+                        // which is what says the direction.
+                        Qt.callLater(shell.showScreen);
+                        (item as Item).forceActiveFocus();
+                    }
+                    Profiler.end();
+                }
+                sourceComponent: {
+                    switch (Navigation.screen) {
+                    case "solo":
+                        return null;
+                    case "scan":
+                        return scanScreen;
+                    case "assist":
+                        // The check screen only confirms a square board, which is all the goal
+                        // screens draw; without the lists there is no game to play it in.
+                        return goalGame.available ? realBoardScreen : noListsComponent;
+                    case "parent":
+                        return parentScreen;
+                    case "jewels":
+                        return jewelsScreen;
+                    default:
+                        return homeScreen;
+                    }
+                }
+            }
+
+            // The boards played, over whichever screen asked (Home's "My boards"). It
+            // fills the window, so its scrim covers the app bar too.
+            LagoonHistorySheet {
+                id: boardsSheet
+                anchors.fill: parent
+                // The boards of this run, made and real, the last one left first.
+                goal: goalGame.available ? ({
+                          "earlierBoards": Array.from(goalGame.earlierBoards)
+                                           .concat(Array.from(realGame.earlierBoards))
+                                           .sort((a, b) => b.order - a.order)
+                      }) : null
+                onOpenChanged: {
+                    if (!open && screens.item) {
+                        (screens.item as Item).forceActiveFocus();
+                    }
+                }
+            }
+
+            // Which way the last move went, for the transition: back, or on.
+            property string direction: "forward"
+            property int depth: 0
+
+            LagoonEntrance {
+                id: screensEntrance
+                target: screens
+            }
+            LagoonEntrance {
+                id: soloEntrance
+                target: soloScreen
+            }
+
+            // Solo Play arrives and leaves, and takes the keyboard when it is shown.
+            function showScreen() {
                 if (Navigation.screen !== "solo") {
                     screensEntrance.enter(shell.direction);
-                    (item as Item).forceActiveFocus();
-                }
-                Profiler.end();
-            }
-            sourceComponent: {
-                switch (Navigation.screen) {
-                case "solo":
-                    return null;
-                case "scan":
-                    return scanScreen;
-                case "assist":
-                    return assistScreen;
-                case "parent":
-                    return parentScreen;
-                case "jewels":
-                    return jewelsScreen;
-                default:
-                    return homeScreen;
                 }
             }
-        }
 
-        // The boards played, over whichever screen asked (Home's "My boards"). It
-        // fills the window, so its scrim covers the app bar too.
-        LagoonHistorySheet {
-            id: boardsSheet
-            anchors.fill: parent
-            goal: goalGame.available ? goalGame : null
-            older: soloGame.history
-            onOpenChanged: {
-                if (!open && screens.item) {
-                    (screens.item as Item).forceActiveFocus();
+            function showSolo() {
+                if (Navigation.screen === "solo") {
+                    soloEntrance.enter(shell.direction);
+                    (soloScreen.item as Item).forceActiveFocus();
+                } else if (soloScreen.opacity > 0) {
+                    soloEntrance.leave();
                 }
             }
-        }
 
-        // Which way the last move went, for the transition: back, or on.
-        property string direction: "forward"
-        property int depth: 0
+            Connections {
+                target: Navigation
 
-        LagoonEntrance {
-            id: screensEntrance
-            target: screens
-        }
-        LagoonEntrance {
-            id: soloEntrance
-            target: soloScreen
-        }
-
-        // Solo Play arrives and leaves, and takes the keyboard when it is shown.
-        function showSolo() {
-            if (Navigation.screen === "solo") {
-                soloEntrance.enter(shell.direction);
-                (soloScreen.item as Item).forceActiveFocus();
-            } else if (soloScreen.opacity > 0) {
-                soloEntrance.leave();
-            }
-        }
-
-        Connections {
-            target: Navigation
-
-            function onHistoryChanged() {
-                shell.direction = Navigation.history.length < shell.depth ? "back" : "forward";
-                shell.depth = Navigation.history.length;
-            }
-            // After the history has been set too, which goes second on the way back.
-            function onScreenChanged() {
-                Qt.callLater(shell.showSolo);
+                function onHistoryChanged() {
+                    shell.direction = Navigation.history.length < shell.depth ? "back" : "forward";
+                    shell.depth = Navigation.history.length;
+                }
+                // After the history has been set too, which goes second on the way back.
+                function onScreenChanged() {
+                    Qt.callLater(shell.showSolo);
+                }
             }
         }
     }
@@ -463,13 +441,10 @@ ApplicationWindow {
         }
     }
     Component {
-        id: freeSoloComponent
-        SoloScreen {
-            solo: soloGame
-            motionSource: window.motion
-            shakeEnabled: window.parentController.settings.shake === true
+        id: noListsComponent
+        LagoonNoListsScreen {
+            showBackground: false
             onHomeRequested: Navigation.home()
-            onParentRequested: Navigation.go("parent")
         }
     }
 
@@ -478,6 +453,7 @@ ApplicationWindow {
         LagoonHome {
             controller: window.parentController
             goal: goalGame.available ? goalGame : null
+            showBackground: false
             // The box has the choice of board size.
             showSizeChoice: false
             // It arrives as every screen here does, by the shell's transition.
@@ -497,6 +473,7 @@ ApplicationWindow {
         id: jewelsScreen
         LagoonJewelsScreen {
             controller: window.parentController
+            showBackground: false
             onClosed: Navigation.back()
             onPlayRequested: Navigation.go("solo")
         }
@@ -510,6 +487,7 @@ ApplicationWindow {
             scan: scanGame
             assist: assistGame
             rightToLeft: window.languageManager.rightToLeft
+            showBackground: false
             // Back from scan.ready goes home; from the check screen it is "Read
             // again", which the screen handles itself.
             onClosed: Navigation.back()
@@ -517,16 +495,14 @@ ApplicationWindow {
         }
     }
     Component {
-        id: assistScreen
-        LagoonAssistScreen {
+        id: realBoardScreen
+        LagoonRealBoardScreen {
             assist: assistGame
+            goal: realGame
             rightToLeft: window.languageManager.rightToLeft
-            // The check screen is where the person came from, with the board it
-            // confirmed still in the draft; the assistant's board is recorded.
+            showBackground: false
             onClosed: Navigation.back()
-            // A new round is a new scan, but it is still entered from the board
-            // the child was on: Back returns to that board rather than jumping
-            // out to the parent area. The board that was left is already saved.
+            onHomeRequested: Navigation.home()
             onNewBoardRequested: {
                 scanGame.readAgain();
                 Navigation.go("scan");
@@ -540,10 +516,10 @@ ApplicationWindow {
             controller: window.parentController
             feedback: window.feedback
             rightToLeft: window.languageManager.rightToLeft
+            showBackground: false
             onClosed: Navigation.back()
-            // The scanner is an adult workflow behind the gate. The parent
-            // area keeps the gate open while the scanner is shown, so Back
-            // returns here rather than to the gate.
+            // The scanner is an adult workflow behind the gate, which shuts
+            // again on the way there: Back from it lands on the gate.
             onScanRequested: Navigation.go("scan")
         }
     }

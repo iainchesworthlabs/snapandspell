@@ -3,8 +3,9 @@ import QtQuick
 import QtQuick.Shapes
 import SnapAndSpell.Lagoon
 
-// The kit's button with the two pictures its icon set does not have, "home" and "shake". `glyph`
-// names one of them; any other button sets `iconName` as usual.
+// The kit's button with the pictures its icon set does not have: "home", "shake" and "boards".
+// `glyph` names one of them; any other button sets `iconName` as usual. With no `text` the picture
+// stands alone.
 LagoonButton {
     id: root
 
@@ -12,13 +13,15 @@ LagoonButton {
 
     readonly property var glyphs: ({
             "home": "M3.5 11 L12 4 L20.5 11 M6 9.5 V20 H18 V9.5",
-            "shake": "M9.5 5 L16 6.5 L14.5 19 L8 17.5 Z M4 8.5 V15.5 M20 8.5 V15.5"
+            "shake": "M9.5 5 L16 6.5 L14.5 19 L8 17.5 Z M4 8.5 V15.5 M20 8.5 V15.5",
+            "boards": "M4 4 H10.5 V10.5 H4 Z M13.5 4 H20 V10.5 H13.5 Z M4 13.5 H10.5 V20 H4 Z M13.5 13.5 H20 V20 H13.5 Z"
         })
     readonly property real glyphSize: root.target === "main" ? 34 : 26
 
     // Beside the kit's centred label, which is moved over to make room.
-    leftPadding: root.glyph !== "" && !LagoonTheme.rightToLeft ? root.glyphSize + root.gap : 0
-    rightPadding: root.glyph !== "" && LagoonTheme.rightToLeft ? root.glyphSize + root.gap : 0
+    readonly property bool labelled: root.glyph !== "" && root.text !== ""
+    leftPadding: root.labelled && !LagoonTheme.rightToLeft ? root.glyphSize + root.gap : 0
+    rightPadding: root.labelled && LagoonTheme.rightToLeft ? root.glyphSize + root.gap : 0
 
     readonly property Item words: root.contentItem
 
@@ -27,7 +30,7 @@ LagoonButton {
         // The label's width, read off the kit's own row, so the two stay centred together.
         readonly property Item label: root.words && root.words.children.length > 0 ? root.words.children[0] : null
         readonly property real labelWidth: label ? label.width : 0
-        readonly property real total: root.glyphSize + root.gap + labelWidth
+        readonly property real total: root.labelled ? root.glyphSize + root.gap + labelWidth : root.glyphSize
 
         visible: root.glyph !== ""
         width: 24

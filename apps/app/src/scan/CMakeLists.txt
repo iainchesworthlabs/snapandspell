@@ -1,6 +1,6 @@
 # Mode A, the Family Assistant (docs/design/game.md, "Mode A: the Family
-# Assistant and Scanner"): the scan and check screens, and the assistant's board
-# and panel, as a QML module of their own, so that the application's CMake file
+# Assistant and Scanner"): the scan and check screens and the real board's
+# screen, as a QML module of their own, so that the application's CMake file
 # has only to link it. The scanner's rules are the library's
 # (sns/scan/confirmation.hpp), the words' are sns/game_rules.hpp; the two models
 # here are the shape Qt Quick wants and nothing more.
@@ -8,11 +8,10 @@
 # A screen of the application, imported as
 #
 #   import SnapAndSpell.Scan
-#   ScanScreen { scan: ...; assist: ...; onClosed: ... }
+#   LagoonScanScreen { scan: ...; assist: ...; onClosed: ... }
 #
-# The screens use the kit's tokens (SnapAndSpell: Theme, AppButton, TileFace,
-# Jewel, SoloLayout), so this module imports the application's own module; the
-# application imports this one back. QML resolves that at run time from the two
+# The screens use the Lagoon kit (SnapAndSpell.Lagoon) and the application's own
+# module (the cue seam); the application imports this one back. QML resolves that at run time from the two
 # modules' resources, and the build links both plugins into the program.
 #
 # Qt is found by the top-level CMakeLists.txt, and qt_standard_project_setup
@@ -27,25 +26,9 @@ qt_policy(SET QTP0001 NEW)
 set(SNS_SCAN_QML_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../qml/scan")
 
 set(SNS_SCAN_QML_FILES
-    AssistBoard.qml
-    AssistHistory.qml
-    AssistScreen.qml
-    CameraOffArt.qml
-    CheckScreen.qml
-    LetterPicker.qml
-    RingedQuestion.qml
-    ScanScreen.qml
-    ScanStepper.qml
-    ScanWording.qml)
-
-# The Lagoon versions of the same screens (docs/design/lagoon), with their own
-# pieces. They stand beside the ones above until the shell shows them.
-list(APPEND SNS_SCAN_QML_FILES
-    LagoonAssistBoard.qml
-    LagoonAssistHistory.qml
-    LagoonAssistScreen.qml
     LagoonCheckScreen.qml
     LagoonLetterPicker.qml
+    LagoonRealBoardScreen.qml
     LagoonRingedQuestion.qml
     LagoonScanScreen.qml
     LagoonScanWording.qml
@@ -58,7 +41,8 @@ list(APPEND SNS_SCAN_QML_FILES
     ScanLagoonTopBar.qml
     ScanLagoonTray.qml
     ScanLagoonViewfinder.qml
-    ScanLagoonWordList.qml)
+    ScanLagoonWordList.qml
+    ScanWording.qml)
 set_source_files_properties("${SNS_SCAN_QML_DIR}/LagoonScanWording.qml"
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
@@ -72,7 +56,7 @@ foreach(_file IN LISTS SNS_SCAN_QML_FILES)
 endforeach()
 
 # The camera's live view is a QML file of the camera variant: a VideoOutput where
-# the kit has Qt Multimedia, and an empty Item where it does not. ScanScreen.qml
+# the kit has Qt Multimedia, and an empty Item where it does not. LagoonScanScreen.qml
 # is one file either way. CMake selected the file with the backend
 # (apps/app/CMakeLists.txt).
 set_source_files_properties("${SNS_CAMERA_PREVIEW_QML}"
@@ -88,12 +72,12 @@ qt_add_qml_module(sns_scan_ui
     STATIC
     URI SnapAndSpell.Scan
     VERSION 1.0
-    # No ENABLE_TYPE_COMPILER here: the screens instantiate the kit's types
-    # (AppBar, AppButton, BoardThumb) from the SnapAndSpell module, and one
-    # uses a ListModel, neither of which qmltc can compile across modules.
+    # No ENABLE_TYPE_COMPILER here: the screens instantiate the Lagoon kit's types
+    # from another module, and one uses a ListModel, neither of which qmltc can
+    # compile across modules.
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/SnapAndSpell/Scan"
-    # The kit is the application's own module, built in apps/app/src: the import path
-    # is the directory above this one, where SnapAndSpell/qmldir lives.
+    # The application's own module, built in apps/app/src: the import path is the
+    # directory above this one, where SnapAndSpell/qmldir lives.
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/../.."
     # The Lagoon kit, for the Lagoon screens.
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/../../qml/lagoon"

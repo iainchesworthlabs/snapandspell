@@ -5,7 +5,9 @@ import QtQuick.Layouts
 import SnapAndSpell.Lagoon
 
 // About: the name and what it is, the version as the build stamped it, the licence and where the source
-// is, and privacy. Plain text: no link to anywhere, because the application has nowhere to go.
+// is, and privacy, with where the privacy policy and the help page are (App Review 5.1.1(i) asks for
+// the policy inside the app). Plain text: no link to anywhere, because the application has nowhere to
+// go and a link out of a children's app would need more than the gate in front of it.
 Item {
     id: root
 
@@ -27,6 +29,18 @@ Item {
         size: LagoonTheme.minTextSize * LagoonTheme.textScale
         font.family: "Courier New"
         wrapMode: Text.WrapAnywhere
+        horizontalAlignment: Text.AlignLeft
+    }
+
+    // A web address someone will type: in the reading face, which is narrow enough to keep it on a
+    // line or two, and broken after a slash or a hyphen rather than inside a word.
+    component Address: LagoonLabel {
+        Layout.fillWidth: true
+        role: "caption"
+        size: LagoonTheme.minTextSize * LagoonTheme.textScale
+        font.family: LagoonTheme.readingFont
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignLeft
     }
 
@@ -131,13 +145,28 @@ Item {
                     font.weight: Font.Bold
                 }
                 Paragraph {
-                    text: ParentWording.privacyKept
+                    text: root.controller.goalsAvailable ? LagoonParentWording.privacyKeptGoals
+                                                         : ParentWording.privacyKept
                 }
                 Paragraph {
                     text: ParentWording.privacyNever
                 }
                 Paragraph {
                     text: ParentWording.privacyDevice
+                }
+                Paragraph {
+                    text: LagoonParentWording.privacyPolicyAt
+                }
+                Address {
+                    objectName: "privacyAddress"
+                    text: "iainchesworthlabs.com/snap-and-spell/privacy/"
+                }
+                Paragraph {
+                    text: LagoonParentWording.supportAt
+                }
+                Address {
+                    objectName: "supportAddress"
+                    text: "iainchesworthlabs.com/snap-and-spell/support/"
                 }
             }
         }

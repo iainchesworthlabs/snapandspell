@@ -493,15 +493,17 @@ inline constexpr std::uint64_t kScanReads = 4;
 inline constexpr std::uint64_t kScanFramePixels = 4ULL * 960 * 720;
 inline constexpr std::uint64_t kScanWorkingPixels = 4ULL * 480 * 360;
 // Beside each, what it measured (MSVC 19.51, /O2): the warped pixels are the board at
-// 480 x 480 and each of five looks for it at 240 x 240; the blobs are every bright
-// connected set the five looks found, and the dice candidates the die-shaped ones.
-inline constexpr std::uint64_t kScanWarpPixels = 2'600'000;  // measured 2,073,600
-inline constexpr std::uint64_t kScanBlobs = 3'240;           // measured 2,589
-inline constexpr std::uint64_t kScanDiceCandidates = 619;    // measured 495
+// 480 x 480 and each outline tried at 240 x 240; the blobs are every bright connected
+// set the looks found (five, and two more for the grid), and the dice candidates the
+// die-shaped ones. The comparisons, candidates and reuses were raised when the reader
+// gained templates of three typefaces and the two looks (docs/design/scanner.md).
+inline constexpr std::uint64_t kScanWarpPixels = 3'170'000;  // measured 2,534,400
+inline constexpr std::uint64_t kScanBlobs = 3'650;           // measured 2,920
+inline constexpr std::uint64_t kScanDiceCandidates = 850;    // measured 680
 inline constexpr std::uint64_t kScanCellsRead =
     282;  // measured 225 (a winning trial's sample cells are read once and reused)
 inline constexpr std::uint64_t kScanComparisons =
-    364'500;  // measured 291,600 (225 cells x 48 templates x 27)
+    1'458'000;  // measured 1,166,400 (225 cells x 48 turns x 27 letters x 4 typefaces)
 // A warm read allocates no pixel buffers at all: the whole pipeline runs on the
 // reader's thread-local scratch pool (libs/scan/src/scratch.hpp); a cold first
 // read on a fresh thread allocates about ten, once. The pool's hand-outs over
@@ -509,12 +511,12 @@ inline constexpr std::uint64_t kScanComparisons =
 // ways.
 inline constexpr std::uint64_t kScanBuffers = 0;         // measured 0
 inline constexpr std::uint64_t kScanBuffersMax = 0;      // measured 0
-inline constexpr std::uint64_t kScanBufferReuses = 105;  // measured 84
+inline constexpr std::uint64_t kScanBufferReuses = 135;  // measured 108
 // Exact pins of what the optimised reader does, so a change that adds a read
 // or a comparison is a failure with a name on it, not a quiet drift.
 inline constexpr std::uint64_t kScanBuffersAllocated = 0;
 inline constexpr std::uint64_t kScanCellsReadExact = 225;
-inline constexpr std::uint64_t kScanComparisonsExact = 291'600;
+inline constexpr std::uint64_t kScanComparisonsExact = 1'166'400;
 
 // One read of a 4x4 and of a 6x6 frame, against the heavy calibration (a read walks
 // several pictures, none of which stays in cache). Measured 0.36 to 0.44 (45 to 50 ms)

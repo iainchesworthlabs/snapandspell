@@ -13,8 +13,9 @@ does not. The rest is design intent.
 The privacy architecture (section 12.2) is frozen before visuals or layouts:
 **no audio recording, no network capability, no export**, and, until
 2026-10-21, **no timers or limits**. The last rule is amended
-([Decisions](#decisions)): a grown-up can switch on a clock for the board, off by
-default. No screen needs any of the first three.
+([Decisions](#decisions)): a grown-up could switch on a clock for the board, off by
+default, until the owner deleted free play, the only game that showed it, on 2026-12-12 (the saved
+setting stays in the store, unread). No screen needs any of the first three.
 
 ## Platform and scope
 
@@ -115,7 +116,7 @@ Rules that hold everywhere, taken from Cubeulator's journey:
    `home` and **leaves the round as it is**; the next visit to Solo Play finds it
    there, because the game is saved on every find. The design had Back put the
    lid on and finish the board; the code does the other, and a test pins it
-   (`tst_box`, "test_backFromPlayLeavesTheRoundInProgress"). That is free play.
+   (`tst_lagoon_play`, `test_back_from_a_board_in_play_goes_to_the_box`).
    In the goal-word play of Lagoon Back steps back one page at a time: a board
    goes back to the box, where the size is chosen (what was found on it is kept,
    and the board is listed with the earlier ones), the summary goes to the box
@@ -186,9 +187,9 @@ tablet cannot be assumed to have it.
 **As built.** Three typefaces are bundled and compiled into the application,
 all under the SIL Open Font License (`notices/fragments/fonts.txt`): **Andika**
 (Regular, Bold) for the reading text, the dice, the words a child reads and every
-numeral; **Pixelify Sans** (Medium, Bold) for the wordmark, titles, headings,
-buttons and labels; and **Silkscreen** (Regular) for small upper-case labels
-([Toybox](toybox/DESIGN.md), section 4).
+numeral; and **Fredoka** (Medium, SemiBold, Bold) for the display type, titles,
+headings, buttons and labels ([Lagoon](lagoon/DESIGN.md)). Pixelify Sans and Silkscreen, the
+Toybox faces, were removed on 2026-12-12.
 OpenDyslexic is not bundled. The five-step glyph check below has not been done
 with a child, and no specimen sheet is committed.
 
@@ -262,8 +263,8 @@ compiles them at build time into `:/i18n/sns_<code>.qm`, embedded in the
 application (docs/building.md, "The interface's languages"). English is the
 source language and has a catalogue too, so the eight are checked alike. Every
 user-facing string is `qsTr()`; the sentences of an area live in that area's
-wording file (`ParentWording.qml`, `ScanWording.qml`, `SoloWording.qml`,
-`HomeWording.qml`), and only the shell's window title is inline. `qWarning()`
+wording file (`ParentWording.qml`, `ScanWording.qml`, `LagoonPlayWording.qml`,
+`LagoonHomeWording.qml`, `CollectionWording.qml`), and only the shell's window title is inline. `qWarning()`
 and error text a developer reads stay English.
 
 **What is translated.** The chrome: every label, sentence, accessible name and
@@ -285,7 +286,7 @@ Hebrew and Yiddish catalogues are drafts.
 **Right to left.** Hebrew and Yiddish read right to left. The window sets
 `LayoutMirroring.enabled` with `childrenInherit` from the language, and the
 screens that need the direction for something other than anchors read
-`Theme.rightToLeft`: the navigation bars put the way back on the leading edge,
+`LagoonTheme.rightToLeft`: the navigation bars put the way back on the leading edge,
 the parent area's rows and choices order from it, the gate's words follow it,
 and the two-thirds/one-third
 split puts the panel on the trailing side (the left) and the board on the
@@ -295,15 +296,14 @@ coordinates in every language (`LayoutMirroring.enabled: false` on the board
 containers). Numbers and dates use the locale.
 
 **Fonts.** Andika (SIL OFL) is bundled and is the face for beginning readers,
-the dice, the reading text and every numeral; Pixelify Sans carries the
-interface's headings, buttons and labels, and Silkscreen the small upper-case
-labels. Those three are compiled into the application's resources, with **Noto Sans SC, Noto Sans JP
+the dice, the reading text and every numeral; Fredoka carries the
+interface's display type, headings, buttons and labels. Those two are compiled into the application's resources, with **Noto Sans SC, Noto Sans JP
 and Noto Sans Hebrew** (SIL OFL), each a subset of the upstream variable font cut by
 `tools/design/make_noto_subsets.py` to the characters of the catalogues and the languages' own names, in
 two static weights (Regular, Bold): 0.86 MB in all, where the full CJK families would be about 27 MB.
 The web has no system fonts, so a face for every script is bundled and no platform fallback is relied on.
 In Chinese, Japanese, Hebrew and Yiddish the chrome and the sentences are set in the Noto face of the
-language (`Theme.nativeFont`: Pixelify Sans, Silkscreen and Andika carry Latin only), and a
+language (`LagoonTheme.nativeFont`: Fredoka and Andika carry Latin only), and a
 Han character is Chinese or Japanese by the language it is read in; the wordmark keeps the house faces.
 The language picker names each language in its own script, in every interface language, and Qt finds those
 glyphs among the registered fonts. The words on the board are English and are
@@ -317,20 +317,26 @@ accents, Hebrew, Yiddish, Chinese and Japanese).
 (`apps/app/tests/unit/language_test.cpp`: every language has a catalogue with the same
 messages and none unfinished or vanished, Hebrew and Yiddish are right to
 left and the rest left to right, a catalogue is really installed, the font chain
-carries each language's sample); a QML right-to-left suite
-(`apps/app/ui-tests/tst_rtl.qml`: the chrome mirrors and the board does not); the
+carries each language's sample); the QML size matrix in German, Hebrew and Japanese
+(`apps/app/ui-tests/tst_sizematrix_languages.qml`: Home, My jewels, the parent area and Solo Play);
+the font list check (`design.fonts`); the
 `i18n.catalogues` drift check, which regenerates the catalogues with `lupdate`
-and fails on any difference (skipped where `lupdate` is absent); and the screens
-checks of the parent and scan areas in all eight languages. **Not checked:** a
+and fails on any difference (skipped where `lupdate` is absent). The stub-shell screen
+checks of the parent and scan areas in all eight languages (`parent.languages`, `scan.languages`)
+were removed with the shells on 2026-12-12. **Not checked:** a
 Solo Play or Home smoke run in each language, text overflow in the longest
 translations, or number and date formatting by locale.
 ## The Jewel Box design system
 
-> **Being replaced by Toybox Pixel.** The restyle ([Toybox](toybox/DESIGN.md), signed off 2026-10-24) is
-> built in steps. The fonts, the palette, the type roles and the contrast gates below are already Toybox's
-> (`Theme.qml`, `Label.qml`); the colour jobs, the component shapes and the board art described here
-> are the Jewel Box's until the pull requests that restyle them, and this section is rewritten with
-> the last of them.
+> **History: replaced by Lagoon on 2026-12-12 and no longer built.** The Jewel Box was
+> replaced by Toybox Pixel ([Toybox](toybox/DESIGN.md)), and Toybox, with its kit (`apps/app/qml/kit`,
+> `Theme`) and its tests, was deleted on 2026-12-12. The section below is kept for its rationale; the
+> files it names no longer exist. **What is built now** is [Lagoon](lagoon/DESIGN.md): one token
+> source (`apps/app/qml/lagoon/LagoonTheme.qml`), one text component (`LagoonLabel`) and the Lagoon
+> components, held by `quick.lint` (the same rule: no pixel size, hex colour, bare `Text` or
+> disabled-by-opacity outside the token and label files), `quick.lagoon.tokens`, `quick.lagoon_kit`
+> (text contrast among others) and the size matrix (`quick.sizematrix` and the Lagoon suites of
+> `apps/app/ui-tests`). Of the bullets below, the desktop window floor (900 x 620, `LagoonTheme.desktopMinWidth` and `desktopMinHeight`) and the safe area (`SafeStage.qml`) carry over; the size classes (`isNarrow`, `isShort`, `isWide`), the components and the screens' phone layouts they name are Toybox's and are history.
 
 **As built.** One design system, the Jewel Box, serves every screen, the parent
 area included: warm paper, a deep tray, cream dice, an emerald action colour and
@@ -385,7 +391,8 @@ the system is made of and which rules the tests hold it to.
   (a tablet on its side, a desktop window). A tablet held upright is none of the three.
   Only a desktop window has a floor (900 x 620, `Theme.desktopMinWidth/Height`; the platform fragment's `SNS_PLATFORM_DESKTOP` says which, through `main.cpp`); a phone,
   a tablet and a browser page are as big as the screen is, and `Main.qml` lays the
-  screens inside the device's safe area (`SafeArea`), so nothing sits under the notch, the
+  screens inside the device's safe area (`SafeStage.qml`, which reads `SafeArea` and
+  paints one background over the whole window), so nothing sits under the notch, the
   rounded corners or the home indicator. The matrix holds each screen to 900x620,
   900x1200, 1024x768 and 2400x1200 (desktop), 820x1180 and 1180x820 (an iPad both ways),
   390x844, 375x667 and 360x640 (phones upright), 844x390 and 667x375 (phones on their
@@ -425,7 +432,7 @@ the system is made of and which rules the tests hold it to.
 ## Colour and contrast
 
 The gates are WCAG 2.x relative-luminance ratios, and they are **enforced by
-`apps/app/ui-tests/tst_contrast.qml` from the live tokens in both schemes**, so this page
+`apps/app/ui-tests/tst_lagoon_kit.qml` (`test_textPassesContrast`) from the live tokens**, so this page
 carries no table of colours (the palette it once tabulated was replaced, and a
 table would be stale again with the next token change):
 
@@ -465,10 +472,10 @@ brief's strong effects are limited, because they are strong for a young child
 | Resting screen | Fades in over 600 ms, then still | A cut |
 | Anything that loops | Never for more than 5 seconds (WCAG 2.2.2) | Nothing loops |
 
-**What is built and what is not.** The shake, lid and drop of the pixel scene, the
+**What is built and what is not.** The shake, lid and drop of Lagoon's box, the
 page and sheet transitions, and the reduced-motion behaviour of all of them are
-built, and so is the sparkle on a found word (`Sparkle.qml`: one burst of six gold squares from the
-word's last tile that fades in 600 ms; none with reduced motion). **Not built:** the rainbow trail on a word, the Mega burst
+built (the Lagoon screens' own motion layer, `MotionLayer.qml`; the pixel scene and its sparkle were
+deleted on 2026-12-12). **Not built:** the rainbow trail on a word, the Mega burst
 and bounce, confetti and the particle layer, the "single slow glow when the board
 clears", and the resting screen (deleted on 2026-10-21; [Game](game.md#the-end-of-a-board)).
 The rows above are the design for them and the limits any such effect must
@@ -480,20 +487,18 @@ decision, not a child's, and it is not behind the game.
 
 **Motion as input, as built.** `MotionSource` (`apps/app/src/feedback`, over Qt
 Sensors) reads the accelerometer and the gyroscope at the highest rate the
-platform lists, feeds the samples to the scene's `pushMotion(ax, ay, az, wx,
-wy, wz)` and to the pure `sns::MotionProcessor`, and reports a real shake once
+platform lists, feeds the samples to the pure `sns::MotionProcessor`, and reports a real shake once
 per shake; the box then rolls as the Shake button does. It runs only while Solo
 Play's box or the falling dice are on screen, only while Shake is on, and stops
 when the screen is left. On the three desktops there is no accelerometer: the
 source stays unavailable and the drag that stands in for one remains
-(`SoloScreen.qml`). The processing is tested on synthetic traces
+(`LagoonSoloScreen.qml`). The processing is tested on synthetic traces
 (docs/testing.md), not on hardware: the detector's starting values still have
 to be tuned on a tablet.
 
-**The shake and the drop are the pixel board scene**
-([Board](board.md#the-shake-and-the-drop)). With reduced motion the scene keeps
-the box still, cross-fades the lid and fades the dice in; nothing hops or falls, and the board appears and plays as it does otherwise.
-The scene draws no particles of its own.
+**The shake and the drop** are Lagoon's box ([Lagoon](lagoon/DESIGN.md)); the pixel board scene
+([Board](board.md#the-shake-and-the-drop)) was replaced on 2026-12-12. With reduced motion nothing hops
+or falls, and the board appears and plays as it does otherwise.
 
 ## Accessibility
 
@@ -541,7 +546,7 @@ its cues are longer where it says so, and there is a music bed on Home, off by
 default.
 
 **As built.** The seam is still `Feedback.cue(kind, detail)` in the QML
-(`apps/app/qml/kit/Feedback.qml`); Main.qml installs one `FeedbackEngine` on it
+(`apps/app/qml/Feedback.qml`); Main.qml installs one `FeedbackEngine` on it
 (`apps/app/src/feedback`), and the engine asks the pure policy
 `sns::plan_cue` (`libs/core/include/sns/feedback.hpp`) what the cue and the
 parent's settings come to. The policy is tested without a speaker: a cue, a
@@ -655,13 +660,11 @@ only when a test or a recorded check shows it.
   walks each screen and fails on an interactive item with an empty
   `Accessible.name` or no role, and one that checks the tiles are named "A, row 2,
   column 3".
-- [ ] **A spoken label on press for every child control** (the kit makes icon-only
-  buttons impossible outside back and close; the spoken part is not asserted).
+- [ ] **A spoken label on press for every child control** (the spoken part is not asserted).
 - [ ] **The parent gate by keyboard and screen reader.** Space and Enter hold the
-  button (`GateScreen.qml`); no test drives it with a key, and no screen reader
+  button (`LagoonParentGate.qml`); no test drives it with a key, and no screen reader
   has been tried on it.
-- [ ] **The letter picker and the sheets as dialogs.** `Sheet` traps Tab and
-  returns focus (`quick.kit`); confirm the Mode A letter picker does the same
+- [ ] **The letter picker and the sheets as dialogs.** the Lagoon sheets are held by `quick.lagoon_kit`; confirm the Mode A letter picker does the same
   with a keyboard.
 - [ ] **200 % text and a 320 px width.** The size matrix covers 150 % at two
   window sizes and a 900 px minimum window; the app claims nothing narrower.
@@ -695,7 +698,7 @@ release build, no network.
 **Child session (20 to 30 minutes, play, not a test).** Show me how you would
 start. What will this button do? (before Shake). Find a word. What now? (Done).
 What happened, and how do you know? What are these? (jewels, tray). Show me how
-you would stop. Play again? Five minutes of free play, watched without prompting.
+you would stop. Play again? Five minutes of play, watched without prompting.
 Do not correct, point or explain.
 
 **Parent session (30 to 40 minutes).** Get to the grown-up area. Turn the sound
@@ -735,7 +738,7 @@ entries (D8 to D12) with the pages they amend. D8 to D11 are the author's; D12
 and the two entries after it are recorded from the build and wait for the
 author's confirmation.
 
-- **2026-10-21, D8: a parent-set board clock stays.** The settings have a **Time
+- **2026-10-21, D8: a parent-set board clock stays.** *Superseded 2026-12-12: free play, the only game that showed a clock, was deleted; the Lagoon settings no longer show Clock or its length, and the store keeps the saved values untouched.* The settings had a **Time
   on the board** row: off (the default), count up, or count down for 1 to 30
   minutes, which ends the board and keeps everything found. It amends the frozen
   "no timers or limits" (PRD 12.3). *Weakness:* the clock is visible to the child
@@ -765,8 +768,7 @@ author's confirmation.
 
 ## Unknowns
 
-- Whether the board and its scene run well on the author's iPad, and which iPad it is.
-- Whether VoiceOver reads the flat board over the scene well.
+- Whether the board runs well on the author's iPad, and which iPad it is.
 - Whether an iPad can give any haptic feedback (see above).
 - Whether the tablet's Qt Sensors backend reports an accelerometer and
   gyroscope the way the scene expects, and the detector's starting values on

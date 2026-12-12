@@ -5,7 +5,7 @@ import SnapAndSpell
 import SnapAndSpell.Lagoon
 
 // After a board: Pip's headline, the words found with their jewels, the bonus words, and Play again
-// over Home. Cleared and finished early are the same screen, and Pip is as glad of either. There are
+// (after a real board, New board) over Home. Cleared and finished early are the same screen, and Pip is as glad of either. There are
 // no points, and nothing says what was missed.
 Item {
     id: root
@@ -13,6 +13,8 @@ Item {
     required property var goal
     // Every word was found.
     property bool cleared: false
+    // What the main button says.
+    property string againText: LagoonPlayWording.playAgain
 
     signal closed
     signal playAgain
@@ -22,11 +24,13 @@ Item {
 
     readonly property bool compact: root.width < LagoonTheme.compactWidth || root.height < 500
     readonly property bool portrait: root.height > root.width
+    readonly property bool shortLandscape: !root.portrait && root.height < 500
     readonly property real edge: root.compact ? LagoonTheme.screenEdgeCompact : LagoonTheme.screenEdge
     readonly property real side: root.portrait ? (root.compact ? root.edge : Math.min(97, root.width * 0.12)) : 56
     readonly property real halfWidth: root.portrait ? root.width - 2 * root.side : (root.width - 2 * root.side - 40) / 2
     readonly property real panelWidth: Math.min(640, root.halfWidth)
-    readonly property bool openLevel: root.goal.boardLevel === "open"
+    // No goal words to list: an Open board, or a real board that holds none.
+    readonly property bool openLevel: root.goal.boardLevel === "open" || root.goal.targetCount === 0
 
     // [{word, family}], gathered when the screen is shown.
     property var words: []
@@ -107,7 +111,8 @@ Item {
 
         x: root.portrait ? root.side
                          : LagoonTheme.rightToLeft ? root.width - root.side - width : root.side
-        y: root.portrait ? bar.height - (root.compact ? 6 : 0)
+        // On a phone it comes up as far as the foot of the bar's buttons, no further.
+        y: root.portrait ? bar.height - (root.compact ? 2 : 0)
                          : bar.height + Math.max(0, (buttons.y - bar.height - height) / 2)
         width: root.halfWidth
         height: bubbleRoom + pipSize
@@ -285,23 +290,32 @@ Item {
             target: "main"
             compact: root.compact
             iconName: "retry"
-            text: LagoonPlayWording.playAgain
+            text: root.againText
             onClicked: root.playAgain()
         }
-        LagoonPlayButton {
-            objectName: "changeSizeButton"
+        // On a phone on its side there is not the height for three buttons in a column: the two that are not
+        // the way on share a row.
+        Grid {
             width: parent.width
-            compact: root.compact
-            text: LagoonPlayWording.changeSize
-            onClicked: root.sizeRequested()
-        }
-        LagoonPlayButton {
-            objectName: "homeButton"
-            width: parent.width
-            compact: root.compact
-            glyph: "home"
-            text: LagoonPlayWording.home
-            onClicked: root.homeRequested()
+            columns: root.shortLandscape ? 2 : 1
+            columnSpacing: root.compact ? 10 : 14
+            rowSpacing: buttons.spacing
+
+            LagoonPlayButton {
+                objectName: "changeSizeButton"
+                width: root.shortLandscape ? (parent.width - parent.columnSpacing) * 0.58 : parent.width
+                compact: root.compact
+                text: LagoonPlayWording.changeSize
+                onClicked: root.sizeRequested()
+            }
+            LagoonPlayButton {
+                objectName: "homeButton"
+                width: root.shortLandscape ? (parent.width - parent.columnSpacing) * 0.42 : parent.width
+                compact: root.compact
+                glyph: "home"
+                text: LagoonPlayWording.home
+                onClicked: root.homeRequested()
+            }
         }
     }
 }

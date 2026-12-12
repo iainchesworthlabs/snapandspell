@@ -7,13 +7,13 @@ a synthetic corpus, the programs themselves in the system tier, a performance
 tier with its own binary, and checks about the build, the data, the notices and
 the documents themselves (one of them holds [the requirements
 matrix](#the-requirements-matrix) to the tests that exist). When the window is
-built there is also a Qt Quick Test tier that drives the kit and the screens
+built there is also a Qt Quick Test tier that drives the Lagoon kit and the screens
 themselves, headless ([The interactive
 QML](#the-interactive-qml-qt-quick-test)). The library, the scanner, the platform
 layer and the command line are gated per component on the unit, integration and
 system tiers together; the window is not ([Coverage](#coverage)). They run in CI on Windows (MSVC), Linux
 (GCC) and macOS (AppleClang). The exact number differs by leg: the Qt model,
-screen, language and Quick Test suites run only where the window is built
+language and Quick Test suites run only where the window is built
 (Windows so far), and the 32 performance work cases and the five scanner
 accuracy cases skip themselves in a Debug build, which is every required leg
 (see [Performance tests](#performance-tests) and [The scanner](#the-scanner)).
@@ -52,10 +52,9 @@ The tags are `[board]`, `[dictionary]`, `[scoring]`, `[solver]`, `[path]`, `[dic
 (and `[data]` for the cases that read the shipped data),
 `[phase]` (and `[review]` for the review header), `[seeding]`, `[binder]`,
 `[shake]`, `[rules]`, `[session]` (with `[standard]` for the cases that play the standard board), `[deal]`, `[dice_sets]`, `[platform]`, `[feedback]`, `[motion]` (with `[processor]` for the pure processing) and `[haptics]`, and `[profiling]`, and `[app]` in
-`sns_app_tests` (with `[layout]`, `[trace]`, `[fake]`, `[solo]`, `[feedback]`, `[motion]` and `[i18n]`,
+`sns_app_tests` (with `[trace]`, `[goal]`, `[setup]`, `[feedback]`, `[motion]` and `[i18n]`,
 the last with `[catalogue]`, `[language]` and `[glyph]`). The camera's are `[camera]` (with
-`[scan]`, and `[app]` in `sns_app_tests`), and `camera.screens` is the QML check that
-drives the live view. The parent area's are
+`[scan]`, and `[app]` in `sns_app_tests`). The parent area's are
 `[calendar]`, `[settings]`, `[gate]`, `[store]` (with `[record]`, `[file]`, `[migration]`, `[bounds]`,
 `[reset]`, `[resume]` and `[privacy]`), `[dashboard]` (with `[sounds]`, `[week]`, `[vault]`, `[best]`,
 `[focus]`), `[session-store]` (the copy to and from the game session) and, in `sns_app_tests`, `[parent]`
@@ -63,8 +62,8 @@ drives the live view. The parent area's are
 GUI application on Qt's offscreen platform and tells its accessibility hints of a change).
 The rest: `[sound_it_out]` and `[version]` in `sns_unit_tests`; `[golden]` in the store's cases (a
 file of known data, byte for byte); `[assist]`, `[startup]`, `[text]`, `[sequence]` (with `[feedback]`),
-`[clock]` (with `[solo]`, the board clock), `[edited]`, `[real]`, `[totals]` and `[backend]` in
-`sns_app_tests`; `[scene]` (with `[profiler]` and `[perf]`) in `sns_scene_script_tests`;
+`[edited]`, `[totals]` and `[backend]` in
+`sns_app_tests`; `[scene]` (with `[profiler]`) in `sns_profiler_tests`;
 and `[frame]` in `sns_frame_profiler_tests` and `sns_frame_timing_tests`.
 
 ## The tiers
@@ -76,9 +75,9 @@ they are not separate builds, and a full `ctest` runs all of them.
 | Tier | Selected by | What it is | Where |
 | --- | --- | --- | --- |
 | **Unit** | `ctest -L unit` | One class or one function, with no file, no Qt and no process around it: the library's cases and the platform layer's. The only tier with a coverage floor (90% lines / 80% branches, [Coverage](#coverage)). | `libs/core/tests/unit/` |
-| **Integration** | `ctest -R "^integration\\."` | Several first-party pieces together: the window's model over the real library and store, the scanner's pipeline over its synthetic corpus, and the board scene's script in Qt's engine. No program is started. | `apps/app/tests/unit/`, `libs/scan/tests/` |
-| **System** | `ctest -L system` | The programs as programs: `sns-cli`'s options, exit codes and output; the application's start-up contract and headless smoke run; the install rules run into a throw-away prefix and the installed `sns-cli` then executed; the two programs run with the Tracy capture attached (`profiling.trace_cli`, `profiling.trace_app`, [Performance tests](#the-trace-tests)); the window's frame budget (`system.frame.*`, opt-in); and the two stub shells walking every screen. | `tests/system/`, `tests/checks/`, `apps/app/tests/unit/*_ui/`, `apps/app/tests/unit/frame_timing_test.cpp` |
-| **UI** | `ctest -L ui` (or `-R ^quick`) | The application's own screens and kit driven at run time by Qt Quick Test, and the two stub shells' screen walks. `coverage-ui` shows which C++ the QML reaches ([Coverage](#coverage)). | `apps/app/ui-tests/`, `apps/app/tests/unit/parent_ui/`, `apps/app/tests/unit/scan_ui/` |
+| **Integration** | `ctest -R "^integration\\."` | Several first-party pieces together: the window's model over the real library and store, the scanner's pipeline over its synthetic corpus, and the profiler seam in Qt's engine. No program is started. | `apps/app/tests/unit/`, `libs/scan/tests/` |
+| **System** | `ctest -L system` | The programs as programs: `sns-cli`'s options, exit codes and output; the application's start-up contract and headless smoke run; the install rules run into a throw-away prefix and the installed `sns-cli` then executed; the two programs run with the Tracy capture attached (`profiling.trace_cli`, `profiling.trace_app`, [Performance tests](#the-trace-tests)); the window's frame budget (`system.frame.*`, opt-in). | `tests/system/`, `tests/checks/`, `apps/app/tests/unit/frame_timing_test.cpp` |
+| **UI** | `ctest -L ui` (or `-R ^quick`) | The application's own screens and kit driven at run time by Qt Quick Test. `coverage-ui` shows which C++ the QML reaches ([Coverage](#coverage)). | `apps/app/ui-tests/` |
 
 The performance tier (`ctest -L perf`, [Performance tests](#performance-tests)) is
 selected by its label and sits beside these four: its cases are named `perf.*`.
@@ -145,25 +144,19 @@ app and scanner suites' CTest labels (`camera`, `app`, `solo`, ...).
 | `apps/app/tests/unit/qt_text_test.cpp` | `apps/app/src/qt_text.hpp` | UTF-8 library text and a `QString` are the same text, a NUL inside keeps its length, a path from Qt text keeps letters the system's code page lacks (`[app][text]`) |
 | `apps/app/tests/unit/sound_sequence_player_test.cpp` | The feedback module's `SoundSequencePlayer` | Plays the sequence of `sound_it_out_test.cpp` with no speaker: with no clips recorded the word is said at once and the steps are told in order; clips play one after another with the gap between and the word last; a clip that is not there takes no time and no gap; the whole-word-only sequence is the word alone; a new sequence stops the one under way and the old clip says nothing more; a sequence cancelled in a gap does not go on; the volume reaches the clips and the word (`[app][feedback][sequence]`). **No clip exists**: the cases use test clips, a recorded one is gated on the literacy reviewer, and the player's `stepStarted` signal is connected to nothing in the screens, so no block lights while a word is sounded out |
 | `apps/app/tests/unit/frame_profiler_test.cpp` | `apps/app/src/frame_profiler.cpp`, as `sns_frame_profiler_tests` | The frame clock on a window that is never shown, its signals emitted by the test (the render thread's from a thread of its own): each signal adds to its own part of the report; the render and GUI threads' times leave out the warm-up; the GUI thread's frame is the time it was busy; the target is reached once and told on the GUI thread; the profiler can go while the render thread is mid-frame (`[app][frame]`) |
-| `apps/app/tests/unit/profiler_test.cpp` | The profiler seam: the QML singleton that opens and closes a Tracy zone, in `sns_scene_script_tests` | The seam's `begin()` and `end()` always pair, named or not, and nesting past the seam's depth is balanced too (`[scene]`) |
-| `apps/app/tests/unit/scene_script_test.cpp` | The board scene's script (`apps/app/qml/solo/SceneScript.js`), run in Qt's own JavaScript engine, as `sns_scene_script_tests` | The stages and their lengths (shake 600 ms, lid 250 ms, drop 380 ms a die, settle 150 ms; a 6x6 play within 2.2 s); the box's hops are whole steps of 6 px and never still; the lid lifts in quarters; a die falls through six frames in whole pixels and is not seen before its turn; the same seed is the same play and another seed another; with reduced motion nothing hops and the dice fade in together (`[scene]`, `[perf]`) |
-| `apps/app/tests/unit/board_layout_test.cpp` | The layout rule, `SoloLayout` | The nine reference windows of the board design: which side the board takes, the tile of each size 3x3 to 6x6 against the page's table, the inset and gap either side of 600 dp, the board centred, a size offered only at 48 dp, the object recomputing on a rotation (`[layout]`) |
+| `apps/app/tests/unit/profiler_test.cpp` | The profiler seam: the QML singleton that opens and closes a Tracy zone, as `sns_profiler_tests` | The seam's `begin()` and `end()` always pair, named or not, and nesting past the seam's depth is balanced too (`[scene]`) |
+| `apps/app/tests/unit/goal_model_test.cpp` | `GoalModel` (the goal-word game the screens play), over the library's goal boards | A goal board played from the box to cleared through the model; the boards left behind listed newest first and not saved; the level chosen being the next run's; a board's faces being real dice that show it, or none; the goal help going a rung at a time and then away; leaving while a board is being made giving it up; a board made on a thread and one made in slices being the same board; a model with nothing to play with not being available; the parent area setting the goal level, reading the families and resetting them; a real board played with the goal words it holds and kept, taken up again when left half way, played at the level chosen now, and letters that are not a square board not played (`[app][goal]`, `[parent]`) |
+| `apps/app/tests/unit/solo_game_setup_test.cpp` | `SoloGameSetup` (`apps/app/src/solo/solo_game_setup.*`): what the program's data is loaded into | Loading a phase from a directory; the phase taken from the parent's settings or the command line, and falling back to the first when the directory lacks the one the settings name; the sentence that says why something cannot be loaded; no phase directory meaning no phase to offer; the shipped dice and dictionary loading (`[app][setup]`). The goal-word boards, the parent area's Sounds card and the feedback engine are made from it. It makes no game: the free-play games were removed on 2026-12-12 |
 | `apps/app/tests/unit/path_tracer_test.cpp` | `PathTracer` | A slide, a diagonal that skips no tile, a fast jump, the hit circle smaller than the tile, sliding back, a tile used twice, a dead jewel, lifting outside, tapping in order and the last tile again, a trace carried on from taps, a press in a gap, the keyboard's moves, a rotated window (`[trace]`) |
-| `apps/app/tests/unit/fake_solo_game_test.cpp` | `FakeSoloGame` | The flow of the game design: the board dealt by the shake, the size, a viable word and its stars, a word found again, a real word that is not today's (no word in the answer), not a word, clearing and then the C++ `resting` state, the best, the start tile (shortest, nearest the top left, stays until found), the history, the blocks (`[fake]`) |
-| `apps/app/tests/unit/real_solo_game_test.cpp` | `RealSoloGame` over `sns::GameSession`, `SoloGameSetup`, `make_solo_game()` | The port's mapping as a table, run on two tiny phases written in the test: each state, the shake that deals no board, `settled` from either state it waits in, each answer to a trace (a word of today's by tier and stars, found again, a real word that is not today's with no word in the answer, not a word, a single tile), clearing and the new best, a sticker only the first time on a device, what is handed to the store after a find and when the lid goes on, the history newest first with a dead jewel blank only on a board of the phase, the start tile and the help switch, the grapheme blocks; loading a phase directory, the settings it makes a game from, a store file round trip, and each way loading fails; and the game in progress: what the store keeps after each change (the box, the shake and the drop keep none), the size chosen written to the settings and nothing else of them, a table of runs closed in each state and opened again (a board with finds and a lit tile, cleared, resting, Again, the lid on, mid-shake), a restored game going on with its board recorded once, four records that cannot come back (another phase, a changed board, a state that does not fit, a start tile lit for a word already found) starting a new game in the box and clearing the file, the help switch off at restore, and `SoloModel` opening on a restored board or on a cleared one put away (the C++ `resting` state, which the window shows as the summary sheet, not a screen of its own: [D12](roadmap.md#4-decisions-that-gate-the-plan)) (`[real]`); and the **standard board** over the shipped dice and dictionary (`[standard]`): a game with the four sizes, a roll with no dead jewel, the scene's board the dice of its seed (and a phonics board, which is seeded and not rolled, has none), the size chosen 3 to 6, a setup without a phase directory making the standard game, a standard run beginning where the last one ended, and a saved game of the other mode not played by this one; and the parent area on the game's store: the dashboard sees a find the game recorded, a setting the controller changes is what the setup makes the next game from, and the controller's edit reaches the model's next game (`[parent]`) |
-| `apps/app/tests/unit/solo_model_test.cpp` | `SoloModel` over the fake | The states as the screens see them, input before the dice settle, the find shown and ended, the tick and the fade, tap and Done, a find again, the start tile and the parent's three-step help (the default is the two rungs, the start tile and then the tiles of its first two letters; the start-tile level stops at the first rung and the next press puts it away; off takes the help away, rings and all; a level the table lacks changes nothing; a find from the lit start answers the help and says what is left), the blocks as a path grows, a dead jewel, the last word and the rest, the lid back on, the model built once and read many times per trace (`[solo]`); **the board clock** (`[clock]`): off until the parent sets one and ticking only while a board is active, a count-down starting with its minutes and ending the round at zero, each new board starting it again, the clock's own timer counting the time that really went by and a stalled interface not losing it, a change mid-round keeping the time already played; an edit by the parent gives the next game at once in the box, after the lid or Again otherwise, and never with no edit (`[edited]`) |
 | `apps/app/tests/unit/feedback_engine_test.cpp` | `FeedbackEngine` and the parent's settings map | The cue wiring without a speaker: master Sound off silences assets and speech and leaves the vibration request, Celebration sounds off and Sound it out off each stop their own half, a cue kind the design does not have is ignored, and the engine starts from the library's defaults; a found word at full volume asks for the cheer and the voice once each and a quiet celebration is half as loud; the rattle plays and buzzes and says nothing; requests are reported once per cue (`[app][feedback]`). **Sound it out** (`[sequence]`): a found word of the phonics board is sounded out and then said, `word` says only the word, `off` says and sounds nothing out, the standard board or a word the phase does not hold says the word whole, and with clips the word waits for the sounds and the next word stops them. The cue-to-asset mapping itself is the pure policy's case |
 | `apps/app/tests/unit/motion_source_test.cpp` | `MotionSource` | On a desktop there is no accelerometer: unavailable, no sample arrives, starting and stopping is safe, and the drag stands in. Built only with `SNS_BUILD_APP` (`[app][motion]`) |
-| `apps/app/tests/unit/check_scene_contract.cmake` | `apps/app/qml/solo/BoardScene.qml` and `apps/app/ui-tests/StubBoardScene.qml` (the scene the Quick Test suites of the Solo screen use) | `app.scene_contract`: both declare the whole interface of the board scene, under the same names |
-| `apps/app/tests/unit/run_qmllint.cmake` | The application's QML | `app.qml_lint`: no warning from `qmllint` over the application's QML, the board scene's module and Mode A's module (not the parent area's module); skipped, exit 4, if the application has not been built |
-| `apps/app/tests/unit/parent_controller_test.cpp` | The parent area's `ParentController` | The gate as the screens drive it, the dashboard and settings maps, every setting changed by name and every wrong value refused, the resets, what the parent is told of the store (a store in memory, in a file, unreadable or from a newer version; a save that fails, and one that is not repeated when a setting is already what it is), the totals and the kept boards the My jewels screen reads (`[totals]`; the screen itself has no test, [below](#the-interactive-qml-qt-quick-test)), and what the game is told of an edit (`[edited]`: a change, a reset, not a read or the same value). The gate cases drive the controller's **two-touch** interface; the one-press button is the screen's (`tst_parent.qml`). Built only with `SNS_BUILD_APP` |
+| `apps/app/tests/unit/run_qmllint.cmake` | The application's QML | `app.qml_lint`: no warning from `qmllint` over the application's QML and Mode A's module (not the parent area's module); skipped, exit 4, if the application has not been built |
+| `apps/app/tests/unit/parent_controller_test.cpp` | The parent area's `ParentController` | The gate as the screens drive it, the dashboard and settings maps, every setting changed by name and every wrong value refused, the resets, what the parent is told of the store (a store in memory, in a file, unreadable or from a newer version; a save that fails, and one that is not repeated when a setting is already what it is), the totals and the kept boards the My jewels screen reads (`[totals]`; the screen's own cases are `tst_collection.qml`, [below](#the-interactive-qml-qt-quick-test)), and what the game is told of an edit (`[edited]`: a change, a reset, not a read or the same value). The gate cases drive the controller's **two-touch** interface; the one-press button is the screen's (`tst_parent_lagoon.qml`). Built only with `SNS_BUILD_APP` |
 | `apps/app/tests/unit/language_test.cpp` | `LanguageManager` (`apps/app/src/language_manager.*`), the catalogues in `apps/app/translations/`, the app's font chain | The eight catalogues are well formed, none of their messages marked `unfinished`, `vanished` or `obsolete`, no form empty, and the same messages as the English source. **That is not the same as translated**: a message left in English is a non-empty translation, and nothing counts those ([The interface's languages](#the-interfaces-languages)); every language's code, direction and fallback (Hebrew and Yiddish RTL, the rest LTR, the device's locale or English); applying a language installs its catalogue and turns the application's layout; and the eight sample sentences' glyphs are in the app's font chain (a Windows check today, skipped where the platform has no such fonts). Built only with `SNS_BUILD_APP` |
-| `apps/app/tests/unit/parent_ui/` | The parent area's screens | `parent.screens`: see below; `parent.languages`: the gate, dashboard, settings and about in all eight languages, the catalogue really applied, the bar mirrored in Hebrew and Yiddish, no QML warning |
-| `apps/app/tests/unit/scan_ui/` | The Family Assistant's screens | `scan.screens`: see below; `scan.languages`: the scan screen, the check screen and the assistant's panel in all eight languages, the split mirrored for RTL while the replica stays as confirmed, no QML warning |
 | `tests/system/check_cli.cmake` | `sns-cli` as a program | `system.cli.*`: help and version, and `output-every-time` (`--version` and `--help` run 60 times each, because a flush lost at exit in a Debug build once left one run in ten with nothing printed); `output-unwritable` (a full disk is exit 5, not 0; Linux only); the README board solved from a twelve-word list (`9 words, 9 points`); `--min-length`, `--scoring rarity`, `--repeat`; a `Qu` tile; and each failure - an unknown option, a missing value, a bad length/count/scheme, no board, a ragged board (exit 3), a missing dictionary (exit 2) |
 | `tests/system/check_app.cmake` | `SnapAndSpell` as a program | `system.app.*`: a missing word list (exit 2, the file named), a damaged store (set aside and said), `--phase` without `--phase-directory` (warned and ignored), and a headless smoke run that either reports frames (`smoke: frames=`, `ui.frame_ms`) and exits 0 or says no frame can be presented and exits 3 |
 | `tests/system/check_install.cmake` | The install rules, run | `system.install`: `cmake --install` into a throw-away prefix; the two programs, the dictionary, `LICENSE.txt` and `NOTICES.txt`; then the installed `sns-cli` solves the README board from the installed dictionary |
-| `apps/app/ui-tests/` | The kit and the screens, driven at run time | `quick.<suite>`: Qt Quick Test suites (`box`, `home`, `kit`, `panel`, `parent`, `rtl`, `scan`, `scene`, `theme`, `contrast`, `sizematrix` with `_audit` and `_solo`, and `lagoon_goals`, `lagoon_kit` and `lagoon_pip`), `quick.lagoon.tokens`, and `quick.lint` with `quick.lint.selftest`; see [The interactive QML](#the-interactive-qml-qt-quick-test) |
+| `apps/app/ui-tests/` | The Lagoon kit and the screens, driven at run time | `quick.<suite>`: one Qt Quick Test suite for each `tst_<suite>.qml` file (`lagoon_kit`, `lagoon_pip`, `lagoon_goals`, `lagoon_home`, `lagoon_play`, `lagoon_real_board`, `lagoon_scan`, `parent_lagoon`, `collection`, `safe_area`, and the size matrix: `sizematrix`, `sizematrix_audit`, `sizematrix_lagoon_scan`, `sizematrix_lagoon_screens`, `sizematrix_lagoon_solo`, `sizematrix_languages`), `quick.lagoon.tokens`, `screens.arrive_whole`, and `quick.lint` with `quick.lint.selftest`; see [The interactive QML](#the-interactive-qml-qt-quick-test) |
 | `tests/i18n/` | `apps/app/translations/*.ts` | `i18n.catalogues`: lupdate regenerates the catalogues and the checked-in ones must be identical; skipped (exit 4) when Qt's Linguist tools are absent |
 | `tests/notices/check_notices.cmake` | The generated `NOTICES.txt` | `notices.sections`: the project's licence, the GPL-3.0-or-later application (and nothing that says GPL-3.0 only), Qt's LGPL/GPL options and the feedback modules Multimedia/Sensors/TextToSpeech (in a build with the application), ENABLE, the translations, the bundled fonts and feedback sounds and Catch2 are all stated, no placeholder is left, and a command-line-only build carries no Qt section |
 | `tests/package/check_package.cmake` | `CPackConfig.cmake` and the generated install scripts | `package.config`: CPack names the project, its version, its licence and a ZIP, and the install rules carry both programs, the dictionary, the dice, the notices and the licence text, with Qt's install-time deploy script where the platform uses it |
@@ -179,7 +172,7 @@ app and scanner suites' CTest labels (`camera`, `app`, `solo`, ...).
 | `libs/core/bench/` | The solver, the word list, and the code that makes a board (the roll of the dice, the seeding), binds its blocks and deals and plays a session, what the screens wait on besides the solver (the store a play leaves, the dashboard, the phase directory, a path submitted), and the scanner's work, as `sns_perf_tests` | See below: [Performance tests](#performance-tests) |
 | `libs/scan/tests/` | The scanner, the camera and `board_reader` interfaces and the synthetic corpus, as `sns_scan_tests` | See below: [The scanner](#the-scanner) |
 | `libs/scan/tests/check_privacy.cmake` | The scanner's sources and the camera and `board_reader` files | `scan.privacy`, `scan.privacy.catches_a_leak`: see [The scanner](#the-scanner) |
-| `tests/design/check_tokens.cmake` | `docs/design/toybox/tokens.json`, `sns-tokens.json`, `Theme.qml`, `assets/fonts`, the application's and the tests' font lists | `design.tokens`: every colour of the shared palette, the dimmer surface, the Night shadow, the three faces, the smallest text size and the touch targets of the design are what `Theme` says, and the font files, the resource list and both loaders are one list |
+| `tests/design/check_fonts.cmake` | `assets/fonts`, the application's resource list and loader, the tests' loader | `design.fonts`: the font files are one list in four places, so a face added or removed in one and not the others fails and names both. (The design's tokens against `LagoonTheme.qml` are `quick.lagoon.tokens`, `apps/app/ui-tests/check_lagoon_tokens.cmake`) |
 | `tests/analysis/check_analysis.cmake` | `CMakePresets.json`, `.github/workflows/analysis.yml`, `codeql.yml` | `analysis.config`: the analysis presets exist with their settings, `analysis.yml` is nightly and not on a push, pull request or `merge_group`, and `codeql.yml` is nightly too |
 | `tests/profiling/check_presets.cmake` | `CMakePresets.json`, `vcpkg.json`, `cmake/Tracy.cmake` | See below: `profiling.shipped_presets` |
 | `tests/profiling/check_zone_names.cmake` | Every `zone<"...">` under `libs/` and `apps/` | See below: `profiling.zone_names` |
@@ -276,8 +269,8 @@ therefore hold fewer than three or more than five words; it never holds none.
 ## The build checks
 
 Every test registered in `tests/checks/CMakeLists.txt` carries the `quality`
-label (and so do `app.scene_contract`, `app.qml_lint`, `quick.lint`,
-`quick.lint.selftest`, `scan.privacy` and `scan.privacy.catches_a_leak`, which
+label (and so do `app.qml_lint`, `quick.lint`,
+`quick.lint.selftest`, `screens.arrive_whole`, `quick.lagoon.tokens`, `scan.privacy` and `scan.privacy.catches_a_leak`, which
 are registered beside the code whose build they read). The ones the sections
 below describe at length are marked "below":
 
@@ -289,7 +282,7 @@ below describe at length are marked "below":
 | `profiling.perf_budgets_ran` | A leg that claims the performance work budgets ran them ([The trace tests](#the-trace-tests)) | An optimised build, or `SNS_REQUIRE_PERF_BUDGETS=1`; otherwise it reports itself skipped (exit 4) |
 | `toolchain.versions`, `toolchain.version`, `toolchain.version.selftest` | The workflows' toolchain pins are `.github/toolchain-versions.json`'s; the version is one number in `project(VERSION)`, `vcpkg.json` and the newest `CHANGELOG.md` release (and the release job runs the same script with the tag) | Nothing |
 | `analysis.config` | The nightly analysis presets and workflows (row of [What there is](#what-there-is)) | Nothing |
-| `design.tokens` | The design's tokens against `Theme.qml`, and the font lists (row of [What there is](#what-there-is)) | Nothing |
+| `design.fonts` | The font files, the resource list and both loaders are one list (row of [What there is](#what-there-is)) | Nothing |
 | `privacy.sources`, `privacy.sources.selftest`, `parent.wording`, `parent.wording.selftest` | [The privacy and parent-area checks](#the-privacy-and-parent-area-checks) | Nothing |
 | `requirements.matrix`, `requirements.matrix.selftest` | [The requirements matrix](#the-requirements-matrix) | Nothing |
 | `data.phonics.review_gate.selftest`, `data.phonics.review_gate` | The release build's review gate, held to cases (always) and to the data there is (only when `SNS_REQUIRE_REVIEWED_PHONICS` is on): [Phonics data](#phonics-data-the-checker-and-the-review-gate) | Nothing: a CMake script |
@@ -380,16 +373,11 @@ design quotes are there, none of a list of words an assessment or a gap is made 
 ("weak", "mastered", "missed", ...) is in any parent screen, and no screen has a `qsTr`
 of its own. **`parent.wording.selftest`** holds the check to cases.
 
-**`parent.screens`** (with `SNS_BUILD_APP`) runs `sns_parent_preview --check`: the
-parent area's screens in a stub shell, drawn by the software renderer under Qt's
-offscreen platform (`QT_QPA_PLATFORM=offscreen`; the platform fragment names anything
-else the host needs, `SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT`). It drives the gate with
-synthetic touches (the controller's two-touch interface, not the one button a
-person presses) on a clock of its own, walks the dashboard, the settings and the about
-page over made-up play, checks what is on screen (the design's sentences, the settings
-the table names, nothing of the data at the gate, none of the forbidden words) and that
-QML warned of nothing, and with `--out <dir>` saves a picture of each screen. The same
-program without `--check` is a window to look at them in.
+The parent area's screens are driven at run time by `tst_parent_lagoon.qml` ([below](#the-interactive-qml-qt-quick-test)),
+in the same offscreen platform (`QT_QPA_PLATFORM=offscreen`; the platform fragment names anything
+else the host needs, `SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT`). The two stub shells that once walked them
+(`sns_parent_preview`, `sns_scan_preview`, with the ctest entries `parent.screens` and `scan.screens`) were
+removed on 2026-12-12 with the Toybox screens.
 
 ## The interface's languages
 
@@ -417,13 +405,12 @@ build with the window (`SNS_BUILD_APP=ON`, the Windows CI leg).
   Applying each language sets `QGuiApplication::layoutDirection`, and the
   translator really is installed (a parent sentence comes back translated, and not
   for English).
-- **`parent.languages`** and **`scan.languages`** load the parent area and the
-  Family Assistant's screens once per language, before the engine loads, and walk
-  them. Each language's title or tray sentence must be the catalogue's, not the
-  English; Hebrew and Yiddish must mirror the bar and the split (the way back moves
-  to the right, the panel to the left) while the six left-to-right languages keep
-  them as before, and QML must warn of nothing. `--out <dir>` saves a picture of
-  each language for the reviewer.
+- **`quick.sizematrix_languages`** (`tst_sizematrix_languages.qml`) runs the size-matrix audit in
+  German, Hebrew (right to left) and Japanese over Home, My jewels, the open parent area and Solo
+  Play. It holds that a screen fits in a language, not that every sentence is translated. (The
+  checks `parent.languages`, `scan.languages` and `quick.rtl`, which loaded the old screens in every
+  language and held the mirroring, were removed on 2026-12-12; `tst_lagoon_home`, `tst_lagoon_scan`,
+  `tst_collection` and `tst_lagoon_kit` each hold the right-to-left mirroring of their own screens.)
 - **The glyph case** lays out one sample sentence per language with the app's font
   chain (`Andika`, which is in `assets/fonts`, but the case does not register the
   bundled fonts: it asks the platform's own) and checks that the platform's
@@ -436,14 +423,14 @@ build with the window (`SNS_BUILD_APP=ON`, the Windows CI leg).
   and [Licensing](licensing.md#fonts-and-the-interfaces-languages).
 
 **What these checks do not show: that the interface is translated.** Each of the
-eight catalogues has 279 messages, and none is `unfinished`, so the catalogue
-case is green. But in each non-English catalogue **90 to 96 messages have a
-translation identical to the English source** (90 in Chinese, 91 in Spanish,
-Hebrew and Japanese, 93 in Yiddish, 96 in German and French), and **no test
-counts them**. A few are the same in the language (the product's name), but many are English
-left in place ("My jewels", "Back", "1 point"): in the Hebrew catalogue they are chiefly the
-My jewels screen (`JewelsWording`, 24 messages), the parent area's wording (24)
-and Solo Play's (23). The translations are in any case mechanical and not
+eight catalogues holds the same messages, and none is `unfinished`, so the catalogue
+case is green. But a non-English catalogue can hold **messages whose translation is
+identical to the English source**, and **no test counts them**. A few are the same in the
+language (the product's name), but others are English left in place. The Toybox
+removal of 2026-12-12 changed the catalogues (the old screens' messages went), so the figures
+this page once gave (279 messages, 90 to 96 identical) are withdrawn; to count the messages of a
+catalogue, `grep -c "<message" apps/app/translations/sns_<code>.ts`, and for the identical ones,
+compare each `<source>` with its `<translation>`. The translations are in any case mechanical and not
 reviewed by a speaker of each language ([roadmap](roadmap.md#2-where-it-stands)).
 The test that would close the gap, a failure when a translation equals its source
 outside an allow-list, is not written (R-I18-03 in the [application
@@ -451,139 +438,122 @@ requirements](requirements/application.md)).
 
 ## The interactive QML (Qt Quick Test)
 
-The screens and the kit are exercised at run time by twelve Qt Quick Test suites,
+The screens and the Lagoon kit are exercised at run time by Qt Quick Test suites,
 headless: `sns_quick_tests` (`apps/app/ui-tests/`) starts each one under Qt's offscreen
 platform with the software renderer, so no leg needs a display or a GPU. It runs
 in every ctest of a build with the window (`SNS_BUILD_APP=ON`, the Windows CI leg
 today). `apps/app/ui-tests/CMakeLists.txt` registers one ctest entry for each
-`tst_<suite>.qml` file it finds (`quick.box`, `quick.contrast`, `quick.home`,
-`quick.kit`, `quick.panel`, `quick.parent`, `quick.rtl`, `quick.scan`, `quick.scene`,
-`quick.sizematrix`, `quick.sizematrix_audit`, `quick.sizematrix_solo` and
-`quick.theme`, labelled `system;ui;gui`), so a new suite file is a new test with
-no edit to the CMake file, and two more that read sources only: `quick.lint` and
-`quick.lint.selftest` (labelled `quality;ui`, below).
+`tst_<suite>.qml` file it finds, named `quick.<suite>` and labelled `system;ui;gui`
+(count them with `ctest -N -R "^quick[.]"`), so a new suite file is a new test with
+no edit to the CMake file. A suite whose name starts with `sizematrix` has a 900 s
+limit and the others 300 s. Four more entries read sources only and need no display:
+`quick.lint` and `quick.lint.selftest`, `quick.lagoon.tokens` and `screens.arrive_whole`
+(labelled `quality;ui`, below).
 
 ```sh
 ctest --preset windows-msvc-debug -R "^quick[.]"     # the tier
-ctest --preset windows-msvc-debug -R "^quick[.]kit"  # one suite
-build/windows-msvc-debug/bin/sns_quick_tests -input apps/app/ui-tests/tst_kit.qml -platform offscreen
+ctest --preset windows-msvc-debug -R "^quick[.]lagoon_kit"  # one suite
+build/windows-msvc-debug/bin/sns_quick_tests -input apps/app/ui-tests/tst_lagoon_kit.qml -platform offscreen
 ```
 
-The QML under test is the application's own, not a copy: the kit, Home (with its
-wording) and Solo Play's screens are aliased (`QT_RESOURCE_ALIAS`) into the test's own QML module,
-exactly as the two stub shells (`apps/app/tests/unit/parent_ui`, `apps/app/tests/unit/scan_ui`) load
-theirs, and the parent area's and the Family Assistant's static modules are
-linked as they are there. The application's own module cannot be linked - it is
-compiled into its executable - and `Main.qml` is not loaded: it imports all three
-screen modules and makes the window, and the suites test the screens it would
-show.
+The QML under test is the application's own, not a copy: the Lagoon kit, Home, Solo
+Play's and My jewels' screens are aliased (`QT_RESOURCE_ALIAS`) into the test's own QML
+module, and the parent area's and the Family Assistant's static modules are linked as
+the application links them. The application's own module cannot be linked - it is
+compiled into its executable - and `Main.qml` is not loaded: it imports the screen
+modules and makes the window, and the suites test the screens it would show. The one
+piece of test support in QML is a `Profiler` that does nothing (`apps/app/ui-tests/scene_stub`),
+standing for the profiling seam's singleton.
 
-The board scene is the one piece of test support: the Solo screen takes its scene as a
-`sceneComponent`, and the suites give it `apps/app/ui-tests/StubBoardScene.qml`, a `BoardScene` of the
-same interface (`prepare`, `show`, `play(board, seed)`, `pushMotion`, `settled`, `busy`,
-`boardRect`, `tileSize`, `tileGap`) that draws nothing and records what it is
-given, with a `Profiler` stub beside it. `app.scene_contract` already holds the two real `BoardScene`s to that
-interface; no suite needs the 3D one.
-
-The feedback seam's engine (`kit/Feedback.qml`) is left null in the fixtures:
-the suites record the `cue` signal and nothing plays, speaks or vibrates, which
-is exactly the quiet engine a stub shell has. `Main.qml` is the only place that
-installs the real one, and the app tests hold the engine and the motion source
-without a device (see `[app][feedback]` and `[app][motion]`). The box's motion
-suite passes a QML object with `MotionSource`'s shape (`available`, `active`,
-`shakeEnabled`, `sample`, `shakeDetected`) to `SoloScreen`, so the samples' way
-to the scene's `pushMotion` and a detected shake's way to the box are driven
-without a sensor.
+The feedback seam's engine (`apps/app/qml/Feedback.qml`) is left null in the fixtures:
+the suites record the `cue` signal and nothing plays, speaks or vibrates. `Main.qml` is
+the only place that installs the real one, and the app tests hold the engine and the
+motion source without a device (see `[app][feedback]` and `[app][motion]`).
 
 The models are the application's classes, made by `apps/app/ui-tests/quick_fixture.*` and
-registered as context properties: `SoloModel` over `FakeSoloGame`,
-`ParentController` over the demo data's in-memory store and phases with a clock
-the test advances (`fixture.advance`), `ScanModel`, `AssistModel` over a test
-dictionary and store, and `LanguageManager`. The suites that use them call
-`fixture.reset()` from `init()`, so one test function's play is not the next
-one's. A suite makes the test window visible - Quick Test's own root is
-invisible - and, because a positioner lays its children out in a frame rather
-than in the call that changed them, lets the window draw (and, where the layout
-matters, waits for it) before a point is turned into a click.
+`quick_goals.*` and registered as context properties: `ParentController` over the demo
+data's in-memory store and phases with a clock the test advances (`fixture.advance`),
+`ScanModel`, `AssistModel` over a test dictionary and store, `LanguageManager`, and
+`goals`, which makes `GoalModel` games over the shipped children's lists and dice and
+knows their answers. The suites call `fixture.reset()` from `init()`, so one test
+function's play is not the next one's. A suite makes the test window visible - Quick
+Test's own root is invisible - and, because a positioner lays its children out in a
+frame rather than in the call that changed them, lets the window draw (and, where the
+layout matters, waits for it) before a point is turned into a click.
 
 A Qt warning fails the suite: each suite calls `failOnWarning(/.?/)` for a
 warning inside a test function, and the harness's own message handler fails the
 process for one emitted outside one (loading a suite, building a screen at
-teardown). That is the rule the two stub shells' checks hold too, and the reason
-a warning is not merely printed.
+teardown). That is the reason a warning is not merely printed.
 
 | Suite | What it holds down |
 | --- | --- |
-| `tst_kit.qml` | AppButton's 48/64/96 targets; a release inside it is a click and a slide off it is not; its keyboard Space; its press cue; a disabled button doing nothing; a chosen button shown by fill, edge and check and not by gold; a label wrapping and the button never falling below 48; focus shown for the keyboard and not after a press. HoldButton's ring filling, hold-to-act, letting go early, and the hold as a switch action. TileFace at rest and lit (the edge thickens and the tile grows, not colour alone) and the Qu face. Jewel's tier sizes. Icon's pictures and the one that turns round in RTL. The Feedback singleton's cues. Label: every role sets its face, size and line height, follows the text size, learning text sets Andika, tracking is in em and not applied to a right-to-left language, an eyebrow is capitals by font, headings are headings to assistive technology. Card (title, empty state), SegmentedChoice (a group of radio buttons), ActionBar (both buttons in a narrow panel, stacking when they do not fit, signals), Sheet (closes on Escape, has a title, traps Tab and gives focus back, a scrim click closes it and a panel click does not), AppBar (tabs announce the one chosen; a crowded bar drops its trailing group to a second row) and the tablet picture with its stand |
-| `tst_theme.qml` | The light and the dark token values; the board the same in both; the colour-scheme token flipping `dark`, with System following `SystemColourScheme`; the text scale multiplying the type sizes; every type size a step of the scale and none under twelve; the line heights; the tray fitting inside the board area's inset; the state tokens in both schemes; reduced motion taking the animation durations away (0, or the shorter cross-fade); the target sizes and the jewel sizes |
-| `tst_contrast.qml` | The design's contrast gates computed from the real Theme tokens in both schemes (WCAG 2.x relative luminance): text 4.5:1, non-text 3:1 (a control's edge, the focus ring, the selected edge, a track, the gold of the path and the hint against the die), the separations that tell a card from the paper and the tray from its stage; and a disabled button using tokens and not opacity |
-| `tst_home.qml` | One child placard, the family card and the grown-ups' entry (the placard at least the primary target, the entry the minimum); the placard asking for Solo Play, the family card and the grown-ups' entry asking for the parent area; the boards entry asking for the history; the placard having the keyboard and Space opening it; Back on home changing nothing; the cards swapping sides in RTL. There is no longer a scanner card of its own: Mode A is reached from the parent area |
-| `tst_box.qml` | The sizes offered are the ones whose tile fits at 48 dp; the box picture following the size; a size chosen by pressing its picture and the four sizes one row of 64 dp targets; the lid never covering the compartments; Shake dealing a board and the scene stub being given `play(board, seed)`; Space shaking too; a shake in play doing nothing; device motion driving the scene and rolling the box, and the Shake setting stopping both; the way back from the box asking for home; **Back from a board in play leaving the round in progress, with the same board and the state still `playing`** (not the lid back on); the Finish summary offering Play again first, keeping the focus inside it and walking Tab round; the summary being the shared Sheet over the whole window, closed by Escape; **a cleared board showing the summary and staying on it**, with no timeout and no resting screen ([D12](roadmap.md#4-decisions-that-gate-the-plan)), Play again going from a cleared board to the box in one step, and a cleared board put away (the C++ `resting` state, as a game brought back from the store can open on) shown under the same summary; the boards sheet having a title and a worded empty state and saying each board's size and words; the flat board's line following the path and the shown word |
-| `tst_panel.qml` | The tray's one row a word, with the model's tier and stars and a jewel whose size says the tier; a word found again adding nothing; the hint button asking the model for a start and resolving when its word is found, a tapped path leaving the hint and the panel alone; Finish asking for the summary; **the board clock showing what the model counts**; the tray header showing points; the words card never collapsing in a tall window and keeping its room in the smallest wide one; no action clipped in a narrow panel; the word in hand never landing on the empty state; a word row a keyboard stop of the right size; the list showing whole rows and scrolling to the newest |
-| `tst_rtl.qml` | Hebrew and Yiddish are right to left and French and English are not; the bar's way back moving to the leading edge on Solo Play's, the scan's and the parent area's bars; the panel's hint and history swapping sides; the split's areas swapping while the board's square, tile and gap stay the same; the flat board's tiles and the check screen's replica keeping their reading order in a mirrored hierarchy |
-| `tst_scan.qml` | `scan.ready` saying there is no camera and offering no Capture (and no live view); a running camera source's preview shown and Capture offered; the camera codes being the design's sentences; the typed board opening the check screen, and a fresh typed board starting over; a correction through the letter picker; the reader's doubtful tiles ringed and their hint; the stepper showing Place, Check and Play; the check screen's actions aligned on the trailing side, in RTL too; Yes, play refusing an incomplete board and handing a confirmed one to the assistant; Scan again and Back returning to the frame; the way back leaving Mode A from the ready screen. `AssistScreen` and `AssistBoard` have **no** QML test |
-| `tst_parent.qml` | The gate: `test_theGateAsksForTwoSpotsHeld` (the name is stale) presses the **one** target, `gateHoldTarget`, which puts both of the gate's virtual touches down: the controller holds, a second's hold is about half the bar, letting go starts over, two seconds opens it; `test_twoSecondsOpensTheGateAndShowsTheDashboard` drives the controller's two touches; the dashboard's week, sounds, vault and best from the store, and an empty store saying nothing was played; the settings rows changing the controller (help, board size, motion, colour scheme, text size) and a focus sound ticked and unticked; the reset asking twice and clearing the boards but not the stickers; the way back shutting the gate. **Not tested here**: a key (Space, Return) sent to the gate, a hold cancelled by moving off the button, the gate shutting after the scanner route, a dark parent screen |
-| `tst_sizematrix.qml`, `tst_sizematrix_solo.qml` | The size matrix (`SizeMatrixCase.qml`, `SizeMatrix.js`): a subject is made at the desktop sizes (900x620, 900x1200, 1024x768, 2400x1200), an iPad both ways (820x1180, 1180x820), the phones upright (390x844, 375x667, 360x640) and on their side (844x390, 667x375) and, at 150% text, 900x620, 1024x768, 390x844 and 844x390, and every item that takes Tab focus is audited: at least 48 dp each way, wholly inside the window and its clipping parents (or what scrolls), no truncated label, no two controls on top of each other; and the tree is audited too, for a page that scrolls sideways and for a text past the edge of its card or the window. `tst_sizematrix` holds the kit's gallery and a Sheet over a screen; `tst_sizematrix_screens` Home, My jewels and the parent area's screens; `tst_sizematrix_solo` the box, a board in play with a path in hand, the summary sheet and the boards sheet; `tst_sizematrix_scan` the scanner's screens and `tst_sizematrix_assist` the assistant's. The matrix suites have a 900 s limit rather than the 300 s of the others: a hosted Windows runner makes each row in seconds. Every suite runs every shape; `SizeMatrix.desktopSizes` remains for a screen not yet laid out for the phones and the tablets. A `knownIssues` list is a ratchet: an entry that matches nothing fails |
-| `tst_sizematrix_languages.qml` | The same audit in German, Hebrew (right to left) and Japanese on the phone shapes and 150% text, over Home, My jewels, the open parent area and Solo Play's box and board. `SizeMatrixCase.languages` names the languages a suite runs each shape in; the harness's fixture retranslates the engine when it changes the language, as the program's window does |
+| `tst_lagoon_kit.qml` | The Lagoon kit: day and night colours, text passing contrast, the text size scaling with a floor, the faces following the language, Fredoka registered, reduced motion choosing the short form; buttons as big as the hand they are for, sinking and springing back, a disabled button having no lip and not clicking, Return pressing; every tile state told without colour (pressed, joining the path, found, a miss, the hint pulse), a die falling into its place and saying so, and the same with reduced motion; right to left turning only the back arrow round; an empty slot keeping its dots inside right to left; a word from another board not filling a slot; the ribbon and the tray; the gallery showing every page |
+| `tst_lagoon_pip.qml` | Pip: every pose gives its face; idle breathes and other poses do not; a still picture does not breathe or sleep; the cheer shows then returns; reduced motion changes only the face; falling asleep and a touch waking; blinking; looking toward the finger; the jewel family shapes and the empty socket; the speech bubble sizes |
+| `tst_lagoon_goals.qml` | The goal slots' states and heights, a word received, found and fresh, the row of slots for a board's goals and its bonus words, a flight of a jewel arriving once, reduced motion, a target that goes mid-flight, and the confetti running then stopping by itself or held still |
+| `tst_lagoon_home.qml` | Each way on asking for its screen, play having the keyboard, the controls named by what they say, the level shown and not pressable, a size chosen through the model, a finished board put away before the size changes, the design sizes not scrolling, right to left swapping sides, the page sliding in, Pip's greeting, reduced motion and a phone at large text |
+| `tst_lagoon_play.qml` | A goal board from the box to cleared (with motion off and on), tracing with a finger and with the keyboard, not a word marking the tiles and scolding nobody, a word found again, another real word earning a star, the help being the family and the length and never the word, a press on an empty slot asking for its clue, a word in no family getting a plain jewel, finishing early, Back leaving a board in play for the next visit, the size chosen in the box, leaving during the shake, the earlier boards, and everything fitting at the design sizes |
+| `tst_lagoon_real_board.qml` | The real board (typed or scanned) played with the goal words it holds: a slot for each word, a found word and found again, the last word clearing the board and offering a new one, a board with no list word saying so, Back keeping the board, the assistant's own round not recorded, the earlier boards, and the playing screen, Back, a slot and the summary fitting every size |
+| `tst_lagoon_scan.qml` | The scan screen: no camera, each camera problem's headline, a running camera's preview and Capture, a failed read said above the buttons, a phone on its side, the corner guides; a typed board opening the check screen, a blank one saying what to do and unable to start, the sizes offered, every size drawn with touchable tiles, Scan again, turning the board, the actions (one Start playing and a secondary), right to left mirroring the screen and not the board, the stepper, the letter picker and a correction, a ringed doubtful tile, Start playing waiting for a whole board and asking before it plays ringed tiles and handing the confirmed board to the assistant, Back, and the sheets fitting every size |
+| `tst_parent_lagoon.qml` | The gate: the one target, two seconds of holding and not before, a question following the hold, the phone on its side, a finger that slides off starting over, the keyboard, reduced motion; the dashboard's week, level, families and sounds, an empty dashboard saying nothing was played; the level chosen; **`test_freePlaysSettingsAreNotShownAndKeepTheirValues`** (the free-play settings, Board, Phase, Focus sounds and the clock, are not shown and their saved values stay in the store); each remaining setting changing the controller; the language chosen; music off until its row turns it on; the first reset asking and clearing the boards and the second clearing the stars and the collection; the sheet over the area; About, the privacy policy and support addresses; the licences scrolling in their own box; and the window shapes |
+| `tst_collection.qml` | My jewels: an empty collection inviting a first game, a shelf for each family and the bonus words, the sixth word starting a second row, a word in no family on a shelf with the plain jewel, words found before goal words still there, a touch reading a word aloud, targets big enough, the columns following the width, large text and long words, a full collection making only the rows on the screen, a new jewel arriving once and being scrolled to, motion and reduced motion, right to left mirroring the shelves and not the words, Back and Escape closing, and the `ParentController` it takes |
+| `tst_safe_area.qml` | Home, My jewels, the parent area, Solo Play, the real board and the scanner keeping their content out of a safe area at the window's edges, and the scrim covering the whole window |
+| `tst_sizematrix.qml`, `tst_sizematrix_lagoon_screens.qml`, `tst_sizematrix_lagoon_solo.qml`, `tst_sizematrix_lagoon_scan.qml` | The size matrix (`SizeMatrixCase.qml`, `SizeMatrix.js`): a subject is made at the desktop sizes (900x620, 900x1200, 1024x768, 2400x1200), an iPad both ways (820x1180, 1180x820), the phones upright (390x844, 375x667, 360x640) and on their side (844x390, 667x375) and, at 150% text, 900x620, 1024x768, 390x844 and 844x390, and every item that takes Tab focus is audited: at least 48 dp each way, wholly inside the window and its clipping parents (or what scrolls), no truncated label, no two controls on top of each other; and the tree is audited too, for a page that scrolls sideways and for a text past the edge of its card or the window. `tst_sizematrix` holds the kit's gallery pages; `_lagoon_screens` Home, My jewels, and the parent gate and area; `_lagoon_solo` Solo Play's box and a board in play; `_lagoon_scan` the scanner's screens. A `knownIssues` list is a ratchet: an entry that matches nothing fails |
+| `tst_sizematrix_languages.qml` | The same audit in German, Hebrew (right to left) and Japanese on the phone shapes and 150% text, over Home, My jewels, the open parent area and Solo Play. `SizeMatrixCase.languages` names the languages a suite runs each shape in; the harness's fixture retranslates the engine when it changes the language, as the program's window does |
 | `tst_sizematrix_audit.qml` | The audit held to cases: a fine screen has no findings; a control under 48 dp, one clipped by its parent or off the window, a truncated label and two controls on top of each other are each found; the same for a page that scrolls sideways and a text outside its card or the window, and the matrix is the design's sizes and holds the phones and the tablets |
-| `quick.lint` | `apps/app/ui-tests/check_qml_literals.cmake`, a source scan with no display: a screen says what a thing is (a Label role, a Theme token) and never how it looks. It counts per file a pixel or point size, a letter spacing, a `#rrggbb` colour outside `Theme.qml` and `LagoonTheme.qml`, a bare `Text` outside `Label.qml` and `LagoonLabel.qml`, an opacity tied to `enabled`, gold on a checked or selected line, an icon-only button that is not Back or Close, and the deleted names (`ParentTheme`, `PButton`, `PChoice`), and holds each file to the ceiling in `qml_lint_allowlist.cmake`. The ceiling only goes down: a count above it, or a file with no entry, fails. The 3D scene is exempt |
+| `quick.lint` | `apps/app/ui-tests/check_qml_literals.cmake`, a source scan with no display: a screen says what a thing is (a `LagoonLabel` role, a `LagoonTheme` token) and never how it looks. It counts per file a pixel or point size (`PIXEL_SIZE`), a letter spacing, a `#rrggbb` colour outside `LagoonTheme.qml`, a bare `Text` outside `LagoonLabel.qml`, an opacity tied to `enabled`, and the deleted names (`ParentTheme`, `PButton`, `PChoice`), and holds each file to the ceiling in `qml_lint_allowlist.cmake`. The ceiling only goes down: a count above it, or a file with no entry, fails. The rules `GOLD_SELECTION` and `ICON_ONLY` were Toybox's and were removed on 2026-12-12, when the lint began to hold the Lagoon files to the rule |
 | `quick.lint.selftest` | The lint held to cases on throw-away trees: each rule catches its own offence, the exempt places stay exempt, the allow-list is a ceiling and not a licence, and the real tree passes |
+| `quick.lagoon.tokens` | `LagoonTheme.qml` against `docs/design/lagoon/lagoon-tokens.json`: every colour role by day and night, the jewels, the type sizes and weights, the springs and every number of the motion groups |
+| `screens.arrive_whole` | `Main.qml` makes no `Loader` asynchronously, so a screen arrives whole and not in pieces |
 
 The suite is also the project's evidence that the UI exercises the code:
 `coverage-ui` runs the `ui` label under the coverage instrumentation and
 reports `apps/app/src`, the C++ the screens bind to. The Qt Quick Test suites are
-what make most of that report real (a screen press reaches `SoloModel`,
-`ParentController`, `ScanModel` and the layout objects through the bindings),
-and the stub shells add their own flows; [Coverage](#coverage) gives the
+what make that report real (a screen press reaches `GoalModel`,
+`ParentController` and `ScanModel` through the bindings); [Coverage](#coverage) gives the
 command and the report's location. There is no floor on this report.
 
-Not here, and where they are instead: the board scene (`app.scene_contract`,
-`apps/app/tests/unit/scene_script_test.cpp` and `quick.scene`); every screen
-in all eight languages (`parent.languages` and `scan.languages`); the window's
-frame budget (`apps/app/tests/unit/frame_timing_test.cpp`, a desktop check).
+Not here, and where they are instead: the window's
+frame budget (`apps/app/tests/unit/frame_timing_test.cpp`, a desktop check); the smoke run
+that plays goal-word boards through `Main.qml` (`system.app.smoke-headless` and `profiling.trace_app`).
 
 Not tested anywhere, so that no row above is read as covering it:
 
 - **`Main.qml`**, the shell: its Escape and Back dispatch, the reduced-motion OR
-  of the parent's setting and the system's, and the colour, text-size and
-  language bindings. The suites drive the screens it would show over a stub
-  scene and a fake game, and the stub shells re-implement the wiring, so the
-  route into Mode A and out of it is not exercised as built either.
-- **The My jewels screen** (`JewelsScreen.qml`, reached from home, ungated by
-  [D10](roadmap.md#4-decisions-that-gate-the-plan)) has no test of any kind. It
-  is not in the test module, nor in the size matrix; only the data it reads is
-  held, by `parent_controller_test.cpp` (`[totals]`).
-- **`AssistScreen` and `AssistBoard`** (Mode A's play), keyboard play on the
-  board, reduced motion at screen level, and a screen reader (only the kit's
-  components are asserted to carry names and roles) have no QML test.
+  of the parent's setting and the system's, the colour, text-size and
+  language bindings, and the screen it shows in place of Solo Play when the children's
+  word lists fail to load (`LagoonNoListsScreen.qml`, `objectName` "noListsScreen"). The
+  suites drive the screens it would show, so the route into Mode A and out of it is not
+  exercised as built, and only the smoke run goes through `Main.qml`.
+- **Keyboard play on the board in every screen, reduced motion at screen level**, and a
+  screen reader (only the kit's components are asserted to carry names and roles) have no
+  QML test beyond what the suites above name.
 
 ### Screenshots
 
-`cmake --build --preset <preset> --target sns_screenshots` takes a picture of every screen and dialog of
-the application from the offscreen platform and writes 31 PNG files into `<build>/screenshots` (or the
-directory named by `SNS_SHOTS_DIR`), and 21 more of the [Lagoon gallery](#the-lagoon-gallery),
-`lagoon-*.png`. `apps/app/ui-tests/capture_screens.qml` drives the same screens the
-suites test, through the same fixture, in this order: Home, Solo Play (the box, playing, a word in progress,
-the summary), My jewels, the parent gate and the four tabs, the real-board screens (no camera, a live camera,
-the check screen, the assistant), the kit gallery and a sheet, then Home in the dark scheme, at 150 % text
-and in Hebrew, Chinese and Japanese, and five frames of the board scene. CI takes them on the
+`cmake --build --preset <preset> --target sns_screenshots` takes a picture of the Lagoon screens of
+the application from the offscreen platform and writes PNG files into `<build>/screenshots` (or the
+directory named by `SNS_SHOTS_DIR`): Lagoon screens only, since the Toybox screens were removed on
+2026-12-12. `apps/app/ui-tests/capture_screens.qml` drives the same screens the suites test, through the
+same fixture: Home, Solo Play, the parent gate and area, My jewels, the real-board, scan and check screens, and the
+[Lagoon gallery](#the-lagoon-gallery). The files are named `lagoon-<screen>--<variant>.png`, `play-*`
+and `collection-*` after the renders in `docs/design/lagoon/screens` (the variants are `tp` tablet portrait,
+`tl` landscape, `pp` phone, `desk`). Count them by listing the directory after a run. CI takes them on the
 Windows leg (`Screenshots (Windows)`, which never fails the leg) and keeps them 14 days as the
 `screenshots` artifact of the run. It is not a test (the file is not called `tst_*.qml`, so nothing registers it) and
-it is not part of `all`. It is how a change to the look is compared with the one before it, and the
-Toybox restyle ([design](design/toybox/DESIGN.md)) is checked against its mockups with it.
+it is not part of `all`. It is how a change to the look is compared with the one before it.
 
-Solo Play in Lagoon adds `lagoon-<screen>--<variant>.png`, named after the renders in
-`docs/design/lagoon/screens` (the variants are `tp` tablet portrait, `tl` landscape, `pp` phone, `desk`), of
-every state of the box, the playing screen, the summary and the earlier boards. `quick.lagoon_play` drives a
-goal board through those screens from the box to cleared.
-
-The pictures use the application's own board scene (the pixel scene draws without a GPU), and the
-last five are frames of its play: the closed box, a shake, the lid lifting, the drop under way and the
-settled board.
-
-The Lagoon collection has pictures of its own, `lagoon-jewels-*.png`: the data of the design's renders at the
+`quick.lagoon_play` drives a goal board through the playing screens from the box to cleared, and the Lagoon
+collection has pictures of its own, `lagoon-jewels-*.png`: the data of the design's renders at the
 four window sizes, empty and full, night, right to left, 150 % text and a phone on its side. Its suite is
 `quick.collection`.
+
+### Store screenshots
+
+`cmake --build --preset <preset> --target sns_store_screenshots` takes pictures of the Lagoon screens for the app stores'
+listings, at each store's pixel sizes, into `<build>/store-screenshots` ([store screenshots](store/screenshots.md)).
+It runs `apps/app/ui-tests/store_screens.qml` once for each device size and needs Python with Pillow. It is
+not a test, it is not part of `all`, and CI does not run it.
 
 ### The Lagoon gallery
 
@@ -607,8 +577,8 @@ touch sizes, reduced motion), and `quick.lagoon.tokens` compares `LagoonTheme.qm
 
 ### The house fonts in the QML tests
 
-The Quick Test harness and the two stub shells (`sns_scan_preview`, `sns_parent_preview`) register Pixelify Sans,
-Silkscreen and Andika from `assets/fonts` before a screen is loaded (`sns_test_fonts`,
+The Quick Test harness registers Fredoka, Andika and the Noto subsets (eleven files in all) from `assets/fonts`
+before a screen is loaded (`sns_test_fonts`,
 `apps/app/tests/fonts`), as the application does from its resource. Without them a screen is laid out in
 whatever the machine has: every label has another width, so a layout assertion (the action zone's sizes,
 the frame's room) measures the fallback and fails on a machine whose fallback differs from the
@@ -618,7 +588,7 @@ Text that names no family takes the platform theme's, the offscreen platform's i
 Serif", macOS has no such family and Qt warns again ('missing font family "Sans Serif"'); the Cocoa
 platform of the real application supplies a system font, so only the tests need it. The glyph check of
 `language_test.cpp` does not load them: it asks what the platform's own fonts cover, and skips on a machine
-with none. `design.tokens` holds the files in `assets/fonts`, the application's resource list and both
+with none. `design.fonts` holds the files in `assets/fonts`, the application's resource list and both
 loaders to one list.
 
 ### Camera tests without a media backend
@@ -629,11 +599,10 @@ found" and creates no sink, so every test that shows the live view would fail fo
 nothing to do with the screens. `sns_media_probe` (`apps/app/tests/media`) asks
 `QMediaFormat` whether the backend can decode anything, once per process:
 
-- `camera.screens` returns 77 and CTest reports it as skipped;
-- `quick.scan` skips `test_aRunningCameraShowsThePreviewAndOffersCapture` and `quick.sizematrix_scan`
-  skips the rows of subject 1, through `fixture.mediaBackendAvailable`; the other cases run.
+- `quick.lagoon_scan` skips `test_aRunningCameraShowsThePreviewAndOffersCapture` and `quick.sizematrix_lagoon_scan`
+  skips the rows that need the live view, through `fixture.mediaBackendAvailable`; the other cases run.
 
-A kit built without Qt Multimedia answers "no backend" and does not register `camera.screens`. The
+A kit built without Qt Multimedia answers "no backend". The
 Linux application leg of `release.yml` installs the libraries the FFmpeg backend looks for
 (`libpipewire-0.3-0t64`, `libva2`, `libva-x11-2`, `libva-drm2`), so there the cases run: Qt warns once per
 library it cannot load, and a suite that fails on a warning fails on that. The probe prints those
@@ -677,11 +646,8 @@ required CI legs, and the budgets run only in the `Performance (Linux, GCC)`
 Release leg, which is not a required check, and in the release workflow. The
 check that notices is [`profiling.perf_budgets_ran`](#the-trace-tests).
 
-Two things are measured outside that binary, because they need Qt or a window:
+One thing is measured outside that binary, because it needs a window:
 
-- **The scene's work** (`apps/app/tests/unit/scene_script_test.cpp`, tags `[scene][perf]`):
-  the length of the longest play (6x6) from the scene's own script, in the same work-budget style.
-  It runs in every build (one play, not the tier's corpus).
 - **The window's frames** (`apps/app/tests/unit/frame_timing_test.cpp`, ctest names
   `system.frame.*`): the application's `--smoke 240` run in a child process, and
   the report it prints, held to the design's frame **against the period of the
@@ -787,10 +753,9 @@ The same boards on every machine, compiler and standard library:
 | `dashboard.sounds`, `.boards_met`, `.words_found`, `.vault`, `.inputs`, **phonics board** | The dashboard built from the phonics board's twenty boards against the test phase: exactly 6 sounds, 81 boards met, 133 words found and 48 stickers, reading at most 204 inputs (163 measured) |
 | `phase.load.phases`, `.words`, `.graphemes`, `.bytes`, **phonics board** | The test phase loaded from a directory of its two files: exactly 1 phase, 249 words, 6 graphemes, and at most 5,440 bytes (4,345 measured) |
 | `submit.found_by_a_miss`, `.again_not_again`, `.finds_added`, both modes | Exactly 0 each: over 100 submits of each kind, a path that spells nothing the board holds is never a find, a word again is always found again, and the session gains no find |
-| `scan.*` | Reading four fixed synthetic frames (a 4x4, a 5x5, a 6x6, a 4x4 under glare). Exact, because they pin the corpus: 4 reads, 4 boards answered, 2,764,800 frame pixels and 691,200 working pixels, and, for the optimised reader, 0 pixel buffers allocated, 225 cells read and 291,600 template comparisons. A quarter above the measurement: 2.6 million warped pixels, 3,240 blobs, 619 die candidates, 282 cells read, 364,500 comparisons and 105 buffer hand-outs reused from the reader's scratch pool; a warm read allocates no pixel buffers, so buffers and their most are held at 0 (`sns/scan/work.hpp`). Reading seeds and solves nothing, so these rows carry the default, standard, board mode |
+| `scan.*` | Reading four fixed synthetic frames (a 4x4, a 5x5, a 6x6, a 4x4 under glare). Exact, because they pin the corpus: 4 reads, 4 boards answered, 2,764,800 frame pixels and 691,200 working pixels, and, for the optimised reader, 0 pixel buffers allocated, 225 cells read and 1,166,400 template comparisons. A quarter above the measurement: 3.17 million warped pixels, 3,650 blobs, 850 die candidates, 282 cells read, 1,458,000 comparisons and 135 buffer hand-outs reused from the reader's scratch pool; a warm read allocates no pixel buffers, so buffers and their most are held at 0 (`sns/scan/work.hpp`). Reading seeds and solves nothing, so these rows carry the default, standard, board mode |
 | `time.read.4x4`, `.5x5`, `.6x6`, `.glare` | Opt-in, as the other wall-time rows: one read of a frame against the heavy calibration, budgets 3.0, 4.0, 4.0 and 4.0, seven to eight times the measurement. A read is on the GUI thread, so what it costs is the stall the player sees |
 | `time.store.serialize`, `.parse`, `.save`, `time.dashboard.build`, `time.phase.load`, `time.submit.<mode>`, `time.path.validate` | Opt-in: the store's text of the heaviest store, its parse and its save to a file, the dashboard, the phase directory, 200 submits of each kind and 200 validations of 12 tiles, against the light calibration (the save and the phase directory against the heavy one, since they touch a disk); budgets 0.4, 0.8, 1.0, 0.15, 0.5, 0.08 and 0.02, about ten times the highest measurement and, for the two that touch a disk, about fifty |
-| `scene.play.6x6` (tags `[scene][perf]`, `apps/app/tests/unit/scene_script_test.cpp`) | The longest play (6x6): the shake's 600 ms, the lid's 250, the drop (35 gaps of 700/36 ms and a die's 380) and the settle's 150, counted from the script: at most 2.2 s for 2.06 |
 | The window's frame (`apps/app/tests/unit/frame_timing_test.cpp`, not a metric of the tier's binary) | Opt-in with `SNS_PERF_FRAME_TIMING=1` and a display: the application's smoke report (`p50_ms`, `p95_ms`, `max_ms`, `over33`, `refresh_hz`) against the display's period (1000 / `refresh_hz`) plus 0.3 ms for the median and plus 2 ms for the 95th percentile, and 33 ms and zero frames over it for the worst: 16.97 and 18.67 ms on a 60 Hz screen, 10.3 and 12 ms on a 100 Hz one |
 
 Every metric is for one **board mode**, and the report and a failure say which.
@@ -841,14 +806,14 @@ Debug legs, which are, prove only that the tier compiles warning-free.
 ### The trace tests
 
 `profiling.zone_names` reads source text and cannot tell a zone in code that never
-runs, or a name chosen at run time (the scene's stage zones), from one a trace
+runs, or a name chosen at run time, from one a trace
 has. Two tests run the program with the Tracy capture attached, export the trace
 and read it (`tests/profiling/check_trace.cmake`, with `run_capture.cmake`):
 
 | Test | Runs | The trace must hold |
 | --- | --- | --- |
 | `profiling.trace_cli` | `sns-cli --repeat 1000000` on a 4x4 board, ended by its timeout after twelve seconds of capture (a Debug build with the sanitizers takes seconds to load the dictionary, so the run is not sized in repeats). Port 18086 | The zone `solver.solve` and the plot `solver.visits` |
-| `profiling.trace_app` | `SnapAndSpell --smoke 120` on Qt's offscreen platform, which waits up to five seconds for a profiler so that the start-up zones are in the capture. Port 18087 | The zones `app.startup`, `app.load_qml`, `data.load_dictionary`, `data.load_store`, `data.save_store`, `board.deal`, `board.roll`, `solver.solve`, `scene.step`, `scene.prepare`, `scene.play`, `scene.show`, `scene.shake`, `scene.drop` and `scene.settle` (the last three are chosen by `BoardScene.stageZone()`, so only a run shows they are emitted), and the plots `solver.visits`, `ui.frame_ms`, `ui.first_frame_ms`, `ui.sync_ms`, `ui.animate_ms` and `render.frame_ms`. `render.record_ms` is not asked for: the software renderer has no render pass to record |
+| `profiling.trace_app` | `SnapAndSpell --smoke 120` on Qt's offscreen platform, which waits up to five seconds for a profiler so that the start-up zones are in the capture. Port 18087 | The zones `app.startup`, `app.load_qml`, `data.load_dictionary`, `data.load_store`, `solver.solve`, and the plots `solver.visits`, `ui.frame_ms`, `ui.first_frame_ms`, `ui.sync_ms`, `ui.animate_ms` and `render.frame_ms`. `render.record_ms` is not asked for: the software renderer has no render pass to record |
 
 They need a build with Tracy (every Debug build has it, and the `*-profiling`
 presets) **and** the capture tools, which are built by the same vcpkg feature;
@@ -905,12 +870,15 @@ renderer stay out of `sns_unit_tests` and the scanner can be built and run alone
 | `scan_reader_test.cpp` | `read_board` end to end: the board that was drawn, the same picture as RGBA and with a padded stride, determinism, a given size, the doubt thresholds, a given glyph height (every cell read once and no samples), each error (`board_not_found`, `size_not_found`, `no_letters`, and `invalid_options`, produced by options out of range and checked before the frame is looked at), a frame whose sizes would wrap the arithmetic refused and not read, a lattice of blank dice and a tiled floor not taken for a board, and the counts a read keeps (a warm read allocates no pixel buffers) |
 | `scan_confirmation_test.cpp` | `BoardDraft`: from a reading, the doubted and unfilled tiles in order, a correction kept upper-case, each refused letter, accepting, clearing, a quarter turn each way and four of them, a corrected size, a typed-in grid, `confirm()`; `try_from_reading` returning an error for a reading that is not a grid (with the unchecked `from_reading` giving a safe blank for it); a correction upper-cased by ASCII and nothing else; the whole flow from a reading to the words on the board; and `static_assert`s that a `BoardReading` cannot become a `Board` |
 | `scan_platform_test.cpp` with `platform_contract.hpp` | The `camera` and `board_reader` interfaces held to their contract with no platform named: not capturing at start, an unlisted camera cannot be started, each error has words, the portable reader is the library's reader unchanged, a frame the camera hands out is one the reader can be given; and the **platform contract suite** ([below](#the-platform-contract)) |
+| `scan_face_test.cpp` | The typefaces' outlines (every glyph present, the fill, the underline) and the glyph reader on dice lettered from them: every quarter turn, an underline settling M, W, N and Z, a letter off the middle, the gap along a cell's side not taken for ink, the board's typeface preferred, a face file loaded only if whole |
+| `scan_bench_test.cpp` | The floors on the benchmark's trays (108 boards of its `check` split, optimised builds only: found, tiles and boards right, safe boards, silent and confident errors, tiles ringed), a tray of each size in any build, hidden dice, a checked cloth that is no board, and the photograph reader ([Scanner design](design/scanner.md#the-benchmark)) |
 | `scan_corpus_test.cpp` | The accuracy target on the held-out split (below), the judge's own cases (a board numbered from the wrong corner counts as wrong, the turn is the one the corners give), a smoke subset, and the **recorded-frames harness and the PGM reader**, both self-tested on frames the corpus draws |
 
 ```sh
 ctest --preset windows-msvc-release -R scan              # the scanner's tests, the corpus included
 build/windows-msvc-release/bin/sns_scan_tests "[smoke]"  # the subset that runs in Debug too
 build/windows-msvc-release/bin/sns_scan_tests "[.scan-report]"   # what the corpus measures now
+cmake --build build/windows-msvc-release --target sns_scan_bench   # then bin/sns_scan_bench
 ```
 
 **The target** is five numbers a condition (the board found, correct, silent errors,
@@ -1026,8 +994,7 @@ must not be needed to prove the state machine, and no live picture may be faked.
 | `apps/app/tests/unit/camera_backend_test.cpp` (only where the kit has Qt Multimedia, `[app][camera][backend]`) | The Qt Multimedia backend built headless: the camera's frames are forwarded into the preview item's own sink; an item with no sink, or a sink destroyed, is not written to; the backend attaches a preview, replaces it and lets it go; a refused camera is a permission problem, said once, and does not start; a camera not yet asked about asks and waits for the answer, and an answer that comes after a stop does not start it; with nothing to capture it is safe to stop and to read |
 | `apps/app/tests/unit/scan_model_test.cpp` (`sns_app_tests`, `[app][scan][camera]`) | `ScanModel` and a camera source that fails, never delivers a frame or is replaced: see the row in [What there is](#what-there-is) |
 | `apps/app/tests/unit/camera_video_frame_test.cpp` (only where the kit has Qt Multimedia) | A `QVideoFrame` made from a picture goes through `QVideoFrame::toImage()` and the shared conversion to the same RGB24 frame — the backend's step, without a device |
-| `camera.screens` (`apps/app/tests/unit/scan_ui`, only where the kit has Qt Multimedia) | The real `ScanScreen` and `ScanModel` in the offscreen stub shell with a fake source and one synthetic board: the live `VideoOutput` is created and shown, Capture is offered, the frame reaches the check screen, and the camera stops. The no-camera check (`scan.screens`) is the other path. Skipped (exit 77) where Qt Multimedia has no backend on the machine ([Camera tests without a media backend](#camera-tests-without-a-media-backend)) |
-| `quick.scan` (`apps/app/ui-tests/tst_scan.qml`) | The same preview on and no-preview path through the QML suite, with `fixture.useCamera()` supplying a fake source; the window is offscreen and no device is opened |
+| `quick.lagoon_scan` (`apps/app/ui-tests/tst_lagoon_scan.qml`) | The live view on and the no-camera path through the QML suite, with `fixture.useCamera()` supplying a fake source; the window is offscreen and no device is opened. (`camera.screens`, the stub shell's check of the old scan screen, was removed on 2026-12-12) |
 
 The tests never use a device and never write a frame: the fake backend returns
 an owned frame made in the test, and the synthetic frame comes from
@@ -1276,8 +1243,7 @@ harness is not in the repository.
 
 No timing was taken in a browser. Most goal boards cannot be made from the
 project's dice, because the letters are chosen for the words and not rolled. The
-board scene draws each tile's letters and not a die's six faces, so it shows any
-board.
+board's screen draws each tile's letters, so it shows any board.
 
 ## The dice: what was measured
 
@@ -1391,8 +1357,8 @@ What each one is:
 
 What is left is mostly the programs themselves: `release.tooling` and
 `data.phonics.checker` (a PowerShell process for each of their cases, 35 to 60 s
-each), the eight languages of `parent.languages` and `scan.languages`, and the
-face-up sweep of the dice (50 s).
+each), (`parent.languages` and `scan.languages`, which were in this list when it was
+measured, were removed on 2026-12-12), and the face-up sweep of the dice (50 s).
 
 ## Static analysis
 
@@ -1468,9 +1434,8 @@ The **UI report** from the same kind of run (clang-cl, 2026-10-19, before the
 screens were redesigned and before the later suites existed, and **not
 re-measured since**) covers `apps/app/src`: 1,646 of 2,680 lines (61.4%) and 538 of
 1,115 branches (48.2%) were reached by the eight Qt Quick Test suites then and the
-two stub shells. The per-file
-table is the point: `ParentController` 78.9%, `ScanModel` 62.7%,
-`SoloModel` 56.7% and the layout rules 100% of their lines are executed through
+two stub shells (since removed, with `SoloModel` and the layout rules, on 2026-12-12). The per-file
+table is the point: `ParentController` 78.9% and `ScanModel` 62.7% of their lines were executed through
 the QML bindings and the tests' presses, not by a direct C++ call. The report
 has no floor; a run that reaches nothing is a build problem, not a number to
 lower.
@@ -1533,7 +1498,7 @@ default or a design number, change the row in the same commit.
 
 - Put the file in `libs/core/tests/unit/` (library and platform interface), `libs/scan/tests/`
   (the scanner and its interfaces), `apps/app/tests/unit/` (the window's model),
-  `libs/core/bench/` (a performance case) or `apps/app/tests/unit/` (the scene's script),
+  `libs/core/bench/` (a performance case),
   and add it to the executable's source list in **that directory's**
   `CMakeLists.txt` (`libs/core/tests/unit/CMakeLists.txt`, `apps/app/tests/unit/CMakeLists.txt`, ...).
   `tests/CMakeLists.txt` holds only what the directories share (Catch2, the

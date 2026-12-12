@@ -266,10 +266,8 @@ the CSV and the GUI show, so a rename is deliberate. Two checks hold them:
   new layer is a deliberate edit, so a misspelling cannot start a second
   `store` or `solver` in the traces); that no name is used twice; and that the
   required set of zones, plots and QML scopes still exists (removed
-  instrumentation is a failed test, as removed unit tests are). The scene's
-  stage zones `scene.shake`, `scene.drop` and `scene.settle` are chosen at run
-  time by `BoardScene.stageZone()`, so they are pinned as string literals in the
-  QML.
+  instrumentation is a failed test, as removed unit tests are). The one QML
+  scope, `ui.screen`, is required too.
 - `profiling.trace_cli` and `profiling.trace_app` read a **trace**. They run
   `sns-cli --repeat` and the application's `--smoke` (offscreen) with the
   capture attached on a port of their own, export the trace and assert that the
@@ -291,7 +289,7 @@ lists the zones the rest of the application will carry, and they are added with
 the code they time. What the check requires is every zone, plot, frame
 set and thread name in the two tables below except the 2D fallback's; a name
 that is in the design pages and not in them is planned, or was removed
-(`app.scene_create`, `scene.celebrate` and `solver.model` were).
+(`app.scene_create`, `scene.celebrate` and `solver.model` were; so were the `scene.*` stage zones, `ui.trace` and the `solo.*` zones, which went with the Toybox removal of 2026-12-12).
 
 The **board mode** matters to how a trace reads. The standard board (dice, 3x3
 to 6x6) is the default and the seeded phonics board is a parent's switch, so a
@@ -314,11 +312,6 @@ as the finger moves. The column below says which.
 | `app.startup` | zone | both | `start()` in `apps/app/src/main.cpp`, once: the store and everything the game is made from | none |
 | `app.load_qml` | zone | both | the same file, once, around the engine's properties and `loadFromModule` | none |
 | `data.load_phase` | zone | phonics | `PhaseSet::load_directory`, so a `--phase-directory` load | the words of every phase |
-| `scene.prepare` | zone (QML) | both | `BoardScene.prepare`, once a board is announced a frame ahead (the 2D scene has nothing to prepare, so it is an empty zone) | none |
-| `scene.play` | zone (QML) | both | `BoardScene.play`, once a play | none |
-| `scene.show` | zone (QML) | both | `BoardScene.show`, once a board is shown without motion | none |
-| `scene.shake`, `scene.drop`, `scene.settle` | zone (QML) | both | `BoardScene.step`, one a frame, by the stage the script is in (`BoardScene.stageZone()` chooses the name, so the check pins them as literals) | none |
-| `ui.trace` | zone (QML) | both | `FlatBoard.qml`, the flat board, one for each pointer or key event that traces | none |
 | `ui.screen` | zone (QML) | both | `Main.qml`, the loader's `onLoaded`: the screen transition's work | none |
 | `ui.frame_ms` | plot | both | the frame clock, once a frame | the interval between swaps |
 | `ui.first_frame_ms` | plot | both | the frame clock, once | process start to the first frame |
@@ -333,16 +326,16 @@ so). They are not repeated from the table above.
 
 | Layer | Zones | Where |
 | --- | --- | --- |
-| `app` | `app.fonts` | `main()` in `apps/app/src/main.cpp`: the six bundled font files read before the first screen |
+| `app` | `app.fonts` | `main()` in `apps/app/src/main.cpp`: the eleven bundled font files read before the first screen |
 | `assist` | `assist.confirm`, `assist.solve` | `AssistModel::begin` in `apps/app/src/scan/assist_model.cpp` and `solve_board` in `apps/app/src/scan/assist_game.cpp` (Mode A: the grown-up's "yes, play", which parses the board, makes the game and records the old round; the game's own solve is `assist.solve`) |
-| `board` | `board.deal_playable`, `board.parse` | `sns::deal_playable` (`libs/core/src/deal.cpp`: the standard board's roll-until-it-holds-a-word loop) and `Board::parse` |
+| `board` | `board.deal_playable`, `board.parse`, `board.goal`, `board.goal_slice` | `sns::deal_playable` (`libs/core/src/deal.cpp`: the standard board's roll-until-it-holds-a-word loop), `Board::parse`, `make_goal_board` (`libs/core/src/goal_board.cpp`: a goal-word board, with the number of targets) and the slice of it the application makes between frames (`apps/app/src/goal/sliced_goal_board_job.cpp`) |
 | `camera` | `camera.convert_frame` | `frame_from_image` in `apps/app/src/camera/frame_conversion.cpp`: a Qt image into the scanner's frame |
 | `cli` | `cli.run` | `apps/cli/src/main.cpp`, around the whole run |
 | `data` | `data.load_store`, `data.save_store`, `data.build_dashboard`, `data.load_catalogue` | the store's file load and save (`libs/core/src/store.cpp`), `build_dashboard`, and `LanguageManager::install` (a translation catalogue) |
 | `dice` | `dice.load_sets` | `DiceSets::load_directory` |
 | `feedback` | `feedback.plan`, `feedback.play` | `plan_cue` in the library (which sound, haptic and speech a cue asks for) and `FeedbackEngine::cue` in the application (the call that carries it out) |
 | `gate` | `gate.refresh` | `Gate::refresh`, the parental gate's press-and-hold |
-| `input` | `input.trace` | `apps/app/src/solo/path_tracer.cpp`: the C++ half of a traced path (`ui.trace` is the QML half) |
+| `input` | `input.trace` | `apps/app/src/solo/path_tracer.cpp`: a traced path |
 | `motion` | `motion.push`, `shake.detect` | `MotionProcessor::push` and `detect_shakes` |
 | `parent` | `parent.edit` | `ParentController`'s one edit scope, `EditScope` in `apps/app/src/parent/parent_controller.cpp`: every slot that changes the store is timed under this one name |
 | `path` | `path.validate`, `rules.classify` | `validate_path` and `classify_path` |
@@ -350,7 +343,6 @@ so). They are not repeated from the table above.
 | `scan` | `scan.find_board`, `scan.bright_mask`, `scan.box_blur`, `scan.find_blobs`, `scan.decode_frame`, `scan.convert_working`, `scan.warp_board`, `scan.read_tiles`, `scan.read_glyphs`, `scan.process_frame` | the stages of `sns::scan::find_board` and of `read_board` (`libs/scan/src/`); `scan.process_frame` wraps the whole `board_reader::read` in `apps/app/src/scan/scan_model.cpp`, on the scan thread (below) |
 | `session` | `session.finish` | `GameSession::make_record`: the board's record, which the store keeps and every snapshot carries |
 | `settings` | `settings.normalize` | `Settings::normalized` |
-| `solo` | `solo.path`, `solo.blocks`, `solo.history`, `solo.submit`, `solo.help`, `solo.words_with_start`, `solo.again` | `SoloModel` (path and blocks refresh, history refresh, `submitPath`) and `RealSoloGame` (`startTile`, `wordsWithStart`, `again`) |
 | `sound` | `sound.play`, `sound.sequence` | `SoundEngine::play` and `SoundSequencePlayer::start` |
 | `speech` | `speech.say` | `apps/app/src/feedback/speech.cpp` |
 | `store` | `store.serialize`, `store.parse`, `store.session_snapshot`, `store.session_record` | `serialize_store`, `parse_store`, `snapshot_of`, `record_of` |
@@ -420,8 +412,7 @@ the first frame. The frame is split into the two threads' shares:
   frame's animations and polish (`afterAnimating`): the events, the animations'
   tick and the bindings it sets off, the polish. It is the event loop's busy
   time (`QAbstractEventDispatcher`'s awake and aboutToBlock), less the wait for
-  the render thread. The scene's own per-frame work (`scene.shake` etc.) is the
-  largest part of it in play.
+  the render thread. 
 - **Render thread:** `ui.sync_ms`, its wait for the GUI thread, and
   `render.frame_ms`, its own time for the frame; and inside that,
   `render.record_ms`, recording the scene graph's main render pass
@@ -456,7 +447,7 @@ held on it (apps/app/tests/unit/frame_timing_test.cpp,
 [performance design](design/performance.md#budgets)). A trace has the same
 numbers under `ui.frame_ms` and `render.frame_ms`.
 
-`app.startup`, `app.load_qml`, `data.load_phase`, the scene's zones and the
+`app.startup`, `app.load_qml`, `data.load_phase`, `ui.screen` and the
 seam that opens them from QML are in the table above and in
 [QML and the scene](#qml-and-the-scene) below. There are no messages yet:
 nothing in the application is a moment without a duration.
@@ -469,9 +460,9 @@ Tracy's API is macros, QML has no preprocessor, and the rule here is that only
 `apps/app/src/scene/profiler.cpp`), over a zone the wrapper can name at run time:
 
 ```qml
-Profiler.begin("ui.trace")
-tracePath(points)
-Profiler.value(points.length)         // the number beside the innermost zone
+Profiler.begin("ui.screen")
+showScreen(name)
+Profiler.value(1)                      // the number beside the innermost zone
 Profiler.end()
 
 Profiler.mark("ui.screen")             // a moment with no work: a zero-length zone
@@ -488,8 +479,7 @@ Profiler.mark("ui.screen")             // a moment with no work: a zero-length z
 - A `begin()` without its `end()` leaves the seam one deep. It holds a stack of
   eight, drops a `begin()` past that rather than nesting without bound, and an
   `end()` with nothing open does nothing. A scope that has to span frames (a
-  whole stage) is not a moment and is not what this is for: the scene opens one
-  a frame, by stage, around that frame's work.
+  whole stage) is not a moment and is not what this is for.
 - In a build without Tracy every call is empty: the name is not converted, and
   nothing is allocated.
 
@@ -506,27 +496,25 @@ finds the QML names (`Profiler.begin("...")`, `Profiler.mark("...")`) in the
 `.qml` and `.js` files and checks their shape and that none is also a C++
 zone's.
 
-**Where it is used**, and only there: the scene's `prepare`/`play`/`show` and
-its per-frame stage; the flat board's path work (one per pointer or key event);
-a screen's transition. The names are in the table above. `Profiler.value()` is the QML
+**Where it is used**, and only there: a screen's transition (`ui.screen`, in
+`Main.qml`). Its name is in the table above. `Profiler.value()` is the QML
 side of a zone's `Value()`.
 
 ## The smoke mode
 
 > **History.** The measurements in this section and the next were made of the 3D board scene
-> (Qt Quick 3D, a dice simulation, `scene.step`), which the pixel scene replaced on 2026-10-24.
-> They are kept as what was measured then: the frame budget they show is the 3D scene's, and the
-> 2D scene is lighter. The scene's QML zones (`scene.play`, `scene.show`, `scene.shake`,
-> `scene.drop`, `scene.settle`) are the same names; `scene.step` and the atlas's cell counts are
-> gone with the simulation. A new set of figures wants a run on a desktop with a display.
+> (Qt Quick 3D, a dice simulation, `scene.step`), which a 2D pixel scene replaced on 2026-10-24 and
+> which was deleted with Toybox on 2026-12-12. They are kept as what was measured then: the frame
+> budget they show is the 3D scene's, and the Lagoon screens are lighter. The `scene.*` zones no
+> longer exist. A new set of figures wants a run on a desktop with a display.
 
 ```sh
 build/windows-msvc-profiling/bin/SnapAndSpell.exe --smoke 300 --store build/smoke-store.sns
 ```
 
 `--smoke [<frames>]` runs the window as a capture workload and as the frame
-check's program. It shows Solo Play, shakes the box, puts the settled board
-away, shakes again, and after `<frames>` measured frames (300 when no number is
+check's program. It goes to Solo Play, starts a goal-word board as soon as the box is
+ready, goes back after about three seconds of play, and repeats, and after `<frames>` measured frames (300 when no number is
 given, after 60 warm-up frames) prints the frame-time report and leaves with 0.
 The frames are counted by the frame clock, so the report is of the application's
 own frames; the seed is fixed (7919) when `--seed` is not given, so the boards
@@ -608,7 +596,7 @@ What that says:
   rate, which points at how the application's window is set up and presented,
   and at the interplay of the threaded loop with the desktop compositor on a
   mixed-refresh desktop. **Cause not found, and no change has been made.** The
-  application draws its own controls (the kit), so the `Basic` style costs it
+  application draws its own controls (Toybox's kit then, Lagoon's now), so the `Basic` style costs it
   nothing and is the first thing to try: `apps/app/src/main.cpp` does **not** set a
   Quick Controls style (the one `QtQuick.Controls` import is `Main.qml`'s
   `ApplicationWindow`, so the platform's default style is in use), and no
@@ -656,7 +644,7 @@ before the program started, so the start-up zones are in them):
 - a windowed run with the profiler attached, killed after 15 s; the session did
   not present the window (the frame marks stop after a few frames), so its
   *frame* numbers are not usable, but the QML animation clock ran and its
-  zones are the scene's per-frame work. It was run with `QSG_RENDER_LOOP=basic`
+  zones were the scene's per-frame work. It was run with `QSG_RENDER_LOOP=basic`
   because the threaded loop in that session slept after the first frames (the
   prototype's window did too);
 - an offscreen run for the report above.
@@ -672,23 +660,10 @@ before the program started, so the start-up zones are in them):
 | `board.deal` | 9 | 98.5 µs | 48.3 | 152.8 |
 | `board.roll` | 19 | 10.5 µs | 3.8 | 28.2 |
 | `solver.solve` | 10 | 61.7 µs | 20.4 | 124.7 |
-| `scene.prepare` (QML) | 9 | 1.01 ms | 0.50 | 3.77 |
-| `scene.play` (QML) | 9 | 2.14 ms | 1.19 | 7.73 |
-| `scene.show` (QML) | 10 | 0.81 ms | 0.16 | 5.99 |
-| `scene.shake` (QML) | 234 | 0.69 ms | 0.45 | 2.21 |
-| `scene.drop` (QML) | 144 | 0.72 ms | 0.44 | 1.48 |
-| `scene.settle` (QML) | 330 | 0.98 ms | 0.41 | 4.58 |
-| `scene.step` (C++, retired with the simulation) | 708 | 0.51 ms | 0.12 | 1.63 |
 | `ui.screen` (QML) | 1 | 64.1 µs | | |
 
 The run played nine deals of the default 3x3 standard board and put each away;
-1,517 zones and 3 frame marks. `scene.step` is one call a frame (the stand-in
-shakes, so the device's samples are made inside the script), and its 0.51 ms is
-the dice world's step for a 3x3, against the prototype's 0.59 ms a frame for the
-same size: the zone is the simulation's own time, as it should be. The QML
-stage zones (`scene.shake` etc.) are the whole frame's scene work and sit above
-it, as the nesting says. `ui.trace` is not in the table: a smoke run sends no
-pointer input.
+1,517 zones and 3 frame marks. (The `scene.*` rows of the 3D scene that this table once had are gone: the zones no longer exist.)
 
 The offscreen run this document first printed (60 frames, a p50 at 15.7 ms) was
 **not** a desktop 3D measurement; the windowed figures are in
@@ -724,7 +699,7 @@ crash. A failed start-up shows a dialog on Windows; `SNS_NO_DIALOGS=1`, or the
 
 **A window that is not presented.** On the machine this package was built on
 (the session's window was not composited), the animation clock ran and the
-scene's zones were recorded, but `frameSwapped` fired three times in fifteen
+scene's zones were recorded (they were the 3D scene's), but `frameSwapped` fired three times in fifteen
 seconds: the frame plots are then a handful of samples and the frame budget has
 nothing to say. The smoke run's target is not reached and it does not quit by
 itself; `tracy-capture` ends when the program is stopped, and the trace still
@@ -732,8 +707,8 @@ holds the zones. On a desktop that presents its window the frames are what the
 report counts, as they were for the prototype's tables.
 
 **As a capture workload** it is the recipe [above](#capturing-a-trace): start
-`tracy-capture`, run `--smoke` with enough frames for the scene's shake and drop
-(a shake cycle is about three seconds at 60 Hz, so 600 frames is three of them),
+`tracy-capture`, run `--smoke` with enough frames for several goal-word boards
+(a board is in play for about three seconds at 60 Hz, so 600 frames is three of them),
 and read the zones and the frame plots out of the trace.
 
 ## Adding instrumentation

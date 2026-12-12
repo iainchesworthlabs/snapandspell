@@ -337,10 +337,8 @@ sns_set_target_folder("Tests"
     sns_scan_tests
     sns_scan_synth
     sns_app_tests
-    sns_scene_script_tests
+    sns_profiler_tests
     sns_frame_timing_tests
-    sns_parent_preview
-    sns_scan_preview
     sns_quick_tests
     sns_quick_tests_support
     sns_quick_test_scene

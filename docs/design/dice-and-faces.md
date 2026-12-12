@@ -12,7 +12,11 @@ choices are put to the author at the end.
 > same board; the application hands the scene each tile's six faces and which is up
 > (on the standard board; the phonics board and a restored game give none, and the
 > scene then draws the tile's letter on all six sides); the scene draws one atlas for
-> all the dice and lands each die on the rolled face. The dice are the project's own,
+> all the dice and lands each die on the rolled face. **Superseded 2026-12-12:** the
+> scene, the 2D pixel scene that replaced it, and the application code that handed it
+> the faces (`RealSoloGame::board()`) were deleted with free play, and no Lagoon screen
+> draws a die's other faces; `roll_with_placements` and its tests stay in the library.
+> The dice are the project's own,
 > made from a fixed Scrabble-style table by `tools/data/make_dice.ps1`, so the
 > "weights file" proposal below was superseded and the 3x3 carries one `QU`. **Not
 > built:** the decoy faces of the phonics board (option B, still open). The tables
@@ -32,7 +36,7 @@ board.
 | --- | --- |
 | The library's dice | `DiceSet` holds dice of up to 12 faces each (`sns/dice.hpp`). `roll(dice, seed)` puts the dice in a random order, a die to a tile, and each shows one face: a pure function of the set and the seed. The project's sets have six different letters to a die and a vowel on each |
 | What `roll` returns | A `Board`. Which die is on which tile, and which of its faces is up, are not returned |
-| The scene | `BoardScene.qml` takes a finished board (one string a tile) and draws each die as a flat pixel tile with its letter upright. The 3D scene's `Die.qml` (a cube with a face on every side) and `FaceAtlas.qml` are gone: nothing in the scene knows a die has other faces |
+| The scene (since deleted) | `BoardScene.qml` took a finished board (one string a tile) and drew each die as a flat pixel tile with its letter upright. The 3D scene's `Die.qml` (a cube with a face on every side) and `FaceAtlas.qml` were gone: nothing in the scene knew a die has other faces. The whole scene was deleted on 2026-12-12 |
 | The frequency | `tools/data/make_dice.ps1` deals faces in proportion to a fixed Scrabble-style English tile-count table (A9 B2 C2 D4 E12 ... Z1, the 100-tile counts with blanks not counted): six different letters to a die, one to three vowels and at most one of J K Q V X Z on each, 30% to 40% vowels and at most 8% S in a set, Q as `QU`. The sets are data (`data/dice/<n>x<n>.txt`) and the `data.dice` test re-makes them and compares |
 
 The first and the last rows are as the author expected. The two in the middle

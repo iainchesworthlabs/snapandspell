@@ -2,5 +2,5 @@
 <!-- The page colour of the light theme (Theme.qml), as the iOS launch colour. -->
 <resources>
     <color name="sns_launch_background">#F6F1E7</color>
-    <color name="sns_icon_background">#17323A</color>
+    <color name="sns_icon_background">#0F7C88</color>
 </resources>

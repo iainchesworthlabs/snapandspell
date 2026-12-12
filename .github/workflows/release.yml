@@ -977,9 +977,11 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/sns-upload.p12"
           echo "SNS_ANDROID_KEYSTORE=$RUNNER_TEMP/sns-upload.p12" >> "$GITHUB_ENV"
 
+      # The number of this run goes into versionCode, so that Google Play takes a second
+      # upload of one version (libs/platforms/android/platform.cmake).
       - name: Configure (Release, signed)
         if: steps.signing.outputs.have == 'true'
-        run: cmake --preset android-arm64-release -DQT_ANDROID_SIGN_APK=ON -DQT_ANDROID_SIGN_AAB=ON
+        run: cmake --preset android-arm64-release -DQT_ANDROID_SIGN_APK=ON -DQT_ANDROID_SIGN_AAB=ON "-DSNS_ANDROID_BUILD_NUMBER=$GITHUB_RUN_NUMBER"
 
       - name: Build the APK and the AAB
         if: steps.signing.outputs.have == 'true'
@@ -1002,6 +1004,8 @@ jobs:
           stem="SnapAndSpell-$VERSION${SUFFIX:+-$SUFFIX}-android-arm64"
           cp "$apk" "android-dist/$stem.apk"
           cp "$aab" "android-dist/$stem.aab"
+          # A bundle is signed as a JAR: Google Play refuses one that is not.
+          "$JAVA_HOME/bin/jarsigner" -verify "android-dist/$stem.aab" | grep -q '^jar verified'             || { echo "::error::the AAB is not signed"; exit 1; }
           echo "SNS_ANDROID_APK=$stem.apk" >> "$GITHUB_ENV"
           ls -l android-dist
 
@@ -1155,7 +1159,7 @@ jobs:
   # The product's part of the company website, the web version of the game included, shows the latest final release.
   # The site's deploy role trusts a push to the branch `site` of this repository, and docs.yml deploys on that push, so
   # this moves `site` to the tagged commit once the release exists. The shared site-move.yml fast-forwards `site` to the
-  # tag, or, when site-only commits were published in between (publish-site.yml), makes a merge commit that has the
+  # tag, or, when site-only commits were published in between (site-release.yml), makes a merge commit that has the
   # tag's tree and takes `site` and the tag as parents. It never moves `site` backwards. A pre-release (a tag with a
   # suffix, such as v1.0.0-rc.1) does not move it. docs/releasing.md, "The website".
   site:

@@ -32,11 +32,10 @@
 # has no entry nothing uses (a layer is added with its first name), except the
 # ones in _reserved_layers, which the next zones to be added are named after.
 #
-# Three QML names are not written as a Profiler call's argument: BoardScene
-# chooses the stage's zone in stageZone() and passes it as a variable. They are
-# pinned as string literals (_required_qml_literals) in the QML and JavaScript
-# sources, and they take part in the shape and uniqueness checks as the other
-# QML names do.
+# A QML name that is not written as a Profiler call's argument can be pinned as a
+# string literal (_required_qml_literals) in the QML and JavaScript sources, and
+# it takes part in the shape and uniqueness checks as the other QML names do.
+# None is pinned now.
 #
 # Scans libs/ and apps/ for `zone<"...">`, `plot("...")`, `frame_mark("...")`,
 # `thread_name("...")`, and the QML files for the Profiler calls. The variant
@@ -73,10 +72,8 @@ set(_layer_registry
     render     # the render thread's frame (plots)
     rules      # the game rules
     scan       # reading a board from a camera frame
-    scene      # the 3D board scene, C++ and QML
     settings   # normalising the settings
     shake      # shake detection
-    solo       # Solo Play's model
     solver     # the solver (and the solver app model)
     store      # the store's own parse and serialise
     ui)        # the QML screens and the GUI thread's frame
@@ -288,13 +285,6 @@ set(_required_zones
     session.finish
     settings.normalize
     shake.detect
-    solo.again
-    solo.blocks
-    solo.help
-    solo.history
-    solo.path
-    solo.submit
-    solo.words_with_start
     solver.solve
     sound.play
     sound.sequence
@@ -312,18 +302,11 @@ set(_required_plots
     ui.frame_ms
     ui.sync_ms)
 set(_required_qml
-    scene.play
-    scene.prepare
-    scene.show
-    ui.screen
-    ui.trace)
-# The stage's zone is chosen by BoardScene.stageZone() and passed to
-# Profiler.begin() as a variable, so the call is not a literal to find. The
-# names are pinned as string literals in the QML and JavaScript instead.
-set(_required_qml_literals
-    scene.drop
-    scene.settle
-    scene.shake)
+    ui.screen)
+# A zone chosen by QML and passed to Profiler.begin() as a variable is not a
+# literal to find; its name is pinned as a string literal in the QML and
+# JavaScript instead. None is, since the pixel scene was removed on 2026-12-12.
+set(_required_qml_literals)
 foreach(_name IN LISTS _required_zones)
     if(NOT _name IN_LIST _zone_names)
         _fail("the required zone '${_name}' is gone; instrumentation was removed")
@@ -367,7 +350,7 @@ foreach(_name IN LISTS _required_qml_literals)
     endforeach()
     if(NOT _found)
         _fail("the required QML scope '${_name}' is gone: no QML or JavaScript line has "
-              "the literal \"${_name}\" (BoardScene.stageZone() chooses it)")
+              "the literal \"${_name}\"")
         continue()
     endif()
     if(NOT _name MATCHES "${_zone_shape}")

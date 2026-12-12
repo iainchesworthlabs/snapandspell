@@ -4,9 +4,11 @@ import QtQuick
 import SnapAndSpell.Lagoon
 
 // The parent area in Lagoon (docs/design/lagoon/DESIGN.md): the gate, then the dashboard, settings, about
-// and licences. It takes ParentArea.qml's place and has its interface: the same properties, signals and
-// behaviour. The dashboard's "Play with a real board" leaves this screen for the scanner while keeping
-// the gate open, so a parent does not have to pass it again on the way back.
+// and licences. It takes ParentArea.qml's place.
+//
+// Every way out of this screen shuts the gate, the dashboard's "Play with a real board" included: the
+// device is often handed to the child at the scanner or the real board, and Back from there must land
+// on the gate, not in the grown-ups' pages.
 //
 // The look follows LagoonTheme (reducedMotion, textScale, colourScheme, rightToLeft, language), which
 // whoever shows the screen binds to the parent's settings.
@@ -22,7 +24,8 @@ FocusScope {
 
     property string page: "dashboard"
     property bool rightToLeft: false
-    property bool stayUnlockedOnClose: false
+    // False where the window draws the water itself, behind the safe area too.
+    property bool showBackground: true
 
     signal closed
     signal scanRequested
@@ -38,7 +41,6 @@ FocusScope {
     LayoutMirroring.childrenInherit: true
 
     function back() {
-        root.stayUnlockedOnClose = false;
         root.controller.lock();
         root.page = "dashboard";
         root.closed();
@@ -55,6 +57,7 @@ FocusScope {
 
     LagoonBackground {
         anchors.fill: parent
+        visible: root.showBackground
     }
 
     LagoonParentBar {
@@ -113,8 +116,8 @@ FocusScope {
         LagoonParentDashboard {
             controller: root.controller
             onScanRequested: {
-                root.stayUnlockedOnClose = true;
                 root.scanRequested();
+                root.controller.lock();
             }
             onPlayRequested: root.back()
             onLevelRequested: root.show("settings")
@@ -151,8 +154,13 @@ FocusScope {
         sourceComponent: LagoonParentResetSheet {
             label: sheet.settingsPage && sheet.settingsPage.asking === "stars" ? ParentWording.resetStars
                                                                                : ParentWording.resetBoards
-            says: sheet.settingsPage && sheet.settingsPage.asking === "stars" ? ParentWording.resetStarsSays
-                                                                              : ParentWording.resetBoardsSays
+            says: {
+                const stars = sheet.settingsPage && sheet.settingsPage.asking === "stars";
+                if (root.controller.goalsAvailable) {
+                    return stars ? LagoonParentWording.resetStarsSaysGoals : LagoonParentWording.resetBoardsSaysGoals;
+                }
+                return stars ? ParentWording.resetStarsSays : ParentWording.resetBoardsSays;
+            }
             onKept: {
                 (screen.item as Item).forceActiveFocus();
                 sheet.settingsPage.keep();
@@ -171,12 +179,12 @@ FocusScope {
     }
 
     onVisibleChanged: {
-        if (!root.visible && root.controller && !root.stayUnlockedOnClose) {
+        if (!root.visible && root.controller) {
             root.controller.lock();
         }
     }
     Component.onDestruction: {
-        if (root.controller && !root.stayUnlockedOnClose) {
+        if (root.controller) {
             root.controller.lock();
         }
     }

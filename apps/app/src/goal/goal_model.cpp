@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "board_from_tiles.hpp"
 #include "qt_text.hpp"
 #include "sns/deal.hpp"
 #include "sns/dice.hpp"
@@ -18,6 +19,22 @@ namespace {
 
 // How many boards the earlier-boards sheet is given.
 constexpr qsizetype most_earlier_boards = 12;
+
+// Counts the boards left behind, so that two models' lists can be put in order.
+[[nodiscard]] int next_left_board() {
+    static int left = 0;
+    return ++left;
+}
+
+[[nodiscard]] QStringList tiles_of(const sns::Board& board) {
+    QStringList tiles;
+    for (std::size_t row = 0; row < board.rows(); ++row) {
+        for (std::size_t column = 0; column < board.columns(); ++column) {
+            tiles.append(to_qstring(board.tile({row, column})));
+        }
+    }
+    return tiles;
+}
 
 // A word as the screens show it: the library's are upper-case.
 [[nodiscard]] QString shown(std::string_view word) {
@@ -195,30 +212,20 @@ void GoalModel::boardMade(GoalBoardResult result) {
         emit boardFailed();
         return;
     }
-    session_.emplace(sources(), *std::move(result));
-    const sns::GoalBoard& made = session_->board();
-
+    real_ = false;
     std::vector<std::string> targets;
-    std::vector<GoalSlotModel::Slot> slots_made;
-    for (const sns::GoalTarget& target : made.targets) {
+    for (const sns::GoalTarget& target : result->targets) {
         targets.push_back(target.word);
-        slots_made.push_back({shown(target.word), family_key(target.category), false});
     }
     recent_.record(targets);
 
-    tiles_.clear();
-    for (std::size_t row = 0; row < made.board.rows(); ++row) {
-        for (std::size_t column = 0; column < made.board.columns(); ++column) {
-            tiles_.append(to_qstring(made.board.tile({row, column})));
-        }
-    }
     // The dice that show this board, for the scene to tumble. A goal board was
     // not rolled, and not every one can be shown by the dice: then there are no
     // faces, and none are made up.
     faces_.clear();
     up_.clear();
-    if (const sns::DiceSet* dice = context_.dice->find(made.board.rows())) {
-        if (const auto placements = sns::place_dice(*dice, made.board, board_seed_)) {
+    if (const sns::DiceSet* dice = context_.dice->find(result->board.rows())) {
+        if (const auto placements = sns::place_dice(*dice, result->board, board_seed_)) {
             for (const sns::Placement& placement : *placements) {
                 faces_.append(QVariant(string_list(dice->die(placement.die))));
                 up_.append(static_cast<int>(placement.face));
@@ -226,14 +233,56 @@ void GoalModel::boardMade(GoalBoardResult result) {
         }
     }
 
+    putOnTable(*std::move(result));
+    setState(State::shaking);
+    emit boardReady();
+    emit cue(QStringLiteral("rattle"), {});
+}
+
+void GoalModel::putOnTable(sns::GoalBoard board) {
+    session_.emplace(sources(), std::move(board));
+    const sns::GoalBoard& made = session_->board();
+
+    std::vector<GoalSlotModel::Slot> slots_made;
+    for (const sns::GoalTarget& target : made.targets) {
+        slots_made.push_back({shown(target.word), family_key(target.category), false});
+    }
+    tiles_ = tiles_of(made.board);
     ++board_version_;
     resetTracer();
     slot_model_.reset(std::move(slots_made));
     emit boardChanged();
     emit progressChanged();
-    setState(State::shaking);
-    emit boardReady();
-    emit cue(QStringLiteral("rattle"), {});
+}
+
+bool GoalModel::playBoard(int rows, int columns, const QStringList& letters) {
+    if (!available() || rows != columns) {
+        return false;
+    }
+    std::optional<sns::Board> board = board_from_tiles(rows, columns, letters);
+    if (!board) {
+        return false;
+    }
+    readStores();
+    if (state_ == State::playing) {
+        if (real_ && session_ && session_->board().level == level_ && tiles_ == tiles_of(*board)) {
+            clearPath();
+            return true;
+        }
+        rememberBoard();
+    }
+    // A board being made is no longer waited for.
+    ++job_serial_;
+    job_.reset();
+    clearHelp();
+    clearPath();
+    real_ = true;
+    board_seed_ = 0;
+    faces_.clear();
+    up_.clear();
+    putOnTable(sns::goal_board_on(sources(), std::move(*board), level_));
+    setState(State::playing);
+    return true;
 }
 
 void GoalModel::sceneSettled() {
@@ -505,6 +554,7 @@ void GoalModel::rememberBoard() {
     board.insert(QStringLiteral("tiles"), tiles_);
     board.insert(QStringLiteral("words"), static_cast<int>(found.size()));
     board.insert(QStringLiteral("found"), found);
+    board.insert(QStringLiteral("order"), next_left_board());
     earlier_boards_.prepend(board);
     if (earlier_boards_.size() > most_earlier_boards) {
         earlier_boards_.removeLast();

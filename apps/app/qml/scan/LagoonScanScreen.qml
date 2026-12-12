@@ -29,6 +29,8 @@ FocusScope {
     signal playRequested
 
     property bool rightToLeft: LagoonTheme.rightToLeft
+    // False where the window draws the water itself, behind the safe area too.
+    property bool showBackground: true
 
     readonly property string scanState: root.scan.state
     readonly property bool cameraShown: root.scan.cameraAvailable
@@ -80,6 +82,7 @@ FocusScope {
 
     LagoonBackground {
         anchors.fill: parent
+        visible: root.showBackground
     }
 
     ScanLagoonTopBar {
@@ -236,6 +239,17 @@ FocusScope {
                          : finderStage.height - height - finderStage.bottomGap - 6
             spacing: root.compact || root.shortWindow ? LagoonTheme.space3 : LagoonTheme.space4
 
+            // How to hold the board for the best reading; the window that is short of room goes without.
+            LagoonLabel {
+                objectName: "framingHint"
+                Layout.fillWidth: true
+                visible: root.scanState === "ready" && !root.shortWindow
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                role: "caption"
+                color: LagoonTheme.groundInk
+                text: ScanWording.readyHint
+            }
             LagoonPanel {
                 id: readNotice
                 objectName: "readProblemNotice"

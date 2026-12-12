@@ -26,11 +26,17 @@ in the [product requirements](../product-requirements.md).
 > board only (its words are a reviewed list), not for the standard board. A test
 > pins the risk, so lifting it is a deliberate edit
 > ([MVP library](mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown)).
-
+>
+> **Lifted 2026-12-12 by the owner.** A block list of swear words, slurs, sexual and crude words
+> (`data/lexicon/blocked.txt`) now applies at every level, on the standard board and in free play: a blocked word
+> is a real word that does not count, so it is never found, shown, read, saved or rewarded, and no board the game
+> makes spells one. The list is short and matches whole words, so it is no promise that no unsuitable word can
+> appear. The text below describes the 0.1 position and is kept for the record.
 > **Decided 2026-10-21 (the 0.1 build does these, and the pages now say so).**
-> Three things the design pages ruled out are built and stay: a parent-set
-> **board clock** (count up or count down, off by default; a count-down ends the
-> round); a **one-hold parental gate** (a single press-and-hold of two seconds,
+> Three things the design pages ruled out were built: a parent-set
+> **board clock** (count up or count down, off by default; a count-down ended the
+> round; **removed 2026-12-12 with free play, the only game that showed it**);
+> a **one-hold parental gate** (a single press-and-hold of two seconds,
 > [Parent area](parent-area.md#the-gate)); and the child's **My jewels** screen,
 > which shows the best board for each size, the points and the week without a
 > gate. Each is a decision in the
@@ -42,8 +48,11 @@ in the [product requirements](../product-requirements.md).
 > board with a few target words to find, at a level the parent chooses
 > ([Goal-word boards](#goal-word-boards)). It changes what Solo Play's standard
 > board asks of the child at two of the three levels; the third, **Open**, is the
-> standard board as it was. **The library is built; no screen is.** The rest of
-> this page describes the game the screens play today.
+> standard board as it was. **Built in Lagoon.** On 2026-12-12 the owner deleted **free play**
+> (the phonics board as a seeded game, the standard board played without goals, the board clock, the pixel scene of
+> the shake and the Toybox screens): Solo Play and the real board are goal-word boards now. The sections of this page about
+> free play (the table of what the first release plays, [Mode B](#mode-b-solo-play) and its panel, flow, end of a board)
+> are kept as design history and are marked so.
 
 ## What the first release plays
 
@@ -54,19 +63,19 @@ scope; the rest is the product that follows.
 | --- | --- | --- |
 | Words | A hand-filtered, reviewed phase index (Phase A, SATPIN) | Further phases; the open dictionary |
 | Mode B boards | 3x3 and 4x4, seeded to hold three to five viable words | 5x5 and 6x6; dice |
-| Mode B end | The board clears, or the child finishes it, or a parent-set count-down runs out; one summary card ([The end of a board](#the-end-of-a-board)) | |
+| Mode B end | The board clears, or the child finishes it, or a parent-set count-down runs out (free play; the count-down is gone); one summary card ([The end of a board](#the-end-of-a-board)) | |
 | Mode A | A single capture, confirm-and-correct, the start tile highlighted | Standing camera that watches the lid come off |
 | Help | The start tile; **as built** the parent also chooses off, or the start tile followed by its first two letters ([Help](#help)) | A ladder of five rungs the parent sets |
 | Reward | Stars by word tier | Worlds, the mascot, accessories (to confirm) |
 | Parent | An on-device dashboard behind a gate | Weekly report, time played, a limit, an export |
-| Left out | Voice capture, export, network, a limit on play, passive time played | Each is deferred, not removed (question 62). A board clock the parent chooses is built and off by default ([decision D8](../roadmap.md#4-decisions-that-gate-the-plan)) |
+| Left out | Voice capture, export, network, a limit on play, passive time played | Each is deferred, not removed (question 62). A board clock the parent chose was built and off by default ([decision D8](../roadmap.md#4-decisions-that-gate-the-plan)) and was removed on 2026-12-12 |
 
 ## Principles
 
 | Principle | What it rules out |
 | --- | --- |
 | **Nothing can be lost or failed.** | A game over, a lives count, a buzzer, a red cross, a score that goes down (7.1) |
-| **Nothing pulls.** | A streak, a daily reward, a prompt to carry on, a hint offered unasked, a high score to chase (12.3). **A timer is the parent's to switch on and is off by default**; the app never starts one, and nothing is stored about how long anyone played |
+| **Nothing pulls.** | A streak, a daily reward, a prompt to carry on, a hint offered unasked, a high score to chase (12.3). **There is no timer** (a parent-set board clock, off by default, was removed on 2026-12-12 with free play); the app never starts one, and nothing is stored about how long anyone played |
 | **A board ends.** | An endless game. The phonics board holds three to five words; any board ends when the child finishes it. The end is a summary the child dismisses, not a prompt to carry on |
 | **Sound before text.** | A screen a child has to read to use. Letters and words are the only text a game screen needs |
 | **The child does the finding.** | A hint that is the word, until the parent allows it and the child asks for it |
@@ -169,11 +178,33 @@ the block list does not touch it, and the
 stands there. The list is short on purpose and is not a promise that no word a
 parent would dislike can appear.
 
+### Goal words on a real board
+
+A board a grown-up scans or types is played the same way (the author,
+2026-12-11), with the goal words it happens to hold. Nothing is planted. The rule
+(`sns::goal_board_on`):
+
+1. A goal word may be a target at the level, is on the board, and has no blocked
+   word inside it.
+2. Shorter words come first; of equal length, words in a family (DOG before
+   DIG: it can be pictured and clued), then early-reader words, then
+   alphabetical order.
+3. Words are taken in that order, passing over one that holds or is held in a word
+   already taken, up to the count for a made board of that side (3, 5, 7 or 8).
+
+With fewer there are fewer slots; with none the child looks for any word and each
+is a bonus. Open has no goal words. Finds, jewels, stars and cleared boards are
+kept in the goal-word progress as a made board's are. The board is not written to
+the store's board history; like a made goal board it is among the earlier boards
+until the program closes.
+
 **As built.** The library makes and plays the board (`sns/goal_board.hpp`,
 `sns/goal_session.hpp`), `sns-cli --goal` prints one, and the application carries
 the lists, keeps the level and what has been found, and exposes goal-word play to
-QML ([architecture](../architecture.md#goal-word-play)). **Not built:** every
-screen, and saving a goal board in progress.
+QML ([architecture](../architecture.md#goal-word-play)). Solo Play (`LagoonSoloScreen`) and the real
+board (`LagoonRealBoardScreen`) play it. Without the children's word lists
+(a broken install: they are bundled) `LagoonNoListsScreen` says "Oh no! My word lists are lost." in
+place of both. **Not built:** saving a goal board in progress.
 
 ## Stars, tiers and stickers
 
@@ -210,7 +241,17 @@ does not carry it, so no screen shows it to the child.
 
 ## Mode B: Solo Play
 
-### What it looks like
+> **History, through [The end of a board](#the-end-of-a-board): free play, deleted on 2026-12-12.** The sections of Mode B
+> below describe the game the Toybox screens played: the standard board and the phonics board, the board
+> clock, `SoloScreen`, the pixel scene. None of it is built. What Solo Play does now is
+> [Goal-word boards](#goal-word-boards): the box (a size, then the shake), a board with its target
+> slots, the clue and start tile help, bonus words, and a summary when every target is found (`GoalModel`
+> states `box`, `making`, `shaking`, `playing`, `cleared`, `resting`; `LagoonSoloScreen`).
+> The earlier boards of the run are `LagoonHistorySheet`, goal boards only.
+> The parent's Board, Phase, Focus sounds, Clock and Clock length settings are no longer shown and
+> the store keeps their saved values untouched.
+
+### What it looks like (Toybox, history)
 
 The box before the first shake, a board in play after a find, the summary card when
 a board is finished, and the same board in the dark scheme, at 900 by 620 (the
@@ -316,7 +357,7 @@ Two ways to make a word, both always on, so no gesture is required:
 | --- | --- | --- |
 | **Words I found** | One jewel and the word in lower case, in the order found, for this board | Tap a word to hear it. Nothing is ever removed. It does not show how many are left |
 | **Hint** | One button, **Show me a start**, when the parent allows help | The start tile of one viable word not yet found; see [Help](#help). Absent if the parent has turned help off |
-| **The clock** | The seconds played, or left, in the panel | Only when the parent has chosen a clock; absent by default |
+| **The clock** | The seconds played, or left, in the panel | Removed 2026-12-12 |
 | **Finish board** | A quiet button | Ends this board early: the words are kept and the summary opens |
 | **Clear** and **Done** | Clear takes the path off; Done hands in a word that was tapped in order (a traced word hands itself in) | At the foot of the panel, in a fixed place |
 
@@ -451,8 +492,8 @@ first screen, and one that the screens made:
 
 - **Entry.** The scanner is an adult's workflow, so the home screen's family
   picture opens the parent gate, and the scan screen is reached from the
-  dashboard once the gate is open. The gate stays open while the scanner is
-  shown, so Back returns to the dashboard and not to the gate. The design above
+  dashboard once the gate is open. The gate shuts again on the way to the
+  scanner, so Back from it lands on the gate and not in the dashboard. The design above
   had the family picture open the scanner directly.
 
 - **Back from `assist.playing`** goes to `scan.check`, where the person came
@@ -563,13 +604,13 @@ without a camera.
 
 ## What this design does not do
 
-- **No timer unless a grown-up chooses one, and never a limit on play.** The
-  real game has a sand timer and a family may use it. **As built** (D8,
-  2026-10-21) the parent area has a **Time on the board** setting: off (the
-  default), a count-up shown in the panel and on the summary, or a count-down of
-  1 to 30 minutes that ends the board and keeps everything found. It is the
-  parent's setting behind the gate, and the child cannot set it. The app starts
-  no clock of its own, locks no session and keeps no total.
+- **No timer, and never a limit on play.** The
+  real game has a sand timer and a family may use it. The parent area had (D8,
+  2026-10-21) a **Time on the board** setting: off (the
+  default), a count-up, or a count-down of
+  1 to 30 minutes that ended the board and kept everything found. It was removed
+  from the settings on 2026-12-12 with free play, the one game that showed it; the store keeps the saved value
+  untouched. The app starts no clock of its own, locks no session and keeps no total.
 - **No level that changes itself.** The app never moves a child from 3x3 to
   4x4, from one phase to another, or raises the help.
 - **No streaks, daily rewards, unlockables to buy.**
@@ -579,8 +620,7 @@ without a camera.
   held, and a list of misses is a loss cue.
 - **No voice capture, no export, no network, no analytics.**
 - **No time played.** Nothing is stored from which a figure for time on screen
-  could be made: a count-up is shown while the board is open and on its summary,
-  and is not written to the store.
+  could be made. (The count-up of free play, shown while the board was open and on its summary, is gone.)
 
 ## Unknowns
 

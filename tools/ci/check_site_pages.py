@@ -265,7 +265,7 @@ def check_deck(site: Path, root: Path) -> list[str]:
             for item in strings if item not in text]
 
 
-def check_site(site: Path, root: Path, with_app: bool = False) -> list[str]:
+def check_site(site: Path, root: Path, with_app: bool = False, with_deck: bool = True) -> list[str]:
     problems: list[str] = []
     for name in FIXED:
         if not (site / name).is_file():
@@ -329,7 +329,7 @@ def check_site(site: Path, root: Path, with_app: bool = False) -> list[str]:
             text = re.sub(r"/\*.*?\*/", "", css.read_text(encoding="utf-8"), flags=re.S)
             if re.search(r"@import|url\(\s*['\"]?(https?:)?//", text):
                 problems.append(f"{name}: loads something with @import or an address; the site loads nothing from other sites")
-    return problems + check_deck(site, root)
+    return problems + (check_deck(site, root) if with_deck else [])
 
 
 def build(root: Path, out: Path) -> int:
@@ -345,6 +345,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--site", type=Path, help="a site that is already built")
     parser.add_argument("--app", action="store_true", help="require the web version of the game under play/")
+    parser.add_argument("--no-deck", action="store_true",
+                        help="skip the copy deck words: for a site whose held sections were removed after the full check")
     args = parser.parse_args(argv)
     tmp = None
     site = args.site
@@ -358,7 +360,7 @@ def main(argv: list[str] | None = None) -> int:
             shutil.rmtree(tmp, ignore_errors=True)
             return 1
     try:
-        problems = check_site(site, args.root, args.app)
+        problems = check_site(site, args.root, args.app, not args.no_deck)
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)

@@ -176,7 +176,7 @@ function(sns_write_notices)
     endif()
     list(APPEND fragments enable translations)
     if(SNS_BUILD_APP)
-        list(APPEND fragments assets fonts)
+        list(APPEND fragments assets fonts scan-letters)
     endif()
     list(APPEND fragments catch2)
     # A build with the Tracy profiler in it is a development build, and its package

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests of the wiring of the website's publication: tools/docs/site_paths.json, publish-site.yml, docs.yml and
+"""Tests of the wiring of the website's publication: tools/docs/site_paths.json, site-release.yml, docs.yml and
 release.yml.
 
 Run with: python3 -m unittest discover -s tools/ci -p test_site_wiring.py
@@ -77,9 +77,6 @@ def push_paths(text: str) -> list[str]:
 
 
 class SitePaths(unittest.TestCase):
-    def test_the_push_trigger_of_publish_site_is_the_list(self) -> None:
-        self.assertEqual(push_paths(read("publish-site.yml")), PATHS)
-
     def test_only_the_three_pages_are_published(self) -> None:
         excluded = excluded_from_the_site()
         pages = [path for path in files_under("docs") if path.endswith(".md") and not is_excluded(path, excluded)]
@@ -90,7 +87,7 @@ class SitePaths(unittest.TestCase):
         excluded = excluded_from_the_site()
         for path in files_under("docs"):
             if not is_excluded(path, excluded):
-                self.assertTrue(is_site_path(path), f"{path} is published: add it to tools/docs/site_paths.json and publish-site.yml")
+                self.assertTrue(is_site_path(path), f"{path} is published: add it to tools/docs/site_paths.json")
 
     def test_a_page_that_is_not_published_is_not_a_site_path(self) -> None:
         excluded = excluded_from_the_site()
@@ -114,18 +111,63 @@ class SitePaths(unittest.TestCase):
 
 
 class Workflows(unittest.TestCase):
-    def test_publish_site_calls_the_shared_workflow_from_develop(self) -> None:
-        text = read("publish-site.yml")
-        self.assertRegex(text, r"(?m)^  push:\n    branches: \[develop\]\n")
+    def test_a_site_release_is_started_by_hand_and_has_no_approval(self) -> None:
+        text = read("site-release.yml")
+        self.assertRegex(text, r"(?m)^on:\n  workflow_dispatch:\n")
+        self.assertNotIn("push:", text, "a merge to develop must not publish by itself")
         self.assertRegex(text, r"(?m)^concurrency:\n  group: publish-site\n  cancel-in-progress: false$")
-        self.assertRegex(job(text, "publish"), r"icl-common-infra/\.github/workflows/publish-site\.yml@[0-9a-f]{40}")
+        # The only environment it names is the one without a reviewer, and the approving one is never named.
+        self.assertEqual(set(re.findall(r"(?m)^\s+environment: (\S+)$", text)), {"site-publish"})
+        self.assertNotIn("environment: release", text)
+        publish = job(text, "publish")
+        self.assertRegex(publish, r"icl-common-infra/\.github/workflows/publish-site\.yml@[0-9a-f]{40}")
+        self.assertIn("environment: site-publish", publish)
+        self.assertIn("refs/heads/develop", job(text, "checks"))
+        self.assertIn("uses: ./.github/actions/docs-site", job(text, "checks"))
+        self.assertIn("needs: checks", publish)
+        self.assertIn("needs: checks", job(text, "bootstrap"))
+
+    def test_a_site_release_never_builds_the_game(self) -> None:
+        for name in ("site-release.yml", "docs.yml"):
+            text = read(name)
+            self.assertNotIn("web-build.yml", text, name)
+            self.assertNotIn("emscripten", text.lower(), name)
+            self.assertNotRegex(text, r"(?m)^  web:"+chr(92)+"n", name)
+
+    def test_the_game_comes_from_the_latest_final_release(self) -> None:
+        script = (ROOT / "tools" / "docs" / "fetch_released_game.sh").read_text(encoding="utf-8")
+        for needed in ("releases/latest", "SnapAndSpell-$version-web.zip", "gpg --batch --verify", "sha512sum -c",
+                       "gh attestation verify", "found=false"):
+            self.assertIn(needed, script)
+        game = job(read("docs.yml"), "game")
+        self.assertIn("needs: guard", game)
+        self.assertIn("tools/docs/fetch_released_game.sh", game)
+        assemble = job(read("docs.yml"), "assemble")
+        self.assertIn("needs: game", assemble)
+        self.assertIn("play_placeholder.py", assemble)
+        self.assertIn("held_sections.py strip", assemble)
+
+    def test_the_tools_a_site_release_runs_are_site_paths(self) -> None:
+        for name in ("fetch_released_game.sh", "held_sections.py", "play_placeholder.py"):
+            self.assertTrue(is_site_path(f"tools/docs/{name}"), name)
+
+    def test_a_code_release_still_publishes_pages_and_game(self) -> None:
+        release = read("release.yml")
+        # The approval of a code release is the `release` environment of the shared publish workflow.
+        self.assertRegex(job(release, "publish"), r"icl-common-infra/\.github/workflows/release-publish\.yml@[0-9a-f]{40}")
+        self.assertIn('artifact-pattern: "package-*"', job(release, "publish"))
+        self.assertIn("web-build.yml", release, "the release builds the web bundle it attaches")
+        self.assertIn("needs: [publish]", job(release, "site"))
+        # docs.yml builds the pages and the released game on the push that the move makes.
+        self.assertIn("tools/docs/fetch_released_game.sh", read("docs.yml"))
+        self.assertIn("site_bundle.py", job(read("docs.yml"), "assemble"))
 
     def test_nothing_is_built_or_deployed_for_a_push_that_fails_the_guard(self) -> None:
         text = read("docs.yml")
         self.assertRegex(text, r"(?m)^  push:\n    branches: \[site\]\n")
         self.assertRegex(job(text, "guard"), r"icl-common-infra/\.github/workflows/site-guard\.yml@[0-9a-f]{40}")
-        self.assertIn("needs: guard", job(text, "web"))
-        self.assertIn("needs: web", job(text, "assemble"))
+        self.assertIn("needs: guard", job(text, "game"))
+        self.assertIn("needs: game", job(text, "assemble"))
         deploy = job(text, "deploy")
         for needed in ("needs: [assemble, guard]", "needs.guard.result == 'success'",
                        "needs.assemble.result == 'success'", "github.event_name == 'push'",
@@ -152,7 +194,7 @@ class Workflows(unittest.TestCase):
 
     def test_the_shared_site_workflows_are_pinned_to_the_same_commit(self) -> None:
         pins = set()
-        for name, workflow in (("publish-site.yml", "publish-site"), ("docs.yml", "site-guard"),
+        for name, workflow in (("site-release.yml", "publish-site"), ("docs.yml", "site-guard"),
                                ("docs.yml", "docs-deploy-aws"), ("release.yml", "site-move")):
             found = re.findall(rf"workflows/{workflow}\.yml@([0-9a-f]{{40}})", read(name))
             self.assertTrue(found, name)
