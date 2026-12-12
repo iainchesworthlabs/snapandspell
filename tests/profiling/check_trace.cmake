@@ -61,14 +61,15 @@ elseif(CASE STREQUAL "app")
     set(_capture_seconds 60)
     set(_timeout 180)
     set(_ends_by_timeout FALSE)
-    # The smoke run plays goal-word boards (Main.qml): a board is made, played and put away again.
+    # The smoke run plays goal-word boards (Main.qml): a board is made (the solver runs for it), played
+    # and put away again. board.goal is not asked for: the run can end before its zone closes.
     # The window's frame plots are in it, and render.record_ms is not asked for: the offscreen
     # platform draws with a software renderer that has no render pass to record, so the window
     # never emits the signals it is made from.
     set(_zones
-        app.startup app.load_qml data.load_dictionary data.load_store board.goal)
+        app.startup app.load_qml data.load_dictionary data.load_store solver.solve)
     set(_plots
-        ui.frame_ms ui.first_frame_ms ui.sync_ms ui.animate_ms render.frame_ms)
+        solver.visits ui.frame_ms ui.first_frame_ms ui.sync_ms ui.animate_ms render.frame_ms)
 else()
     message(FATAL_ERROR "check_trace.cmake: unknown CASE '${CASE}'")
 endif()
@@ -117,7 +118,7 @@ file(REMOVE "${_trace}")
 if(CASE STREQUAL "app")
     # The same trace on every run, in this build directory or a fresh one: a store
     # left by an earlier run holds a game to resume, and an app that resumes a game
-    # does not make a board first, so a trace of it has no board.goal.
+    # does not make a board first, so a trace of it has no solver.solve.
     file(GLOB _stale_store "${WORK_DIR}/app-store.sns*")
     if(_stale_store)
         file(REMOVE ${_stale_store})
