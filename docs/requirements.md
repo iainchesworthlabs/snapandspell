@@ -18,17 +18,17 @@ page without one.
 
 | Area | Rows | Implemented | Partial | Decided | Deferred | Not built | Doc only |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Board, dice and shake](requirements/board.md) | 62 | 39 | 13 | 4 | 3 | 2 | 1 |
-| [Game, tracing and progress](requirements/game.md) | 74 | 48 | 11 | 8 | 1 | 5 | 1 |
-| [Phonics and the word library](requirements/phonics.md) | 59 | 34 | 14 | 2 | 3 | 3 | 3 |
-| [Scanner and Mode A](requirements/scanner.md) | 63 | 38 | 18 | 3 | 2 | 2 | 0 |
-| [Parent area, dashboard and privacy](requirements/parent.md) | 83 | 57 | 11 | 9 | 1 | 3 | 2 |
-| [Application, audio, languages and platforms](requirements/application.md) | 83 | 37 | 35 | 4 | 2 | 5 | 0 |
-| [Performance, constraints and licensing](requirements/performance.md) | 67 | 30 | 25 | 4 | 5 | 1 | 2 |
+| [Board, dice and shake](requirements/board.md) | 62 | 18 | 15 | 25 | 2 | 1 | 1 |
+| [Game, tracing and progress](requirements/game.md) | 77 | 40 | 16 | 17 | 1 | 2 | 1 |
+| [Phonics and the word library](requirements/phonics.md) | 59 | 32 | 12 | 6 | 3 | 3 | 3 |
+| [Scanner and Mode A](requirements/scanner.md) | 64 | 35 | 18 | 7 | 2 | 2 | 0 |
+| [Parent area, dashboard and privacy](requirements/parent.md) | 89 | 56 | 14 | 13 | 1 | 3 | 2 |
+| [Application, audio, languages and platforms](requirements/application.md) | 87 | 35 | 40 | 7 | 1 | 4 | 0 |
+| [Performance, constraints and licensing](requirements/performance.md) | 68 | 29 | 26 | 5 | 5 | 1 | 2 |
 | [The collection](requirements/collection.md) | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
-| **All** | **501** | **283** | **137** | **34** | **17** | **21** | **9** |
+| **All** | **516** | **245** | **151** | **80** | **15** | **16** | **9** |
 
-Rows with no test: **27** (Implemented or Partial rows whose "Demonstrated by"
+Rows with no test: **25** (Implemented or Partial rows whose "Demonstrated by"
 cell is empty). The check holds this number to the pages: it may fall only by a
 test being cited, and rise never.
 
@@ -89,6 +89,7 @@ with the pages they amended (D8 to D12).
 | 2026-10-31 | **Five Deferred rows are decided, not waiting**: the family-companion setup and the lid-lifting game were replaced by one capture and a button; "emerging sounds", a voice clip and a printed or mailed report are dropped because they would record or export a child's data | R-SCN-01, R-SCN-02, R-DSH-08, R-DSH-23, R-DSH-24 |
 | 2026-10-21 | 0.1 is the three **desktops** plus an **ad-hoc iOS** build for the author's devices; **Android** is in progress and not built | R-PLT-02 to R-PLT-06 |
 | 2026-12-11 | Solo Play gets **goal-word boards**: target words to find, bonus words that are never errors, a clue by category and start tile, and a level the parent chooses; Starter and Explorer boards hold no blocked word, and a bonus is read aloud and earns a star ([D13](roadmap.md#4-decisions-that-gate-the-plan)) | [R-GAM-27](requirements/game.md) to R-GAM-41 |
+| 2026-12-12 | **Toybox and free play are deleted**: Lagoon is the one design and goal-word boards the one game; the Board, Phase, Focus sounds and Clock settings no longer show (their saved values stay in the store), the pixel scene, the old screens and the pixel fonts are gone | Rows withdrawn on 2026-12-12 say so first in their Notes (R-APP-09, R-APP-10, R-APP-33, R-APP-34, R-BRD-06 to R-BRD-17, R-SHK-03 to R-SHK-22, R-GAM-21a to R-GAM-21c, R-PAR-24, R-PAR-30, R-PHO-01, R-PRF-28, R-CON-15 and others) |
 | 2026-10-21, to confirm | The **three-step help**, the **resting screen not built** and **Back leaving the round open** are recorded from the build; the author has not yet confirmed them | R-GAM-14, R-GAM-15, R-GAM-18, R-GAM-23 |
 
 ## The ID convention, and what is not built

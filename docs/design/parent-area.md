@@ -11,8 +11,12 @@ proposals; this page is **Fact** about the code unless a line says otherwise.
 play, no passive tracking and no several children. None is built, not even behind
 a flag. One thing the frozen text ruled out **is** built, by the author's decision
 of 2026-10-21 ([D8](../roadmap.md#4-decisions-that-gate-the-plan)): a **board
-clock** the parent can set (off, count up, or a count-down of 1 to 30 minutes that
-ends the board). It is a setting behind the gate; the store keeps no duration.
+clock** the parent could set (off, count up, or a count-down of 1 to 30 minutes that
+ended the board). It was a setting behind the gate; the store keeps no duration. The
+clock, and the other settings only free play used (Board, Phase and Focus sounds), are no longer
+shown: free play was deleted on 2026-12-12 and the Lagoon settings leave them out, but
+the store keeps their saved values untouched and `ParentController` still reads and
+writes them (no file format change).
 
 ## What is where
 
@@ -25,57 +29,49 @@ ends the board). It is a setting behind the gate; the store keeps no duration.
 | The copy between the game session's values and the store's | `sns/session_store.hpp`, `session_store.cpp` | No |
 | The dashboard's numbers, the focus sounds | `sns/dashboard.hpp`, `dashboard.cpp` | No |
 | Where the file goes | `sns::platform::user_data_directory()`, one definition per platform under `libs/platforms` | No |
-| The controller: gate events, dashboard and settings as maps, the resets, the clock | `apps/app/src/parent/parent_controller.*` | Yes |
-| The screens | `apps/app/qml/parent/*.qml`, a QML module `SnapAndSpell.Parent` | Yes |
-| Every sentence a parent reads | `apps/app/qml/parent/ParentWording.qml` | Yes |
-| A stub shell to try the screens in | `apps/app/tests/unit/parent_ui` (test support, not part of the application) | Yes |
+| The controller: gate events, dashboard and settings as maps, the resets | `apps/app/src/parent/parent_controller.*` | Yes |
+| The screens | `apps/app/qml/parent/lagoon/LagoonParent*.qml`, a QML module `SnapAndSpell.Parent` | Yes |
+| Every sentence a parent reads | `apps/app/qml/parent/ParentWording.qml` and `lagoon/LagoonParentWording.qml` | Yes |
+| Demo data for the screens' tests | `apps/app/tests/unit/parent_ui/demo_data.*` (test support, not part of the application) | Yes |
 
 The library stays Qt-free and OS-free. The module is linked into the application
 by one line in `apps/app/CMakeLists.txt`.
 
 ## Integration
 
-The parent area is routed from the Solo Play window, on one store.
+The parent area is routed from the window, on one store.
 
 - **The screen.** `Main.qml` has a `parent` case that shows
-  `ParentArea { controller: window.parentController; onClosed: Navigation.back() }`.
+  `LagoonParentArea { controller: window.parentController; onClosed: Navigation.back() }`.
   Home's parent button, the family card ("Play with a real board") and the box's
   bar all emit `parentRequested()`, which goes to `Navigation.go("parent")`;
   `Navigation.parentAvailable` is true. Closing goes
   back to where the person came from (home, or the box), by Back, Esc or the system
   back, and shuts the gate again. The gate is the parent area's own and nothing in
-  the shell opens it: `ParentArea` shows the gate until the controller says it is
+  the shell opens it: `LagoonParentArea` shows the gate until the controller says it is
   unlocked.
 - **The store.** `main.cpp` opens **one** `sns::Store` for the program before
   anything else: `--store <file>`, otherwise the per-user file, otherwise (no place
   to keep one) a store that is never written. `SoloGameSetup` holds it by reference
   and `ParentController::useStore()` is given it with the status it was opened with
   (the note the parent sees if the file was damaged or newer), so the two never
-  write the file separately. The stand-in game, which is what runs when no phase is
-  given, is made from the same store, so the parent's settings reach it as they
-  reach the real one. The controller is made in `main.cpp` and handed to the window
+  write the file separately. The controller is made in `main.cpp` and handed to the window
   as the initial property `parentController`; it has the program's calendar
-  (`useCalendar`) and the phases the game plays (`usePhases`; none with the
-  stand-in, so the dashboard has no sounds and the Phonics board cannot be chosen).
-- **The next game.** A setting the parent changes, or a reset, is told by
-  `ParentController::storeEdited()`; the window passes it to
-  `SoloModel::storeEdited()`, which takes a new game from the program's maker, made
-  from the store as it is now (the help switch, the size to offer first and the
-  sounds in focus: `SoloGameSetup::make()`). It does so at once when the box has its
-  lid on, which is where the parent area is reached from, and otherwise when the box
-  next has: a game in play is not taken from a child (that includes one brought back
-  from the run before and not yet played out: a reset made while it waits clears the
-  store's copy, but the game on the screen goes only with its lid, and its next change
-  saves it again). Opening the dashboard is a read and not an edit. The phase is read once, at the start of the run: a change of
-  the Phase setting is seen by the next run.
-- **The tokens.** `Main.qml` binds `Theme.reducedMotion` to the Motion setting,
-  `Theme.textScale` to the Text size (`controller.textScale`) and `Theme.colourScheme`
-  to the Colour scheme setting, so every screen that draws from `Theme` follows them
-  without being touched. The parent screens read the same `Theme` (the separate
-  `ParentTheme` they once had is gone, with the parent area's own buttons and
-  choices), so the parent area is in the same light or dark chrome as the rest and
-  its pairs are held by the same contrast test
-  ([Application](application.md#the-jewel-box-design-system)).
+  (`useCalendar`) and the phases (`usePhases`; none without a phase directory,
+  so the dashboard has no sounds).
+- **The next board.** A setting the parent changes, or a reset, is told by
+  `ParentController::storeEdited()`; the window passes it to `storeEdited()` of both
+  `GoalModel`s (`goalGame` and `realGame`), which take the level and the help from the
+  store as it is now for the next board. A board in play is not taken from a child.
+  Opening the dashboard is a read and not an edit. (Until 2026-12-12 it was
+  `SoloModel::storeEdited()`, which took a new free-play game from `SoloGameSetup::make()`,
+  and the phase was read once at the start of the run; both are gone.)
+- **The tokens.** `Main.qml` binds `LagoonTheme.reducedMotion` to the Motion setting,
+  `LagoonTheme.textScale` to the Text size (`controller.textScale`) and `LagoonTheme.colourScheme`
+  to the Colour scheme setting, so every screen that draws from `LagoonTheme` follows them
+  without being touched. The parent screens read the same `LagoonTheme`, so the parent
+  area is in the same light or dark chrome as the rest and its text is held by the same
+  contrast test ([Application](application.md#colour-and-contrast)).
 - **The scanner.** The dashboard's entry for a real board opens Mode A, and the
   gate shuts on the way. The device is often handed to the child at the scanner or
   the real board, so Back from there lands on the gate and never in the parent
@@ -84,7 +80,7 @@ The parent area is routed from the Solo Play window, on one store.
 - **Colour scheme: System, Light or Dark.** System (the default) follows the
   operating system's light or dark setting through `SystemColourScheme` (over
   `QStyleHints::colorScheme`, with a `dark` property that notifies); Light and Dark
-  are the parent's choice for every screen's chrome. `Theme.dark` is
+  are the parent's choice for every screen's chrome. `LagoonTheme.dark` is
   `colourScheme === "dark" || (colourScheme !== "light" && SystemColourScheme.dark)`,
   and the board itself is the same in every scheme (application.md, "Colour and
   contrast"). A change reaches the screens as the setting changes.
@@ -95,7 +91,7 @@ The parent area is routed from the Solo Play window, on one store.
   `QAccessibilityHints::motionPreference`, which Qt 6.12 has, with a `reduced`
   property that notifies (QML does not get the change notification of
   `Qt.styleHints`, which is why it is a wrapper). `Main.qml` binds
-  `Theme.reducedMotion` to `controller.reducedMotion || (controller.motion ===
+  `LagoonTheme.reducedMotion` to `controller.reducedMotion || (controller.motion ===
   "system" && SystemMotion.reduced)`. The OR is in the window because only the window
   has both: the controller is the settings' and `SystemMotion` is the system's, and
   neither should know of the other. If the platform cannot say, Qt reports no preference and
@@ -107,8 +103,8 @@ The parent area is routed from the Solo Play window, on one store.
   say what the system's text size is: `QStyleHints` has the colour scheme and
   `QAccessibilityHints` the contrast and motion preferences, and nothing in either, or
   in the platform theme's hints, is a text scale. The application font Qt reads from
-  the platform theme is a base size that differs by platform, which is no scale. `Theme.textScale` is therefore the app's
-  own size alone, and `Theme.qml` says so. Reading it would be a platform service
+  the platform theme is a base size that differs by platform, which is no scale. `LagoonTheme.textScale` is therefore the app's
+  own size alone, and `LagoonTheme.qml` says so. Reading it would be a platform service
   (the Windows text scale factor, Android's font scale, iOS's preferred content size
   category, GNOME's text scaling factor are the ones we know of; none has been
   tried here) behind an interface under `libs/platforms`, as the user data directory
@@ -118,15 +114,21 @@ The parent area is routed from the Solo Play window, on one store.
 
 Added on 2026-12-11: the same area in the [Lagoon design](lagoon/DESIGN.md), in
 `apps/app/qml/parent/lagoon/`, in the same QML module and over the same controller.
-`LagoonParentArea` has `ParentArea`'s properties and signals, so the window changes
-by that one name; until it does, the screens described above are what a person sees.
-The gate, the settings, the two resets and the ways out behave as above. What differs:
+Since 2026-12-12 these are the only parent screens: the Toybox ones (`ParentArea`,
+`GateScreen`, `DashboardScreen`, `SettingsScreen`, `AboutScreen`, `LicencesScreen` and the rest) were
+deleted, and the sections below that name them describe what they did.
+The gate, the resets and the ways out behave as described. What differs from the Toybox screens:
 
 - The gate is a round button with a ring that fills, in place of the bar of twenty steps.
 - The dashboard shows the level and the goal words by family in place of "The vault" and
   "Best". The week has one sentence for goal-word boards and one for the others, because
   their new words are counted apart; "this week" is not said twice.
 - Level is the first setting.
+- The settings show Level, Help, Board size (3 to 6), Sound it out, Celebration, Sound, Vibration,
+  Shake, Motion, Colour scheme, Text size, School font, Language and Music, and the two resets.
+  **Board (Standard or Phonics), Phase, Focus sounds, Clock and Clock length are not shown**: free
+  play was the only game they drove. Their saved values stay in `store.sns` untouched, and the
+  controller still reads and writes them (the settings keys and the file format are unchanged).
 - A reset asks in a sheet over the screen. Escape there keeps everything and stays in the
   parent area.
 - There is a Music row: off until a parent turns it on, and saved with the other settings.
@@ -297,8 +299,9 @@ circles for two seconds. The rules are the library's and have no screen and no c
 of their own (`Gate` is told the time with each touch, so a stopped clock cannot
 open it and a late one only opens it late).
 
-**As built (decided 2026-10-21, D9): one press-and-hold.** `GateScreen.qml` is one
-large "hold to enter" button with a progress bar. Pressing it puts two virtual
+**As built (decided 2026-10-21, D9): one press-and-hold.** `LagoonParentGate.qml` (before it, the
+deleted `GateScreen.qml`) is one
+large "hold to enter" button with a ring that fills. Pressing it puts two virtual
 touches down, one in each of the library's two hidden spots (ids 9001 and 9002),
 and letting go, or the screen losing focus, lifts them, so the library's
 rules below are unchanged and a child needs **one finger**, not two. Space or Enter
@@ -330,9 +333,9 @@ Google's children's-app policies accept as a gate (roadmap G6). The MVP has no l
 out and no purchases, so the gate guards settings and data only.
 
 **What the tests hold:** the library rules and 400 random runs (`parent_gate_test`);
-the controller's events (`parent_controller_test`); and a QML case that a single
-press opens it (`tst_parent`). The QML case is still named for two spots, and no QML
-test sends a key to the gate or cancels a hold by moving off the button.
+the controller's events (`parent_controller_test`); and the QML cases of `tst_parent_lagoon`
+(`test_theGateOpensAfterTwoSecondsOfHoldingAndNotBefore`, `test_aFingerThatSlidesOffStartsOver`
+and `test_theKeyboardHoldsTheGate`).
 
 ## The dashboard's numbers
 
@@ -372,7 +375,7 @@ build chose, **each to confirm**:
 - The focus-sound picker shows, for each ticked sound, "on 6 boards; found on 1" or "not
   met yet", and "few words use this sound yet".
 
-**Held by tests** (`parent.wording`, `parent.screens`): the design's sentences are in
+**Held by tests** (`parent.wording`; the stub-shell `parent.screens` was removed on 2026-12-12): the design's sentences are in
 the file; none of these words is in any parent screen, in source or as drawn: *weak,
 mastered, mastery, missed, blind spot, emerging, grade, score, streak, behind, fail,
 deficit, wrong, poor, struggl, below, time played, minutes, hours, daily*; no `qsTr`
@@ -383,20 +386,23 @@ outside the wording file.
 All of dashboard.md's table is stored and edited, with the values it names, and the
 controller refuses any other (a test tries a long list). Two rows differ from the
 design and are decisions: **Help** has three levels (off, a start tile, two letters;
-D12, to confirm) and **Time on the board** (D8) is off, count up, or a count-down of
-1 to 30 minutes. Some rows are conditional:
+D12, to confirm), and **Time on the board** (D8) was off, count up, or a count-down of
+1 to 30 minutes. **Since 2026-12-12 the Lagoon settings no longer show Board, Phase,
+Focus sounds, Clock and Clock length**; the store keeps their saved values untouched
+and the controller still validates, reads and writes them, so the file format is unchanged.
+The notes on rows below that are shown are as built; those for the rows no longer shown are history. Some rows are conditional:
 
-- **Board: Phonics** is disabled and the **Phase** row is hidden until phase data is
-  loaded.
-- **Focus sounds** is the phase's graphemes; a sound outside the phase **cannot be
-  ticked** and is dropped when the phase changes.
+- **Board: Phonics** was disabled and the **Phase** row hidden until phase data was
+  loaded (no longer shown).
+- **Focus sounds** was the phase's graphemes; a sound outside the phase **could not be
+  ticked** and was dropped when the phase changed (no longer shown; the dashboard's Sounds card is unchanged).
 - **School font** is not offered: no font whose licence permits bundling exists
   (dashboard.md, roadmap). The setting is stored and validated; the screen's row shows
   only when `ParentController.schoolFonts` has a font, and that list is an
   always-empty stub.
 - **Vibration** is stored and applied to nothing on the desktops (no haptic
   backend); **Sound it out** changes only whether the word is said, because no
-  phoneme clip exists; **Phase** is read once at the start of the run.
+  phoneme clip exists; **Phase** (no longer shown) was read once at the start of the run.
 - **Language** is one of the eight codes or System (the device's own when it is one
   of the eight, English otherwise). It is applied at once by `LanguageManager`
   (`apps/app/src/language_manager.*`), which installs the catalogue, calls
@@ -422,7 +428,7 @@ checked now:
 | Local store | Round trip, migration, damage, newer version, nothing left in the directory | the `[store]` cases of `sns_unit_tests` |
 | Store size cap | The worst case the bounds allow is under the cap and reads back; a file over it is refused; a busy few months is under 32 KiB | the `[bounds]` cases |
 | Nothing but what the design says | The file has only the lines the design lists, and no time of day (no colon, no ten-digit number) | the `[privacy]` cases |
-| What a parent reads | The wording, source and as drawn | `parent.wording`, `parent.wording.selftest`, `parent.screens` |
+| What a parent reads | The wording, source and as drawn | `parent.wording`, `parent.wording.selftest`, and the cases of `tst_parent_lagoon` |
 
 **Not checked yet**, each waiting for its target: a built Android package's permissions,
 an iOS property list, a web page's content-security policy (no such target exists). **Not
@@ -431,8 +437,8 @@ page once listed it as checked; it is neither built nor checked). It would need 
 directly (its base class is declared there), which is exactly what `network.modules`
 forbids, so it is a decision for the author and the UI session (Qt Qml links Qt Network
 itself, so "no capability and no use" is the rule, not "no module"). The scan does not
-cover `apps/app/src/prototype/` (a program of its own for trying the 3D board, which writes
-its frames to disk) nor `tools/` and `docs/`.
+cover `tools/` and `docs/`. (It once skipped `apps/app/src/prototype/`, a program of its own for trying
+the 3D board; that directory no longer exists.)
 
 ## For the literacy reviewer
 
@@ -448,13 +454,13 @@ repository.
 
 **Ran on Windows 11** (MSVC 19.51, Debug with AddressSanitizer, Qt 6.12.0): the whole
 `ctest`; the library, gate, store and dashboard tests; the controller tests; the
-screens, driven in the stub shell with the software renderer under the offscreen
+Toybox screens, then driven in a stub shell (`sns_parent_preview`, deleted on 2026-12-12) with the software renderer under the offscreen
 platform, with pictures of the gate, the dashboard (wide, narrow, empty), the settings
-and the about page looked at.
+and the about page looked at. The Lagoon screens are held by `tst_parent_lagoon` and the size matrix.
 
 **Not run:** Linux and macOS (the platform paths are written, compiled by no one here;
 CI runs them); a device, an iPad, a touch screen (the gate was driven by synthetic
 touches and the check's clock); VoiceOver or TalkBack (the accessible names and the
 press action are set and not heard); a child using the gate; the stores' rules on a
-gate; the wording in front of a reviewer. (The dark theme's pairs are measured by
-`quick.contrast`; no test renders a parent screen in dark.)
+gate; the wording in front of a reviewer. (The Lagoon text pairs are measured by
+`quick.lagoon_kit`; no test renders a parent screen in dark.)

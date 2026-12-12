@@ -26,8 +26,8 @@ One thing outside this listing:
 | Promotional text | 170 | `Shake the box, find the hidden words and collect a jewel for each one. No adverts, nothing to buy, no accounts, and nothing your child does leaves the device.` |
 | Keywords | 100 | `spelling,words,letters,reading,literacy,word search,early reader,puzzle,offline,phonics,learn` |
 
-`phonics` is in the keywords because a grown-up can choose a phonics board in Settings. **Check that on the
-TestFlight build** (Settings, Board): if the build says the phonics data is not in it, remove the word.
+`phonics` is in the keywords from the time a grown-up could choose a phonics board in Settings. Since 2026-12-12
+the Settings do not offer it (free play was removed), so **the owner decides whether the word stays**.
 
 ## Description
 
@@ -49,7 +49,7 @@ HOW IT PLAYS
 • Found words are sorted into families such as animals, food and colours
 
 NOTHING TO LOSE
-There is no game over, no buzzer and no score that goes down. There is no clock unless you switch one on.
+There is no game over, no buzzer and no score that goes down. There is no clock.
 
 FOR GROWN-UPS
 Press and hold to open the parent area. There you can choose the level, the size of the board and how much help your child can ask for, see which words and sounds they have been finding, make the text larger, and turn sound and movement down.

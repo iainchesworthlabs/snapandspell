@@ -284,9 +284,8 @@ repository wants it.
 - **Qt on the Windows leg.** The Windows leg installs the prebuilt Qt 6.12.0
   kit with `jurplel/install-qt-action` (pinned to v4.4.1 by commit SHA) and
 configures with `-DSNS_BUILD_APP=ON`, so the
-  Qt Quick application, the app tests, `parent.screens`,
-  `scan.screens`, `camera.screens`, `parent.languages`, `scan.languages`, the `quick.*`
-  suites, `i18n.catalogues`, `app.scene_contract`, `app.qml_lint` and `quick.lint` all run on
+  Qt Quick application, the app tests, the `quick.*`
+  suites, `i18n.catalogues`, `app.qml_lint` and `quick.lint` all run on
 every push. The install names the modules `qtshadertools qtmultimedia qtsensors
   qtspeech` (see `aqt list-qt windows desktop --modules 6.12.0
   win64_msvc2022_64`): the shader tools are a module of their own
@@ -922,7 +921,7 @@ queue, run only when something the web build reads changes (`libs/`, `apps/`, `c
 5. **Check the bundle** with `libs/platforms/web/packaging/verify_web.sh`: the files the page needs are
    there and it names only those; the page and its scripts fetch nothing from another site; the program is
    a WebAssembly module with no `SharedArrayBuffer` (single-threaded) and without Quick 3D, Qt Multimedia
-   or Qt Test in it; it is inside its size budget (40 MB as built, 14 MB gzipped; about 32 and 11 today);
+   or Qt Test in it; it is inside its size budget (40 MB as built, 14 MB gzipped; about 32 and 11 when last measured, before the Toybox removal of 2026-12-12 took the old design out of the build: to be measured again);
    the manifest is JSON and names icons that are there; and the program carries the project's version.
 6. **Start it in Chrome** with `libs/platforms/web/packaging/smoke_web.sh`: the runner image's Google
    Chrome, headless, with software WebGL, loads the bundle from a throw-away local server for a minute
@@ -943,8 +942,7 @@ queue, run only when something the web build reads changes (`libs/`, `apps/`, `c
 
 Verified here, on a Linux machine with Emscripten 5.0.5 and Qt 6.12.0's `wasm_singlethread` kit
 installed without a module: `platform.web` (and the mutations above), `platform.fragments` and the
-other fragment checks pass; the 2D scene declares the interface and the colours the screen hands it
-(`app.scene_contract`); the program **configures, compiles, links and bundles** (31 MB, 11 MB gzipped;
+other fragment checks pass; the program **configures, compiles, links and bundles** (31 MB, 11 MB gzipped;
 43 and 15 MB before the import scan was turned off), also against a kit with no module added;
 `verify_web.sh` passes and fails on a bundle with a file removed or a URL added; and in a headless
 Chromium (Playwright's, software WebGL, 1100 x 700) the program started, drew Home with the bundled

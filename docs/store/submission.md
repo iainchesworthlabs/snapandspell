@@ -59,7 +59,7 @@ device.
 
 10. Wait for Apple to process the build; read any email about the privacy manifest (`ITMS-91053` names a missing
     category). Install from TestFlight and play on an iPhone and an iPad: shake, trace, sound, speech, the parent
-    area, the camera, rotation, and Settings, Board (is phonics offered?).
+    area, the camera, rotation, and Settings.
 
 ## The owner does: first Google Play internal test
 

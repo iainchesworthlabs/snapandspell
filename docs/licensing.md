@@ -29,7 +29,7 @@ How to read the evidence marks:
 the CLI do not use it). The window links Qt under the LGPL-3.0 and draws its board in 2D, so a
    build of the window is **GPL-3.0-or-later**, like the sources (see [Qt](#qt)). Until 2026-10-24
    the board was 3D, with Qt Quick 3D, which Qt offers only under the GPL-3.0 or commercially, and
-   the binary was GPL-3.0 only; the pixel scene of the Toybox restyle removed it. A package of the
+   the binary was GPL-3.0 only; the 2D board that replaced it removed it. A package of the
    window says what it is in its notices.
 5. **The English word list is ENABLE**, a separate public-domain work kept
    unmodified in `data/dictionaries/` (see [The word list](#the-word-list)).
@@ -139,8 +139,8 @@ build used and a package cannot be made without it. Its layers:
 - ENABLE, the public-domain word list ([below](#the-word-list)), with its
   SHA-256 and the pointer to `data/README.md`;
 - the interface's translations, which are this repository's own text;
-- the bundled light probe, the project's own, and the six bundled typefaces
-  (Pixelify Sans, Silkscreen, Andika, and Noto Sans SC, JP and Hebrew), each under the SIL Open Font License with
+- the bundled light probe, the project's own, and the five bundled typefaces
+  (Fredoka, Andika, and Noto Sans SC, JP and Hebrew), each under the SIL Open Font License with
   its copyright and licence text reproduced in the notices;
 - Catch2, BSL-1.0, used to build and test and **not shipped**.
 
@@ -158,7 +158,7 @@ optional window (`SNS_BUILD_APP`) uses it. The modules it links are Core, Gui,
 Qml, Quick, Quick Controls 2, Quick Shapes, Multimedia, Sensors and TextToSpeech, which Qt
 offers under the LGPL-3.0 as well as the GPL (2 or 3) and a commercial licence. The board
 scene was 3D until 2026-10-24, with **Quick 3D**, which Qt offers only as commercial or
-GPL-3.0-only, and the binary was GPL-3.0 only; the owner chose the 2D pixel scene
+GPL-3.0-only, and the binary was GPL-3.0 only; the owner chose a 2D board
 (DESIGN.md, 12.1) and the "or later" is back. Qt Quick 3D is not linked, deployed or listed
 in the package any more. The three
 feedback modules are optional at configure time: a kit without them builds the
@@ -232,15 +232,12 @@ Rules for word lists:
 
 ## Fonts and the interface's languages
 
-**Six typefaces are bundled**, all under the SIL Open Font License 1.1:
+**Five typefaces are bundled** (eleven files), all under the SIL Open Font License 1.1:
 
-- **Andika** (Regular, Bold), SIL Global, for the reading text and the dice;
-- **Pixelify Sans** (Medium, Bold), The Pixelify Sans Project Authors, for the
-  interface's wordmark, headings, buttons and labels (static instances of the
-  upstream variable font, made by `tools/design/make_fonts.py`; the licence names
-  no Reserved Font Name);
-- **Silkscreen** (Regular), The Silkscreen Project Authors, for small upper-case
-  labels;
+- **Fredoka** (Medium, SemiBold, Bold), The Fredoka Project Authors, for the titles,
+  headings, buttons and labels (static instances of the upstream variable font, made
+  by `tools/design/make_fredoka.py`; the licence names no Reserved Font Name);
+- **Andika** (Regular, Bold), SIL Global, for the reading text, the dice and the numerals;
 - **Noto Sans SC** and **Noto Sans JP** (Regular, Bold), Adobe (the Source Han Sans
   family, published by Google under these names), for Chinese and Japanese text;
 - **Noto Sans Hebrew** (Regular, Bold), The Noto Project Authors, for Hebrew and

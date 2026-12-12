@@ -37,7 +37,8 @@ and work budgets too: see [The game rows](#the-game-rows).
 **Board modes.** The standard board (dice, 3x3 to 6x6) is the MVP's **default**
 and the seeded phonics board is a parent's switch (decided 2026-10-16). A
 budget is for one mode, and every row below and every metric in the tier says
-which.
+which. (Since 2026-12-12 the program plays neither as free play: Solo Play and the real board are
+goal-word boards. The library's budgets for the two boards stay, because the library still deals both.)
 
 **Every number below that is about a tablet or a phone is an estimate.** Nothing
 has been measured on one, and the MVP's iPad is not named in this repository.
@@ -249,9 +250,8 @@ the standard), `input.submit` (the length of a traced path) and `board.restore`,
 that is marked built was added with the code it times, and the whole set is
 pinned: `profiling.zone_names` fails when a required zone, plot, QML scope, frame
 set or thread name is gone, and [Profiling](../profiling.md#what-is-instrumented)
-has the complete list with where each is. `scene.shake`, `scene.drop` and
-`scene.settle` are chosen at run time by `BoardScene.stageZone()`, so the check
-pins them as string literals in the QML.
+has the complete list with where each is. (The `scene.*` and `solo.*` zones, and `ui.trace`, were
+removed on 2026-12-12 with the pixel scene and free play; the check no longer requires them.)
 
 `board.roll` is not in the plan's table: the dice did not exist when it was
 written. It is the standard board's, where `board.seed` and `board.verify` are
@@ -264,17 +264,17 @@ zones inside `board.seed`, each with its `solver.visits`.
 
 | Layer | Zones, with the value each carries |
 | --- | --- |
-| app | **Built:** `app.startup`, `app.fonts` (six font files read before the first screen), `app.load_qml` (all C++). `app.scene_create` (the scene's first layout, from QML) was built once and is **gone** (removed in the Jewel Box design overhaul): nothing times the scene's creation, and `scene.prepare` times a board's atlas |
+| app | **Built:** `app.startup`, `app.fonts` (eleven font files read before the first screen), `app.load_qml` (all C++). `app.scene_create` (the scene's first layout, from QML) was built once and is **gone**: nothing times the scene's creation |
 | data | **Built:** `data.load_dictionary` (words), `data.load_phase` (words), `data.save_store` (bytes written), `data.load_store` (bytes read), `data.build_dashboard` (sounds), `data.load_catalogue` (a translation catalogue installed) |
 | board | `board.seed` (tries; **phonics**), `board.verify` (viable words; **phonics**), `board.deal` (the session: seedings on the **phonics** board, rolls on the **standard**), `board.restore` (the session, either board), `board.roll` (dice; **standard**); also built, `board.deal_playable` (the standard deal's roll-until-it-holds-a-word loop) and `board.parse` |
 | solver | `solver.solve` (words found; visits). The former `solver.model` went with the solver's app model, which was removed |
 | phonics (**phonics** board only) | **Built:** `phonics.bind` (comparisons) and `phonics.sound_it_out` (the sequence of sounds for a word). `phonics.segment` and `phonics.sequence` were planned and are **not built** (the playback is `sound.sequence`) |
 | input | `input.submit` (path length; built, in `GameSession::trace`) and `input.trace` (the C++ path tracer). Per-move work as a plot, `input.hit_test_us`, is **not built** |
-| ui | **Built:** `ui.trace` (the trace layer's path work, from QML), `ui.screen` (a screen's transition, from QML); the plots `ui.frame_ms`, `ui.first_frame_ms` and the frame mark `UI` are the frame clock's, and `render.frame_ms`, `render.record_ms`, `ui.sync_ms` and `ui.animate_ms` are the two threads' shares |
+| ui | **Built:** `ui.screen` (a screen's transition, from QML; `ui.trace`, the Toybox trace layer's path work, is **gone**); the plots `ui.frame_ms`, `ui.first_frame_ms` and the frame mark `UI` are the frame clock's, and `render.frame_ms`, `render.record_ms`, `ui.sync_ms` and `ui.animate_ms` are the two threads' shares |
 | feedback, sound, speech | **Built:** `feedback.plan`, `feedback.play`, `sound.play`, `sound.sequence`, `speech.say`. They time the call that hands a cue to the device, not the moment it is heard. `audio.play_clip` (clip id) and the plot `audio.start_latency_ms` were planned and are **not built**: no sound latency is measured |
-| scene | **Built:** `scene.step` (the dice world's step; the steps it took, C++), `scene.prepare` (the atlas; its cells), `scene.play`, `scene.show`, `scene.shake`, `scene.drop`, `scene.settle` (all from QML). `scene.celebrate` was built once and is **gone** with the celebration scene: there is none now. The 2D fallback's `scene2d.play`, `scene2d.step` and `scene2d.show` are in the file kept for D2 and not built |
+| scene | **Gone (2026-12-12):** the pixel scene's `scene.play`, `scene.show`, `scene.shake`, `scene.drop` and `scene.settle`, and `scene.celebrate`, `scene.step` and `scene.prepare` before them. The `Profiler` singleton lives in `apps/app/src/scene` and the module is still `SnapAndSpell.Scene`, but no zone has the layer `scene`. Earlier text: **Built:** `scene.step` (the dice world's step; the steps it took, C++), `scene.prepare` (the atlas; its cells), `scene.play`, `scene.show`, `scene.shake`, `scene.drop`, `scene.settle` (all from QML). `scene.celebrate` was built once and is **gone** with the celebration scene: there is none now. The 2D fallback's `scene2d.play`, `scene2d.step` and `scene2d.show` are in the file kept for D2 and not built |
 | scan, assist, camera | **Built:** `scan.find_board`, `scan.read_tiles`, the stages inside them (`scan.bright_mask`, `scan.box_blur`, `scan.find_blobs`, `scan.decode_frame`, `scan.convert_working`, `scan.warp_board`, `scan.read_glyphs`), `scan.process_frame` (the whole read, on the `scan` thread), `camera.convert_frame`, `assist.confirm` and `assist.solve`. Not built: `capture.read` (the camera's capture has the frame mark `Capture` but no zone), and `vision.*` as Cubeulator names them, which the iOS reader will have |
-| solo, session, parent | **Built:** `solo.path`, `solo.blocks`, `solo.history`, `solo.submit`, `solo.help`, `solo.words_with_start`, `solo.again`, `session.finish`, `parent.edit` |
+| solo, session, parent | **Built:** `session.finish` (the library's) and `parent.edit`. The `solo.*` zones (`solo.path`, `solo.blocks`, `solo.history`, `solo.submit`, `solo.help`, `solo.words_with_start`, `solo.again`) were `SoloModel`'s and are **gone** with it |
 | the library's other calls | **Built:** `path.validate`, `rules.classify`, `settings.normalize`, `shake.detect`, `motion.push`, `gate.refresh`, `dice.load_sets`, `store.parse`, `store.serialize`, `store.session_snapshot`, `store.session_record`, `cli.run` |
 
 Frame sets: unnamed for the seeding loop's passes if useful (none), **`UI`** for
@@ -286,7 +286,7 @@ not mistaken for the window's), and `profiling.zone_names` requires all three.
 `audio`, `data-load` and `camera-capture` are **not built**: the dictionary load is on `main`
 (see the budgets). Messages: `solo.board_started`,
 `solo.word_found`, `solo.cleared`, `scan.captured` are **not built** (the
-application has no moment without a duration). The trace's information window
+application has no moment without a duration; the `solo` layer has no code now). The trace's information window
 would carry the build (version, commit, dirty); nothing sets it yet.
 
 ## The performance tier
@@ -628,6 +628,10 @@ measurement behind the 10 ms row of the [budgets](#budgets).
 
 ### The scene's work
 
+*History: the pixel scene, `SceneScript.js` and `scene_script_test.cpp` were deleted on 2026-12-12 (the test target is now
+`sns_profiler_tests`, with `profiler_test.cpp` alone). The constant below is left in `libs/core/bench/budgets.hpp`, and
+nothing measures it now.*
+
 **Built (2026-10-26; the 3D scene's step and atlas budgets are gone with it).** The pixel scene's
 work is not a simulation, so what can be counted without a window is the **length of a play**: the
 shake's least time, the lid, the drop and the settle that `SceneScript.js` computes from the board's
@@ -646,7 +650,8 @@ a step and 2,560 steps a play, and its atlas 96 cells a 4x4 board; the history i
 
 ### The first show
 
-**Built, and measured 2026-10-20** (the Debug build's smoke, on the same
+**Built, and measured 2026-10-20** (the numbers and the mechanisms are those of the Toybox build, which was deleted on
+2026-12-12; the Lagoon build has not been re-measured; the Debug build's smoke, on the same
 desktop; the Debug figures are a shape - sanitizers and Tracy dominate - and
 the Release figure is the frame check's machine). A screen's or window's first
 showing cost what it did because every QML type was instantiated interpreted
@@ -655,7 +660,7 @@ mechanisms now spread that cost, and the plan is to leave it there rather than
 to budget a launch in CI:
 
 - **Ahead-of-time compilation.** The application's QML module builds with the
-  type compiler (`ENABLE_TYPE_COMPILER`, qmltc): the kit's frequent types - the
+  type compiler (`ENABLE_TYPE_COMPILER`, qmltc): the kit's (then `qml/kit`) frequent types - the
   buttons, icons, jewels, the box, the thumbnails - are C++
   classes with compiled bindings, so first instantiation is no longer
   interpreted. The files qmltc of the shared aqtinstall kit cannot take are
@@ -747,7 +752,7 @@ support it. The desktop has two screens, and the window had landed on the
 
 Nothing was measured on a tablet or a phone.
 
-The scene's work, on the same capture: `scene.step` (the dice world's step) is
+*History (the scene was deleted on 2026-12-12).* The scene's work, on the same capture: `scene.step` (the dice world's step) is
 0.51 ms a frame at a 3x3, and a frame of the shake 0.69 ms, of the drop 0.72 ms
 and of the settle 0.98 ms, with `scene.prepare` 1.0 ms a board and `scene.play`
 2.1 ms a play (the state change and the first pose of every die). The

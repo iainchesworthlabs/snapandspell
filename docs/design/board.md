@@ -8,6 +8,14 @@ Proposals unless marked **Fact**. What the first release (the MVP, section 12)
 takes from this page is marked **MVP**; the rest is the full product. Where the
 build differs from a sentence, it says **As built**.
 
+> **What is built now (2026-12-12).** Solo Play is goal-word boards drawn in
+> [Lagoon](lagoon/DESIGN.md), and a real board a grown-up confirmed is played the same
+> way. Free play, the game this page mostly describes (the phonics board as a seeded game,
+> the two-thirds/one-third layout rule, the pixel scene of the shake and the drop, the board
+> clock), was deleted from the program on 2026-12-12 with the Toybox kit. The passages below
+> that describe those are kept as design history and say so beside their headings. The sizes,
+> the dice and the library's rules are unchanged.
+
 ## Sizes
 
 | Size | Dice | Faces | Mode B, Solo Play | Mode A, the scanner | Words of 3+ letters on a board, any dictionary word |
@@ -47,6 +55,9 @@ Notes.
 There are two different problems, and the MVP has only the first.
 
 ### The phase board (MVP)
+
+*History: the program no longer plays the phonics board (free play was deleted on
+2026-12-12); the library's seeding and its tests stay.*
 
 In Mode B the letters are **seeded**, not shaken from dice: a board is made so
 that it holds three to five words of the active phonics phase and so is quickly
@@ -105,6 +116,11 @@ boards a floor of K known words would reject, on the test corpus:
 | | 6x6 | 0% | 0% | 0% | 14% |
 
 ## Layouts and sizes
+
+*History: replaced by Lagoon on 2026-12-12 and no longer built. The layout rule below was a pure
+function in `apps/app/src/solo/board_layout.*` and `solo_layout.*`, tested on the reference windows;
+both were deleted, and the Lagoon screens lay themselves out with their own components, held by
+the size matrix (`tst_sizematrix*` in `apps/app/ui-tests`). The 48 dp floor for a tile is Lagoon's too.*
 
 ### The rule
 
@@ -180,11 +196,14 @@ than 48 dp is still shown, for reading and for the highlighted tile.
 | Anything smaller | Phones | A tray in the space left | One button, 64 dp | One button that opens a sheet |
 
 **Not built as a table.** The panel is shaped by the window's shape, not by size:
-the same tray, hint, clock and Finish/Clear/Done column everywhere, and history is
+the same tray, hint and Finish/Clear/Done column everywhere (the board clock is gone), and history is
 always a sheet opened from the bar or from home. The table above is the design for
 phones, which have no layout yet.
 
 ## The tile
+
+*The **As built** values in this table are those of the deleted Toybox kit; Lagoon's tile is
+`apps/app/qml/lagoon/LetterTile.qml` ([Lagoon](lagoon/DESIGN.md)).*
 
 | Part | Rule |
 | --- | --- |
@@ -200,6 +219,11 @@ phones, which have no layout yet.
 
 ## The shake and the drop
 
+*History: the 2D pixel scene described under this heading (Toybox Pixel) was replaced by Lagoon on
+2026-12-12 and is no longer built: `BoardScene.qml`, `SceneDie.qml`, `SceneScript.js` and
+`scene_script_test.cpp` were deleted. The box and the fall are now Lagoon's (`LagoonBoxView.qml`,
+`LagoonPlayBoard.qml`; [Lagoon](lagoon/DESIGN.md)). The stages, the seam and the reasons are kept.*
+
 The brief expected "a 3D dice shake in a virtual 3D container" in "the same style as the Rubik's
 cube in Cubeulator". The first build drew it in Qt Quick 3D. On 2026-10-24 the owner chose, for
 the Toybox Pixel restyle, a **2D pixel scene** instead ([Drawn in 2D](#drawn-in-2d)): flat dice
@@ -209,8 +233,8 @@ each stage takes.
 
 ### The stages
 
-All numbers are **starting values to tune on a device**. They are `apps/app/qml/solo/SceneScript.js`'s
-and `docs/design/toybox/DESIGN.md`'s ("Motion"); `scene_script_test.cpp` holds them.
+All numbers were **starting values to tune on a device**. They were `SceneScript.js`'s
+and `docs/design/toybox/DESIGN.md`'s ("Motion"), which `scene_script_test.cpp` held; both files are deleted.
 
 | Stage | Full motion | Reduced motion |
 | --- | --- | --- |
@@ -259,15 +283,15 @@ for 300 boards of each shipped size. A dead jewel (the phonics board's) is a die
 jewel on it. `scene.prepare(board)` is kept in the seam and does nothing: there is no texture to
 draw ahead.
 
-**Built.** `SoloBoard` (`apps/app/src/solo/solo_game.hpp`) carries `faces` and `up`
-beside the tiles. `RealSoloGame::board()` takes them from
-`sns::roll_with_placements` with the dealt board's seed on the standard board;
-the phonics board and the fake game carry none, and a game brought back from the
-store carries none (its board's roll seed was not kept). The scene is the application's own QML,
-`apps/app/qml/solo/BoardScene.qml` with `SceneDie.qml` and `SceneScript.js`; the Quick Test suites
-of the Solo screen give it a stub of the same interface instead.
+**Built (history).** `SoloBoard` (`solo_game.hpp`) carried `faces` and `up` beside the tiles, and
+`RealSoloGame::board()` took them from `sns::roll_with_placements` with the dealt board's seed;
+the scene was `BoardScene.qml` with `SceneDie.qml` and `SceneScript.js`. All of these were deleted
+on 2026-12-12. `sns::roll_with_placements` stays in the library, and `GoalModel` still has `faces`
+and `up` properties; no Lagoon screen draws the other faces of a die.
 
 ### Drawn in 2D
+
+*History: the choice stands as the reason the 3D scene is gone; the pixel scene it chose was itself replaced by Lagoon on 2026-12-12.*
 
 | | A: Qt Quick 3D (the first build) | B: 2D Qt Quick, scripted (**chosen**) |
 | --- | --- | --- |
@@ -288,6 +312,8 @@ no longer has the licence cost to weigh ([Licensing](../licensing.md#qt)).
 
 ### How it is drawn
 
+*History: replaced by Lagoon on 2026-12-12 and no longer built.*
+
 A die is the kit's `TileFace` (a cream face, a 3 px ink outline, a hard 4 px shadow, the Andika
 letter) or the same face with a pixel jewel; the tray is the kit's `BoardTray` (a 6 px outline, a
 12 px hard drop) and `BoardWell` (a teal checker, a cell behind each die); the lid is a cream slab
@@ -303,11 +329,11 @@ three a second (see [Application design](application.md#motion)).
 ## Unknowns
 
 - Whether the fall reads well at a child's eye height: the cheapest thing to look at and the
-  first thing to show. The pixel scene has been seen in pictures and tested, not on a device.
+  first thing to show. Lagoon's box and fall have been seen in pictures and tested, not on a device.
 - The tolerance for tracing on a 51 dp tile with a small finger. On an iPad the
   tiles are large and this matters on phones.
 - Whether dead jewels are acceptable to the literacy reviewer, or whether a
   board with untaught letters is what a classroom would expect. It is a
   question for the review (G7).
-- Whether the window, the scene included, runs well on the author's iPad. Nothing has been measured on
+- Whether the window runs well on the author's iPad. Nothing has been measured on
   a device.

@@ -21,6 +21,11 @@ game is put on a web address. How it is built is in [Building](building.md#web) 
   (`gzip`). It is a download on the first visit and is then in the browser's cache. The budget that CI holds
   it to is 40 MB and 14 MB: what takes most of it is Qt Quick itself, the fonts (2.8 MB), the English word
   list (1.7 MB) and the sounds (1.2 MB, 0.9 MB gzipped; most of that is the minute of music).
+  The bundled fonts are Fredoka, Andika and the Noto Sans SC, JP and Hebrew subsets: eleven files.
+  *Note, 2026-12-12:* the figures above were measured with both designs compiled in, and the build later reached
+  the budget (14 MB gzipped against 14 MB; 39 MB against 40 MB) for that reason. The removal of Toybox on that day takes the old
+  design's QML, its pixel art and its two pixel fonts (Pixelify Sans and Silkscreen, about 132 KB of font data)
+  out of the build. The sizes are to be measured again on the next web build; the figures here are not yet new.
 
 ## What it does not have
 

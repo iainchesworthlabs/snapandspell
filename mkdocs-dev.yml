@@ -102,7 +102,7 @@ nav:
           - Design: design/lagoon/DESIGN.md
           - Motion: design/lagoon/motion.md
           - Sound brief: design/lagoon/sound.md
-      - Toybox Pixel restyle: design/toybox/DESIGN.md
+      - Toybox Pixel restyle (replaced): design/toybox/DESIGN.md
       - Parent dashboard: design/dashboard.md
       - The parent area as built: design/parent-area.md
       - Scanner: design/scanner.md

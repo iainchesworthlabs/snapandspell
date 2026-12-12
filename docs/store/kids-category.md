@@ -102,7 +102,7 @@ say so on the privacy page, which this task did not touch.
 
 Fixed in the repository by this task:
 
-1. The block list now applies at every level, free play and the scan assist included (before, Open and real boards
+1. The block list now applies at every level, free play (since removed) and the scan assist included (before, Open and real boards
    counted every word of the dictionary).
 2. The gate gained the question; the parent area locks when the app goes to the background.
 3. The iOS and macOS camera usage text says why the camera is used and that pictures are not kept or sent. (The
