@@ -813,7 +813,7 @@ and read it (`tests/profiling/check_trace.cmake`, with `run_capture.cmake`):
 | Test | Runs | The trace must hold |
 | --- | --- | --- |
 | `profiling.trace_cli` | `sns-cli --repeat 1000000` on a 4x4 board, ended by its timeout after twelve seconds of capture (a Debug build with the sanitizers takes seconds to load the dictionary, so the run is not sized in repeats). Port 18086 | The zone `solver.solve` and the plot `solver.visits` |
-| `profiling.trace_app` | `SnapAndSpell --smoke 120` on Qt's offscreen platform, which waits up to five seconds for a profiler so that the start-up zones are in the capture. Port 18087 | The zones `app.startup`, `app.load_qml`, `data.load_dictionary`, `data.load_store`, `board.goal`, and the plots `ui.frame_ms`, `ui.first_frame_ms`, `ui.sync_ms`, `ui.animate_ms` and `render.frame_ms`. `render.record_ms` is not asked for: the software renderer has no render pass to record |
+| `profiling.trace_app` | `SnapAndSpell --smoke 120` on Qt's offscreen platform, which waits up to five seconds for a profiler so that the start-up zones are in the capture. Port 18087 | The zones `app.startup`, `app.load_qml`, `data.load_dictionary`, `data.load_store`, `solver.solve`, and the plots `solver.visits`, `ui.frame_ms`, `ui.first_frame_ms`, `ui.sync_ms`, `ui.animate_ms` and `render.frame_ms`. `render.record_ms` is not asked for: the software renderer has no render pass to record |
 
 They need a build with Tracy (every Debug build has it, and the `*-profiling`
 presets) **and** the capture tools, which are built by the same vcpkg feature;
