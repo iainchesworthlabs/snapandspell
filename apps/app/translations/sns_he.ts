@@ -782,6 +782,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Change board size</source>
+        <translation>לשנות את גודל הלוח</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Home</source>
         <translation>בַּיִת</translation>
     </message>

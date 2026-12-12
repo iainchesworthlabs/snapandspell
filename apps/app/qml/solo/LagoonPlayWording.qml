@@ -134,6 +134,7 @@ QtObject {
     // --- after a board ------------------------------------------------------
     readonly property string myWords: qsTr("My words")
     readonly property string playAgain: qsTr("Play again")
+    readonly property string changeSize: qsTr("Change board size")
     readonly property string home: qsTr("Home")
     readonly property string wordsSafe: qsTr("Your words are safe in your collection.")
 

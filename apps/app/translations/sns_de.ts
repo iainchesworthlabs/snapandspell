@@ -782,6 +782,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Change board size</source>
+        <translation>Spielfeldgröße ändern</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Home</source>
         <translation>Start</translation>
     </message>

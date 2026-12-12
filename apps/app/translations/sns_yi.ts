@@ -782,6 +782,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Change board size</source>
+        <translation>טוישן די גרייס פון ברעט</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Home</source>
         <translation>היים</translation>
     </message>

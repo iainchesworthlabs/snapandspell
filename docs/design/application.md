@@ -116,7 +116,12 @@ Rules that hold everywhere, taken from Cubeulator's journey:
    `home` and **leaves the round as it is**; the next visit to Solo Play finds it
    there, because the game is saved on every find. The design had Back put the
    lid on and finish the board; the code does the other, and a test pins it
-   (`tst_lagoon_play`, `test_back_leaves_a_board_in_play_for_the_next_visit`).
+   (`tst_lagoon_play`, `test_back_from_a_board_in_play_goes_to_the_box`).
+   In the goal-word play of Lagoon Back steps back one page at a time: a board
+   goes back to the box, where the size is chosen (what was found on it is kept,
+   and the board is listed with the earlier ones), the summary goes to the box
+   too, and only the box goes home. The summary also has **Change board size**,
+   which opens the box without a board having to be played first.
 3. **Nothing is lost.** Leaving never asks "are you sure"; the board is saved
    to history, as Cubeulator's solve is kept. The only things that ask are in
    the parent area (clear history, reset).

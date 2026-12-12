@@ -782,6 +782,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Change board size</source>
+        <translation>Changer la taille du plateau</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Home</source>
         <translation>Accueil</translation>
     </message>
