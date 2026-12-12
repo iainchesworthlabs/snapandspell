@@ -3,10 +3,10 @@
 
 #include <QDate>
 #include <QFile>
+#include <QGuiApplication>
 #include <QLocale>
 #include <QMetaType>
 #include <algorithm>
-#include <cctype>
 #include <cmath>
 #include <limits>
 #include <optional>
@@ -185,6 +185,10 @@ ParentController::ParentController(QObject* parent)
     // keeps nothing, so that none of them has to ask whether there is one.
     owned_.emplace(sns::Store::in_memory());
     store_ = &*owned_;
+    if (qGuiApp != nullptr) {
+        connect(qGuiApp, &QGuiApplication::applicationStateChanged, this,
+                &ParentController::applicationStateChanged);
+    }
     refresh();
 }
 
@@ -334,7 +338,18 @@ void ParentController::afterGateEvent(milliseconds now) {
         progress_ = progress;
         emit gateProgressChanged();
     }
-    const bool open = gate_.is_open();
+    // The hold done is the first half when a question follows it.
+    const bool held = gate_.is_open();
+    const bool asking = ask_ && held && !answered_;
+    if (asking != asking_) {
+        asking_ = asking;
+        if (asking) {
+            question_seed_ = next_question_seed();
+            question_ = sns::make_gate_question(question_seed_);
+        }
+        emit gateQuestionChanged();
+    }
+    const bool open = held && (!ask_ || answered_);
     if (open != unlocked_) {
         unlocked_ = open;
         if (open) {
@@ -377,8 +392,60 @@ void ParentController::unlockForAssistiveTechnology() {
 }
 
 void ParentController::lock() {
+    answered_ = false;
     gate_.relock();
     afterGateEvent(milliseconds{0});
+}
+
+void ParentController::useGateQuestion(bool on, std::uint32_t seed) {
+    ask_ = on;
+    fixed_seed_ = seed;
+    lock();
+}
+
+std::uint32_t ParentController::next_question_seed() {
+    // A fixed seed walks on, so a test sees one question after another; otherwise the clock.
+    if (fixed_seed_ != 0) {
+        return fixed_seed_ = fixed_seed_ * 1664525U + 1013904223U;
+    }
+    return static_cast<std::uint32_t>(now()) ^ 0x5bd1e995U;
+}
+
+QVariantMap ParentController::gateQuestion() const {
+    QVariantMap map;
+    if (!asking_) {
+        return map;
+    }
+    map.insert(QStringLiteral("left"), question_.left);
+    map.insert(QStringLiteral("right"), question_.right);
+    QVariantList choices;
+    for (const int choice : question_.choices) {
+        choices.append(choice);
+    }
+    map.insert(QStringLiteral("choices"), choices);
+    return map;
+}
+
+bool ParentController::answerGateQuestion(int choice) {
+    if (!asking_) {
+        return false;
+    }
+    if (question_.is_right(choice)) {
+        answered_ = true;
+        afterGateEvent(milliseconds{0});
+        return true;
+    }
+    // Wrong: another question, so that the answer cannot be had by pressing each in turn.
+    question_seed_ = next_question_seed();
+    question_ = sns::make_gate_question(question_seed_);
+    emit gateQuestionChanged();
+    return false;
+}
+
+void ParentController::applicationStateChanged(Qt::ApplicationState state) {
+    if (state == Qt::ApplicationHidden || state == Qt::ApplicationSuspended) {
+        lock();
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -711,14 +778,14 @@ bool ParentController::setSetting(const QString& key, const QVariant& value) {
         }
         s.school_font = to_utf8(value.toString());
     } else if (key == QLatin1String("language") && is_string(value)) {
-        // One of the eight, lower case, or empty for the device's own.
-        std::string code = to_utf8(value.toString());
-        std::transform(code.begin(), code.end(), code.begin(),
-                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-        if (!code.empty() && !sns::is_valid_language(code)) {
+        // One of the eight, in any case, kept as the library writes it ("zh_CN"),
+        // or empty for the device's own.
+        const std::string code = to_utf8(value.toString());
+        const std::string_view known = sns::canonical_language(code);
+        if (!code.empty() && known.empty()) {
             return false;
         }
-        s.language = code;
+        s.language = std::string{known};
     } else {
         return false;
     }

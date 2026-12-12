@@ -21,7 +21,7 @@ namespace sns::app {
 // The application starts it only while Solo Play's box or the falling dice
 // need it, and only while the parent has Shake on; leaving the screen stops it.
 // On the desktops there is no accelerometer: available() is false, no sample
-// arrives, and the drag that stands in for one stays (SoloScreen.qml).
+// arrives, and the drag that stands in for one stays (LagoonSoloScreen.qml).
 //
 // It is read only: no sensor value is stored, sent or written anywhere.
 class MotionSource : public QObject {

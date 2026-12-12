@@ -107,8 +107,7 @@ cmake --build --preset windows-msvc-debug --target sns-cli
 ```
 
 The rest of the target list is libraries (`sns_*`), the test binaries
-(`sns_*_tests`), and the screens' test harnesses (`sns_parent_preview`,
-`sns_scan_preview`, `sns_quick_tests`). IDEs that read CMake's `FOLDER`
+(`sns_*_tests`, among them `sns_quick_tests`, which runs the Qt Quick suites). IDEs that read CMake's `FOLDER`
 property, Visual Studio's CMake Targets View among them, put the programs and
 the application's modules in an Application folder, the libraries under
 Libraries, and the tests and tools under Tests and Tools. `sns_scan_render` is
@@ -250,8 +249,7 @@ The sounds are the project's own:
 files), and the build embeds them as `:/sounds/<name>.wav`. The phoneme clips
 join them after the literacy review. `sns_unit_tests "[feedback],[motion],[haptics]"`
 and `sns_app_tests "[feedback],[motion]"` run the policy and the processing
-without a speaker or a sensor; `ctest -L camera` runs the camera's cases and
-`camera.screens` draws the live view headless from a fake source.
+without a speaker or a sensor; `ctest -L camera` runs the camera's cases.
 
 `cmake/FindQt6.cmake` looks for the kit, in this order:
 
@@ -354,7 +352,7 @@ the literacy reviewer replaces them (docs/design/application.md, "Languages, rig
 | `--phase-directory <dir>` | A directory of `phase-<x>.graphemes.txt` and `phase-<x>.words.txt` files for the phonics board; `--phase <name>` picks the phase and applies only with it |
 | `--dictionary <file>` | A word list instead of `dictionaries/en.txt` beside the executable |
 | `--seed <n>` | A fixed seed, so the boards repeat; a smoke run plays a fixed seed when none is given |
-| `--smoke [<frames>]` | Plays the shake cycle, measures that many frames (300 without a number), prints the frame report and leaves; see [Profiling](profiling.md#the-smoke-mode) |
+| `--smoke [<frames>]` | Plays goal-word boards (Solo Play, then back after about three seconds of play), measures that many frames (300 without a number), prints the frame report and leaves; see [Profiling](profiling.md#the-smoke-mode) |
 | `--wait-for-profiler`, or `SNS_WAIT_FOR_PROFILER=1` | In a Tracy build, waits up to 5 seconds for a profiler to attach before the start-up it is meant to see; a smoke run always does |
 
 Exit codes. `SnapAndSpell`: **0** ran to the end; **2** the game could not be set
@@ -489,6 +487,11 @@ cmake --preset android-arm64-release -DQT_ANDROID_SIGN_APK=ON -DQT_ANDROID_SIGN_
 cmake --build --preset android-arm64-release
 cmake --build --preset android-arm64-release --target aab
 ```
+
+Two options set the package's `versionCode`, the number Google Play orders uploads by
+([CI](ci.md#android)): `-DSNS_ANDROID_BUILD_NUMBER=<1 to 9999>` fills the last four digits after
+the version (the release job gives it the number of the run), and
+`-DSNS_ANDROID_VERSION_CODE=<n>` replaces the whole code.
 
 The application's modules are found as on the desktops: Qt Multimedia, Sensors and Text To
 Speech are optional, and a kit without them (the shared one) builds the silent variants, so a

@@ -43,9 +43,7 @@ FocusScope {
         duration: LagoonTheme.ms(LagoonTheme.screen.sheet, LagoonTheme.reduced.screenFade)
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: LagoonTheme.scrim
+    WindowScrim {
         opacity: LagoonTheme.scrimOpacity * Math.min(1, root.arrived * 1.6)
     }
     // Nothing under the scrim can be pressed or scrolled.

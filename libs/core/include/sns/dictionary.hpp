@@ -6,7 +6,9 @@
 #include <expected>
 #include <filesystem>
 #include <istream>
+#include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 namespace sns {
@@ -40,6 +42,10 @@ public:
     [[nodiscard]] static std::expected<Dictionary, DictionaryError> load(std::istream& words);
     [[nodiscard]] static std::expected<Dictionary, DictionaryError> load_file(
         const std::filesystem::path& path);
+
+    // A copy without the given words (either case; words not held are ignored). Letters
+    // that only a removed word used are no longer a prefix of anything in the copy.
+    [[nodiscard]] Dictionary without(const std::unordered_set<std::string>& words) const;
 
     // Distinct words held.
     [[nodiscard]] std::size_t size() const noexcept { return word_count_; }

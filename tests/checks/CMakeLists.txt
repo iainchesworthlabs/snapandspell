@@ -209,13 +209,12 @@ add_test(NAME analysis.config
         "-DREPO_ROOT=${PROJECT_SOURCE_DIR}"
         -P "${SNS_TESTS_DIR}/analysis/check_analysis.cmake")
 
-# The design's tokens (docs/design/toybox) and the Theme that spends them say the same thing, and the font
-# files are one list in four places (tests/design/check_tokens.cmake). Reads files only, so it runs on every
-# host and in every CI leg.
-add_test(NAME design.tokens
+# The font files are one list in four places (tests/design/check_fonts.cmake). Reads files only, so it runs
+# on every host and in every CI leg.
+add_test(NAME design.fonts
     COMMAND "${CMAKE_COMMAND}"
         "-DREPO_ROOT=${PROJECT_SOURCE_DIR}"
-        -P "${SNS_TESTS_DIR}/design/check_tokens.cmake")
+        -P "${SNS_TESTS_DIR}/design/check_fonts.cmake")
 
 # The privacy rules of the first release that the source can say whether they
 # hold (docs/design/application.md, "Privacy, built in and checked"): no audio
@@ -248,7 +247,7 @@ add_test(NAME parent.wording.selftest
         -P "${SNS_TESTS_DIR}/parent/test_check_wording.cmake")
 
 set(SNS_QUALITY_TESTS
-    design.tokens
+    design.fonts
     notices.sections
     package.config
     platform.fragments

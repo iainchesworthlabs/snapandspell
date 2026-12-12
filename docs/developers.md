@@ -159,8 +159,9 @@ executable, or the one `--dictionary <file>` names); the phonics board is played
 when the program is started with `--phase-directory <dir>` and the Phonics board
 is chosen in the parent area's settings. A game in progress is kept in the store
 (`--store <file>`, or the per-user file) and comes back after a restart. The
-application always uses a minimum length of three letters and its own star and
-point scoring; the options of `sns-cli` have no equivalent in it.
+application always uses a minimum length of three letters and its own rewards (a
+jewel for each hidden word found, a star for each bonus word); the options of
+`sns-cli` have no equivalent in it.
 
 ## Where to go next
 

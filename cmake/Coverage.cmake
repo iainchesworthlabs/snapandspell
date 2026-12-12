@@ -193,18 +193,11 @@ function(sns_add_coverage_targets)
             USES_TERMINAL
             COMMENT "Coverage: the Qt Quick Test suites over apps/app/src")
         add_dependencies(coverage-ui sns_quick_tests)
-        # The `ui` label also runs the two stub shells, and the Qt Quick Test
-        # suites need the QML modules the application's own windeployqt run
-        # puts beside the programs (QtQuick.Layouts and QtQuick.Shapes are not
-        # imports of the test runner's own QML). Depend on all three so a clean
-        # `coverage-ui` is a single command, not a build order the developer
-        # has to know.
-        if(TARGET sns_parent_preview)
-            add_dependencies(coverage-ui sns_parent_preview)
-        endif()
-        if(TARGET sns_scan_preview)
-            add_dependencies(coverage-ui sns_scan_preview)
-        endif()
+        # The Qt Quick Test suites need the QML modules the application's own
+        # windeployqt run puts beside the programs (QtQuick.Layouts and
+        # QtQuick.Shapes are not imports of the test runner's own QML). Depend
+        # on the application so a clean `coverage-ui` is a single command, not a
+        # build order the developer has to know.
         if(TARGET SnapAndSpell)
             add_dependencies(coverage-ui SnapAndSpell)
         endif()

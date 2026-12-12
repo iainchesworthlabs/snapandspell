@@ -41,11 +41,11 @@
 //
 // The words it names. A word is named only when it counts on the board it is
 // played on (a find, the record, the snapshot): on the phonics board, a word of
-// the active phase's index; on the standard board, EVERY word of the dictionary
-// of three letters or more, so a find there names whatever the dictionary holds
-// (docs/design/mvp-library.md, "Accepted risk": no block list exists in the MVP,
-// and none is added here). The dictionary is read to tell a real word from a
-// string of letters, and the answer to a real word that does not count is the
+// the active phase's index; on the standard board, every word of the dictionary of
+// three letters or more that is not on the block list (SessionData::counted; the block
+// list applies here as at every level, the owner's decision of 2026-12-12). The
+// dictionary is read to tell a real word from a string of letters, and the answer to a
+// real word that does not count is the
 // kind and no word, so no word that does not count is ever handed out to show or
 // to read. A real word is never answered "not a word".
 //
@@ -349,6 +349,9 @@ struct SessionData {
     const Dictionary& dictionary;
     const DiceSets* dice = nullptr;     // the standard board's dice, 3x3 to 6x6
     const PhaseIndex* phase = nullptr;  // the phonics board's phase
+    // The words that count on the standard board: the dictionary without the block list
+    // (Dictionary::without). Null counts every word of `dictionary`, which only a test wants.
+    const Dictionary* counted = nullptr;
 };
 
 class GameSession {
@@ -498,8 +501,9 @@ private:
     [[nodiscard]] const Find* find_of(std::string_view word) const;
 
     const Dictionary* dictionary_;
-    const DiceSets* dice_;     // standard board; may be null on the phonics board
-    const PhaseIndex* phase_;  // phonics board; may be null on the standard board
+    const Dictionary* counted_;  // the standard board's counting words; never null
+    const DiceSets* dice_;       // standard board; may be null on the phonics board
+    const PhaseIndex* phase_;    // phonics board; may be null on the standard board
     SessionOptions options_;
 
     SessionState state_ = SessionState::box;

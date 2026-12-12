@@ -9,6 +9,7 @@
 #include <optional>
 #include <span>
 
+#include "grid_fit.hpp"
 #include "scratch.hpp"
 #include "sns/profiling.hpp"
 #include "sns/scan/segment.hpp"
@@ -263,6 +264,21 @@ std::vector<double> axis_centres(const std::vector<double>& profile, std::size_t
     return centres;
 }
 
+// A grid is believed if this share of its places look like dice.
+constexpr double kGridFilled = 0.80;
+
+// Adds the dice of a look that no earlier look had.
+void remember(std::vector<detail::DieSpot>& spots, const std::vector<Die>& dice) {
+    for (const Die& die : dice) {
+        const bool known = std::ranges::any_of(spots, [&](const detail::DieSpot& spot) {
+            return distance(spot.centre, die.centre) < 0.5 * std::min(spot.side, die.side);
+        });
+        if (!known && spots.size() < 400) {
+            spots.push_back({die.centre, die.side});
+        }
+    }
+}
+
 // One look for the board: the bright pixels by a local threshold of the given
 // window (as a share of the short side) and margin, the die-shaped blobs among
 // them, the lattice they make, and its outline held to the comb. `pass_fit` is how
@@ -272,7 +288,7 @@ std::vector<double> axis_centres(const std::vector<double>& profile, std::size_t
 std::optional<BoardFind> find_pass(const GrayImage& image, const GrayImage& blurred,
                                    std::span<const std::uint64_t> sat, std::size_t min_dice,
                                    double window_fraction, int margin, double& pass_fit,
-                                   detail::Scratch& scratch) {
+                                   std::vector<detail::DieSpot>& spots, detail::Scratch& scratch) {
     pass_fit = -1e300;
     const int short_side = std::min(image.width, image.height);
     // A window a bit over a die and its neighbours across, so the gaps between
@@ -295,6 +311,7 @@ std::optional<BoardFind> find_pass(const GrayImage& image, const GrayImage& blur
 
     const std::vector<Die> dice = die_shaped(blobs);
     detail::scan_tally().dice_candidates += dice.size();
+    remember(spots, dice);
     const std::vector<const Die*> lattice = largest_lattice(dice);
     if (lattice.size() < min_dice) {
         return std::nullopt;
@@ -427,10 +444,12 @@ std::optional<BoardFind> detail::find_board_using(const GrayImage& image, std::s
     std::optional<BoardFind> best;
     double best_fit = -1e300;
     bool best_is_good = false;
+    std::vector<DieSpot> spots;
     for (const Look& look : kLooks) {
         double fit = 0.0;
-        const std::optional<BoardFind> found = find_pass(
-            image, scratch.blurred, sat, min_dice, look.window_fraction, look.margin, fit, scratch);
+        const std::optional<BoardFind> found =
+            find_pass(image, scratch.blurred, sat, min_dice, look.window_fraction, look.margin, fit,
+                      spots, scratch);
         if (!found) {
             continue;
         }
@@ -451,7 +470,26 @@ std::optional<BoardFind> detail::find_board_using(const GrayImage& image, std::s
             best_is_good = good;
         }
     }
-    return best;
+    // Two more looks that only a die's top face passes, for the grid: where the
+    // gaps are narrow or the tray is pale the dice run together in the others.
+    for (const Look& look : {Look{0.20, 22}, Look{0.45, 38}}) {
+        double unused = 0.0;
+        (void)find_pass(image, scratch.blurred, sat, min_dice, look.window_fraction, look.margin,
+                        unused, spots, scratch);
+    }
+
+    const std::optional<Grid> grid = fit_grid(scratch.blurred, spots, 3, 8);
+    if (!grid || grid->filled < kGridFilled) {
+        return best;
+    }
+    BoardFind find;
+    find.corners = grid->corners;
+    find.dice = grid->dice;
+    find.die_side = grid->die_side;
+    find.size_estimate = static_cast<double>(grid->cells);
+    find.cells = grid->cells;
+    find.die_share = grid->die_share;
+    return find;
 }
 
 std::optional<BoardFind> find_board(const GrayImage& image, std::size_t min_dice) {

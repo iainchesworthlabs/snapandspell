@@ -61,33 +61,21 @@ set(_none "set(SNS_ALLOW_PIXEL_SIZE)")
 sns_case("a screen of Labels and tokens" CLEAN "Screen.qml"
     "import QtQuick\nItem {\n    Label { role: \"body\"; text: \"x\" }\n    Rectangle { color: Theme.card }\n}" "${_none}")
 sns_case("a pixel size" "PIXEL_SIZE" "Screen.qml"
-    "Item { Label { font.pixelSize: 11 } }" "${_none}")
+    "Item { LagoonLabel { font.pixelSize: 11 } }" "${_none}")
 sns_case("a pixel size as a token is fine" CLEAN "Screen.qml"
-    "Item { Label { font.pixelSize: Theme.smallSize } }" "${_none}")
+    "Item { LagoonLabel { font.pixelSize: LagoonTheme.minTextSize } }" "${_none}")
 sns_case("a letter spacing in pixels" "LETTER_SPACING" "Screen.qml"
-    "Item { Label { font.letterSpacing: 1.4 } }" "${_none}")
+    "Item { LagoonLabel { font.letterSpacing: 1.4 } }" "${_none}")
 sns_case("a hex colour" "HEX_COLOUR" "Screen.qml"
     "Item { Rectangle { color: \"#C98A1E\" } }" "${_none}")
-sns_case("a hex colour in the tokens is the point of them" CLEAN "kit/Theme.qml"
-    "QtObject { readonly property color gold: \"#BF8019\" }" "${_none}")
-sns_case("a hex colour in a scene file is exempt" CLEAN "scene/FaceAtlas.qml"
-    "Item { Rectangle { color: \"#F4E9CC\"; Text { font.pixelSize: 12 } } }" "${_none}")
+sns_case("a hex colour in the tokens is the point of them" CLEAN "lagoon/LagoonTheme.qml"
+    "QtObject { readonly property color primary: \"#BF8019\" }" "${_none}")
 sns_case("a bare Text" "BARE_TEXT" "Screen.qml"
     "Item { Text { text: \"x\" } }" "${_none}")
-sns_case("the Label itself is a Text" CLEAN "kit/Label.qml"
+sns_case("the LagoonLabel itself is a Text" CLEAN "lagoon/LagoonLabel.qml"
     "Text { id: root }" "${_none}")
 sns_case("a disabled look by opacity" "DISABLED_OPACITY" "Screen.qml"
     "Item { opacity: enabled ? 1.0 : 0.45 }" "${_none}")
-sns_case("gold as the chosen edge" "GOLD_SELECTION" "Screen.qml"
-    "Item { Rectangle { border.color: checked ? Theme.gold : Theme.line } }" "${_none}")
-sns_case("an icon-only button that is not back or close" "ICON_ONLY" "Screen.qml"
-    "Item { AppButton { iconName: \"history\" } }" "${_none}")
-sns_case("an icon-only back button" CLEAN "Screen.qml"
-    "Item { AppButton { iconName: \"back\"; onClicked: { x(); } } }" "${_none}")
-sns_case("an icon-only close button" CLEAN "Screen.qml"
-    "Item { AppButton { iconName: \"close\" } }" "${_none}")
-sns_case("an icon with a label" CLEAN "Screen.qml"
-    "Item { AppButton { iconName: \"history\"; label: \"Boards\" } }" "${_none}")
 sns_case("a deleted name" "ParentTheme" "Screen.qml"
     "Item { color: ParentTheme.page }" "${_none}")
 sns_case("a comment is not code" CLEAN "Screen.qml"

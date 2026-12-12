@@ -14,6 +14,7 @@
 
 #include <QCamera>
 #include <QCameraDevice>
+#include <QCameraFormat>
 #include <QCoreApplication>
 #include <QDebug>
 #include <QImage>
@@ -24,6 +25,7 @@
 #include <QVariant>
 #include <QVideoFrame>
 #include <QVideoSink>
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -46,6 +48,26 @@ namespace {
 }
 
 }  // namespace
+
+std::optional<qsizetype> preferred_format_index(const QList<QSize>& sizes, int wanted_long_side) {
+    std::optional<qsizetype> best;
+    for (qsizetype i = 0; i < sizes.size(); ++i) {
+        const int long_side = std::max(sizes[i].width(), sizes[i].height());
+        const auto area = static_cast<qint64>(sizes[i].width()) * sizes[i].height();
+        if (!best) {
+            best = i;
+            continue;
+        }
+        const int best_long = std::max(sizes[*best].width(), sizes[*best].height());
+        const auto best_area = static_cast<qint64>(sizes[*best].width()) * sizes[*best].height();
+        const bool enough = long_side >= wanted_long_side;
+        const bool best_enough = best_long >= wanted_long_side;
+        if (enough != best_enough ? enough : (enough ? area < best_area : area > best_area)) {
+            best = i;
+        }
+    }
+    return best;
+}
 
 CameraPermission application_camera_permission() {
     CameraPermission permission;
@@ -264,6 +286,7 @@ private:
         const QCameraDevice chosen = choose_device(cameras);
         if (!camera_) {
             camera_ = std::make_unique<QCamera>(chosen);
+            tune(*camera_, chosen);
             session_.setCamera(camera_.get());
             QObject::connect(camera_.get(), &QCamera::errorOccurred, &owner_,
                              [this](QCamera::Error error, const QString&) {
@@ -286,6 +309,25 @@ private:
         camera_->start();
         notify();
         return true;
+    }
+
+    // Asks for what reading letters wants of a camera, where the device has it: a picture of at
+    // least 1280 pixels on the long side, and a focus that keeps finding the board as the hand
+    // moves. Neither is tried on a device that does not offer it; it is the platform's default
+    // then.
+    static void tune(QCamera& camera, const QCameraDevice& device) {
+        const QList<QCameraFormat> formats = device.videoFormats();
+        QList<QSize> sizes;
+        for (const QCameraFormat& format : formats) {
+            sizes.append(format.resolution());
+        }
+        if (const auto pick = preferred_format_index(sizes)) {
+            camera.setCameraFormat(formats[*pick]);
+        }
+        // FocusModeAuto is the continuous focus of a phone or a tablet.
+        if (camera.isFocusModeSupported(QCamera::FocusModeAuto)) {
+            camera.setFocusMode(QCamera::FocusModeAuto);
+        }
     }
 
     void notify() {

@@ -4,44 +4,9 @@
 <context>
     <name>AppBar</name>
     <message>
-        <location filename="../qml/kit/AppBar.qml" line="+41"/>
-        <source>Back</source>
-        <translation>Atrás</translation>
-    </message>
-    <message>
-        <location line="+130"/>
-        <location line="+1"/>
-        <source>My boards</source>
-        <translation>Mis tableros</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="+21"/>
-        <location filename="../qml/kit/AppBar.qml" line="+10"/>
-        <location line="+1"/>
         <source>My jewels</source>
         <translation>Mis joyas</translation>
-    </message>
-    <message>
-        <location filename="../qml/kit/AppBar.qml" line="+25"/>
-        <location line="+1"/>
-        <source>For grown-ups</source>
-        <translation>Para adultos</translation>
-    </message>
-</context>
-<context>
-    <name>AssistScreen</name>
-    <message>
-        <location filename="../qml/scan/AssistScreen.qml" line="+114"/>
-        <source>Find words</source>
-        <translation>Buscar palabras</translation>
-    </message>
-</context>
-<context>
-    <name>CheckScreen</name>
-    <message>
-        <location filename="../qml/scan/CheckScreen.qml" line="+380"/>
-        <source>Turn</source>
-        <translation>Doblar</translation>
     </message>
 </context>
 <context>
@@ -180,50 +145,32 @@
 <context>
     <name>Home</name>
     <message>
-        <location filename="../qml/Home.qml" line="+171"/>
-        <location line="+97"/>
-        <source>Shake. Find. Collect.</source>
-        <translation>Agita. Encuentra. Recoge.</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-3"/>
-        <location filename="../qml/Home.qml" line="-210"/>
         <source>Shake the box. Find words. Collect jewels.</source>
         <translation>Agite la caja. Encuentra palabras. Colecciona joyas.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Home.qml" line="+1"/>
         <source>Play</source>
         <translation>Jugar</translation>
     </message>
     <message>
-        <location filename="../qml/Home.qml" line="+105"/>
-        <source>A word-finding game for young readers</source>
-        <translation>Un juego de encontrar palabras para lectores jóvenes</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+7"/>
-        <location filename="../qml/Home.qml" line="-104"/>
+        <location line="+7"/>
         <source>Use the camera, or type the board. A grown-up sets&#xa0;this&#xa0;up.</source>
         <translation>Use la cámara o escriba el tablero. Un adulto lo&#xa0;prepara.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Home.qml" line="+1"/>
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>
     <message>
         <location line="-14"/>
-        <location filename="../qml/Home.qml" line="+163"/>
         <source>Snap and Spell</source>
         <translation>Snap and Spell</translation>
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../qml/Home.qml" line="+7"/>
-        <location line="+116"/>
         <source>Everything stays on this device.</source>
         <translation>Todo queda en este dispositivo.</translation>
     </message>
@@ -231,22 +178,17 @@
 <context>
     <name>HomeWording</name>
     <message>
-        <location filename="../qml/HomeWording.qml" line="+10"/>
+        <location line="-12"/>
         <source>Play on my own</source>
         <translation>Jugar solo</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>For children</source>
-        <translation>Para niños</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+8"/>
         <source>Play with a real board</source>
         <translation>Jugar con un tablero real</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1"/>
         <source>For grown-ups</source>
         <translation>Para adultos</translation>
     </message>
@@ -254,167 +196,15 @@
 <context>
     <name>JewelsWording</name>
     <message>
-        <location filename="../qml/solo/JewelsWording.qml" line="+10"/>
-        <source>My jewels</source>
-        <translation>Mis joyas</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Back</source>
-        <translation>Atrás</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>1 jewel collected</source>
-        <translation>1 joya recogida</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 jewels collected</source>
-        <translation>%1 joyas recogidas</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>1 point</source>
-        <translation>1 punto</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 points</source>
-        <translation>%1 puntos</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+46"/>
-        <source>1 word</source>
-        <translation>1 palabra</translation>
-    </message>
-    <message>
-        <location line="-46"/>
-        <location line="+46"/>
-        <source>%1 words</source>
-        <translation>%1 palabras</translation>
-    </message>
-    <message>
-        <location line="-16"/>
-        <source>This week</source>
-        <translation>Esta semana</translation>
-    </message>
-    <message>
-        <location line="-3"/>
-        <location line="+5"/>
-        <location line="+13"/>
-        <source>1 star</source>
-        <translation>1 estrella</translation>
-    </message>
-    <message>
-        <location line="-24"/>
-        <source>My best boards</source>
-        <translation>Mis mejores tableros</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <location line="+5"/>
-        <location line="+13"/>
-        <source>%1 stars</source>
-        <translation>%1 estrellas</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+5"/>
-        <location filename="../qml/solo/JewelsWording.qml" line="-21"/>
+        <location line="+10"/>
         <source>%1 × %2</source>
         <translation>%1 × %2</translation>
-    </message>
-    <message>
-        <location filename="../qml/solo/JewelsWording.qml" line="-20"/>
-        <source>Stars</source>
-        <translation>Estrellas</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Points</source>
-        <translation>Puntos</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Words</source>
-        <translation>Palabras</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>all boards</source>
-        <translation>todos los tableros</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>found so far</source>
-        <translation>encontradas hasta ahora</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Stars each day this week: %1</source>
-        <translation>Estrellas cada día de esta semana: %1</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>1 new word</source>
-        <translation>1 palabra nueva</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 new words</source>
-        <translation>%1 palabras nuevas</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Longest word: %1</source>
-        <translation>Palabra más larga: %1</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>My words</source>
-        <translation>Mis palabras</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Words you find will land here.</source>
-        <translation>Las palabras que encuentres aparecerán aquí.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards I played</source>
-        <translation>Tableros que jugué</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards you finish will appear here.</source>
-        <translation>Los tableros que termines aparecerán aquí.</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Your jewel box is waiting</source>
-        <translation>Tu joyero te espera</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Play a board and the words you find will fill this shelf.</source>
-        <translation>Juega un tablero y las palabras que encuentres llenarán este estante.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Play on my own</source>
-        <translation>Jugar solo</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Hear the word</source>
-        <translation>Escuchar la palabra</translation>
     </message>
 </context>
 <context>
     <name>LagoonHomeWording</name>
     <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="-19"/>
+        <location line="-19"/>
         <source>Hello! Shall we play?</source>
         <translation>¡Hola! ¿Jugamos?</translation>
     </message>
@@ -444,6 +234,18 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
+        <source>One more thing for grown-ups</source>
+        <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
+        <translation>Una cosa más para los adultos</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>What is %1 × %2?</source>
+        <extracomment>The question; %1 and %2 are numbers from 6 to 9, for example &quot;What is 7 × 8?&quot;.</extracomment>
+        <translation>¿Cuánto es %1 × %2?</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Keep holding until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>Mantén pulsado hasta llenar el anillo</translation>
@@ -611,7 +413,37 @@
         <translation>¿%1?</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>The privacy policy is at:</source>
+        <extracomment>In About, before the web address of the privacy policy.</extracomment>
+        <translation>La política de privacidad está en:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Help and contact:</source>
+        <extracomment>In About, before the web address of the help page.</extracomment>
+        <translation>Ayuda y contacto:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>Esto borra los tableros anteriores y la cuenta de tableros jugados. Las joyas, las estrellas y Mis joyas se quedan.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
+        <translation>Esto borra las joyas, las estrellas, los adhesivos y todas las palabras de Mis joyas. La cuenta de tableros jugados se queda.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <extracomment>In About, under Privacy.</extracomment>
+        <translation>Esta aplicación guarda solo en este dispositivo: las palabras encontradas y los días en que se encontraron, las joyas y las estrellas, cuántos tableros se jugaron, cuántas veces se usó la ayuda y tus ajustes.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Music</source>
         <translation>Música</translation>
     </message>
@@ -619,6 +451,21 @@
         <location line="+1"/>
         <source>A calm tune on the home screen.</source>
         <translation>Una melodía tranquila en la pantalla de inicio.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Voice for words</source>
+        <translation>Voz para las palabras</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <translation>Añade una voz inglesa más clara, Enhanced o Premium, en los ajustes de accesibilidad del dispositivo y vuelve a abrir el juego.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No voice on this device</source>
+        <translation>No hay ninguna voz en este dispositivo</translation>
     </message>
 </context>
 <context>
@@ -800,6 +647,21 @@
     </message>
     <message>
         <location line="+3"/>
+        <source>No hidden words here. Find any word!</source>
+        <translation>Aquí no hay palabras escondidas. ¡Busca una!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your board hides 1 word!</source>
+        <translation>¡Tu tablero esconde 1 palabra!</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Your board hides %1 words!</source>
+        <translation>¡Tu tablero esconde %1 palabras!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>¿Puedes encontrar mi palabra?</translation>
     </message>
@@ -970,6 +832,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Change board size</source>
+        <translation>Cambiar el tamaño del tablero</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Home</source>
         <translation>Inicio</translation>
     </message>
@@ -977,6 +844,16 @@
         <location line="+1"/>
         <source>Your words are safe in your collection.</source>
         <translation>Tus palabras están a salvo en tu colección.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Oh no! My word lists are lost.</source>
+        <translation>¡Oh no! Mis listas de palabras se han perdido.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap and Spell cannot make a board right now. A grown-up can install the game again.</source>
+        <translation>Snap and Spell no puede preparar un tablero ahora. Un adulto puede volver a instalar el juego.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1096,7 +973,6 @@
     <name>ParentWording</name>
     <message>
         <location filename="../qml/parent/ParentWording.qml" line="+29"/>
-        <location line="+1"/>
         <source>Snap and Spell</source>
         <translation>Snap and Spell</translation>
     </message>
@@ -1127,12 +1003,11 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+113"/>
         <source>Settings</source>
         <translation>Ajustes</translation>
     </message>
     <message>
-        <location line="-111"/>
+        <location line="+2"/>
         <source>About</source>
         <extracomment>The About tab of the parent area, and the heading of the page it shows.</extracomment>
         <translation>Acerca de</translation>
@@ -1196,16 +1071,6 @@
         <location line="+1"/>
         <source>Hold to enter</source>
         <translation>Mantener para entrar</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Keep holding until the bar is full</source>
-        <translation>Siga manteniendo hasta que la barra se llene</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open the parent area</source>
-        <translation>Abrir el área para padres</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1306,7 +1171,7 @@
         <translation>Encontrados sin casilla de inicio: %1.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>on %1; found on %2</source>
         <translation>en %1; encontrado en %2</translation>
     </message>
@@ -1346,7 +1211,7 @@
         <translation>La palabra más larga: %1.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+20"/>
         <source>How the game behaves for your child.</source>
         <translation>Cómo se comporta el juego para su hijo.</translation>
     </message>
@@ -1356,42 +1221,8 @@
         <translation>Ayuda</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Board</source>
-        <extracomment>The board setting (standard dice or the phonics words), not its size.</extracomment>
-        <translation>Tablero</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Standard: dice and any word. Phonics: the words of a phase, with their sounds.</source>
-        <translation>Estándar: dados y cualquier palabra. Fónica: las palabras de una fase, con sus sonidos.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Phase</source>
-        <extracomment>A phase of the phonics scheme; the repository&apos;s are named A and B.</extracomment>
-        <translation>Fase</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Focus sounds</source>
-        <extracomment>The graphemes the school is working on this week.</extracomment>
-        <translation>Sonidos de trabajo</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>The sounds the school is on this week. The phonics board prefers words with them.</source>
-        <translation>Los sonidos que la escuela trabaja esta semana. El tablero de fónica prefiere palabras que los tengan.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Phonics needs the phonics data, which is not in this build.</source>
-        <extracomment>The phonics board&apos;s words, only where the build carries them.</extracomment>
-        <translation>Fónica necesita los datos de fónica, que no están en esta versión.</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-16"/>
-        <location filename="../qml/parent/ParentWording.qml" line="+1"/>
+        <location filename="../qml/parent/ParentWording.qml" line="+6"/>
         <source>Board size</source>
         <translation>Tamaño del tablero</translation>
     </message>
@@ -1399,22 +1230,6 @@
         <location filename="../qml/parent/ParentWording.qml" line="+1"/>
         <source>The size the box offers first.</source>
         <translation>El tamaño que la caja ofrece primero.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Timer</source>
-        <translation>Temporizador</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Count up shows how long a board has been open. Count down ends the board when it reaches zero.</source>
-        <translation>«Cuenta ascendente» muestra cuánto tiempo lleva abierto un tablero. «Cuenta atrás» termina el tablero al llegar a cero.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Time on the board</source>
-        <extracomment>How long a count-down board has, chosen in whole minutes.</extracomment>
-        <translation>Tiempo en el tablero</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1473,24 +1288,19 @@
         <translation>Fuente escolar</translation>
     </message>
     <message>
-        <location line="-34"/>
-        <location line="+36"/>
+        <location line="-20"/>
+        <location line="+22"/>
         <source>Language</source>
         <extracomment>The interface&apos;s language; the board and its letters stay English.</extracomment>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location line="-61"/>
+        <location line="-42"/>
         <source>%1 x %1</source>
         <translation>%1 x %1</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -1500,7 +1310,7 @@
         <translation>%1&#xa0;%</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+6"/>
         <source>Play</source>
         <extracomment>The settings&apos; groups: headings, written in the language&apos;s own case.</extracomment>
         <translation>Jugar</translation>
@@ -1516,7 +1326,7 @@
         <translation>Apariencia</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+24"/>
         <source>The words on the screens. The board and its letters stay English.</source>
         <translation>Las palabras de las pantallas. El tablero y sus letras siguen en inglés.</translation>
     </message>
@@ -1631,14 +1441,14 @@
         <translation>Borrado.</translation>
     </message>
     <message>
-        <location line="-197"/>
-        <location line="+200"/>
+        <location line="-177"/>
+        <location line="+180"/>
         <source>Licences</source>
         <extracomment>The Licences tab of the parent area, and the heading of the page it shows.</extracomment>
         <translation>Licencias</translation>
     </message>
     <message>
-        <location line="-83"/>
+        <location line="-69"/>
         <source>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</source>
         <translation>La ficha de inicio brilla para mostrar dónde empieza una palabra. El juego nunca muestra más de dos letras.</translation>
     </message>
@@ -1655,7 +1465,7 @@
         <translation>Dos letras</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+67"/>
         <source>Licence and source</source>
         <extracomment>The heading of the About block that says under what licence the program is and where its source is.</extracomment>
         <translation>Licencia y código fuente</translation>
@@ -1714,52 +1524,6 @@
     </message>
 </context>
 <context>
-    <name>PlayingPanel</name>
-    <message>
-        <location filename="../qml/solo/PlayingPanel.qml" line="+63"/>
-        <source>Tap the last die again, or press Done</source>
-        <translation>Toca otra vez el último dado o pulsa «Listo».</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>1 word</source>
-        <translation>1 palabra</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 words</source>
-        <translation>%1 palabras</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 points</source>
-        <translation>%1 puntos</translation>
-    </message>
-    <message>
-        <location line="+283"/>
-        <source>Your words will land here.</source>
-        <translation>Tus palabras aparecerán aquí.</translation>
-    </message>
-    <message>
-        <location line="-218"/>
-        <source>Clear</source>
-        <translation>Borrar</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Done</source>
-        <translation>Listo</translation>
-    </message>
-</context>
-<context>
-    <name>ScanScreen</name>
-    <message>
-        <location filename="../qml/scan/ScanScreen.qml" line="+119"/>
-        <source>Set up a board</source>
-        <translation>Preparar un tablero</translation>
-    </message>
-</context>
-<context>
     <name>ScanWording</name>
     <message>
         <location filename="../qml/scan/ScanWording.qml" line="+18"/>
@@ -1767,14 +1531,15 @@
         <translation>Atrás</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>For grown-ups</source>
-        <translation>Para adultos</translation>
-    </message>
-    <message>
         <location line="+3"/>
         <source>Put the board in the frame</source>
         <translation>Pon el tablero en el marco</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
+        <translation>Sujeta el dispositivo por encima del tablero para que se vea entero, y evita que la luz se refleje en los dados.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1823,20 +1588,20 @@
         <translation>Cada casilla necesita una letra antes de que el tablero pueda jugar.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>The board could not be started. Try again.</source>
         <translation>No se pudo iniciar el tablero. Inténtalo otra vez.</translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-63"/>
         <source>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</source>
         <extracomment>A camera that was not found may still be there: covered, busy or plugged in after the screen opened. The retry button is the way to look again.</extracomment>
         <translation>No se encontró ninguna cámara. Si este dispositivo tiene una, puede estar tapada o en uso por otra aplicación. Puedes escribir tu tablero.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera is not allowed. Allow it in your device settings, then try again. You can type in your board.</source>
-        <translation>La cámara no está permitida. Permítela en los ajustes del dispositivo y vuelve a intentarlo. Puedes escribir tu tablero.</translation>
+        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <translation>No se permite la cámara, así que no se puede leer el tablero. Un adulto puede permitirla en los ajustes del dispositivo y después puedes volver a intentarlo. Las imágenes nunca se guardan ni se envían. También puedes escribir tu tablero.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1892,7 +1657,12 @@
         <translation>Paso %1 de 3: %2</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+39"/>
+        <source>The board has to be square. Choose its size, 3 to 6 each way.</source>
+        <translation>El tablero tiene que ser cuadrado. Elige su tamaño, de 3 a 6 por lado.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Start over</source>
         <extracomment>A typed board&apos;s secondary action: clear it and start typing a fresh one.</extracomment>
         <translation>Empezar de nuevo</translation>
@@ -1910,7 +1680,7 @@
         <translation>Empezar a jugar</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Tap a square to choose its letter. Start playing opens when every square has one.</source>
         <extracomment>Shown over a blank typed board, so the empty grid says what to do.</extracomment>
         <translation>Toca una casilla para elegir su letra. «Empezar a jugar» se activa cuando cada casilla tiene una letra.</translation>
@@ -1994,24 +1764,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Show me a start</source>
-        <translation>Muéstrame un inicio</translation>
-    </message>
-    <message>
-        <location line="+1"/>
         <source>New board</source>
         <translation>Nuevo tablero</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Start here</source>
-        <extracomment>The screen-reader name of the ring that lights the start tile.</extracomment>
-        <translation>Empezar aquí</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Earlier boards</source>
-        <translation>Tableros anteriores</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2042,22 +1796,6 @@
         <translation>Traza una palabra en el tablero y aparecerá aquí.</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>No earlier boards yet</source>
-        <translation>Todavía no hay tableros anteriores</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>A board you leave is kept here.</source>
-        <translation>Un tablero que dejas se guarda aquí.</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>%1 x %1, %2 found</source>
-        <extracomment>One earlier board&apos;s caption: its size and how many words were found.</extracomment>
-        <translation>%1 x %1, %2 encontradas</translation>
-    </message>
-    <message>
         <location line="+4"/>
         <source>%1, found</source>
         <translation>%1, encontrada</translation>
@@ -2070,390 +1808,16 @@
     </message>
 </context>
 <context>
-    <name>Sheet</name>
-    <message>
-        <location filename="../qml/kit/Sheet.qml" line="+26"/>
-        <source>Close</source>
-        <translation>Cerrar</translation>
-    </message>
-</context>
-<context>
-    <name>SoloBox</name>
-    <message>
-        <location filename="../qml/solo/SoloBox.qml" line="+130"/>
-        <source>%1. %2</source>
-        <translation>%1. %2</translation>
-    </message>
-</context>
-<context>
-    <name>SoloScreen</name>
-    <message>
-        <location filename="../qml/solo/SoloScreen.qml" line="+257"/>
-        <source>Solo Play</source>
-        <translation>Juego en solitario</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Board finished</source>
-        <translation>Tablero terminado</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>All words found</source>
-        <translation>Todas las palabras encontradas</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Find a word</source>
-        <translation>encontrar una palabra</translation>
-    </message>
-    <message>
-        <location line="+248"/>
-        <source>You found all %1 words!</source>
-        <translation>¡Encontraste todas las %1 palabras!</translation>
-    </message>
-    <message>
-        <location line="+76"/>
-        <source>Look at the jewels you collected.</source>
-        <translation>Mira las joyas que has recogido.</translation>
-    </message>
-    <message>
-        <location line="-77"/>
-        <source>You found the word!</source>
-        <translation>¡Has encontrado la palabra!</translation>
-    </message>
-    <message>
-        <location line="+164"/>
-        <source>+%1</source>
-        <translation>+%1</translation>
-    </message>
-    <message>
-        <location line="+124"/>
-        <source>You found this one already.</source>
-        <translation>Ya encontraste esta.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>You found a word. +%1 points</source>
-        <translation>Has encontrado una palabra. +%1 puntos</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>That&apos;s a real word.</source>
-        <translation>Es una palabra de verdad.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>It is not on this board.</source>
-        <translation>No está en este tablero.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Not this time.</source>
-        <translation>Esta vez no.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Try another word.</source>
-        <translation>Prueba otra palabra.</translation>
-    </message>
-</context>
-<context>
     <name>SoloWording</name>
     <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+17"/>
-        <source>Back</source>
-        <translation>Atrás</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-9"/>
-        <location filename="../qml/solo/SoloWording.qml" line="+1"/>
         <source>Earlier boards</source>
         <translation>Tableros anteriores</translation>
     </message>
     <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+1"/>
-        <source>For grown-ups</source>
-        <translation>Para adultos</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Shake</source>
-        <extracomment>Shake the box to roll the dice; the button and Space do the same.</extracomment>
-        <translation>Agitar</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Shake the box to start</source>
-        <extracomment>The line under the closed box, before the first roll.</extracomment>
-        <translation>Agita la caja para empezar</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+15"/>
-        <location filename="../qml/solo/SoloWording.qml" line="+4"/>
+        <location line="+15"/>
         <source>%1 by %1 board</source>
-        <extracomment>The size of the board: &quot;3 by 3 board&quot;.</extracomment>
         <translation>tablero de %1 por %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+4"/>
-        <source>Choose a board</source>
-        <extracomment>The box panel&apos;s title over the row of board sizes.</extracomment>
-        <translation>Elige un tablero</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>3 × 3 is a good start. Bigger boards hold more words.</source>
-        <translation>3 × 3 es un buen comienzo. Los tableros más grandes contienen más palabras.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>How it works</source>
-        <extracomment>The box panel&apos;s card of three steps.</extracomment>
-        <translation>como funciona</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Shake the box.</source>
-        <translation>Sacude la caja.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Find a word.</source>
-        <translation>Encuentra una palabra.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Collect the jewels.</source>
-        <translation>Reúne las joyas.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Shaking the box…</source>
-        <extracomment>The line under the box while it shakes.</extracomment>
-        <translation>Sacudiendo la caja…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Words I found</source>
-        <translation>Palabras que encontré</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Show me a start</source>
-        <extracomment>Light the first tile of a word that has not been found yet.</extracomment>
-        <translation>Muéstrame un inicio</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Done</source>
-        <extracomment>Hand in the word that has been traced or tapped.</extracomment>
-        <translation>Listo</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>%1, found</source>
-        <translation>%1, encontrada</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Close</source>
-        <translation>Cerrar</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>No boards yet</source>
-        <extracomment>The history sheet&apos;s empty state: nothing has been played yet.</extracomment>
-        <translation>Aún no hay tableros</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards you play will be kept here.</source>
-        <translation>Los tableros que juegues se guardarán aquí.</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>%1 × %1, 1 word</source>
-        <extracomment>A board in the history sheet: its size and how many words were found.</extracomment>
-        <translation>%1 × %1, 1 palabra</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 × %1, %2 words</source>
-        <translation>%1 × %1, %2 palabras</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Play again</source>
-        <translation>Jugar otra vez</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Home</source>
-        <translation>Inicio</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Board</source>
-        <translation>Tablero</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Start here</source>
-        <extracomment>The screen-reader name of the ring that lights the start tile.</extracomment>
-        <translation>Empezar aquí</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>The next letter</source>
-        <extracomment>The screen-reader name of the second ring, when the child asks for more.</extracomment>
-        <translation>La siguiente letra</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Show me two letters</source>
-        <extracomment>The second rung of the help: two tiles are lit.</extracomment>
-        <translation>Muéstrame dos letras</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Hide the hint</source>
-        <extracomment>Put the help away and quiet the board again.</extracomment>
-        <translation>Ocultar la pista</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Finish board</source>
-        <extracomment>End this board early: the words are saved, and the child sees what was found.</extracomment>
-        <translation>Terminar el tablero</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Board finished!</source>
-        <translation>¡Tablero terminado!</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Your words are safe in your collection.</source>
-        <translation>Tus palabras están a salvo en tu colección.</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Time left: %1</source>
-        <extracomment>The board&apos;s clock for a screen reader: what it is, then what it shows.</extracomment>
-        <translation>Tiempo restante: %1</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Time on this board: %1</source>
-        <translation>Tiempo en este tablero: %1</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>You played for %1.</source>
-        <extracomment>On the finish summary, after a count-up board.</extracomment>
-        <translation>Has jugado %1.</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>1 star</source>
-        <extracomment>The finish summary&apos;s reward line: how many stars the board earned.</extracomment>
-        <translation>1 estrella</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 stars</source>
-        <translation>%1 estrellas</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>1 point</source>
-        <extracomment>The finish summary&apos;s reward line: the board&apos;s points.</extracomment>
-        <translation>1 punto</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 points</source>
-        <translation>%1 puntos</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Your word</source>
-        <extracomment>The finish summary&apos;s list of the words found, with their count: how many words it holds, so a finished board says its total without a count in the title.</extracomment>
-        <translation>Tu palabra</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Your words (%1)</source>
-        <translation>Tus palabras (%1)</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>The time ran out. Everything you found is kept.</source>
-        <extracomment>The finish summary of a count-down board whose time ran out.</extracomment>
-        <translation>Se acabó el tiempo. Todo lo que encontraste se guarda.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>No words this time. Every board is a new chance.</source>
-        <extracomment>The finish summary&apos;s words card when no word was found.</extracomment>
-        <translation>Esta vez no hay palabras. Cada tablero es una nueva oportunidad.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>The first letter is lit. Trace a word from it.</source>
-        <extracomment>Shown under the button at the first rung.</extracomment>
-        <translation>La primera letra está iluminada. Traza una palabra desde ella.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Two letters are lit. Find the rest of the word.</source>
-        <extracomment>Shown under the button at the second rung.</extracomment>
-        <translation>Dos letras están iluminadas. Encuentra el resto de la palabra.</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>1 more word starts with these letters.</source>
-        <extracomment>After a find made from the hint&apos;s start: more words begin with those tiles.</extracomment>
-        <translation>Otra palabra empieza con estas letras.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 more words start with these letters.</source>
-        <translation>Otras %1 palabras empiezan con estas letras.</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>No more words start with these letters.</source>
-        <extracomment>After a find made from the hint&apos;s start: nothing else begins with those tiles.</extracomment>
-        <translation>No hay más palabras que empiecen con estas letras.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>%1, row %2, column %3</source>
-        <translation>%1, fila %2, columna %3</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Jewel, row %1, column %2</source>
-        <translation>Joya, fila %1, columna %2</translation>
-    </message>
-</context>
-<context>
-    <name>WordChips</name>
-    <message>
-        <location filename="../qml/kit/WordChips.qml" line="+137"/>
-        <source>+%1</source>
-        <translation>+%1</translation>
-    </message>
-</context>
-<context>
-    <name>Wordmark</name>
-    <message>
-        <location filename="../qml/kit/Wordmark.qml" line="+19"/>
-        <location line="+37"/>
-        <source>Snap and Spell</source>
-        <translation>Snap and Spell</translation>
     </message>
 </context>
 </TS>

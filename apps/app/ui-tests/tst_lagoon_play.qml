@@ -335,16 +335,48 @@ TestCase {
         compare(round.game.state, "box")
     }
 
-    function test_back_leaves_a_board_in_play_for_the_next_visit() {
+    // Back is one page back: the board goes to the box, where the size is chosen; what was found
+    // stays in the collection and the board is listed with the earlier ones.
+    function test_back_from_a_board_in_play_goes_to_the_box() {
         const round = make()
         shake(round)
         hand(round, goals.answers(round.game)[0].path)
         homes.target = round.screen
         homes.clear()
         press(page(round.screen, "playPage"), "backButton")
+        compare(homes.count, 0)
+        compare(round.game.state, "box")
+        compare(round.game.earlierBoards.length, 1)
+        tryVerify(() => item(round.screen, "size4") !== null)
+        press(round.screen, "size4")
+        compare(round.game.boardSize, 4)
+    }
+
+    function test_back_from_the_box_goes_home() {
+        const round = make()
+        homes.target = round.screen
+        homes.clear()
+        press(page(round.screen, "boxPage"), "backButton")
         compare(homes.count, 1)
-        compare(round.game.state, "playing")
-        compare(round.game.foundCount, 1)
+        compare(round.game.state, "box")
+    }
+
+    function test_the_summary_can_change_the_board_size() {
+        const round = make()
+        shake(round)
+        hand(round, goals.answers(round.game)[0].path)
+        press(round.screen, "finishButton")
+        tryCompare(round.game, "state", "resting", 5000)
+        const summary = page(round.screen, "summaryView")
+        tryVerify(() => item(summary, "changeSizeButton") !== null)
+        homes.target = round.screen
+        homes.clear()
+        press(summary, "changeSizeButton")
+        compare(homes.count, 0)
+        compare(round.game.state, "box")
+        tryVerify(() => item(round.screen, "size4") !== null)
+        press(round.screen, "size4")
+        compare(round.game.boardSize, 4)
     }
 
     function test_the_size_is_chosen_in_the_box() {
@@ -407,11 +439,8 @@ TestCase {
         press(round.screen, "finishButton")
         const sheet = createTemporaryObject(historyComponent, testCase,
             { goal: round.game, width: testCase.width, height: testCase.height })
-        sheet.older = [{ rows: 3, columns: 3, tiles: ["S", "A", "T", "P", "I", "N", "E", "O", "M"],
-                         found: ["sat", "tin"] }]
-        compare(sheet.boards.length, 2)
+        compare(sheet.boards.length, 1)
         compare(sheet.boards[0].words, 1)
-        compare(sheet.boards[1].words, 2)
         sheet.open = true
         waitForRendering(sheet)
         keyClick(Qt.Key_Escape)
@@ -424,7 +453,9 @@ TestCase {
         const rows = []
         const shapes = [{ key: "tablet-portrait", w: 834, h: 1112 }, { key: "tablet-landscape", w: 1112, h: 834 },
                         { key: "phone", w: 393, h: 852 }, { key: "desktop", w: 1160, h: 740 },
-                        { key: "desktop-min", w: 900, h: 620 }]
+                        { key: "desktop-min", w: 900, h: 620 },
+                        { key: "phone-side-small", w: 667, h: 375 }, { key: "phone-side", w: 844, h: 390 },
+                        { key: "phone-side-large", w: 932, h: 430 }]
         for (const shape of shapes)
             for (const scale of [1.0, 1.5])
                 for (const rtl of [false, true])
@@ -458,6 +489,10 @@ TestCase {
         }
         const words = panel(round)
         const wordsAt = inside(words, "the words")
+        // And of the buttons under them.
+        const helpAt = item(view, "helpButton").mapToItem(round.screen, 0, 0)
+        verify(helpAt.y >= wordsAt.y + words.height - 1, "the words are clear of the buttons: they end at "
+               + (wordsAt.y + words.height) + ", the buttons begin at " + helpAt.y)
         verify(wordsAt.y + words.height <= boardAt.y + 1 || wordsAt.x >= boardAt.x + board.width - 1
                || wordsAt.x + words.width <= boardAt.x + 1, "the words are clear of the board")
         verify(board.tileSide >= 44, "a tile is " + board.tileSide)
@@ -472,6 +507,7 @@ TestCase {
         tryVerify(() => item(summary, "playAgainButton") !== null)
         wait(50)
         inside(item(summary, "playAgainButton"), "Play again")
+        inside(item(summary, "changeSizeButton"), "Change board size")
         inside(item(summary, "homeButton"), "Home")
     }
 }

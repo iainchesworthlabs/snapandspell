@@ -1,5 +1,8 @@
 # Toybox Pixel for Snap and Spell: design
 
+> **Replaced by [Lagoon](../lagoon/DESIGN.md) on 2026-12-12 and no longer built.** Kept as history; the code it
+> describes was deleted.
+
 Draft 1 for sign-off. These files describe the restyle of the application in the Toybox Pixel style of the Snake design package, and are design material, not production code.
 
 ```

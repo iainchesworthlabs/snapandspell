@@ -8,6 +8,7 @@ import SnapAndSpell.Lagoon
 Item {
     id: root
 
+    objectName: "lagoonBackground"
     clip: true
 
     // A soft ellipse: a round radial gradient, stretched to the two radii.

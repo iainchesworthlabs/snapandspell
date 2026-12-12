@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -135,5 +136,30 @@ private:
     std::optional<Time> held_since_;
     bool open_ = false;
 };
+
+// ---------------------------------------------------------------------------
+// The question after the hold
+//
+// Apple's Kids Category asks for a gate that is an adult-level task, and a hold is one a child can
+// learn by watching (docs/store/kids-category.md). So the hold is followed by a question a child of
+// five or six cannot answer: a times table of the harder end, with four answers to choose from. It
+// is not security either. It is a pure function of a seed, the same on every compiler, so a test
+// can say which question a seed asks.
+
+inline constexpr std::size_t gate_choice_count = 4;
+
+struct GateQuestion {
+    int left = 0;   // 6 to 9
+    int right = 0;  // 6 to 9
+    // Four different answers, one of them left * right, in no fixed place.
+    std::vector<int> choices;
+    // Where in `choices` the right answer is.
+    std::size_t right_choice = 0;
+
+    [[nodiscard]] int answer() const noexcept { return left * right; }
+    [[nodiscard]] bool is_right(int given) const noexcept { return given == answer(); }
+};
+
+[[nodiscard]] GateQuestion make_gate_question(std::uint32_t seed);
 
 }  // namespace sns

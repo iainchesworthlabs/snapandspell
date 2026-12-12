@@ -1,0 +1,1 @@
+**The block list of rude words applies at every level.** Open boards, boards you scan or type in, and free play no longer count, read out, save or reward a word on the list, and no board the game makes spells one. The list is short and matches whole words, so it cannot promise to catch everything.

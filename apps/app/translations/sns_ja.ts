@@ -4,44 +4,9 @@
 <context>
     <name>AppBar</name>
     <message>
-        <location filename="../qml/kit/AppBar.qml" line="+41"/>
-        <source>Back</source>
-        <translation>もどる</translation>
-    </message>
-    <message>
-        <location line="+130"/>
-        <location line="+1"/>
-        <source>My boards</source>
-        <translation>わたしのボード</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="+21"/>
-        <location filename="../qml/kit/AppBar.qml" line="+10"/>
-        <location line="+1"/>
         <source>My jewels</source>
         <translation>わたしの宝石</translation>
-    </message>
-    <message>
-        <location filename="../qml/kit/AppBar.qml" line="+25"/>
-        <location line="+1"/>
-        <source>For grown-ups</source>
-        <translation>おとな向け</translation>
-    </message>
-</context>
-<context>
-    <name>AssistScreen</name>
-    <message>
-        <location filename="../qml/scan/AssistScreen.qml" line="+114"/>
-        <source>Find words</source>
-        <translation>単語を探す</translation>
-    </message>
-</context>
-<context>
-    <name>CheckScreen</name>
-    <message>
-        <location filename="../qml/scan/CheckScreen.qml" line="+380"/>
-        <source>Turn</source>
-        <translation>振り向く</translation>
     </message>
 </context>
 <context>
@@ -180,50 +145,32 @@
 <context>
     <name>Home</name>
     <message>
-        <location filename="../qml/Home.qml" line="+171"/>
-        <location line="+97"/>
-        <source>Shake. Find. Collect.</source>
-        <translation>シェイク。探す。集める。</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-3"/>
-        <location filename="../qml/Home.qml" line="-210"/>
         <source>Shake the box. Find words. Collect jewels.</source>
         <translation>箱を振ります。言葉を見つけてください。宝石を集めましょう。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Home.qml" line="+1"/>
         <source>Play</source>
         <translation>遊ぶ</translation>
     </message>
     <message>
-        <location filename="../qml/Home.qml" line="+105"/>
-        <source>A word-finding game for young readers</source>
-        <translation>若い読者のための言葉探しゲーム</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+7"/>
-        <location filename="../qml/Home.qml" line="-104"/>
+        <location line="+7"/>
         <source>Use the camera, or type the board. A grown-up sets&#xa0;this&#xa0;up.</source>
         <translation>カメラを使うか、ボードを入力します。大人が設定します。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Home.qml" line="+1"/>
         <source>Continue</source>
         <translation>続く</translation>
     </message>
     <message>
         <location line="-14"/>
-        <location filename="../qml/Home.qml" line="+163"/>
         <source>Snap and Spell</source>
         <translation>Snap and Spell</translation>
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../qml/Home.qml" line="+7"/>
-        <location line="+116"/>
         <source>Everything stays on this device.</source>
         <translation>すべてがこのデバイス上に残ります。</translation>
     </message>
@@ -231,22 +178,17 @@
 <context>
     <name>HomeWording</name>
     <message>
-        <location filename="../qml/HomeWording.qml" line="+10"/>
+        <location line="-12"/>
         <source>Play on my own</source>
         <translation>ひとりで遊ぶ</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>For children</source>
-        <translation>子ども向け</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+8"/>
         <source>Play with a real board</source>
         <translation>本物のボードで遊ぶ</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1"/>
         <source>For grown-ups</source>
         <translation>おとな向け</translation>
     </message>
@@ -254,167 +196,15 @@
 <context>
     <name>JewelsWording</name>
     <message>
-        <location filename="../qml/solo/JewelsWording.qml" line="+10"/>
-        <source>My jewels</source>
-        <translation>わたしの宝石</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Back</source>
-        <translation>もどる</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>1 jewel collected</source>
-        <translation>宝石を1こあつめました</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 jewels collected</source>
-        <translation>宝石を%1こあつめました</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>1 point</source>
-        <translation>1てん</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 points</source>
-        <translation>%1てん</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+46"/>
-        <source>1 word</source>
-        <translation>1つのことば</translation>
-    </message>
-    <message>
-        <location line="-46"/>
-        <location line="+46"/>
-        <source>%1 words</source>
-        <translation>%1つのことば</translation>
-    </message>
-    <message>
-        <location line="-16"/>
-        <source>This week</source>
-        <translation>こんしゅう</translation>
-    </message>
-    <message>
-        <location line="-3"/>
-        <location line="+5"/>
-        <location line="+13"/>
-        <source>1 star</source>
-        <translation>1つのほし</translation>
-    </message>
-    <message>
-        <location line="-24"/>
-        <source>My best boards</source>
-        <translation>わたしのベストボード</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <location line="+5"/>
-        <location line="+13"/>
-        <source>%1 stars</source>
-        <translation>%1このほし</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+5"/>
-        <location filename="../qml/solo/JewelsWording.qml" line="-21"/>
+        <location line="+10"/>
         <source>%1 × %2</source>
         <translation>%1 × %2</translation>
-    </message>
-    <message>
-        <location filename="../qml/solo/JewelsWording.qml" line="-20"/>
-        <source>Stars</source>
-        <translation>ほし</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Points</source>
-        <translation>てん</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Words</source>
-        <translation>ことば</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>all boards</source>
-        <translation>ぜんぶのボード</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>found so far</source>
-        <translation>ここまでに みつけた</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Stars each day this week: %1</source>
-        <translation>こんしゅうの まいにちの ほし: %1</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>1 new word</source>
-        <translation>あたらしいことば 1こ</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 new words</source>
-        <translation>あたらしいことば %1こ</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Longest word: %1</source>
-        <translation>いちばん長いことば: %1</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>My words</source>
-        <translation>わたしのことば</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Words you find will land here.</source>
-        <translation>みつけたことばがここにならびます。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards I played</source>
-        <translation>あそんだボード</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards you finish will appear here.</source>
-        <translation>おわらせたボードがここにあらわれます。</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Your jewel box is waiting</source>
-        <translation>あなたの宝石箱がまっています</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Play a board and the words you find will fill this shelf.</source>
-        <translation>ボードであそぶと、みつけたことばがこのたなをうめます。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Play on my own</source>
-        <translation>ひとりで遊ぶ</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Hear the word</source>
-        <translation>ことばをきく</translation>
     </message>
 </context>
 <context>
     <name>LagoonHomeWording</name>
     <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="-19"/>
+        <location line="-19"/>
         <source>Hello! Shall we play?</source>
         <translation>こんにちは！あそぼう？</translation>
     </message>
@@ -444,6 +234,18 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
+        <source>One more thing for grown-ups</source>
+        <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
+        <translation>おとなのひとへ、もうひとつ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>What is %1 × %2?</source>
+        <extracomment>The question; %1 and %2 are numbers from 6 to 9, for example &quot;What is 7 × 8?&quot;.</extracomment>
+        <translation>%1 × %2 はいくつですか？</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Keep holding until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>輪がいっぱいになるまで押してください</translation>
@@ -611,7 +413,37 @@
         <translation>%1？</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>The privacy policy is at:</source>
+        <extracomment>In About, before the web address of the privacy policy.</extracomment>
+        <translation>プライバシーのせつめいはこちら:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Help and contact:</source>
+        <extracomment>In About, before the web address of the help page.</extracomment>
+        <translation>たすけとおといあわせ:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
+        <translation>まえのボードと、あそんだボードのかずをけします。宝石、ほし、わたしの宝石はそのままです。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
+        <translation>宝石、ほし、シール、それにわたしの宝石のことばをぜんぶけします。あそんだボードのかずはそのままです。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <extracomment>In About, under Privacy.</extracomment>
+        <translation>このアプリは、この端末のなかだけにほぞんします: みつけたことばとその日づけ、宝石とほし、あそんだボードのかず、たすけをつかったかいすう、それにせっていです。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Music</source>
         <translation>おんがく</translation>
     </message>
@@ -619,6 +451,21 @@
         <location line="+1"/>
         <source>A calm tune on the home screen.</source>
         <translation>ホーム画面で静かな曲がながれます。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Voice for words</source>
+        <translation>ことばを読むこえ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <translation>端末の設定で、はっきりした英語のこえ（Enhanced または Premium）を入れて、ゲームをもういちど開いてください。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No voice on this device</source>
+        <translation>この端末には、こえがありません</translation>
     </message>
 </context>
 <context>
@@ -800,6 +647,21 @@
     </message>
     <message>
         <location line="+3"/>
+        <source>No hidden words here. Find any word!</source>
+        <translation>かくれたことばはないよ。ことばをみつけて！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your board hides 1 word!</source>
+        <translation>ことばが1つかくれているよ！</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Your board hides %1 words!</source>
+        <translation>ことばが%1つかくれているよ！</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>わたしのことば、みつけられる？</translation>
     </message>
@@ -970,6 +832,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Change board size</source>
+        <translation>ボードの大きさを変える</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Home</source>
         <translation>ホーム</translation>
     </message>
@@ -977,6 +844,16 @@
         <location line="+1"/>
         <source>Your words are safe in your collection.</source>
         <translation>みつけたことばは、あつめたものの中にだいじにしまってあるよ。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Oh no! My word lists are lost.</source>
+        <translation>あれれ!ことばのリストがなくなっちゃった。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap and Spell cannot make a board right now. A grown-up can install the game again.</source>
+        <translation>いまは Snap and Spell でボードをつくれません。おとなのかたが、ゲームをもういちどインストールしてください。</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1095,7 +972,6 @@
     <name>ParentWording</name>
     <message>
         <location filename="../qml/parent/ParentWording.qml" line="+29"/>
-        <location line="+1"/>
         <source>Snap and Spell</source>
         <translation>Snap and Spell</translation>
     </message>
@@ -1126,12 +1002,11 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+113"/>
         <source>Settings</source>
         <translation>せってい</translation>
     </message>
     <message>
-        <location line="-111"/>
+        <location line="+2"/>
         <source>About</source>
         <extracomment>The About tab of the parent area, and the heading of the page it shows.</extracomment>
         <translation>このアプリについて</translation>
@@ -1195,16 +1070,6 @@
         <location line="+1"/>
         <source>Hold to enter</source>
         <translation>おしつづけてはいる</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Keep holding until the bar is full</source>
-        <translation>バーがいっぱいになるまでおしつづけてください</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open the parent area</source>
-        <translation>おとなのエリアをひらく</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1305,7 +1170,7 @@
         <translation>はじめのタイルなしで みつけたことば: %1。</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>on %1; found on %2</source>
         <translation>%1 のうち %2 で みつかりました</translation>
     </message>
@@ -1345,7 +1210,7 @@
         <translation>いちばん長いことば: %1。</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+20"/>
         <source>How the game behaves for your child.</source>
         <translation>お子様にとってゲームがどのように動作するか。</translation>
     </message>
@@ -1355,42 +1220,8 @@
         <translation>たすけ</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Board</source>
-        <extracomment>The board setting (standard dice or the phonics words), not its size.</extracomment>
-        <translation>ボード</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Standard: dice and any word. Phonics: the words of a phase, with their sounds.</source>
-        <translation>ひょうじゅん: さいころと、どのことばでも。フォニックス: あるだんかいのことばと、そのおと。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Phase</source>
-        <extracomment>A phase of the phonics scheme; the repository&apos;s are named A and B.</extracomment>
-        <translation>だんかい</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Focus sounds</source>
-        <extracomment>The graphemes the school is working on this week.</extracomment>
-        <translation>フォーカスするおと</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>The sounds the school is on this week. The phonics board prefers words with them.</source>
-        <translation>学校で今しゅうならうおとです。フォニックスのボードは、そのおとをつかうことばをえらびます。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Phonics needs the phonics data, which is not in this build.</source>
-        <extracomment>The phonics board&apos;s words, only where the build carries them.</extracomment>
-        <translation>フォニックスにはフォニックスのデータがひつようですが、このバージョンにはありません。</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-16"/>
-        <location filename="../qml/parent/ParentWording.qml" line="+1"/>
+        <location filename="../qml/parent/ParentWording.qml" line="+6"/>
         <source>Board size</source>
         <translation>ボードのおおきさ</translation>
     </message>
@@ -1398,22 +1229,6 @@
         <location filename="../qml/parent/ParentWording.qml" line="+1"/>
         <source>The size the box offers first.</source>
         <translation>はこがさいしょによういするおおきさです。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Timer</source>
-        <translation>タイマー</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Count up shows how long a board has been open. Count down ends the board when it reaches zero.</source>
-        <translation>「ふえるじかん」は、ボードをひらいてからのじかんをしめします。「へるじかん」は、ゼロになるとボードをおわります。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Time on the board</source>
-        <extracomment>How long a count-down board has, chosen in whole minutes.</extracomment>
-        <translation>ボードのもちじかん</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1472,24 +1287,19 @@
         <translation>がっこうフォント</translation>
     </message>
     <message>
-        <location line="-34"/>
-        <location line="+36"/>
+        <location line="-20"/>
+        <location line="+22"/>
         <source>Language</source>
         <extracomment>The interface&apos;s language; the board and its letters stay English.</extracomment>
         <translation>ことば</translation>
     </message>
     <message>
-        <location line="-61"/>
+        <location line="-42"/>
         <source>%1 x %1</source>
         <translation>%1 x %1</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>%1: %2</source>
-        <translation>%1：%2</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>%1 min</source>
         <translation>%1分</translation>
     </message>
@@ -1499,7 +1309,7 @@
         <translation>%1%</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+6"/>
         <source>Play</source>
         <extracomment>The settings&apos; groups: headings, written in the language&apos;s own case.</extracomment>
         <translation>遊ぶ</translation>
@@ -1515,7 +1325,7 @@
         <translation>外観</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+24"/>
         <source>The words on the screens. The board and its letters stay English.</source>
         <translation>がめんのことばです。ボードとそのもじは英語のままです。</translation>
     </message>
@@ -1630,14 +1440,14 @@
         <translation>けしました。</translation>
     </message>
     <message>
-        <location line="-197"/>
-        <location line="+200"/>
+        <location line="-177"/>
+        <location line="+180"/>
         <source>Licences</source>
         <extracomment>The Licences tab of the parent area, and the heading of the page it shows.</extracomment>
         <translation>ライセンス</translation>
     </message>
     <message>
-        <location line="-83"/>
+        <location line="-69"/>
         <source>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</source>
         <translation>はじめのタイルがひかって、ことばのはじまりをおしえます。ゲームがみせるのは、さいだい2もじまでです。</translation>
     </message>
@@ -1654,7 +1464,7 @@
         <translation>2もじ</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+67"/>
         <source>Licence and source</source>
         <extracomment>The heading of the About block that says under what licence the program is and where its source is.</extracomment>
         <translation>ライセンスとソースコード</translation>
@@ -1713,52 +1523,6 @@
     </message>
 </context>
 <context>
-    <name>PlayingPanel</name>
-    <message>
-        <location filename="../qml/solo/PlayingPanel.qml" line="+63"/>
-        <source>Tap the last die again, or press Done</source>
-        <translation>最後のサイコロをもう一度タップするか、「完了」を押します</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>1 word</source>
-        <translation>1単語</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 words</source>
-        <translation>%1 単語</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 points</source>
-        <translation>%1てん</translation>
-    </message>
-    <message>
-        <location line="+283"/>
-        <source>Your words will land here.</source>
-        <translation>あなたの言葉がここに届きます。</translation>
-    </message>
-    <message>
-        <location line="-218"/>
-        <source>Clear</source>
-        <translation>けす</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Done</source>
-        <translation>できた</translation>
-    </message>
-</context>
-<context>
-    <name>ScanScreen</name>
-    <message>
-        <location filename="../qml/scan/ScanScreen.qml" line="+119"/>
-        <source>Set up a board</source>
-        <translation>ボードをセットアップする</translation>
-    </message>
-</context>
-<context>
     <name>ScanWording</name>
     <message>
         <location filename="../qml/scan/ScanWording.qml" line="+18"/>
@@ -1766,14 +1530,15 @@
         <translation>もどる</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>For grown-ups</source>
-        <translation>おとな向け</translation>
-    </message>
-    <message>
         <location line="+3"/>
         <source>Put the board in the frame</source>
         <translation>ボードをわくのなかにおいてください</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
+        <translation>ボードがぜんぶ入るように、デバイスをボードの上に持って、サイコロに光がうつらないようにしてください。</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1822,20 +1587,20 @@
         <translation>ボードであそぶには、どのタイルにももじがひつようです。</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>The board could not be started. Try again.</source>
         <translation>ボードをはじめられませんでした。もういちどためしてください。</translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-63"/>
         <source>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</source>
         <extracomment>A camera that was not found may still be there: covered, busy or plugged in after the screen opened. The retry button is the way to look again.</extracomment>
         <translation>カメラが見つかりませんでした。この端末にカメラがある場合、おおわれているか、ほかのアプリが使用中かもしれません。ボードを入力することもできます。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera is not allowed. Allow it in your device settings, then try again. You can type in your board.</source>
-        <translation>カメラのしようがゆるされていません。端末の設定でゆるしてから、もういちどためしてください。ボードを入力することもできます。</translation>
+        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <translation>カメラが許可されていないので、ボードを読めません。大人が設定で許可すると、もう一度できます。カメラで見たものは保存されず、外に出ません。ボードを入力することもできます。</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1891,7 +1656,12 @@
         <translation>ステップ%1/3：%2</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+39"/>
+        <source>The board has to be square. Choose its size, 3 to 6 each way.</source>
+        <translation>ボードは、たてとよこを おなじ すうに してください。おおきさを 3 から 6 までえらんでください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Start over</source>
         <extracomment>A typed board&apos;s secondary action: clear it and start typing a fresh one.</extracomment>
         <translation>さいしょからやりなおす</translation>
@@ -1909,7 +1679,7 @@
         <translation>あそびをはじめる</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Tap a square to choose its letter. Start playing opens when every square has one.</source>
         <extracomment>Shown over a blank typed board, so the empty grid says what to do.</extracomment>
         <translation>マスをタップして、もじをえらびます。すべてのマスにもじがはいると「あそびをはじめる」がつかえます。</translation>
@@ -1993,24 +1763,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Show me a start</source>
-        <translation>はじめを おしえて</translation>
-    </message>
-    <message>
-        <location line="+1"/>
         <source>New board</source>
         <translation>あたらしいボード</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Start here</source>
-        <extracomment>The screen-reader name of the ring that lights the start tile.</extracomment>
-        <translation>ここから はじめる</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Earlier boards</source>
-        <translation>まえのボード</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2041,22 +1795,6 @@
         <translation>ボードのうえでことばをなぞると、ここにはいります。</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>No earlier boards yet</source>
-        <translation>まえのボードはまだありません</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>A board you leave is kept here.</source>
-        <translation>おわったボードはここにほぞんされます。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>%1 x %1, %2 found</source>
-        <extracomment>One earlier board&apos;s caption: its size and how many words were found.</extracomment>
-        <translation>%1 x %1、%2こみつけた</translation>
-    </message>
-    <message>
         <location line="+4"/>
         <source>%1, found</source>
         <translation>%1、みつけた</translation>
@@ -2069,390 +1807,16 @@
     </message>
 </context>
 <context>
-    <name>Sheet</name>
-    <message>
-        <location filename="../qml/kit/Sheet.qml" line="+26"/>
-        <source>Close</source>
-        <translation>とじる</translation>
-    </message>
-</context>
-<context>
-    <name>SoloBox</name>
-    <message>
-        <location filename="../qml/solo/SoloBox.qml" line="+130"/>
-        <source>%1. %2</source>
-        <translation>%1. %2</translation>
-    </message>
-</context>
-<context>
-    <name>SoloScreen</name>
-    <message>
-        <location filename="../qml/solo/SoloScreen.qml" line="+257"/>
-        <source>Solo Play</source>
-        <translation>ソロプレイ</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Board finished</source>
-        <translation>ボードがおわりました</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>All words found</source>
-        <translation>すべての単語が見つかりました</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Find a word</source>
-        <translation>単語を探す</translation>
-    </message>
-    <message>
-        <location line="+248"/>
-        <source>You found all %1 words!</source>
-        <translation>%1 個の単語をすべて見つけました!</translation>
-    </message>
-    <message>
-        <location line="+76"/>
-        <source>Look at the jewels you collected.</source>
-        <translation>集めた宝石を見てください。</translation>
-    </message>
-    <message>
-        <location line="-77"/>
-        <source>You found the word!</source>
-        <translation>ことばをみつけたね！</translation>
-    </message>
-    <message>
-        <location line="+164"/>
-        <source>+%1</source>
-        <translation>+%1</translation>
-    </message>
-    <message>
-        <location line="+124"/>
-        <source>You found this one already.</source>
-        <translation>これはもうみつけているよ。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>You found a word. +%1 points</source>
-        <translation>ことばをみつけたね。+%1てん</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>That&apos;s a real word.</source>
-        <translation>ほんとうにあることばだよ。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>It is not on this board.</source>
-        <translation>このボードにはないよ。</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Not this time.</source>
-        <translation>こんかいはちがうよ。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Try another word.</source>
-        <translation>ほかのことばをためしてみよう。</translation>
-    </message>
-</context>
-<context>
     <name>SoloWording</name>
     <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+17"/>
-        <source>Back</source>
-        <translation>もどる</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-9"/>
-        <location filename="../qml/solo/SoloWording.qml" line="+1"/>
         <source>Earlier boards</source>
         <translation>まえのボード</translation>
     </message>
     <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+1"/>
-        <source>For grown-ups</source>
-        <translation>おとな向け</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Shake</source>
-        <extracomment>Shake the box to roll the dice; the button and Space do the same.</extracomment>
-        <translation>ふる</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Shake the box to start</source>
-        <extracomment>The line under the closed box, before the first roll.</extracomment>
-        <translation>箱をふってはじめよう</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+15"/>
-        <location filename="../qml/solo/SoloWording.qml" line="+4"/>
+        <location line="+15"/>
         <source>%1 by %1 board</source>
-        <extracomment>The size of the board: &quot;3 by 3 board&quot;.</extracomment>
         <translation>%1×%1 のボード</translation>
-    </message>
-    <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+4"/>
-        <source>Choose a board</source>
-        <extracomment>The box panel&apos;s title over the row of board sizes.</extracomment>
-        <translation>ボードを選択してください</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>3 × 3 is a good start. Bigger boards hold more words.</source>
-        <translation>3×3は良いスタートです。ボードが大きいほど、より多くの単語を保持できます。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>How it works</source>
-        <extracomment>The box panel&apos;s card of three steps.</extracomment>
-        <translation>仕組み</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Shake the box.</source>
-        <translation>箱を振ろう。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Find a word.</source>
-        <translation>言葉を見つけよう。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Collect the jewels.</source>
-        <translation>宝石を集めよう。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Shaking the box…</source>
-        <extracomment>The line under the box while it shakes.</extracomment>
-        <translation>箱を振っています…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Words I found</source>
-        <translation>みつけたことば</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Show me a start</source>
-        <extracomment>Light the first tile of a word that has not been found yet.</extracomment>
-        <translation>はじめを おしえて</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Done</source>
-        <extracomment>Hand in the word that has been traced or tapped.</extracomment>
-        <translation>できた</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>%1, found</source>
-        <translation>%1、みつけた</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Close</source>
-        <translation>とじる</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>No boards yet</source>
-        <extracomment>The history sheet&apos;s empty state: nothing has been played yet.</extracomment>
-        <translation>まだボードがありません</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards you play will be kept here.</source>
-        <translation>あそんだボードはここに残ります。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>%1 × %1, 1 word</source>
-        <extracomment>A board in the history sheet: its size and how many words were found.</extracomment>
-        <translation>%1 × %1、1語</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 × %1, %2 words</source>
-        <translation>%1 × %1、%2語</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Play again</source>
-        <translation>もういちど遊ぶ</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Home</source>
-        <translation>ホーム</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Board</source>
-        <translation>ボード</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Start here</source>
-        <extracomment>The screen-reader name of the ring that lights the start tile.</extracomment>
-        <translation>ここから はじめる</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>The next letter</source>
-        <extracomment>The screen-reader name of the second ring, when the child asks for more.</extracomment>
-        <translation>つぎのもじ</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Show me two letters</source>
-        <extracomment>The second rung of the help: two tiles are lit.</extracomment>
-        <translation>2もじをみせて</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Hide the hint</source>
-        <extracomment>Put the help away and quiet the board again.</extracomment>
-        <translation>ヒントをかくす</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Finish board</source>
-        <extracomment>End this board early: the words are saved, and the child sees what was found.</extracomment>
-        <translation>ボードをおわる</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Board finished!</source>
-        <translation>ボードがおわったよ！</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Your words are safe in your collection.</source>
-        <translation>みつけたことばは、あつめたものの中にだいじにしまってあるよ。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Time left: %1</source>
-        <extracomment>The board&apos;s clock for a screen reader: what it is, then what it shows.</extracomment>
-        <translation>のこりじかん: %1</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Time on this board: %1</source>
-        <translation>このボードのじかん: %1</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>You played for %1.</source>
-        <extracomment>On the finish summary, after a count-up board.</extracomment>
-        <translation>%1あそびました。</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>1 star</source>
-        <extracomment>The finish summary&apos;s reward line: how many stars the board earned.</extracomment>
-        <translation>1つのほし</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 stars</source>
-        <translation>%1このほし</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>1 point</source>
-        <extracomment>The finish summary&apos;s reward line: the board&apos;s points.</extracomment>
-        <translation>1てん</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 points</source>
-        <translation>%1てん</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Your word</source>
-        <extracomment>The finish summary&apos;s list of the words found, with their count: how many words it holds, so a finished board says its total without a count in the title.</extracomment>
-        <translation>あなたのことば</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Your words (%1)</source>
-        <translation>あなたのことば (%1)</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>The time ran out. Everything you found is kept.</source>
-        <extracomment>The finish summary of a count-down board whose time ran out.</extracomment>
-        <translation>じかんぎれです。みつけたものはぜんぶのこっています。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>No words this time. Every board is a new chance.</source>
-        <extracomment>The finish summary&apos;s words card when no word was found.</extracomment>
-        <translation>こんかいはことばがありません。ボードはいつもあたらしいチャンスです。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>The first letter is lit. Trace a word from it.</source>
-        <extracomment>Shown under the button at the first rung.</extracomment>
-        <translation>さいしょのもじがひかっているよ。そこからことばをなぞろう。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Two letters are lit. Find the rest of the word.</source>
-        <extracomment>Shown under the button at the second rung.</extracomment>
-        <translation>2もじがひかっているよ。ことばのつづきをみつけよう。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>1 more word starts with these letters.</source>
-        <extracomment>After a find made from the hint&apos;s start: more words begin with those tiles.</extracomment>
-        <translation>このもじではじまることばが、あと1つあるよ。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 more words start with these letters.</source>
-        <translation>このもじではじまることばが、あと%1つあるよ。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>No more words start with these letters.</source>
-        <extracomment>After a find made from the hint&apos;s start: nothing else begins with those tiles.</extracomment>
-        <translation>このもじではじまることばは、もうないよ。</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>%1, row %2, column %3</source>
-        <translation>%1、%2ぎょうめ、%3れつめ</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Jewel, row %1, column %2</source>
-        <translation>ジュエル、%1ぎょうめ、%2れつめ</translation>
-    </message>
-</context>
-<context>
-    <name>WordChips</name>
-    <message>
-        <location filename="../qml/kit/WordChips.qml" line="+137"/>
-        <source>+%1</source>
-        <translation>+%1</translation>
-    </message>
-</context>
-<context>
-    <name>Wordmark</name>
-    <message>
-        <location filename="../qml/kit/Wordmark.qml" line="+19"/>
-        <location line="+37"/>
-        <source>Snap and Spell</source>
-        <translation>Snap and Spell</translation>
     </message>
 </context>
 </TS>

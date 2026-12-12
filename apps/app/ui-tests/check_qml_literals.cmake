@@ -1,25 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # ---------------------------------------------------------------------------
 # The design system's guard rail over the application's QML sources: a screen
-# says what a thing IS (a Label's role, a Theme token) and never how it looks.
+# says what a thing IS (a LagoonLabel's role, a LagoonTheme token) and never how
+# it looks.
 #
 #   cmake -DREPO_ROOT=<repository> [-DREPORT=<file>] -P apps/app/ui-tests/check_qml_literals.cmake
 #
-# It scans apps/app/qml/**.qml (the 3D scene in qml/scene is exempt: it is drawn
-# into textures and reads its colours from Theme by hand) and counts, per file:
+# It scans apps/app/qml/**.qml and counts, per file:
 #
 #   PIXEL_SIZE        font.pixelSize / font.pointSize set to a number
 #   LETTER_SPACING    font.letterSpacing set to a number (Label sets it in em)
-#   HEX_COLOUR        a "#rrggbb" colour outside kit/Theme.qml and
-#                     lagoon/LagoonTheme.qml
-#   BARE_TEXT         a Text { } outside kit/Label.qml and lagoon/LagoonLabel.qml
-#                     (a label sets the face, the size, the line height and
-#                     honours the text size)
+#   HEX_COLOUR        a "#rrggbb" colour outside lagoon/LagoonTheme.qml
+#   BARE_TEXT         a Text { } outside lagoon/LagoonLabel.qml (a label sets the
+#                     face, the size, the line height and honours the text size)
 #   DISABLED_OPACITY  opacity tied to `enabled` (a disabled look is a token set)
-#   GOLD_SELECTION    Theme.gold on a line about checked / selected / current
-#                     (gold is the reward; a chosen option is Theme.selected*)
-#   ICON_ONLY         an AppButton with an icon and no label that is not Back or
-#                     Close (icon-only is for those two)
 #   LEGACY            ParentTheme, PButton or PChoice, which no longer exist
 #
 # A file may have at most as many of a rule as the allow-list in
@@ -43,7 +37,7 @@ endif()
 set(_qml_root "${REPO_ROOT}/apps/app/qml")
 include("${ALLOWLIST}")
 
-set(SNS_LINT_RULES PIXEL_SIZE LETTER_SPACING HEX_COLOUR BARE_TEXT DISABLED_OPACITY GOLD_SELECTION ICON_ONLY)
+set(SNS_LINT_RULES PIXEL_SIZE LETTER_SPACING HEX_COLOUR BARE_TEXT DISABLED_OPACITY)
 
 # The text of a { } block that begins at `start` (the index of its "{").
 function(sns_block text start out)
@@ -66,38 +60,6 @@ function(sns_block text start out)
         math(EXPR _index "${_index} + 1")
     endwhile()
     set(${out} "" PARENT_SCOPE)
-endfunction()
-
-# How many AppButtons in `text` carry an icon that is not back or close and no
-# label of their own.
-function(sns_count_icon_only text out)
-    set(_count 0)
-    set(_from 0)
-    while(TRUE)
-        string(SUBSTRING "${text}" ${_from} -1 _rest)
-        string(FIND "${_rest}" "AppButton" _at)
-        if(_at EQUAL -1)
-            break()
-        endif()
-        math(EXPR _at "${_from} + ${_at}")
-        math(EXPR _after "${_at} + 9")
-        string(SUBSTRING "${text}" ${_after} 12 _next)
-        # A type use is `AppButton {`; the word also appears in comments we have
-        # already stripped, and in `AppButton.qml`-style names.
-        if(_next MATCHES "^[ \t\r\n]*\\{")
-            string(SUBSTRING "${text}" ${_after} -1 _tail)
-            string(FIND "${_tail}" "{" _brace_rel)
-            math(EXPR _brace "${_after} + ${_brace_rel}")
-            sns_block("${text}" ${_brace} _block)
-            if(_block MATCHES "iconName[ \t]*:" AND NOT _block MATCHES "[^A-Za-z]label[ \t]*:")
-                if(NOT _block MATCHES "iconName[ \t]*:[ \t]*\"(back|close)\"")
-                    math(EXPR _count "${_count} + 1")
-                endif()
-            endif()
-        endif()
-        set(_from ${_after})
-    endwhile()
-    set(${out} ${_count} PARENT_SCOPE)
 endfunction()
 
 function(sns_count_matches text pattern out)
@@ -131,9 +93,6 @@ foreach(_rule IN LISTS SNS_LINT_RULES)
 endforeach()
 
 foreach(_file IN LISTS _files)
-    if(_file MATCHES "^scene/")
-        continue()
-    endif()
     file(READ "${_qml_root}/${_file}" _text)
     # Comments are not code: // to the end of the line (not inside a URL) and
     # /* ... */ blocks.
@@ -144,15 +103,15 @@ foreach(_file IN LISTS _files)
     string(REGEX MATCHALL "ParentTheme|PButton|PChoice" _legacy "${_text}")
     list(LENGTH _legacy _legacy_count)
     if(_legacy_count GREATER 0)
-        string(APPEND _failures "\n  ${_file}: ${_legacy_count} use(s) of ParentTheme/PButton/PChoice, which were deleted (use Theme, AppButton, SegmentedChoice)")
+        string(APPEND _failures "\n  ${_file}: ${_legacy_count} use(s) of ParentTheme/PButton/PChoice, which were deleted")
     endif()
 
     sns_count_matches("${_text}" "pixelSize[ \t]*:[ \t]*[0-9]|pointSize[ \t]*:[ \t]*[0-9]" _n_PIXEL_SIZE)
     sns_count_matches("${_text}" "letterSpacing[ \t]*:[ \t]*-?[0-9.]" _n_LETTER_SPACING)
     set(_n_HEX_COLOUR 0)
-    # The two token files: the Toybox kit's and Lagoon's.
+    # The token file.
     set(_is_theme FALSE)
-    if(_file STREQUAL "kit/Theme.qml" OR _file STREQUAL "lagoon/LagoonTheme.qml")
+    if(_file STREQUAL "lagoon/LagoonTheme.qml")
         set(_is_theme TRUE)
     endif()
     if(NOT _is_theme)
@@ -163,12 +122,10 @@ foreach(_file IN LISTS _files)
         set(_n_LETTER_SPACING 0)
     endif()
     set(_n_BARE_TEXT 0)
-    if(NOT _file STREQUAL "kit/Label.qml" AND NOT _file STREQUAL "lagoon/LagoonLabel.qml")
+    if(NOT _file STREQUAL "lagoon/LagoonLabel.qml")
         sns_count_matches("${_text}" "(^|[^A-Za-z0-9_.])Text[ \t]*\\{" _n_BARE_TEXT)
     endif()
     sns_count_matches("${_text}" "opacity[ \t]*:[^\n]*enabled[^\n]*:[ \t]*0?\\.[0-9]+" _n_DISABLED_OPACITY)
-    sns_count_matches("${_text}" "(^|[\n])[^\n]*(checked|selected|current)[^\n]*Theme\\.gold[^\n]*|(^|[\n])[^\n]*Theme\\.gold[^\n]*(checked|selected|current)[^\n]*" _n_GOLD_SELECTION)
-    sns_count_icon_only("${_text}" _n_ICON_ONLY)
 
     foreach(_rule IN LISTS SNS_LINT_RULES)
         set(_found ${_n_${_rule}})
@@ -209,6 +166,6 @@ endif()
 if(_failures)
     message(FATAL_ERROR
         "The QML sources break the design system's rules (docs/design/application.md, "
-        "apps/app/ui-tests/check_qml_literals.cmake). A screen picks a Label role and a Theme "
-        "token; it does not write a size, a colour or a font:${_failures}")
+        "apps/app/ui-tests/check_qml_literals.cmake). A screen picks a LagoonLabel role and a "
+        "LagoonTheme token; it does not write a size, a colour or a font:${_failures}")
 endif()

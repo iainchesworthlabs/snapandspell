@@ -26,6 +26,8 @@ Item {
     readonly property bool busy: root.stage !== "closed"
     readonly property bool compact: root.width < LagoonTheme.compactWidth || root.height < 500
     readonly property bool portrait: root.height > root.width
+    // A phone on its side: Pip speaks from the bar, as on the playing screen.
+    readonly property bool low: root.width > root.height && root.height < 500
     readonly property real edge: root.compact ? LagoonTheme.screenEdgeCompact : LagoonTheme.screenEdge
     readonly property real columnWidth: root.portrait ? root.width - 2 * root.edge
                                         : Math.min(420, Math.max(280, root.width * 0.38))
@@ -125,9 +127,11 @@ Item {
         id: pipRow
 
         spacing: root.compact ? LagoonTheme.space2 : LagoonTheme.space4
-        x: root.portrait ? (root.width - width) / 2 : column.x + (column.width - width) / 2
-        y: root.portrait ? bar.height + (root.compact ? 0 : LagoonTheme.space2)
-                         : Math.max(bar.height, column.y - height - (root.tight ? 8 : 40))
+        x: root.low ? (LagoonTheme.rightToLeft ? root.width - bar.leadingRoom - width : bar.leadingRoom)
+           : root.portrait ? (root.width - width) / 2 : column.x + (column.width - width) / 2
+        y: root.low ? Math.max(0, (bar.height - height) / 2)
+           : root.portrait ? bar.height + (root.compact ? 0 : LagoonTheme.space2)
+                           : Math.max(bar.height, column.y - height - (root.tight ? 8 : 40))
         LayoutMirroring.enabled: LagoonTheme.rightToLeft
 
         Pip {
@@ -140,7 +144,9 @@ Item {
         SpeechBubble {
             anchors.verticalCenter: parent.verticalCenter
             compact: root.compact
-            maximumWidth: (root.portrait ? root.width : root.columnWidth) - root.pipSize - 3 * root.edge
+            maximumHeight: root.low ? bar.height - lip : 0
+            maximumWidth: root.low ? root.width - bar.leadingRoom - bar.trailingRoom - root.pipSize - pipRow.spacing
+                : (root.portrait ? root.width : root.columnWidth) - root.pipSize - 3 * root.edge
             text: root.stage === "shaking" ? LagoonPlayWording.shakeShake
                   : root.stage === "lid" ? LagoonPlayWording.lookInside
                   : root.stage === "drop" ? LagoonPlayWording.hereCome
@@ -210,7 +216,8 @@ Item {
         x: root.portrait ? root.edge
                          : LagoonTheme.rightToLeft ? root.edge : root.width - root.edge - width
         y: root.portrait ? root.height - height - (root.compact ? LagoonTheme.space3 : LagoonTheme.space5)
-                         : Math.max(bar.height + pipRow.height + LagoonTheme.space2,
+           : root.low ? bar.height + Math.max(0, (root.height - bar.height - height) / 2)
+                      : Math.max(bar.height + pipRow.height + LagoonTheme.space2,
                                     (root.height - height + pipRow.height) / 2)
         width: root.columnWidth
         spacing: root.tight ? LagoonTheme.space2 : root.compact ? LagoonTheme.space3 : LagoonTheme.space4

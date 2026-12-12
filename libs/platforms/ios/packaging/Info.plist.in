@@ -56,7 +56,7 @@
          The scanner reads the letters of a board from the camera's picture on
          this device (docs/design/scanner.md). The text is the macOS bundle's. -->
     <key>NSCameraUsageDescription</key>
-    <string>SnapAndSpell uses the camera to read the letters of a board you point it at. The picture stays on this device.</string>
+    <string>Snap and Spell uses the camera to read the letters of a board of dice that you point it at. The pictures are not kept and are never sent anywhere: they stay on this device.</string>
 
     <!-- The program uses no encryption of its own (no network, no files but its own store),
          so App Store Connect is told once, here, instead of asking about every build in

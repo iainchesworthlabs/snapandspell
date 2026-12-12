@@ -305,7 +305,11 @@ Item {
     }
 
     MouseArea {
+        objectName: "slotAsk"
         anchors.fill: parent
+        // A slot on a phone is lower than a finger needs: its touch reaches into the gaps.
+        anchors.topMargin: Math.min(0, (root.height - 44) / 2)
+        anchors.bottomMargin: Math.min(0, (root.height - 44) / 2)
         enabled: root.askable && !root.shown
         onClicked: {
             LagoonTheme.cue("tap");

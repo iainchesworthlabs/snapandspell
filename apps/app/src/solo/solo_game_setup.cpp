@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "solo_game_setup.hpp"
 
-#include <random>
 #include <utility>
 
-#include "real_solo_game.hpp"
 #include "sns/game_session.hpp"
-#include "sns/session_store.hpp"
 
 namespace sns::app {
 namespace {
@@ -20,25 +17,16 @@ namespace {
 }  // namespace
 
 SoloGameSetup::SoloGameSetup(sns::Dictionary dictionary, sns::DiceSets dice, sns::PhaseSet phases,
-                             std::string phase, sns::Store& store,
-                             std::optional<std::uint32_t> seed, std::function<sns::Day()> today)
+                             std::string phase)
     : dictionary_(std::move(dictionary)),
       dice_(std::move(dice)),
       phases_(std::move(phases)),
-      phase_(phases_.find(phase)),
-      store_(store),
-      seed_(seed),
-      today_(std::move(today)) {}
+      phase_(phases_.find(phase)) {}
 
 SoloGameSetup::~SoloGameSetup() = default;
 
 std::expected<std::unique_ptr<SoloGameSetup>, std::string> SoloGameSetup::open(
     const SoloGameOptions& options, sns::Store& store) {
-    // A find is stamped with the day it was made, and a store given a wrong day
-    // keeps it: no calendar is an error here and not a day made up.
-    if (!options.today) {
-        return std::unexpected("No calendar was given to take the day of a find from.");
-    }
     auto dictionary = sns::Dictionary::load_file(options.dictionary);
     if (!dictionary) {
         return std::unexpected("The word list " + text_of(options.dictionary) +
@@ -87,9 +75,8 @@ std::expected<std::unique_ptr<SoloGameSetup>, std::string> SoloGameSetup::open(
             return std::unexpected(std::move(message));
         }
 
-        // The session is made from what the settings say each time (make()), but a
-        // phase that cannot make a board fails the same way every time, and here it
-        // can be said.
+        // A phase that cannot make a board is a phase that cannot be played, and here
+        // it can be said.
         sns::SessionOptions phonics;
         phonics.mode = sns::BoardMode::phonics;
         const auto trial =
@@ -100,8 +87,7 @@ std::expected<std::unique_ptr<SoloGameSetup>, std::string> SoloGameSetup::open(
         }
 
         return std::unique_ptr<SoloGameSetup>(
-            new SoloGameSetup(*std::move(dictionary), *std::move(dice), *std::move(loaded), name,
-                              store, options.seed, options.today));
+            new SoloGameSetup(*std::move(dictionary), *std::move(dice), *std::move(loaded), name));
     }
 
     // No phase directory: an empty phase set, which is what the standard board
@@ -111,56 +97,12 @@ std::expected<std::unique_ptr<SoloGameSetup>, std::string> SoloGameSetup::open(
     if (!empty) {
         return std::unexpected("The word list " + text_of(options.dictionary) + " cannot be used.");
     }
-    return std::unique_ptr<SoloGameSetup>(new SoloGameSetup(*std::move(dictionary),
-                                                            *std::move(dice), *std::move(empty), {},
-                                                            store, options.seed, options.today));
+    return std::unique_ptr<SoloGameSetup>(
+        new SoloGameSetup(*std::move(dictionary), *std::move(dice), *std::move(empty), {}));
 }
 
-std::unique_ptr<SoloGame> SoloGameSetup::make() {
-    const sns::Settings& settings = store_.settings();
-    sns::SessionOptions options;
-    // The standard board is the default. The phonics board is played only when
-    // the parent chose it and a phase was loaded: without one the switch cannot
-    // be honoured, and the standard board is played.
-    options.mode = settings.board == sns::BoardMode::phonics && phase_ != nullptr
-                       ? sns::BoardMode::phonics
-                       : sns::BoardMode::standard;
-    const std::optional<sns::BoardSize> chosen =
-        sns::board_size_for(static_cast<std::size_t>(settings.board_size));
-    options.size =
-        chosen && sns::is_played_at(options.mode, *chosen) ? *chosen : sns::BoardSize::three;
-    options.seed = seed_ ? *seed_ : std::random_device{}();
-    options.help = settings.help != sns::HelpLevel::off;
-    options.focus_sounds = settings.focus_sounds;
-
-    // The game the last run left in progress comes back as it was. One that cannot
-    // (the board is the other mode's now, the phase is another now, the phase no
-    // longer holds the board's words, or the record is not one a session makes) is
-    // not the child's to hear of: a new game begins in the box and the old record
-    // is cleared by it.
-    const sns::SessionData data{.dictionary = dictionary_, .dice = &dice_, .phase = phase_};
-    if (const auto& saved = store_.session()) {
-        if (auto snapshot = sns::session_snapshot_of(*saved)) {
-            if (!options.help) {
-                // The tile is lit by a press the parent no longer allows.
-                snapshot->lit.reset();
-            }
-            if (auto restored = sns::GameSession::restore(*snapshot, data, options)) {
-                return std::make_unique<RealSoloGame>(*std::move(restored), options.help, phase_,
-                                                      store_, today_);
-            }
-        }
-    }
-
-    // open() loaded everything the mode needs, and the options above stay within
-    // what the mode is played at, so a session is made. If one ever is not (a mode
-    // gains a requirement open() does not check), that is no exception out of an
-    // object QML makes: there is no game, and the factory plays none.
-    auto created = RealSoloGame::create(data, store_, options, today_);
-    if (!created) {
-        return nullptr;
-    }
-    return std::make_unique<RealSoloGame>(*std::move(created));
+void SoloGameSetup::applyBlockList(const std::unordered_set<std::string>& blocked) {
+    counted_ = dictionary_.without(blocked);
 }
 
 }  // namespace sns::app

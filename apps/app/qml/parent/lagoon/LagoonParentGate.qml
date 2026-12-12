@@ -17,6 +17,8 @@ FocusScope {
     readonly property int firstTouch: 9001
     readonly property int secondTouch: 9002
     readonly property bool holding: root.controller.gateHolding
+    // The hold is done and the question after it is not: the second half of the gate.
+    readonly property bool asking: root.controller.gateAsking
     readonly property bool compact: LagoonTheme.isCompact(width)
     readonly property real edge: short ? LagoonTheme.space2 : compact ? LagoonTheme.screenEdgeCompact
                                                                        : LagoonTheme.screenEdge
@@ -76,6 +78,7 @@ FocusScope {
     Flickable {
         id: view
         anchors.fill: parent
+        visible: !root.asking
         contentWidth: width
         contentHeight: Math.max(height, card.height + 2 * root.edge)
         clip: true
@@ -238,6 +241,82 @@ FocusScope {
                         wrapMode: Text.WordWrap
                         opacity: root.holding ? 1 : 0
                         decorative: !root.holding
+                    }
+                }
+            }
+        }
+    }
+
+    // The question after the hold: a times table a child of five or six cannot answer (Apple asks the
+    // gate to be an adult-level task). Four answers to press; a wrong one asks another question.
+    Item {
+        id: question
+        objectName: "gateQuestion"
+        anchors.fill: parent
+        visible: root.asking
+
+        readonly property var asked: root.controller.gateQuestion
+        readonly property string text: question.asked.left === undefined ? "" : LagoonParentWording.gateQuestion(question.asked.left, question.asked.right)
+
+        Item {
+            id: qcard
+            readonly property real pad: root.compact ? 22 : 44
+            width: Math.min(parent.width - 2 * root.edge, 580)
+            height: qparts.implicitHeight + 2 * pad
+            x: (parent.width - width) / 2
+            y: Math.max(root.edge, (parent.height - height) / 2)
+
+            LagoonPanel {
+                anchors.fill: parent
+                compact: root.compact
+            }
+
+            ColumnLayout {
+                id: qparts
+                x: qcard.pad
+                y: qcard.pad
+                width: qcard.width - 2 * qcard.pad
+                spacing: LagoonTheme.space4
+
+                LagoonLabel {
+                    Layout.fillWidth: true
+                    role: "title"
+                    compact: root.compact
+                    text: LagoonParentWording.gateQuestionTitle
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                }
+                LagoonLabel {
+                    objectName: "gateQuestionText"
+                    Layout.fillWidth: true
+                    role: "speech"
+                    text: question.text
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: question.text
+                }
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: LagoonTheme.space3
+                    rowSpacing: LagoonTheme.space3
+
+                    Repeater {
+                        model: question.asked.choices === undefined ? [] : question.asked.choices
+                        delegate: LagoonButton {
+                            id: choice
+                            required property var modelData
+                            required property int index
+                            objectName: "gateChoice" + index
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            kind: "secondary"
+                            target: "grownUp"
+                            onLight: true
+                            text: String(choice.modelData)
+                            onClicked: root.controller.answerGateQuestion(choice.modelData)
+                        }
                     }
                 }
             }

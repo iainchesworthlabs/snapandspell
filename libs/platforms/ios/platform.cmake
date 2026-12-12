@@ -132,7 +132,7 @@ endfunction()
 # Info.plist (packaging/Info.plist.in: the identifier, the version, the camera
 # usage text, the orientations and the launch screen) and an asset catalogue with
 # the icon and the launch colour (packaging/Assets.xcassets, from assets/icon by
-# tools/package/make_ios_icon.py). CMake fills the template's ${MACOSX_BUNDLE_...}
+# tools/package/make_icons.py). CMake fills the template's ${MACOSX_BUNDLE_...}
 # names in from the properties below; the dictionary and the dice are copied beside
 # the executable, which is the bundle's root, by the application's own post-build
 # step (apps/app/CMakeLists.txt).
@@ -160,6 +160,14 @@ function(sns_platform_configure_app target)
     # compile the catalogue rather than copy it.
     target_sources(${target} PRIVATE "${_assets}")
     set_source_files_properties("${_assets}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+    # Apple's privacy manifest, at the root of the bundle. Qt is static here, so the
+    # app declares Qt's use of the "required reason" APIs itself; verify_ipa.sh holds
+    # the built program to the file. macOS has none: Apple asks for those reasons of
+    # iOS, iPadOS, tvOS, visionOS and watchOS apps.
+    set(_privacy "${SNS_IOS_PACKAGING_DIR}/PrivacyInfo.xcprivacy")
+    target_sources(${target} PRIVATE "${_privacy}")
+    set_source_files_properties("${_privacy}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
     if(SNS_IOS_SIGNING_TEAM AND SNS_IOS_SIGNING_PROFILE)
         set_target_properties(${target} PROPERTIES

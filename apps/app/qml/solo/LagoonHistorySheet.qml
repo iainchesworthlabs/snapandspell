@@ -8,26 +8,15 @@ import SnapAndSpell.Lagoon
 // picture, the jewels it gave and how many words were found. It is there to look at. Close, Escape,
 // the system's back and a press on the scrim put it away.
 //
-// `goal` gives the goal boards of this run (GoalModel.earlierBoards, not saved). `older` is the
-// boards of free play that the store keeps (SoloModel.history), listed after them with a plain
-// jewel for each word. Give it the whole window to dim.
+// `goal` gives the goal boards of this run (GoalModel.earlierBoards, not saved). Give it the whole
+// window to dim.
 FocusScope {
     id: root
 
     property var goal: null
-    property var older: []
     property bool open: false
 
-    readonly property var boards: {
-        const recent = root.goal ? root.goal.earlierBoards : [];
-        return recent.concat(root.older.map(board => ({
-                    "rows": board.rows,
-                    "columns": board.columns,
-                    "tiles": board.tiles,
-                    "words": board.found.length,
-                    "found": board.found.map(() => "")
-                })));
-    }
+    readonly property var boards: root.goal ? root.goal.earlierBoards : []
     readonly property bool compact: root.width < LagoonTheme.compactWidth || root.height < 500
     readonly property bool empty: root.boards.length === 0
 
@@ -53,9 +42,7 @@ FocusScope {
         event.accepted = true;
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: LagoonTheme.scrim
+    WindowScrim {
         opacity: root.open ? LagoonTheme.scrimOpacity : 0
         Behavior on opacity {
             NumberAnimation { duration: LagoonTheme.ms(LagoonTheme.screen.scrim, LagoonTheme.reduced.screenFade) }

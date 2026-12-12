@@ -51,6 +51,20 @@ QVariantList indices(std::span<const sns::Position> path, int columns) {
     return list;
 }
 
+QVariantList goal_answers(const std::vector<sns::GoalTarget>& targets, int columns) {
+    QVariantList list;
+    for (const sns::GoalTarget& target : targets) {
+        QVariantMap answer;
+        answer.insert(QStringLiteral("word"), sns::app::to_qstring(target.word).toLower());
+        answer.insert(
+            QStringLiteral("family"),
+            target.category ? sns::app::to_qstring(sns::to_string(*target.category)) : QString{});
+        answer.insert(QStringLiteral("path"), indices(target.path, columns));
+        list.append(answer);
+    }
+    return list;
+}
+
 }  // namespace
 
 struct QuickGoals::Game {
@@ -84,26 +98,36 @@ sns::app::GoalModel* QuickGoals::make(int seed, const QString& level, int size) 
 }
 
 QVariantList QuickGoals::answers(sns::app::GoalModel* game) const {
-    QVariantList list;
     const auto level = sns::level_from_string(sns::app::to_utf8(game->boardLevel()));
     if (!level) {
-        return list;
+        return {};
     }
     const auto board = sns::make_goal_board(sources(), static_cast<std::size_t>(game->columns()),
                                             *level, game->seed());
     if (!board) {
-        return list;
+        return {};
     }
-    for (const sns::GoalTarget& target : board->targets) {
-        QVariantMap answer;
-        answer.insert(QStringLiteral("word"), sns::app::to_qstring(target.word).toLower());
-        answer.insert(
-            QStringLiteral("family"),
-            target.category ? sns::app::to_qstring(sns::to_string(*target.category)) : QString{});
-        answer.insert(QStringLiteral("path"), indices(target.path, game->columns()));
-        list.append(answer);
+    return goal_answers(board->targets, game->columns());
+}
+
+QVariantList QuickGoals::answersOn(sns::app::GoalModel* game) const {
+    const auto level = sns::level_from_string(sns::app::to_utf8(game->boardLevel()));
+    if (!level) {
+        return {};
     }
-    return list;
+    std::string letters;
+    const QStringList tiles = game->tiles();
+    for (qsizetype i = 0; i < tiles.size(); ++i) {
+        if (i > 0) {
+            letters += i % game->columns() == 0 ? '/' : ' ';
+        }
+        letters += sns::app::to_utf8(tiles.at(i));
+    }
+    const auto board = sns::Board::parse(letters);
+    if (!board) {
+        return {};
+    }
+    return goal_answers(sns::goal_board_on(sources(), *board, *level).targets, game->columns());
 }
 
 QVariantList QuickGoals::bonusAnswers(sns::app::GoalModel* game) const {

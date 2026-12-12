@@ -5,34 +5,21 @@
 # spots held, that the board's split mirrors while its tiles do not - a suite
 # says by driving the application's own screens.
 #
-# A directory of its own rather than a section of tests/CMakeLists.txt, and not
-# only for tidiness: a QML module's generated qrc is named after its URI
-# ("qmake_SnapAndSpell.qrc") and written to the directory scope's build
-# directory. The scan preview's stub shell (tests/CMakeLists.txt) builds a
-# module of the same URI, so in one directory the two would overwrite each
-# other's qrc and the preview would load this module's qmldir - measured: the
-# preview failed with "Module "SnapAndSpell" contains no type named
-# "PreviewHost"". One directory down, each has its own.
+# A directory of its own rather than a section of tests/CMakeLists.txt: a QML
+# module's generated qrc is named after its URI ("qmake_SnapAndSpell.qrc") and
+# written to the directory scope's build directory.
 #
 # The QML under test is the application's own files, not a copy: the same
-# QT_RESOURCE_ALIAS approach the two stub shells in apps/app/tests/unit use, because the
-# application's QML module is compiled into its executable and cannot be linked.
-# The kit, Home and Solo Play's screens are embedded here a third time (the scan
-# shell already embeds the kit and BoardThumb), with the parent area's and the
-# Family Assistant's static modules linked exactly as the previews link them.
-# Main.qml itself is not here: it imports the parent, scan and scene modules and
-# makes the window, and the suites test the screens it would show.
+# QT_RESOURCE_ALIAS approach, because the application's QML module is compiled into
+# its executable and cannot be linked. Home, Solo Play's and My jewels' screens are
+# embedded here, with the Lagoon kit, the parent area's and the Family Assistant's
+# static modules linked as the application links them. Main.qml itself is not here:
+# it imports the parent, scan and scene modules and makes the window, and the suites
+# test the screens it would show.
 #
-# What is test support rather than the application is the Scene module and the
-# stub scene. SnapAndSpell.Scene is the profiling seam, a C++ singleton, so a
-# static QML module of the same URI is built here from scene_stub (a Profiler that
-# does nothing). The board scene is the application's own QML (qml/solo/BoardScene.qml)
-# and is tested as it is (tst_scene.qml); the suites of the Solo Play screen give
-# the screen StubBoardScene.qml instead, through its `sceneComponent`: a scene that
-# draws nothing, keeps the same interface (prepare/show/play/pushMotion/settled/
-# busy/boardRect/tileSize/tileGap) and records the board and seed it is handed, so
-# a suite does not wait for a drop. apps/app/tests/unit/check_scene_contract.cmake
-# holds the real scene and the stub to that interface.
+# What is test support rather than the application is the Scene module.
+# SnapAndSpell.Scene is the profiling seam, a C++ singleton, so a static QML module
+# of the same URI is built here from scene_stub (a Profiler that does nothing).
 #
 # QT_QPA_PLATFORM is set in the harness's main() before the application is
 # created as well as on every ctest entry, so running the binary by hand behaves
@@ -67,18 +54,14 @@ target_link_libraries(sns_quick_test_scene PUBLIC Qt6::Qml Qt6::Quick)
 # Assistant's own models and their games come from its module (sns_scan_uiplugin,
 # linked by the test executable below): compiling them here as well put two
 # copies of their moc in the program once the fixture also used the module's
-# CameraSource. The parent area's controller and the Solo Play models are
-# compiled here, as the parent preview does.
+# CameraSource. The parent area's controller and the goal-word models are
+# compiled here.
 add_library(sns_quick_tests_support STATIC
     "${PROJECT_SOURCE_DIR}/apps/app/tests/unit/parent_ui/demo_data.cpp"
     quick_fixture.cpp
     quick_fixture.hpp
     "${PROJECT_SOURCE_DIR}/apps/app/src/parent/parent_controller.cpp"
-    "${PROJECT_SOURCE_DIR}/apps/app/src/solo/fake_solo_game.cpp"
-    "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_game.cpp"
-    "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_game_factory.cpp"
-    "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_model.cpp"
-    # Goal-word play, for the Lagoon screens' suite and screenshots.
+    # Goal-word play.
     quick_goals.cpp
     quick_goals.hpp
     "${PROJECT_SOURCE_DIR}/apps/app/src/goal/goal_context.cpp"
@@ -121,41 +104,11 @@ set_target_properties(sns_quick_tests PROPERTIES AUTOMOC ON WIN32_EXECUTABLE OFF
 target_compile_definitions(sns_quick_tests PRIVATE
     QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
-# The QML the modules above import from the application: the kit, Home and Solo
-# Play's screens, each aliased to its own name in the module. The aliases are
-# flat (AppButton.qml, not qml/kit/AppButton.qml) so no extra directory needs a
-# qmldir; a type is named by its file's basename either way.
+# The QML the modules above import from the application, each aliased to its own name
+# in the module. The aliases are flat (LagoonHome.qml, not qml/home/LagoonHome.qml) so
+# no extra directory needs a qmldir; a type is named by its file's basename either way.
 set(SNS_QUICK_TEST_QML_DIR "${PROJECT_SOURCE_DIR}/apps/app/qml")
 set(SNS_QUICK_TEST_QML_SOURCES "")
-
-# The kit, from the one list the application and the previews use.
-include("${SNS_QUICK_TEST_QML_DIR}/kit/kit_files.cmake")
-set(SNS_QUICK_TEST_KIT_FILES ${SNS_KIT_QML_FILES})
-foreach(_file IN LISTS SNS_QUICK_TEST_KIT_FILES)
-    set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/kit/${_file}"
-        PROPERTIES QT_RESOURCE_ALIAS "${_file}")
-    list(APPEND SNS_QUICK_TEST_QML_SOURCES "${SNS_QUICK_TEST_QML_DIR}/kit/${_file}")
-endforeach()
-
-set(SNS_QUICK_TEST_SOLO_FILES
-    BoardScene.qml
-    BoardThumb.qml
-    FlatBoard.qml
-    HistorySheet.qml
-    JewelsScreen.qml
-    JewelsWording.qml
-    PlayingPanel.qml
-    SceneDie.qml
-    SceneScript.js
-    ScrollCue.qml
-    SoloBox.qml
-    SoloScreen.qml
-    SoloWording.qml)
-foreach(_file IN LISTS SNS_QUICK_TEST_SOLO_FILES)
-    set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/solo/${_file}"
-        PROPERTIES QT_RESOURCE_ALIAS "${_file}")
-    list(APPEND SNS_QUICK_TEST_QML_SOURCES "${SNS_QUICK_TEST_QML_DIR}/solo/${_file}")
-endforeach()
 
 # Solo Play in Lagoon, from the one list the application uses.
 include("${SNS_QUICK_TEST_QML_DIR}/solo/lagoon_play_files.cmake")
@@ -169,7 +122,7 @@ foreach(_file IN LISTS SNS_LAGOON_PLAY_QML_SINGLETONS)
         PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 endforeach()
 
-foreach(_file IN ITEMS Home.qml HomeWording.qml)
+foreach(_file IN ITEMS Feedback.qml Navigation.qml SafeStage.qml)
     set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/${_file}"
         PROPERTIES QT_RESOURCE_ALIAS "${_file}")
     list(APPEND SNS_QUICK_TEST_QML_SOURCES "${SNS_QUICK_TEST_QML_DIR}/${_file}")
@@ -194,36 +147,23 @@ set_source_files_properties(
     "${SNS_QUICK_TEST_QML_DIR}/solo/CollectionWording.qml"
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
-# The stub scene is test support: part of the test module, beside the screens that take it.
-set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/StubBoardScene.qml"
-    PROPERTIES QT_RESOURCE_ALIAS "StubBoardScene.qml")
-list(APPEND SNS_QUICK_TEST_QML_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/StubBoardScene.qml")
-
-# The kit's and the screens' singletons are singletons in this module too: a
-# pragma Singleton file is not one without this.
-foreach(_file IN LISTS SNS_KIT_QML_SINGLETONS)
-    set_source_files_properties("${SNS_QUICK_TEST_QML_DIR}/kit/${_file}"
-        PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-endforeach()
+# The window's singletons are singletons in this module too: a pragma Singleton file is
+# not one without this.
 set_source_files_properties(
-    "${SNS_QUICK_TEST_QML_DIR}/solo/SoloWording.qml"
-    "${SNS_QUICK_TEST_QML_DIR}/solo/JewelsWording.qml"
-    "${SNS_QUICK_TEST_QML_DIR}/HomeWording.qml"
+    "${SNS_QUICK_TEST_QML_DIR}/Feedback.qml"
+    "${SNS_QUICK_TEST_QML_DIR}/Navigation.qml"
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(sns_quick_tests
     URI SnapAndSpell
     VERSION 1.0
-    # A directory of this target's own: the scan preview embeds the same URI in
-    # the build directory above.
+    # A directory of this target's own.
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/quick-qml/SnapAndSpell"
     # Where qmlcachegen finds SnapAndSpell.Scene while compiling the
     # screens: the stub module's output above, not the application's 3D one.
     IMPORT_PATH "${SNS_QUICK_TEST_SCENE_IMPORT}"
     QML_FILES ${SNS_QUICK_TEST_QML_SOURCES}
     SOURCES
-        "${PROJECT_SOURCE_DIR}/apps/app/src/solo/board_layout.cpp"
-        "${PROJECT_SOURCE_DIR}/apps/app/src/solo/solo_layout.cpp"
         "${PROJECT_SOURCE_DIR}/apps/app/src/system_colour_scheme.cpp")
 
 # Lagoon's Home and its picture, flat in the module like the rest.
@@ -263,7 +203,7 @@ target_link_libraries(sns_quick_tests
         sns::coverage)
 
 # The QML compiler's generated C++ and MSVC's C4702, as for the application's
-# own QML target and the two stub shells.
+# own QML target.
 get_target_property(_sns_quick_tests_sources sns_quick_tests SOURCES)
 foreach(_sns_source IN LISTS _sns_quick_tests_sources)
     if(_sns_source MATCHES "/[.]rcc/qmlcache/")
@@ -280,10 +220,6 @@ if(SNS_QT_HAS_MULTIMEDIA)
     list(APPEND SNS_QUICK_TESTS_DEPLOY_QML_DIRS "${SNS_CAMERA_VARIANT_DIR}")
 endif()
 sns_platform_deploy_qt_runtime(sns_quick_tests ${SNS_QUICK_TESTS_DEPLOY_QML_DIRS})
-# One windeployqt at a time into the shared bin/ (the race the sibling projects'
-# comments describe): this one deploys QtTest and the modules the suites import,
-# after the scan shell's own deploy has finished.
-add_dependencies(sns_quick_tests sns_scan_preview)
 
 # One ctest entry per tst_*.qml file, as the house pattern has it: a failure
 # names the suite, each suite gets its own process and its own models, and
@@ -326,6 +262,23 @@ add_custom_target(sns_screenshots
     USES_TERMINAL
     COMMENT "Taking a picture of every screen")
 
+# The app stores' screenshots (store_screens.qml), at each store's pixel sizes, into
+# <build>/store-screenshots (docs/store/screenshots.md). Not a test and not part of `all`. Needs Python with
+# Pillow; without Python there is no target.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_custom_target(sns_store_screenshots
+        COMMAND "${CMAKE_COMMAND}" -E env ${SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT}
+            "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/store/screenshots.py"
+            --runner $<TARGET_FILE:sns_quick_tests>
+            --out "${PROJECT_BINARY_DIR}/store-screenshots"
+        # The application too: its deploy step is what puts every QML module the screens import beside the
+        # runner (the runner's own scans the suites' directory only).
+        DEPENDS sns_quick_tests SnapAndSpell
+        USES_TERMINAL
+        COMMENT "Taking the app stores' screenshots")
+endif()
+
 # The design system's guard rail over the QML sources: no pixel size, colour or
 # bare Text in a screen, no deleted names (apps/app/ui-tests/check_qml_literals.cmake),
 # with an allow-list of the offences still in the tree that the screen streams
@@ -342,6 +295,14 @@ add_test(NAME quick.lint.selftest
         "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/lint-selftest"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/test_check_qml_literals.cmake")
 set_tests_properties(quick.lint quick.lint.selftest PROPERTIES LABELS "quality;ui")
+
+# A screen is made before it is shown: an asynchronous Loader in the window left bare water for
+# seconds in a Debug build (apps/app/ui-tests/check_screens_arrive_whole.cmake).
+add_test(NAME screens.arrive_whole
+    COMMAND "${CMAKE_COMMAND}"
+        "-DREPO_ROOT=${PROJECT_SOURCE_DIR}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/check_screens_arrive_whole.cmake")
+set_tests_properties(screens.arrive_whole PROPERTIES LABELS "quality;ui")
 
 # The Lagoon theme says what the design's token file says (apps/app/qml/lagoon/LagoonTheme.qml
 # against docs/design/lagoon/lagoon-tokens.json).

@@ -1,7 +1,8 @@
 # Lagoon
 
-Status: **signed off by the owner, 2026-12-11. Nothing here is built.** It supersedes
-[Toybox Pixel](../toybox/DESIGN.md). The choices made at sign-off are in [section 14](#14-decided-at-sign-off).
+Status: **signed off by the owner, 2026-12-11. Built, and the only look the program has since
+2026-12-12**, when Toybox, the old kit and free play were deleted. It supersedes
+[Toybox Pixel](../toybox/DESIGN.md), which is kept as history. The choices made at sign-off are in [section 14](#14-decided-at-sign-off).
 
 Lagoon is the look of Snap and Spell 1.0: soft, rounded letter tiles with weight on deep teal water, motion on
 springs, and a small jewel creature called Pip who asks for the words and cheers them.
@@ -20,8 +21,8 @@ springs, and a small jewel creature called Pip who asks for the words and cheers
 2. **Every touch answers back**, at once, with movement and sound.
 3. **A five-year-old needs no instructions.** Pip says what to do; shapes and pictures say it again.
 4. **There is always a next small goal.** Empty slots on the board, empty sockets in the collection.
-5. **Nothing is lost, failed or hurried.** No buzzer, no red cross as a verdict, no streak, no countdown unless a
-   grown-up switches the clock on.
+5. **Nothing is lost, failed or hurried.** No buzzer, no red cross as a verdict, no streak, no countdown. (The parent's
+   board clock this line once allowed went with free play on 2026-12-12.)
 6. **Kind to every child.** State is never colour alone; text passes 4.5:1; targets are large; motion can be turned
    down without losing meaning.
 
@@ -56,8 +57,9 @@ Slots lay out by count: up to five in one column beside the board (tablet landsc
 otherwise a grid of two (phone, desktop) or three (tablet portrait) columns whose last cell is the bonus words. With
 six or more goal words the landscape column becomes the two-column grid.
 
-On a **real board** the goal words are those from the family lists that can be traced on it, at the parent's level.
-If it holds fewer than three, the screen shows the Open layout and says nothing about it.
+On a **real board** the goal words are those from the family lists that can be traced on it, at the parent's level
+([the rule](../game.md#goal-words-on-a-real-board)). A board with fewer than the usual number has that many slots.
+One with none shows the Open layout, and Pip says "No hidden words here. Find any word!"
 
 The rules, the lists and the stored data are the library's, designed elsewhere; this page only says how they look.
 
@@ -285,7 +287,7 @@ differ. Below 48 Pip is a picture, not a speaker.
 ## 10. Screens
 
 Window sizes: tablet portrait 834 x 1112, tablet landscape 1112 x 834, phone portrait 393 x 852, desktop 1160 x 740.
-The inventory is the 31 captures of today's app ([Testing, Screenshots](../../testing.md#screenshots)).
+The inventory was the 31 captures of the Toybox app of the time ([Testing, Screenshots](../../testing.md#screenshots)).
 
 | Today's capture | Lagoon screen (in the [gallery](gallery.html)) | What is new |
 | --- | --- | --- |
@@ -317,11 +319,12 @@ The inventory is the 31 captures of today's app ([Testing, Screenshots](../../te
 * Safe areas pad the top bar and the bottom row.
 * The main action never scrolls out of view.
 
-## 11. From today's `Theme.qml`
+## 11. From the old `Theme.qml`
 
-`apps/app/qml/kit/Theme.qml` keeps its role as the one token source. The implementing change replaces values,
-renames where a name would lie, and adds what is new. The guard rails (`quick.lint`, `quick.contrast`,
-`quick.sizematrix`, `quick.theme`, `quick.kit`) change their expectations in the same pull request.
+*History: `apps/app/qml/kit/Theme.qml` (Toybox's) was deleted on 2026-12-12, and `apps/app/qml/lagoon/LagoonTheme.qml`
+is the one token source. The table is the mapping the implementation followed. The guard rails are now `quick.lint`
+(which holds `LagoonTheme` and `LagoonLabel` to the literal rule), `quick.lagoon.tokens`, `quick.lagoon_kit` and the size
+matrix.*
 
 | Theme property today | Lagoon |
 | --- | --- |
@@ -371,7 +374,8 @@ Pip's face on the lagoon. No text. The master is [icon/icon.svg](icon/icon.svg):
 Beside it: [an Android foreground](icon/icon-android-foreground.svg) (Pip alone inside the safe zone) and
 [a macOS tile](icon/icon-macos.svg) (rounded, with its own margin).
 
-What the implementing change does to `tools/package` (not changed here):
+The copies the builds read are in `assets/icon/`, and `python tools/package/make_icons.py` writes every icon
+from them. What was planned for it:
 
 | File | Change |
 | --- | --- |
@@ -414,10 +418,12 @@ store-error notes and the empty dashboard; the school-font row (no font is bundl
 
 Open for the implementing sessions:
 
-* How **Level** relates to the **Board** setting (Standard, Phonics) and **Board size**. All three are shown.
+* How **Level** relates to the **Board** setting (Standard, Phonics) and **Board size**. All three were shown; since
+  2026-12-12 the Board setting (with Phase, Focus sounds and the clock) is no longer shown, and the store keeps its value
+  untouched.
 * The new strings need wording review and translation into the seven other languages. Those in the mockups are
   mechanical.
-* `notices/fragments` must drop Pixelify Sans and Silkscreen and add Fredoka when the app changes.
+* `notices/fragments` had to drop Pixelify Sans and Silkscreen and add Fredoka; done on 2026-12-12.
 * Nothing here has been seen on a device or by a child.
 
 ## 16. Rebuilding the package

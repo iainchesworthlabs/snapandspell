@@ -28,6 +28,7 @@ TEST_CASE("a platform with no output of its own plays nothing, harmlessly", "[pl
 
 TEST_CASE("a platform with no voice of its own says nothing, harmlessly", "[platform][speech]") {
     CHECK_FALSE(sns::platform::speech_output_available());
+    CHECK(sns::platform::speech_voice_name().empty());
     sns::platform::speak("cat", 1.0);
     sns::platform::speak("", 1.0);
     sns::platform::stop_speaking();

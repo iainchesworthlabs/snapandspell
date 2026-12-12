@@ -35,11 +35,15 @@ libs/
   scan/                sns::scan: finds a board in a camera frame and reads its
                        letters. Portable and Qt-free; links sns::lib for Board
     include/sns/scan/    frame.hpp  image.hpp  geometry.hpp  segment.hpp
-                         board_finder.hpp  stroke_font.hpp  glyph_reader.hpp
-                         reading.hpp  reader.hpp  confirmation.hpp  work.hpp
+                         board_finder.hpp  stroke_font.hpp  outline_face.hpp
+                         glyph_reader.hpp  reading.hpp  reader.hpp
+                         confirmation.hpp  work.hpp
     src/                 board_finder.cpp  confirmation.cpp  geometry.cpp
-                         glyph_reader.cpp  image.cpp  reader.cpp  segment.cpp
-                         stroke_font.cpp  scratch.hpp (internal)
+                         glyph_reader.cpp  grid_fit.cpp  image.cpp  outline_face.cpp
+                         reader.cpp  segment.cpp  stroke_font.cpp
+                         grid_fit.hpp and scratch.hpp (internal)
+    src/faces/           the letter outlines of three typefaces, made by
+                         tools/scan/make_faces.py, each under its font's licence
   platforms/           everything that differs between operating systems
     interfaces/sns/platform/
                          console.hpp  paths.hpp  camera.hpp  board_reader.hpp  haptics.hpp
@@ -58,34 +62,35 @@ apps/
   cli/                 src/main.cpp: sns-cli
   app/                 the Qt Quick application (SnapAndSpell; SNS_BUILD_APP=AUTO)
     qml/Main.qml         the window: a shell that shows the screen Navigation names
-    qml/Home.qml         home (HomeWording.qml: its sentences)
-    qml/kit/             Theme (the tokens), Navigation, Feedback, and the parts the
-                         screens are built from: Label, Card, Sheet, AppBar, ActionBar,
-                         AppButton, HoldButton, SegmentedChoice, ModeCard, Icon, Jewel,
-                         JewelBox, TileFace, BoardTray, BoardWell, PixelBox, PixelPicture, PixelArt.js,
-                         TabletArt, Wordmark, Eyebrow,
-                         FocusRing
-    qml/solo/            SoloScreen (solo.box, solo.playing and the end-of-board summary
-                         Sheet), SoloBox, FlatBoard, PlayingPanel, HistorySheet,
-                         BoardThumb, ScrollCue, JewelsScreen (My jewels), BoardScene,
-                         SceneDie and SceneScript.js (the pixel scene of the shake and
-                         the drop), and the wording files SoloWording and JewelsWording
-    qml/scan/            ScanScreen (scan.ready, scan.reading, scan.check), CheckScreen,
-                         AssistScreen (assist.playing), AssistBoard, AssistHistory,
-                         ScanWording
-    qml/parent/          ParentArea, GateScreen, DashboardScreen, SettingsScreen,
-                         AboutScreen, LicencesScreen, ResetStep, Section, SettingRow,
-                         and ParentWording (every sentence a parent reads)
+    qml/Navigation.qml   which screen is on show and where Back goes; qml/Feedback.qml, the
+                         one seam every cue goes through; qml/SafeStage.qml, the water and
+                         the device's safe area (module SnapAndSpell)
+    qml/lagoon/          the Lagoon kit (module SnapAndSpell.Lagoon): LagoonTheme (the
+                         tokens), LagoonLabel, LagoonButton, LagoonPanel, LagoonJewel, Pip,
+                         the tray, the letter tile and the other parts every screen is built from
+    qml/home/            LagoonHome and its cards (LagoonHomeWording: its sentences)
+    qml/solo/            LagoonSoloScreen (the box, the playing screen and the end-of-board
+                         summary) with the Lagoon play files of lagoon_play_files.cmake,
+                         LagoonNoListsScreen (shown when the word lists failed to load),
+                         LagoonJewelsScreen and the Collection files (My jewels), and
+                         LagoonHistorySheet (the boards of this run)
+    qml/scan/            LagoonScanScreen (the camera and the check), LagoonCheckScreen,
+                         LagoonRealBoardScreen (the confirmed board, played with goal
+                         words), the letter picker, ScanLagoon* parts and ScanWording
+    qml/parent/          lagoon/LagoonParent* (the gate, the dashboard, the settings, the
+                         about page and the licences) and ParentWording (every sentence a
+                         parent reads; module SnapAndSpell.Parent)
     src/                 the application's C++ (the QML elements and models, the program itself)
       main.cpp             the program: options, the one store, the game's setup, the
                            window; startup_failure.* says why it could not start
       camera/              CameraSource (QML element: the live view and one frame),
                            CameraBackend (its variant seam), frame_conversion.*
       scene/               the profiling seam's C++ for QML: the Profiler singleton (profiler.*)
-      solo/                solo_game.hpp (the port), real_solo_game.* (over the library's
-                           session), solo_game_setup.* (what it is made from),
-                           solo_game_factory.*, fake_solo_game.*, solo_model.*,
-                           path_tracer.*, board_layout.*, solo_layout.*
+      goal/                GoalModel and GoalSlotModel (what Solo Play and the real board
+                           bind to), GoalContext, and the goal board's job
+      solo/                solo_game_setup.* (the word list, dice and phases the program
+                           loads; it no longer makes a game), path_tracer.* (the touch
+                           half of making a word)
       feedback/            FeedbackEngine (the one cue seam's engine), SoundEngine,
                            Speech, MotionSource and SoundSequencePlayer (with its
                            ClipPlayer), over the backends below
@@ -98,14 +103,12 @@ apps/
                            assist_model.* and scan_model.* (the QML models), CMake
                            for the SnapAndSpell.Scan module
       parent/              the parent area's controller and its QML module (CMake)
-      prototype/shake/     ShakePrototype, the harness around the same scene for timing,
-                           stills and measurement (SNS_BUILD_SHAKE_PROTOTYPE)
       language_manager.*   the interface's language and layout direction (sns_i18n)
       system_colour_scheme.*  whether the system is in dark mode
       system_motion.*      whether the system asks for reduced motion
       frame_profiler.*     the window's frame mark and plots
     translations/        sns_<code>.ts, the eight languages' catalogues
-assets/                fonts/ (Pixelify Sans, Silkscreen, Andika: compiled into the program),
+assets/                fonts/ (Fredoka, Andika, and Noto Sans SC, JP and Hebrew subsets: compiled into the program),
                        icon/, and sounds/ (the cues and the music bed, synthesised WAVs)
 data/                  dice/ (3x3 to 6x6), dictionaries/en.txt (ENABLE), lexicon/
 cmake/                 Platform.cmake (selector), PlatformContract.cmake,
@@ -115,20 +118,22 @@ cmake/                 Platform.cmake (selector), PlatformContract.cmake,
                        GitProvenance.cmake
 tests/                 the repository's own checks: system/  checks/  platform/  profiling/
                        privacy/  parent/  i18n/  notices/  package/  requirements/
-                       toolchain/  analysis/
+                       toolchain/  analysis/  design/
                        (the code's tests are beside it: libs/core/tests/unit, libs/core/bench,
-                       libs/scan/tests, apps/app/tests/unit (parent_ui/, scan_ui/),
-                       apps/app/tests/prototype, apps/app/ui-tests)
+                       libs/scan/tests, apps/app/tests/unit (parent_ui/ has the demo data),
+                       apps/app/tests/fonts, apps/app/ui-tests)
 tools/checks/          check_platform_isolation.ps1
 tools/scan/            render_corpus.cpp: sns_scan_render, writes the synthetic corpus
+                       bench.cpp: sns_scan_bench, measures the reader; photos.py runs it
+                       on photographs; make_faces.py makes the letter outlines
 tools/data/            check_wordlists.ps1, check_phonics.ps1 and its self-test,
                        make_dice.ps1
 tools/design/          make_sounds.py: writes assets/sounds/*.wav, checked by data.sounds;
-                       also the fonts and pixel art
+                       also the fonts (Fredoka, the Noto subsets) and the home picture
 tools/release/, package/  the release scripts (signing, SBOM, smoke tests) and the
                        package check
 tools/coverage/, design/, policy/, repo/, hooks/
-                       coverage runs, the fonts and pixel art, the commit and PR text
+                       coverage runs, the fonts and the home picture, the commit and PR text
                        rule, repository rulesets, git hooks
 
 ```
@@ -258,7 +263,7 @@ The application is instrumented as well: `apps/app/src/frame_profiler.cpp` sends
 window's frame mark (`UI`), the plots `ui.frame_ms`, `ui.first_frame_ms`,
 `render.frame_ms` and `ui.sync_ms`, names the render thread, and keeps the
 rolling report the `--smoke` mode prints; `apps/app/src/scene/profiler.cpp` is the
-`Profiler` QML singleton the scene and the screens open their zones with, over
+`Profiler` QML singleton the screens open their zones with, over
 `sns::profiling::RuntimeScope` (a transient zone, so a name from QML carries its
 own location: function and file `QML`, line 0). Both are described in
 [Profiling](profiling.md), with the zones and the smoke mode.
@@ -287,12 +292,9 @@ dice, and tumbles them to show their other faces, takes the faces from
 board. `roll(dice, seed)` is the same roll returning the board alone, for a
 caller that does not draw dice. A board from `deal_standard_board` is the roll of the
 seed it reports (`DealtBoard::seed`), so `roll_with_placements(dice, dealt.seed)` gives
-the dice of a dealt board. The application does this in `RealSoloGame::board()`
-(`apps/app/src/solo/real_solo_game.cpp`): a dealt standard board's `SoloBoard` carries
-the six faces of each tile's die and the face that is up. A standard board the
-store brought back keeps no roll seed, and the phonics board and the fake game
-are not rolls, so those carry none and the scene draws the letter on the face
-that is up. Both are pure functions of the set and the seed,
+the dice of a dealt board. The application drew them in the pixel scene of
+free play, which was removed on 2026-12-12; no screen now draws the faces of
+a die, and the Lagoon screens draw each tile's letter. Both are pure functions of the set and the seed,
 with the library's own `Draw` (`std::mt19937` taken modulo, and a shuffle that is
 not `std::shuffle`), so a seed is the same board and the same placements on every
 compiler, and a seed that gave a board before the placements were returned gives
@@ -449,6 +451,13 @@ loses to any that does not; and a board that still has one is made again from
 For Open the board is `deal_standard_board`'s for the seed, with no targets and no
 block list.
 
+`goal_board_on(sources, board, level)` makes a goal board of a board that is
+already there, a real one a grown-up confirmed: nothing is planted, and the targets
+are chosen from the words it holds
+([the rule](design/game.md#goal-words-on-a-real-board)). The application plays it
+through `GoalModel::playBoard`, on `LagoonRealBoardScreen.qml`, which is made of
+Solo Play's own playing screen, summary and earlier-boards sheet.
+
 `classify_goal_path` answers a trace (target, bonus, already found, not a word; a
 blocked word is not a word at Starter and Explorer),
 `is_goal_cleared` whether every target is found (every word, on a board with no
@@ -470,8 +479,8 @@ none it says so, and the board is drawn as letters.
 
 `GoalSession` (`sns/goal_session.hpp`) is one goal board being played: which
 targets are found, the bonus words, a jewel a target and a star a bonus, the help
-and the cleared condition. It is apart from `GameSession`, which plays free play
-as before.
+and the cleared condition. It is apart from `GameSession`, which played free play
+(the library keeps it; the program no longer plays it).
 
 `GoalStore` (`sns/goal_store.hpp`) keeps the level and what has been found in
 `goals.sns`, beside the store ([format](design/parent-area.md#goal-word-progress)).
@@ -488,8 +497,9 @@ week's figures through `ParentController`.
 
 The screens are Solo Play in Lagoon, `apps/app/qml/solo/Lagoon*.qml`:
 `LagoonSoloScreen` shows the box, the playing screen or the summary by the model's
-state, with one motion layer above them for what flies. Free play's screen,
-`SoloScreen`, is shown only when the model is not available. `LagoonEntrance` and
+state, with one motion layer above them for what flies. When the model is not
+available (the word lists failed to load, a broken install, since they are bundled),
+`LagoonNoListsScreen` is shown in its place, and in place of the real board. `LagoonEntrance` and
 `LagoonPage` are the screen transitions, for any Lagoon screen to use.
 `GoalModel.earlierBoards` lists the boards of this run for the earlier-boards
 sheet; it is not saved.
@@ -534,7 +544,7 @@ has no block list**, so any ENABLE word can be shown to the child and said aloud
 (the accepted risk of the MVP, [MVP library](design/mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown),
 pinned by a test in `libs/core/tests/unit/game_rules_test.cpp`; D7 in the
 [roadmap](roadmap.md#4-decisions-that-gate-the-plan)). "No unsuitable word is
-ever shown or read" is therefore true of the phonics board only. On the
+ever shown or read" was therefore true of the phonics board only; since 2026-12-12 a block list applies to the standard board too (`SessionData::counted`). On the
 **phonics board**, the parent's switch,
 `active` is the words of the active `PhaseIndex` (`WordSets::phonics`). Both are
 held by reference and must outlive the `WordSets`.
@@ -688,10 +698,10 @@ leaves everything as it was, so a screen may send it late or twice.
 From `cleared` and `resting` the screens leave Solo Play without the session
 (`Back` there is `home`, not the box), so `back()` is refused.
 
-There is **no resting screen**. The screens show a board that is cleared, or that
-the child or the board clock ended, under one summary Sheet over the settled
-board; `resting` is the state a dismissed summary passes through and the one a
-cleared game is saved and brought back in (below).
+There is **no resting screen**. The session's `resting` is the state a dismissed
+summary passes through and the one a cleared game is saved and brought back in
+(below). The program no longer plays this session (free play was removed on
+2026-12-12); Solo Play and the real board use `GoalSession`.
 
 **What a trace is.** `trace` answers with a `TraceOutcome`:
 
@@ -831,8 +841,8 @@ and the tier's `sticker()`, and nothing across boards). History is the store's
 list of records. The grapheme blocks of a path are `GraphemeBinder`'s, called
 by the screens, and the standard board has none to bind. Time, sound and animation
 are theirs. What the session does not do for the standard board is the same as
-for the phonics board: the screens play it and the store keeps a standard game
-in progress, both of which are built (below).
+for the phonics board: the store keeps a standard game in progress, which the
+library does and no screen now plays (below).
 
 ### The store
 
@@ -888,9 +898,10 @@ no sounds.
 ### The scanner
 
 `sns::scan` (`libs/scan`) reads a real board for Mode A: `read_board(frame, options)`
-finds the board in a camera frame (the largest convex quadrilateral of a lattice of
-dice), draws it square, counts and centres the cells, and reads each cell's one
-rotated glyph by template matching against the project's own stroke font, answering a
+finds the board in a camera frame (a grid fitted to the die-shaped blobs, or the
+outline of a lattice of them), draws it square, cuts each letter out of its die and
+reads it at any turn by template matching against the project's own stroke font and
+three typefaces, answering a
 `BoardReading`: letters, a confidence and runners-up for each tile, and which tiles
 the reader doubts. Or a `ReadError`, of which there are five: `invalid_frame`,
 `board_not_found`, `size_not_found`, `no_letters` and `invalid_options`. A frame whose
@@ -900,8 +911,9 @@ is not a `Board`: `BoardDraft::try_from_reading` (an `std::expected`; `from_read
 kept as a safe shim for older callers) makes the draft the check screen binds to, and
 the one way to a `Board` is `BoardDraft::confirm()`, so the solver sees only a board a
 person has looked at. It is a pure function of the frame, writes nothing, and its
-accuracy is held, on a synthetic corpus only, to bounds derived from tuning counts and
-held against a split nothing steers on. In the window the read runs on a worker thread
+accuracy is held, on drawn pictures only, to bounds derived from tuning counts and
+held against a split nothing steers on, and to the floors of a benchmark that draws
+dice in real typefaces. In the window the read runs on a worker thread
 named `scan` (`ScanModel` owns a `QThreadPool` of one). [Scanner design](design/scanner.md)
 is the page for all of it, including what is **not** known: no photograph of real dice
 has ever been read, and the real-dice accuracy is not demonstrated.
@@ -933,7 +945,7 @@ An OS service the program needs is declared in a header under
 | `board_reader.hpp`: `read(frame, options)` | Read a board from a frame | the portable reader (`detail/`) | the same | the same |
 | `haptics.hpp`: `vibrate(pattern)` | A pattern of taps of the hand | answers `false` (`detail/haptics_none.cpp`) | the same | the same |
 | `audio_output.hpp`: `play_wav(name, wav, volume)` | A short sound where Qt has no Multimedia: the browser's own, Web Audio (`web/audio_output_web.cpp`) | answers no output (`detail/audio_output_none.cpp`) | the same | the same |
-| `speech_output.hpp`: `speak(text, volume)` | A voice where Qt has no TextToSpeech: the browser's speech synthesis, a local voice only (`web/speech_output_web.cpp`) | answers no voice (`detail/speech_output_none.cpp`) | the same | the same |
+| `speech_output.hpp`: `speak(text, volume)`, `speech_voice_name()` | A voice where Qt has no TextToSpeech: the browser's speech synthesis, a local voice only (`web/speech_output_web.cpp`) | answers no voice (`detail/speech_output_none.cpp`) | the same | the same |
 | `fatal_error.hpp`: `show_fatal_error(...)` | Say that the program cannot start | a dialog as well as standard error (`fatal_error_windows.cpp`) | standard error (`detail/`) | standard error (`detail/`) |
 | `window_chrome.hpp`: `set_window_chrome(...)` | Paint the native title bar to match the page | `window_chrome_win.cpp` | nothing (`detail/`) | nothing (`detail/`) |
 
@@ -959,57 +971,51 @@ is the page for the lifecycle, the RGB24 conversion and what was verified.
 
 ## The Qt Quick window
 
-`apps/app/src` is the Qt Quick application. `SNS_BUILD_APP` is `AUTO`: it is built
+`apps/app/src` is the Qt Quick application, drawn in the Lagoon design
+([Lagoon](design/lagoon/DESIGN.md)). `SNS_BUILD_APP` is `AUTO`: it is built
 when a prebuilt Qt 6.12 is found, left out when there is none, and `ON`/`OFF`
 force that choice. It plays both modes of
 [Application design](design/application.md) and [Game design](design/game.md).
-Mode B is `home`, and `solo.box` and `solo.playing` with the moments between
-them (shaking, dropping, word-found, cleared) on one screen, because the board
-scene is one component that stays while the lid lifts and the dice fall. A board
-that is cleared, or that the child or the clock ended, waits on one summary Sheet
-over the settled board: **there is no separate resting screen** (the `resting`
-state of the session and the port remains, as the state a cleared game is saved
-in). Mode A is `scan.ready`, `scan.reading` and `scan.check` on one screen, then
-`assist.playing` on another: the family's own board, confirmed by a grown-up,
-with the start-tile hint and the same tray as Solo Play. It is reached through the
+Mode B is `home` and Solo Play, which is goal-word boards: the box, the playing
+screen and the end-of-board summary are one screen (`LagoonSoloScreen`), shown by
+`GoalModel`'s state. A board that is cleared waits on the summary over the settled
+board: **there is no separate resting screen**. The Toybox kit, the free-play
+screens, the pixel scene of the shake and the board clock were deleted on
+2026-12-12; the program has no free play. Mode A is the scan screen
+(`LagoonScanScreen`: the camera, then the check) and then `LagoonRealBoardScreen`:
+the family's own board, confirmed by a grown-up and **square** (the check screen
+disables *Start playing* until the grown-up picks a size, 3 to 6 each way), played
+with goal words through a `GoalModel` of its own. It is reached through the
 parental gate and the dashboard, not from `home` directly (below). Beside them are
-the ungated *My jewels* screen (`JewelsScreen`: the best board for each size, the
-points, the words and the week; [D10](roadmap.md#4-decisions-that-gate-the-plan))
-and the parent area.
+the ungated *My jewels* screen (`LagoonJewelsScreen`; [D10](roadmap.md#4-decisions-that-gate-the-plan))
+and the parent area. No game rule is in the QML, and the screens are 2D, in Qt Quick
+alone, so the application is GPL-3.0-or-later like everything else.
 
-The parent can set a **board clock**: off (the default), a count-up, or a
-count-down of 1 to 30 minutes that ends the board and keeps what was found
-([D8](roadmap.md#4-decisions-that-gate-the-plan)). `SoloModel` keeps the seconds,
-the playing panel shows them, and the store keeps the setting and no duration. It
-amends the MVP's earlier "no timers or limits", and the weakness is stated: a
-clock a child can see is a pull and a count-down is a limit, so both are the
-parent's, behind the gate, and the app never starts one. The library knows
-nothing of any of it, and no game rule is in the QML. The board scene is 2D, in Qt Quick alone, so the application is
-GPL-3.0-or-later like everything else.
+The parent's **board clock** (D8: off by default, a count-up or a count-down of 1 to
+30 minutes) is no longer shown or acted on: only free play used it. The parent
+settings that drove free play, **Board, Phase, Focus sounds, Clock and Clock length**,
+are no longer shown by the Lagoon settings, and the store keeps their saved values
+untouched (`ParentController` still reads and writes them, the settings keys and the
+file format are unchanged). The Lagoon settings show Level, Help, Board size (3 to 6),
+Sound it out, Celebration, Sound, Vibration, Shake, Motion, Colour scheme, Text size,
+School font, Language and Music, and the two resets.
 
-The board scene's board is `{ rows, columns, tiles, faces, up }`: for each tile,
-its letters, the six faces of the die that is on it and which of them is up,
-from `sns::roll_with_placements` of the dealt board's seed. The pixel scene draws
-the tile's letter upright and ignores the faces, so a board that was not rolled
-from dice (the phonics board, a game the store brought back, the fake game) is
-drawn like any other. `SoloScreen` makes the scene with an asynchronous Loader
-when Solo Play is first shown and keeps it, so it is not created on the Shake press.
+`Main.qml` makes two `GoalModel`s that live for the run: `goalGame` for Solo Play, so
+a board in play survives a trip to home and back, and `realGame` for the real board,
+so that a board waiting in Solo Play stays. `--smoke` makes `Main.qml` go to Solo Play,
+call `goalGame.start()` whenever the box is ready and `back()` after about three
+seconds of play, with the run's fixed seed; it still needs the word lists.
 
 | Layer | Where | What it is |
 | --- | --- | --- |
-| The port | `solo/solo_game.hpp` | `SoloGame`, a Qt-free abstract class in the names of the game design: the states of the flow (box, shaking, dropping, playing, cleared, resting), `shake`, `settled`, `submit(path)` answered as viable, real-but-not-today's or not-a-word (the last two carry no word), `startTile`, `lidOn`, `again`, the tray and the history. It decides nothing |
-| The real game | `solo/real_solo_game.*` | `RealSoloGame`, the port over `sns::GameSession`: it turns the session's names into the port's and is the one place that hands the session's records to the store. It plays either board: the standard board (dice, no phase, no blocks) by default, or the phonics board. It decides nothing. See *Wiring the library's session* below |
-| The setup | `solo/solo_game_setup.*` | `SoloGameSetup`: loads the word list always and the dice of the standard board, and the phases of a data directory when one is given, owns them for the run, holds the program's store by reference, and makes a `RealSoloGame` from the parent's settings. Qt-free |
-| The fake | `solo/fake_solo_game.*` | A stand-in for the library's session, for the tests. Its words are test data: today's are the five early-reader words the design names, a few more are real, and the boards are two fixed grids turned by the seed. It publishes no phonics list |
-| The model | `solo/solo_model.*` | `SoloModel`, the QObject the screens bind to: the state as a string (the design's ids without `solo.`, including `word-found`, which is presentation and so the model's and not the game's), the board, the path being made and its grapheme blocks, the tray, the start tile and the help's steps, the board clock, the history. It turns pointer input into moves with `PathTracer` and says every moment that wants a sound or a tap as a `cue`. When the parent changes the store (`storeEdited()`), it takes its next game from the program's maker |
-| The touch logic | `solo/path_tracer.*` | Trace and tap in order, both always on. A hit circle smaller than the tile and a larger one it must leave, so a diagonal slide takes the diagonal tile and a wobble near an edge does nothing; a fast move is walked in small steps so no tile is jumped; sliding back takes the last tile off; lifting outside the board cancels; a tapped path ends with the last tile tapped again or the Done jewel; a trace may carry on from a tapped path; a dead jewel is never in a path. The radii are starting values for a small finger and are the one thing the tests cannot settle |
-| The layout rule | `solo/board_layout.*`, `solo/solo_layout.*` | [Board design](design/board.md#layouts-and-sizes) as a pure function, tested on the page's reference windows, and one copy for the screens and the scene. A size is offered only if its tile is 48 dp or more |
-| The board scene | `qml/solo/BoardScene.qml`, `SceneDie.qml`, `SceneScript.js` | One component: given a finished board and a seed, play the shake, the lid and the drop and say when the dice are settled. 2D pixel art in Qt Quick alone (DESIGN.md, "Motion"): the closed box hops in stepped jumps, the lid lifts in four steps and each die falls through six frames; the poses are pure functions of the board size, the seed and the time (`SceneScript.js`, held by `scene_script_test.cpp`). It draws with the kit's tile, tray and well, so the cross-fade to the flat board changes nothing. Built once behind home by `SoloScreen`'s Loader and kept. `app.scene_contract` holds it and the stub of the Quick Test suites to the interface list |
+| The setup | `solo/solo_game_setup.*` | `SoloGameSetup`: loads the word list always and the dice of the standard board, and the phases of a data directory when one is given, owns them for the run, holds the program's store by reference, and applies the block list. It **no longer makes a game** (`make()` is gone with free play); `GoalContext`, the assistant's rounds, the parent's Sounds card and the feedback engine read what it holds. Qt-free |
+| The goal models | `goal/goal_model.*`, `goal/goal_slot_model.*`, `goal/goal_context.*` | `GoalModel`, the QObject the Solo Play and real-board screens bind to: the state (`box`, `making`, `shaking`, `playing`, `cleared`, `resting`), the board, the path being made, the goal slots, the jewels and stars, the help's steps, the collection and the boards of this run. It makes a board from the child-facing lists, off the interface's thread, and `playBoard(rows, columns, letters)` plays a board a grown-up confirmed. `GoalContext` is what the program installs for it before the engine loads |
+| The touch logic | `solo/path_tracer.*` | Used by `GoalModel` and `AssistModel`. Trace and tap in order, both always on. A hit circle smaller than the tile and a larger one it must leave, so a diagonal slide takes the diagonal tile and a wobble near an edge does nothing; a fast move is walked in small steps so no tile is jumped; sliding back takes the last tile off; lifting outside the board cancels; a tapped path ends with the last tile tapped again or the Done jewel; a trace may carry on from a tapped path; a dead jewel is never in a path. The radii are starting values for a small finger and are the one thing the tests cannot settle |
 | The Mode A port | `scan/assist_game.*` | `AssistGame`, Qt-free: a board a grown-up confirmed, the English dictionary as both the words that count and the words that tell a real word from a string of letters (the standard board's word set, with no block list, so every real word counts and `real_not_todays` never arises; a second constructor takes a phase index's words and nothing in the program calls it), and the store. `sns::classify_path` answers viable, real-but-not-today's or not-a-word (the last two carry no word); `FoundWords` keeps the tray; `sns::start_tile_help` answers the one help with a tile, never the word; `leave()` records the board in the store's standard-board form (`viable_total`, no phase) with each find's day and whether the start tile was shown |
-| The Mode A models | `scan/scan_model.*`, `scan/assist_model.*` | `ScanModel` owns the `BoardDraft` the check screen corrects, the doubtful tiles and the reader's alternatives, the board size, and the camera's little lifecycle: it starts the camera only on `scan.ready`, takes one frame (from the application's `CameraSource` when it is supplied, otherwise from the platform interface), stops the camera as soon as the frame is in hand, reads it through `board_reader` on a worker thread named `scan` (a `QThreadPool` of one), and only a grown-up's `confirm()` makes a `Board`. `AssistModel` is the assistant's board as Qt Quick wants it: tiles, the traced path (`PathTracer`, the same touch logic as Solo Play), the tray, the start tile and the cues. It is made by QML and asks `make_assist_game()` for its round, which `main.cpp` installs over the program's one dictionary and store |
-| The Mode A screens | `qml/scan/`, the module `SnapAndSpell.Scan` (`scan/`) | `ScanScreen` (`scan.ready`, `scan.reading`, `scan.check` on one screen, the check in `CheckScreen.qml`), `AssistScreen`, `AssistBoard` and `AssistHistory` (`assist.playing`, the two-thirds/one-third split of `SoloLayout`, the tray, the start tile, earlier boards, New board), and `ScanWording` (every sentence and accessible name, in all eight languages). The camera is on only while `scan.ready` is on screen; every frame is read on the device and none is kept (docs/design/scanner.md, "Privacy, built in and checked"). On a device with a camera its live picture is shown in the frame; with none (a desktop without a webcam, or a kit without Qt Multimedia) the absence is said in words and "Type in your board" opens the check screen with an empty 4x4 |
-| The camera | `camera/`, the module `SnapAndSpell.Scan` (`scan/`) | `CameraSource`, a QML element over a `CameraBackend` chosen by CMake: Qt Multimedia's `QCamera`/`QMediaCaptureSession`/`QVideoSink`, or a backend that answers `no_camera`. It owns the preview and the one captured frame (RGB24, in memory), never a file. `Main.qml` makes one and hands it to `ScanModel`; a stub shell or a test supplies a fake backend instead, or none and the platform interface is used |
-| The kit | `qml/kit/` | `Theme` has every colour, size, time and type size a screen uses (light and dark, reduced motion, text scale); a screen writes none of its own, so a school font or a world is a token swap. `AppButton` has the three targets (48, 64 and 96 dp), acts on release inside it and takes the keyboard. Nothing drawn has text in it |
+| The Mode A models | `scan/scan_model.*`, `scan/assist_model.*` | `ScanModel` owns the `BoardDraft` the check screen corrects, the doubtful tiles and the reader's alternatives, the board size, and the camera's little lifecycle: it starts the camera only on `scan.ready`, takes one frame (from the application's `CameraSource` when it is supplied, otherwise from the platform interface), stops the camera as soon as the frame is in hand, reads it through `board_reader` on a worker thread named `scan` (a `QThreadPool` of one), and only a grown-up's `confirm()` makes a `Board`. `AssistModel` is the assistant's board as Qt Quick wants it: tiles, the traced path (`PathTracer`, the same touch logic as Solo Play; `LagoonRealBoardScreen` hands the board it holds to `GoalModel.playBoard`), the tray, the start tile and the cues. It is made by QML and asks `make_assist_game()` for its round, which `main.cpp` installs over the program's one dictionary and store |
+| The Mode A screens | `qml/scan/`, the module `SnapAndSpell.Scan` (`scan/`) | `LagoonScanScreen` (the camera's ready and reading states and the check on one screen, the check in `LagoonCheckScreen`, with `LagoonLetterPicker` and `LagoonRingedQuestion`), `LagoonRealBoardScreen` (the confirmed board played with goal words, the tray, New board), the `ScanLagoon*` parts, and `ScanWording` (every sentence and accessible name, in all eight languages). The check screen disables *Start playing* for a board that is not square and says "The board has to be square. Choose its size, 3 to 6 each way." until the grown-up picks a size. The camera is on only while the ready state is on screen; every frame is read on the device and none is kept (docs/design/scanner.md, "Privacy, built in and checked"). On a device with a camera its live picture is shown in the frame; with none (a desktop without a webcam, or a kit without Qt Multimedia) the absence is said in words and "Type in your board" opens the check screen with an empty 4x4. The Lagoon assistant screen (a free-play-style round through `AssistModel`) was deleted: nothing reaches it, and without the word lists `LagoonNoListsScreen` is shown instead |
+| The camera | `camera/`, the module `SnapAndSpell.Scan` (`scan/`) | `CameraSource`, a QML element over a `CameraBackend` chosen by CMake: Qt Multimedia's `QCamera`/`QMediaCaptureSession`/`QVideoSink`, or a backend that answers `no_camera`. It owns the preview and the one captured frame (RGB24, in memory), never a file. `Main.qml` makes one and hands it to `ScanModel`; a test supplies a fake backend instead, or none and the platform interface is used |
+| The Lagoon kit | `qml/lagoon/`, the module `SnapAndSpell.Lagoon` | `LagoonTheme` has every colour, size, time and type size a screen uses (light and dark, reduced motion, text scale, and `desktopMinWidth`/`desktopMinHeight`, 900 x 620); a screen writes none of its own, which `quick.lint` holds `LagoonTheme` and `LagoonLabel` to (no pixel size, hex colour, bare Text or disabled-by-opacity outside the token and label files). `LagoonButton`, `LagoonPanel`, `LagoonJewel`, `LagoonTray`, `LetterTile`, `Pip` and the rest are what the screens are built from. Nothing drawn has text in it |
 
 The two-thirds and one-third split is applied to the window below a 72 dp bar
 that holds the way back and the quiet corner buttons, so neither lies over the
@@ -1022,8 +1028,8 @@ control does.
 (`parentRequested`): Mode A is an adult workflow. The parent area shows the gate, and
 once it is open the dashboard's *Set up a board* button emits `scanRequested`, which
 `Main.qml` handles with `onScanRequested: Navigation.go("scan")`. The parent area
-keeps the gate open while the scanner is shown, so Back from the scanner returns to
-the dashboard and not to the gate. `ScanScreen` starts the camera only while its state is
+shuts the gate on the way, so Back from the scanner lands on the gate and not in
+the dashboard. `ScanModel` starts the camera only while its state is
 `scan.ready`: `open()` starts the application's `CameraSource` when one is set
 (Main.qml makes it), and otherwise enumerates the platform's devices and starts
 the first rear one. `close()` stops it when the screen goes, when the check
@@ -1039,17 +1045,16 @@ offers its runners-up first in the letter picker, turns the replica and changes
 the size; *Start playing* calls `ScanModel::confirm()` (the only way to a `sns::Board`)
 and hands the same plain grid to `AssistModel::begin()`, which makes the round
 through `make_assist_game()`. That is the program's maker over its one store and
-dictionary (`ScopedAssistGameMaker`, installed in `main.cpp`, like Solo Play's).
-`Main.qml` shows `AssistScreen`; Back returns to the check screen it came from
-(the board is recorded by `AssistGame::leave()`), and New board records it, puts
-the scan screen back to `ready` (`ScanModel::readAgain()`) and enters it with
-`Navigation.go("scan")`, so Back from a new round returns to the assistant and not
-home. The store keeps the board in the standard board's form (no phase,
-`viable_total`), because Mode A plays the standard board's word set; only a
-3x3 to 6x6 square is recorded (a 7x7 or 8x8 read plays and is not). A save that
-failed is held in `AssistModel.saveFailed`, which no screen shows. The words found
-count toward the same stars and history as Solo Play's. Mode A reads the parent's
-help as on or off (*Show me a start*); the two-letter step is Solo Play's. Which
+dictionary (`ScopedAssistGameMaker`, installed in `main.cpp`).
+`Main.qml` shows `LagoonRealBoardScreen`, which passes the board `AssistModel` holds to
+`GoalModel.playBoard` of `realGame` and plays it with goal words; what is found is kept as for
+any goal board. Back returns to where the person came from, and New board puts the scan
+screen back to `ready` (`ScanModel::readAgain()`) and enters it with `Navigation.go("scan")`.
+Without the children's word lists the screen is `LagoonNoListsScreen`. A board that is not
+square cannot reach a game: the check screen disables *Start playing* until the grown-up picks
+a size. `AssistGame` and `AssistModel` are kept as they were; the Lagoon assistant screen that
+played a round through them was deleted. Mode A reads the parent's
+help level as Solo Play does. Which
 board sizes the scanner is for is **open**: the reader counts 3 to 8, the check
 screen offers 3 to 6, a typed board starts at 4x4 and the PRD says 4x4. Mode A
 as built, what it lacks and what is untested are on
@@ -1063,99 +1068,51 @@ The cue mapping is the library's pure `sns::plan_cue`, and the parent's Sound,
 Celebration sounds, Sound it out and Vibration settings are read by the next
 cue. A build without the three Qt modules selects silent backends by CMake (the
 variant pattern), so the application still configures and builds. `MotionSource`
-over Qt Sensors feeds the scene's `pushMotion` and the pure
-`sns::MotionProcessor`; a real shake rolls the box, and on the desktops the
-source stays unavailable and the drag stands in. The sound-it-out sequence of a
-word found on the phonics board is the library's `sns::sound_it_out_sequence` (a pure
-list of steps from the phase, the word and the parent's setting), walked by the
-application's `SoundSequencePlayer` through a `ClipPlayer`. **No clip exists**: the
-phoneme clips and recorded cheers are the literacy reviewer's, so the program has only
-the player that answers "no such clip", a step with no clip takes no time, the cheer
-is skipped, and the word is said by the voice at once; the standard board has no
-sequence and its word is said whole. No device shake on a desktop: Shake is a button and Space there,
-with the drag on the box standing in for the accelerometer. The button and Space
-are always there. The type is
-bundled: Pixelify Sans, Silkscreen and Andika (each with its licence beside it in
-`assets/fonts`) are compiled into the program and loaded in `main.cpp`, and `Theme`
-names them. The family game's picture on `home` asks for the parent area, and
-Mode A is entered from the dashboard (above); the desktop camera is the application's
+over Qt Sensors feeds `LagoonSoloScreen` (`motionSource`, when the parent's Shake
+setting is on) and the pure `sns::MotionProcessor`; a real shake rolls the box, and on
+the desktops the source stays unavailable and the drag stands in. The sound-it-out
+sequence of a word found, when the engine has a phase, is the library's
+`sns::sound_it_out_sequence` (a pure list of steps from the phase, the word and the
+parent's setting), walked by the application's `SoundSequencePlayer` through a
+`ClipPlayer`. **No clip exists**: the phoneme clips and recorded cheers are the literacy
+reviewer's, so the program has only the player that answers "no such clip", a step with
+no clip takes no time, the cheer is skipped, and the word is said by the voice at once;
+with no phase the word is said whole. No device shake on a desktop: Shake is a button
+and Space there, with the drag on the box standing in for the accelerometer. The button
+and Space are always there. The type is
+bundled: Fredoka (display), Andika (reading, the dice and numerals) and subsets of Noto
+Sans SC, JP and Hebrew (each with its licence beside it in
+`assets/fonts`; eleven font files) are compiled into the program and loaded in `main.cpp`, and
+`LagoonTheme` names them. Mode A is entered from the dashboard (above); the desktop camera is the application's
 `CameraSource` over Qt Multimedia ([above](#the-platform-layer)), so a machine
 with a webcam shows its live view, and one without says so and keeps the typed
 board. The parent's button, on `home` and in the corner of the box, is shown
-(`Navigation.parentAvailable`) and goes to the parent area, below. The window
-plays the real game from the start: the standard board by default, and the
-phonics board when the program is given a phase (below) and the parent's switch
-is on.
+(`Navigation.parentAvailable`) and goes to the parent area, below.
 
-**Wiring the library's session.** Done: `RealSoloGame` is the port over
-`sns::GameSession`, and `make_solo_game()` in `solo/solo_game_factory.cpp` is still
-the one place that decides which game is played. It answers with the maker the
-program installed (`ScopedSoloGameMaker`, in `main.cpp`), and with the fake when
-there is none. The mapping, which `apps/app/tests/unit/real_solo_game_test.cpp` holds down:
+**Free play's session is no longer played.** Until 2026-12-12 the program played the
+library's `sns::GameSession` through a port (`SoloGame`), `RealSoloGame` and `SoloModel`,
+and drew it in the pixel scene; the owner deleted free play, the port, its model, the layout
+rule and the scene that day. `sns::GameSession`, its snapshot and the store's game in
+progress stay in the library with their tests, and the store keeps its format: a store
+written by an earlier run is read as before and the game in progress it holds is simply not
+played. `SoloGameSetup` no longer makes a game (`make()` and the day it was given are gone);
+it only loads and owns what the games and the parent area read.
 
-| Port | Session | And the store |
-| --- | --- | --- |
-| `chooseSize(side)` | `choose_size()`, in the box only | `Settings::board_size` (the last used), by `Store::update_settings` |
-| `shake()` | `shake()`; an error (`no_board`) stays in the box and answers `false` | |
-| `settled()` | `still()`, then `landed()`: each applies in its own state and ignores the other | |
-| `submit(path)` | `trace(path, today)`: `found` and `found_again` are viable (`alreadyFound` for the second), `real_not_todays` and `not_a_word` keep their names, `ignored` is `notAWord`; the word only for a viable one, lower-case | `Store::record` after each find: `newBest` is `RecordOutcome::new_best` on the board that cleared, `sticker` is a Power word in `new_words` |
-| `celebrated()`, `again()` | `rest()`, `again()` | |
-| `lidOn()` | `back()` | `Store::record` of the board left, found anything or not |
-| `startTile()`, `litTile()` | `request_help()`, `lit_tile()` | the find made while it is lit is recorded as assisted |
-| `helpAllowed()` | what `SessionOptions::help` was given | |
-| `board()` | `board()`, a dead jewel (`dead_tiles()`) as `""`, the seed of `last_deal()`; the standard board has no dead jewels | |
-| `blocks(path)` | `GraphemeBinder` over the phase's graphemes; none on the standard board, which has no phase | |
-| `history()` | | the store's boards, newest first, and their finds; the phase's dead letter is a dead jewel on a board of that phase |
-
-The game plays the board the session was made for: the **standard board**, the
-default, a roll of the project's dice at 3x3 to 6x6 with no phase and no grapheme
-blocks, or the **phonics board** over the phase the program was given, which
-`SoloGameSetup::make()` hands over when the parent's switch is on (below).
-
-**Where a run begins.** After every call that can change the game, `RealSoloGame`
-brings the store's game in progress (`Store::save_session`) to what
-`GameSession::snapshot()` says: a board on the table with its finds and the lit
-tile (`playing`), or `resting`, which is also how a board that has just
-cleared is kept. A game in the box is **not** saved: the store holds none and what
-it held is cleared. There is nothing on the table to bring back; the size the box
-offers is the settings' (the child's last choice, written as it is made, so a
-change the parent makes in the dashboard is not overruled by an old box); and the
-next deal's seed is a new one each run, or the one `--seed` gives. `shaking` and
-`dropping` are the box, as the session saves them. A game the store cannot keep
-whole is cleared rather than left as the game before it. The session is saved
-before a find is recorded, so the history is never ahead of the game; the board
-left with the lid is recorded before the session is cleared, so it is never behind.
-
-`SoloGameSetup::make()` is where the game comes back. If the store holds a game in
-progress and `GameSession::restore()` accepts it (the same board mode, the same
-phase, a board the words still fit, a record a session makes) the game is that one,
-as it was left, with the parent's help switch and sounds as they are now: a lit
-tile the parent has since switched off is dropped. If it does not (`wrong_mode`,
-`wrong_phase`, `board_changed`, `bad_snapshot`, or a snapshot the store's values
-cannot make) a new game begins in the box and the old record is cleared by it, and
-the child is told nothing. The one thing a restore does not bring back is the seed
-of the scene's shake and drop, which a board already on the table does not need.
-
-The screens open on it. `SoloModel` over a game that is not in the box sets up what
-a shake would have (the touch geometry, the lit tile) in its constructor, so it is
-`playing` or `resting` from the start. `SoloScreen` gives the scene `show(board)`,
-the board already down with no motion, when it opens on `playing`, and the closed
-box otherwise; `play(board, seed)` is still only for a shake. So the scene's
-interface, which `app.scene_contract` holds, did not change. The run itself still
-begins on `home`: Solo Play, pressed there, opens on the board that was left.
+**Where a run begins.** On `home`. Solo Play, pressed there, opens on the box, or on the board
+that was left when the child went home and came back (`goalGame` lives for the run).
 
 The unit of the stamp is the **day**: `sns::Day`, days since 1970-01-01 on the
 device's calendar, which is what the store keeps of when and the most it will
-ever keep. The program gives the game a function for it (Qt's `QDate`, in
+ever keep. The program gives the library a function for it (Qt's `QDate`, in
 `main.cpp`).
 
-**Which game is played.** A run always plays the real session. The word list and
-the standard board's dice are loaded beside the program (`dictionaries/en.txt`,
-`dice/3x3.txt` to `6x6.txt`, both placed by the build), and the standard board is
-the default. The phonics board needs phases, and the repository has none: the
-files have to be written and reviewed by a person qualified to do it, and none may
-be published before that. So the phonics board is played only when the program is
-told where a phase is, and the parent's switch is on:
+**What is loaded.** A run loads the word list and the standard board's dice
+beside the program (`dictionaries/en.txt`, `dice/3x3.txt` to `6x6.txt`, both
+placed by the build), and the child-facing lists of `lexicon/`; the goal boards
+are made from them. The phases are for the dashboard's Sounds card and for
+sounding a found word out. The repository has none: the files have to be written
+and reviewed by a person qualified to do it, and none may be published before
+that. So a phase is loaded only when the program is told where one is:
 
 ```text
 SnapAndSpell [--store <file>] [--dictionary <file>] [--seed <number>]
@@ -1170,42 +1127,39 @@ and `--seed` to a random one; a fixed seed makes a run repeat. Files without a
 complete review header are test data, and the program says so on its error output.
 A directory that cannot be loaded, or a phase that cannot make a board, stops the
 program with a message and exit code 2, as a word list or a dice directory that
-cannot be read does: it does not fall back to the fake, which would hide the
-mistake.
+cannot be read does.
 
 `--store` is the program's one store, with a phase or without: it defaults to the
-per-user file (`sns::default_store_path`), and it is the file the game keeps its
-finds in and the parent area keeps the settings in. Run against test data, give
-`--store` a file of its own, or the finds go to the store of the person's real
-profile.
+per-user file (`sns::default_store_path`), and it is the file the parent area keeps
+the settings in (the goal-word progress is `goals.sns` beside it). Run against test
+data, give `--store` a file of its own, or what is found goes to the store of the
+person's real profile.
 
-What the game does with the parent's settings: the size to offer first, the help
-switch and the sounds in focus are read when a game is made. A game is made at the
-start of the run (the one the last run left in progress, brought back as it was, if
-there was one) and again, when the parent has changed a setting or reset what is
-kept, as soon as the box has its lid on (`SoloModel::storeEdited()`, told by
-`ParentController::storeEdited()`; a game in play is not taken from a child). The
-phase is read once, at the start, so a change of the Phase setting is seen by the
-next run. The size the child last chose on the box is written back to
-`Settings::board_size`, and a game in progress is saved and brought back (above), so
-a run closed in the middle of a board shows the same board with the same finds.
+What the games do with the parent's settings: the level and the help
+are read when a board is made, and when the parent changes a
+setting or resets what is kept `ParentController::storeEdited()` tells both
+`GoalModel`s (`storeEdited()`), which take the change on the next board; a board
+in play is not taken from a child. The Lagoon settings no longer show **Board,
+Phase, Focus sounds, Clock and Clock length** (free play was the only game they
+drove); `ParentController` still reads and writes them and the store keeps their
+saved values untouched, so no file format changed.
 
 The parent area (the gate, the dashboard, the settings and the about page) is a QML
 module of its own, `SnapAndSpell.Parent`, in `apps/app/src/parent` (C++) and
-`apps/app/qml/parent` (screens), linked by one line of `apps/app/CMakeLists.txt`.
-`ParentController` is the shape Qt Quick wants over the library's rules, plus the
-clock; `ParentArea.qml` is one screen with a controller and a `closed()` signal. The
-program makes one `Store` in `main.cpp` and shares it with the game (the setup holds it
+`apps/app/qml/parent` (`ParentWording` and the `lagoon/LagoonParent*` screens), linked by one
+line of `apps/app/CMakeLists.txt`.
+`ParentController` is the shape Qt Quick wants over the library's rules;
+`LagoonParentArea.qml` is one screen with a controller and a `closed()` signal. The
+program makes one `Store` in `main.cpp` and shares it with the setup (which holds it
 by reference) and with the controller (`useStore()`), which it also gives the calendar
-and the phases the game plays; the controller is handed to the window as an initial
+and the phases; the controller is handed to the window as an initial
 property. `Main.qml` shows the parent area as the `parent` screen, reached from home and
 from the box by the corner button and closed back to where it came from, and binds
-`Theme.reducedMotion` and `Theme.textScale` to the parent's Motion setting and Text
+`LagoonTheme.reducedMotion` and `LagoonTheme.textScale` to the parent's Motion setting and Text
 size: Reduced forces reduced motion on and System follows the operating system's
 (`SystemMotion`, over Qt's `QAccessibilityHints`), while the system's text size is not
 read (Qt 6.12 does not expose it). The gate is the parent area's own. Its tests are in
-`sns_app_tests`, and a stub shell (`apps/app/tests/unit/parent_ui`) draws the screens without a
-display. See [The parent area as built](design/parent-area.md).
+`sns_app_tests` and the Quick Test suites (`tst_parent_lagoon`). See [The parent area as built](design/parent-area.md).
 
 ## Build targets
 
@@ -1218,19 +1172,19 @@ display. See [The parent area as built](design/parent-area.md).
 | `SnapAndSpell` | executable `SnapAndSpell` | `SNS_BUILD_APP=AUTO` when Qt 6.12 is found, `ON` to require it, `OFF` to skip |
 | `sns_scene` | static QML module (`SnapAndSpell.Scene`) | The profiling seam: the `Profiler` singleton that opens Tracy zones from QML. Linked by `SnapAndSpell` |
 | `sns_scan_ui` | static QML module (`SnapAndSpell.Scan`) | Mode A's screens, wording, models and the camera source. Linked by `SnapAndSpell` as `sns_scan_uiplugin` |
-| `sns_parent` | static QML module (`SnapAndSpell.Parent`) | The parent area: the controller and the screens (the gate, the dashboard, the settings, the about page) |
+| `sns_parent` | static QML module (`SnapAndSpell.Parent`) | The parent area: the controller, the wording and the Lagoon screens (the gate, the dashboard, the settings, the about page) |
 | `sns_feedback` | static library | The sound, speech and motion engines and the sound-it-out player, over the variant backends |
 | `sns_i18n` | static library | The interface language, the layout direction and the eight catalogues compiled from `apps/app/translations/` |
-| `sns_trace` | static library | `PathTracer`, the touch half of making a word, shared by Solo Play's model and the assistant's |
-| `ShakePrototype` | executable `ShakePrototype` | `SNS_BUILD_SHAKE_PROTOTYPE`, with the application built; the harness around `sns_scene` |
+| `sns_trace` | static library | `PathTracer`, the touch half of making a word, shared by `GoalModel` and the assistant's model |
 | `sns_unit_tests` | executable | Catch2 |
 | `sns_perf_tests` | executable | Catch2; work budgets and opt-in wall-time checks, linked to `sns::lib` and the scanner with its synthetic corpus |
 | `sns_scan_tests` | executable | Catch2; the scanner, the camera and `board_reader` interfaces, and the corpus that holds it to its target |
 | `sns_scan_synth` | static library | The synthetic corpus (frames of a board of dice drawn from a seed) and the counting of the target. Test tool; nothing in `src` links it |
 | `sns_scan_render` | executable | Writes the corpus to a directory as PNG files, to look at |
-| `sns_scan_preview` | executable | Mode A's screens in a stub shell; with `--check` the offscreen `scan.screens`, with `--camera` the camera's live view and capture `camera.screens` (a fake source and a synthetic frame). Test tool; not part of the application |
+| `sns_scan_bench` | executable | Measures the reader on drawn trays or on photographs ([Scanner design](design/scanner.md#the-benchmark)). Not part of the default build |
 | `sns::tracy` | interface library | Tracy's client when `SNS_ENABLE_TRACY` is on, otherwise nothing |
 | `sns_app_tests` | executable | Catch2, with `SNS_BUILD_APP` |
+| `sns_profiler_tests` | executable | Catch2; the `Profiler` singleton (`profiler_test.cpp`; this was `sns_scene_script_tests` before the pixel scene's script was deleted) |
 | `sns_quick_tests` | executable | Qt Quick Test: the QML suites in `apps/app/ui-tests`, with `SNS_BUILD_APP` |
 | `sns::warnings`, `sns::sanitizers`, `sns::coverage` | interface libraries | Flags, linked into every first-party target |
 
@@ -1268,12 +1222,12 @@ These do not exist, and nothing in the tree stands in for them:
   the tuning that follows are not done, and need an iPad. The recorded-frames harness
   (`[.recorded]`) is tested on made frames and has never read a photograph.
 - **Phonics phase data.** The reader, the checks, the seeding, the binder, the
-  shake detector, the game rules and the game session exist and are tested, and **the
-  window uses them**: `SoloGameSetup` (`apps/app/src/solo/solo_game_setup.cpp`) loads the
-  word list, the dice and, given `--phase-directory`, the phases, and `RealSoloGame`
-  (`real_solo_game.cpp`) plays them through `sns::GameSession`, which calls the deal,
-  the seeding, the rules and the binder. The standard board is played by default; the
-  phonics board only with phase files. **No phase file exists** in the repository, and
+  shake detector, the game rules and the game session exist and are tested in the
+  library. The window uses the phases only for the dashboard's Sounds card and for
+  sounding a found word out: `SoloGameSetup` (`apps/app/src/solo/solo_game_setup.cpp`)
+  loads the word list, the dice and, given `--phase-directory`, the phases. **No screen plays
+  the phonics board now**: free play, the one game that did, was removed on 2026-12-12.
+  **No phase file exists** in the repository, and
   none is written here: the content has to be written and reviewed by someone qualified
   before a child uses it, and a file without a review header is test data and says
   so. The sound-it-out sequence is built (the library's steps and the app's player),
@@ -1282,7 +1236,7 @@ These do not exist, and nothing in the tree stands in for them:
 - **Using the child-facing word lists.** `data/lexicon/` holds category and
   early-reader tier lists (animals, colours, shapes, and so on); the library
   reads them (`sns/lexicon.hpp`), makes [goal-word boards](#goal-word-boards) from
-  them and `sns-cli --goal` prints one; no screen does yet. The [roadmap](roadmap.md) (M2) covers the lexicon and hints.
+  them, `sns-cli --goal` prints one, and Solo Play and the real board play them. The [roadmap](roadmap.md) (M2) covers the lexicon and hints.
 - **A run on a device, Android and phones.** iOS is written and has never run
   on a device; Android is in progress and not built; phone layouts come after 0.1. The web
   build exists ([Playing in a browser](web.md)) and has been run in one desktop browser engine only. Packaging is written for all three desktops: the Windows leg installs, packages

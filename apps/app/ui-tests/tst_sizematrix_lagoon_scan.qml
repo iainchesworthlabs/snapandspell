@@ -19,12 +19,6 @@ SizeMatrixCase {
     skipSubjects: fixture.mediaBackendAvailable ? [] : [1]
     skipReason: "Qt Multimedia has no backend on this machine"
 
-    // The matrix sets the Toybox theme; the Lagoon screens read their own.
-    Binding { target: LagoonTheme; property: "textScale"; value: Theme.textScale }
-    Binding { target: LagoonTheme; property: "reducedMotion"; value: Theme.reducedMotion }
-    Binding { target: LagoonTheme; property: "rightToLeft"; value: Theme.rightToLeft }
-    Binding { target: LagoonTheme; property: "language"; value: Theme.language }
-
     readonly property var board: ["S", "A", "T", "X", "P", "I", "N", "X",
                                   "X", "X", "X", "X", "X", "X", "X", "X"]
 

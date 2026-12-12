@@ -1,10 +1,10 @@
 # Lagoon: design package
 
-The look of Snap and Spell 1.0, signed off on 2026-12-11 and not yet built. These files are design material, not production
+The look of Snap and Spell 1.0, signed off on 2026-12-11 and built; it has been the program's only look since 2026-12-12. These files are design material, not production
 code. Start with [DESIGN.md](DESIGN.md).
 
 ```text
-DESIGN.md                 principles, tokens, type, components, tile states, Pip, screens, the Theme.qml mapping,
+DESIGN.md                 principles, tokens, type, components, tile states, Pip, screens, the old Theme.qml mapping,
                           the icon, what was decided (start here)
 motion.md                 every effect: timing, curve, stagger, sound cue, reduced form
 motion.html               the playing screen, moving; open in a browser (generated)
@@ -38,5 +38,5 @@ The Chinese and Japanese pages use the application's own font subsets in `assets
 faces only when the page is opened from a checkout of the repository. Strings the application does not have yet are
 in the mockups in English or in a mechanical, unreviewed translation.
 
-Fredoka is from [google/fonts](https://github.com/google/fonts/tree/main/ofl/fredoka), unmodified, under the SIL Open
-Font License 1.1 (`fonts/Fredoka-OFL.txt`). It is not part of the application yet.
+Fredoka is from [google/fonts](https://github.com/google/fonts/tree/main/ofl/fredoka), under the SIL Open
+Font License 1.1 (`fonts/Fredoka-OFL.txt`). The application bundles static cuts of it (`assets/fonts`, made by `tools/design/make_fredoka.py`).

@@ -189,6 +189,10 @@ What follows from it, and what the library already does:
 
 ## Accepted risk: the full dictionary and what a child is shown
 
+**Lifted 2026-12-12 by the owner.** The block list (`data/lexicon/blocked.txt`) applies at every level, Open and real boards
+included, and in the library's game session (`SessionData::counted`, the dictionary without the list; the program's free play, which used it, was deleted on 2026-12-12), so a blocked word is never
+counted, shown, read, saved or rewarded. The list is short and matches whole words. What follows is the 0.1 position.
+
 With the full dictionary as the standard board's word list, a word a child traces
 is a word if the dictionary has it, and it is shown and said. The dictionary has
 entries no child should meet (the brief names three), and the design had avoided
@@ -236,8 +240,10 @@ Nothing of the author's is waiting on this page. What is not built:
   counts its words ([Architecture](../architecture.md#game-session)). It names every
   dictionary word of three letters or more a child finds, which is the accepted risk
   above made concrete: no word is withheld. The touch tracing, the tray and the
-  stars on a dice board are application work, as for the phonics board, and the
-  screens do not play it yet. A standard board is cleared only by every word of
+  stars on a dice board are application work, as for the phonics board. The program
+  no longer has free play, which played the session's standard and phonics boards
+  (deleted on 2026-12-12); the **Open** level of goal-word boards is the standard
+  board against the full dictionary. A standard board is cleared only by every word of
   the dictionary on it (about 32 on a 3x3 and 322 on a 6x6), so how a standard
   board ends is a question for [Game](game.md); and the store keeps no standard
   game in progress yet.
