@@ -444,6 +444,18 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
+        <source>One more thing for grown-ups</source>
+        <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
+        <translation>おとなのひとへ、もうひとつ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>What is %1 × %2?</source>
+        <extracomment>The question; %1 and %2 are numbers from 6 to 9, for example &quot;What is 7 × 8?&quot;.</extracomment>
+        <translation>%1 × %2 はいくつですか？</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Keep holding until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>輪がいっぱいになるまで押してください</translation>
@@ -1786,6 +1798,12 @@
         <translation>ボードをわくのなかにおいてください</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
+        <translation>ボードがぜんぶ入るように、デバイスをボードの上に持って、サイコロに光がうつらないようにしてください。</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Capture</source>
         <translation>さつえい</translation>
@@ -1801,7 +1819,12 @@
         <translation>ボードをよみとっています…</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+4"/>
+        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <translation>カメラが許可されていないので、ボードを読めません。大人が設定で許可すると、もう一度できます。カメラで見たものは保存されず、外に出ません。ボードを入力することもできます。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>I could not read the board. Try again, or type it in.</source>
         <translation>ボードをよみとれませんでした。もういちどためすか、てで入力してください。</translation>
     </message>
@@ -1843,12 +1866,7 @@
         <translation>カメラが見つかりませんでした。この端末にカメラがある場合、おおわれているか、ほかのアプリが使用中かもしれません。ボードを入力することもできます。</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>The camera is not allowed. Allow it in your device settings, then try again. You can type in your board.</source>
-        <translation>カメラのしようがゆるされていません。端末の設定でゆるしてから、もういちどためしてください。ボードを入力することもできます。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
         <translation>カメラがきどうしませんでした。ほかのアプリをとじてから、もういちどためすか、ボードを入力してください。</translation>
     </message>

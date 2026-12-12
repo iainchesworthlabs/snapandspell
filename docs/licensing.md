@@ -59,6 +59,10 @@ unmodified GPLv3. `vcpkg.json` says `GPL-3.0-or-later`, and so does this page.
 
 This section lists what is open. It decides nothing.
 
+Decided 2026-12-12 by the owner: the recommendation is accepted. Internal TestFlight goes ahead; legal advice on the GPL
+and a statically linked Qt is taken **before external testing or any public release**. The legal question itself, and
+the questions below, remain the owner's and are open.
+
 Facts:
 
 - GPLv3 forbids adding restrictions to the rights it gives (sections 10 and 12), and, for software conveyed in

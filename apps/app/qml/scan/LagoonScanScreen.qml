@@ -239,6 +239,17 @@ FocusScope {
                          : finderStage.height - height - finderStage.bottomGap - 6
             spacing: root.compact || root.shortWindow ? LagoonTheme.space3 : LagoonTheme.space4
 
+            // How to hold the board for the best reading; the window that is short of room goes without.
+            LagoonLabel {
+                objectName: "framingHint"
+                Layout.fillWidth: true
+                visible: root.scanState === "ready" && !root.shortWindow
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                role: "caption"
+                color: LagoonTheme.groundInk
+                text: ScanWording.readyHint
+            }
             LagoonPanel {
                 id: readNotice
                 objectName: "readProblemNotice"

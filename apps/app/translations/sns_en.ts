@@ -444,6 +444,18 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
+        <source>One more thing for grown-ups</source>
+        <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
+        <translation>One more thing for grown-ups</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>What is %1 × %2?</source>
+        <extracomment>The question; %1 and %2 are numbers from 6 to 9, for example &quot;What is 7 × 8?&quot;.</extracomment>
+        <translation>What is %1 × %2?</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Keep holding until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>Keep holding until the ring is full</translation>
@@ -1787,6 +1799,12 @@
         <translation>Put the board in the frame</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
+        <translation>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Capture</source>
         <translation>Capture</translation>
@@ -1802,7 +1820,12 @@
         <translation>Reading the board…</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+4"/>
+        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <translation>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>I could not read the board. Try again, or type it in.</source>
         <translation>I could not read the board. Try again, or type it in.</translation>
     </message>
@@ -1844,12 +1867,7 @@
         <translation>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>The camera is not allowed. Allow it in your device settings, then try again. You can type in your board.</source>
-        <translation>The camera is not allowed. Allow it in your device settings, then try again. You can type in your board.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
         <translation>The camera did not start. Close other apps that use it and try again, or type in your board.</translation>
     </message>

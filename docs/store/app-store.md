@@ -43,7 +43,7 @@ Shake the box and the letters tumble into a new board. A few words are hiding in
 
 HOW IT PLAYS
 • Each board has a few words to find, shown as empty spaces to fill
-• Three levels: Starter (three-letter words), Explorer (four and five letters) and Open (any word in the dictionary)
+• Three levels: Starter (three-letter words), Explorer (four and five letters) and Open (any real word that is not on a short block list)
 • Other real words count too, as bonus words
 • A hint shows where a word begins
 • Found words are sorted into families such as animals, food and colours
@@ -83,8 +83,8 @@ yet read real boards reliably; it stays out of the listing until it does.
 | Copyright | `2026 Iain Chesworth` — **Owner decides** the legal name; the app's own property list says "Iain Chesworth and contributors" |
 | SKU | Any; `snapandspell` |
 | Bundle ID | `com.iainchesworthlabs.snapandspell` |
-| Primary language | **Owner decides.** English (UK) recommended: the interface's wording is British ("Colours") |
-| Price | **Owner decides.** Free is assumed everywhere here |
+| Primary language | **Decided 2026-12-12 by the owner:** English (UK), as the interface's wording is British ("Colours") |
+| Price | **Decided 2026-12-12 by the owner:** free |
 | Sign-in required | No. No demo account |
 
 ## Category
@@ -94,12 +94,12 @@ yet read real boards reliably; it stays out of the listing until it does.
 | Primary | **Education** | What a parent looks under for a spelling game, and less crowded than Games |
 | Secondary | **Games** (Word) | It is a word game; the build's property list says `public.app-category.word-games` |
 
-**Owner decides.** Swapping the two is reasonable.
+**Decided 2026-12-12 by the owner:** as recommended, Education primary and Games (Word) secondary.
 
 ## Kids Category
 
-**Owner decides. Recommendation: enter it, age band "Ages 5 and Under"**, once the privacy link is in the app and
-the question about rude words below is settled. The app already has no adverts, no analytics, no purchases, no
+**Decided 2026-12-12 by the owner: the app enters the Kids Category, age band "Ages 5 and Under".** The rules and
+how the app meets each are in [Kids Category audit](kids-category.md). The app already has no adverts, no analytics, no purchases, no
 links out and sends nothing, which is most of what the category asks.
 
 What entering it means:
@@ -108,9 +108,9 @@ What entering it means:
   even if the category is deselected.
 - No link out of the app, no purchase and no distraction unless it is behind a parental gate. The app has no link
   or purchase today. Any link added later (the privacy page, a web site, "rate us") goes behind the gate.
-- The gate today is press and hold for two seconds. A five-year-old can do that. Apple's reviewers expect a gate a
-  young child cannot pass, such as a sum or an instruction to read, **if** it guards a link or a purchase. If the
-  privacy address is shown as plain text, nothing needs the gate; if it is a tappable link, expect to strengthen it.
+- The gate is press and hold for two seconds, then a times-table question with four answers to choose from, which a
+  child of five or six cannot answer (added 2026-12-12; [audit](kids-category.md)). Nothing behind it leaves the
+  app: the privacy address is plain text, not a link.
 - No third-party analytics or advertising, ever, in practice.
 - The privacy policy is required, in the listing and in the app.
 - Stricter review of the content, including every word the app can show.
@@ -118,13 +118,13 @@ What entering it means:
 What staying out means: the listing may not say "for kids" or "for children", the app does not appear in the Kids
 section, and the rules above are not binding. The children's privacy laws apply either way.
 
-### Rude words (settle before submitting)
+### Rude words
 
-At **Starter** (the default) and **Explorer**, no board contains a word on the block list
-(`data/lexicon/blocked.txt`) and none is accepted, on a made board or a real one. At **Open**, any word in the
-172,823-word dictionary is accepted, shown and can be read aloud, including rude ones. The
-[support page](https://iainchesworthlabs.com/snap-and-spell/support/#can-my-child-find-a-rude-word) says so. A reviewer of a Kids app could refuse it for
-this. **Owner decides** (it changes the game's behaviour): recommendation, apply the block list at Open too.
+**Decided 2026-12-12 by the owner: the block list applies at every level, Open included, and on real boards.** A word
+on the block list (`data/lexicon/blocked.txt`) is never accepted as a target or a bonus word, never read aloud, saved
+or rewarded, and no board the game makes spells one. The list is short and matches whole words, so the listing and
+the [support page](https://iainchesworthlabs.com/snap-and-spell/support/#can-my-child-find-a-rude-word) say it cannot
+promise to catch everything.
 
 ## Age rating questionnaire
 
@@ -140,7 +140,7 @@ Expected result: **4+**.
 | | Messaging and Chat | No |
 | | Shared Location | No |
 | | Advertising | No |
-| Mature Themes | Profanity or Crude Humor | None. The app never offers a rude word; see "Rude words" above. **Owner decides** whether to answer this before or after that change |
+| Mature Themes | Profanity or Crude Humor | None. A block list of rude words applies at every level; see "Rude words" above |
 | | Horror or Fear Themes | None |
 | | Alcohol, Tobacco, or Drug Use or References | None |
 | | Dating and Relationships | None |

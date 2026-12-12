@@ -26,7 +26,12 @@ in the [product requirements](../product-requirements.md).
 > board only (its words are a reviewed list), not for the standard board. A test
 > pins the risk, so lifting it is a deliberate edit
 > ([MVP library](mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown)).
-
+>
+> **Lifted 2026-12-12 by the owner.** A block list of swear words, slurs, sexual and crude words
+> (`data/lexicon/blocked.txt`) now applies at every level, on the standard board and in free play: a blocked word
+> is a real word that does not count, so it is never found, shown, read, saved or rewarded, and no board the game
+> makes spells one. The list is short and matches whole words, so it is no promise that no unsuitable word can
+> appear. The text below describes the 0.1 position and is kept for the record.
 > **Decided 2026-10-21 (the 0.1 build does these, and the pages now say so).**
 > Three things the design pages ruled out are built and stay: a parent-set
 > **board clock** (count up or count down, off by default; a count-down ends the

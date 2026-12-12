@@ -6,6 +6,13 @@ import QtQuick
 // what their week says. Everything the old screens already said is still said from ParentWording.qml. The
 // same rules hold (parent.wording): observations, never assessments, and nothing about a gap.
 QtObject {
+    //: The heading of the question after the hold, which only a grown-up can answer.
+    readonly property string gateQuestionTitle: qsTr("One more thing for grown-ups")
+    //: The question; %1 and %2 are numbers from 6 to 9, for example "What is 7 × 8?".
+    function gateQuestion(left, right) {
+        return qsTr("What is %1 × %2?").arg(left).arg(right);
+    }
+
     //: Under the gate's button while it is held.
     readonly property string gateHoldingNote: qsTr("Keep holding until the ring is full")
 

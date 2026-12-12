@@ -215,4 +215,23 @@ TestCase {
         show(on, assistComponent, {assist: assistModel})
         check(on, data, "assistant")
     }
+
+    // A sheet's dimming covers the window, the notch and home-indicator strips too.
+    Component { id: scrimHostComponent; Item { property alias scrim: dim; WindowScrim { id: dim } } }
+
+    function test_scrim_covers_the_window_data() { return shapes() }
+    function test_scrim_covers_the_window(data) {
+        const on = device(data)
+        const inside = on.stage.inside
+        const host = createTemporaryObject(scrimHostComponent, inside)
+        verify(host !== null)
+        host.width = Qt.binding(() => inside.width)
+        host.height = Qt.binding(() => inside.height)
+        tryCompare(host.scrim, "width", data.w)
+        tryCompare(host.scrim, "height", data.h)
+        const at = host.scrim.mapToItem(on, 0, 0)
+        compare(at.x, 0)
+        compare(at.y, 0)
+        verify(inside.y > 0 || inside.x > 0 || data.top + data.bottom + data.side === 0)
+    }
 }

@@ -304,6 +304,9 @@ struct Startup {
         sns::Lexicon::load_directory(sns::platform::executable_path().parent_path() / "lexicon");
     if (!made->lexicon) {
         qWarning() << "The children's word lists could not be read; goal-word play is off.";
+    } else {
+        // The block list applies to every game, free play and the scan assist included.
+        made->solo_setup->applyBlockList(made->lexicon->blocked());
     }
     made->goals = open_goal_progress(made->opened.store);
     if (made->goals.status == sns::LoadStatus::unreadable) {
@@ -376,15 +379,18 @@ int main(int argc, char* argv[]) {
     // assistant's board is recorded where Solo Play's is, so the dashboard
     // counts both. The maker is installed before the engine loads, and the
     // engine is gone before the setup and the store it points to (below).
-    const sns::app::ScopedAssistGameMaker assist_maker(
-        [game_setup = setup.solo_setup.get(), &store](sns::Board board) {
-            return std::make_unique<sns::app::AssistGame>(
-                std::move(board), game_setup->dictionary(), store, [] { return device_today(); });
-        });
+    const sns::app::ScopedAssistGameMaker assist_maker([game_setup = setup.solo_setup.get(),
+                                                        &store](sns::Board board) {
+        return std::make_unique<sns::app::AssistGame>(std::move(board), game_setup->dictionary(),
+                                                      game_setup->counted(), store,
+                                                      [] { return device_today(); });
+    });
 
     // The parent area's controller, on the same store, the same calendar and the
     // phases the game plays (none without a phase directory).
     sns::app::ParentController parent;
+    // The hold is followed by a question a young child cannot answer (docs/store/kids-category.md).
+    parent.useGateQuestion(true);
     parent.useCalendar(device_today, 0);
     parent.useStore(&store, setup.opened.status);
     parent.usePhases(!setup.solo_setup->phases().phases().empty() ? &setup.solo_setup->phases()

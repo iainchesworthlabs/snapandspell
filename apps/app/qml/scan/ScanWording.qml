@@ -20,13 +20,15 @@ QtObject {
 
     // --- scan.ready ----------------------------------------------------------
     readonly property string readyTitle: qsTr("Put the board in the frame")
+    //: Under the frame: how to hold the board so that the letters can be read.
+    readonly property string readyHint: qsTr("Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.")
     readonly property string capture: qsTr("Capture")
     readonly property string typeBoard: qsTr("Type in your board")
     readonly property string reading: qsTr("Reading the board…")
     //: A camera that was not found may still be there: covered, busy or plugged
     //: in after the screen opened. The retry button is the way to look again.
     readonly property string cameraAbsent: qsTr("No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.")
-    readonly property string cameraRefused: qsTr("The camera is not allowed. Allow it in your device settings, then try again. You can type in your board.")
+    readonly property string cameraRefused: qsTr("The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.")
     readonly property string cameraBroken: qsTr("The camera did not start. Close other apps that use it and try again, or type in your board.")
     //: Look for the camera again without leaving the ready screen.
     readonly property string tryCameraAgain: qsTr("Try camera again")

@@ -25,8 +25,9 @@ device.
 
 ## The owner does: first TestFlight build
 
-1. **Decide** whether to ship a GPL program through the App Store ([Licensing](../licensing.md#app-stores)).
-   Internal TestFlight is limited to your own team; external testing and the store are distribution to the public.
+1. **Legal advice** on shipping a GPL program with statically linked Qt through the App Store ([Licensing](../licensing.md#app-stores)).
+   Decided 2026-12-12 by the owner: internal TestFlight goes ahead; advice is taken before external testing or any public
+   release. The legal question itself is still the owner's and is open. Internal TestFlight is limited to your own team.
 2. Apple Developer portal, Identifiers: register `com.iainchesworthlabs.snapandspell` (Explicit, no capabilities).
 3. Portal, Profiles: make an **App Store Connect** distribution profile for it named `Snap and Spell App Store`,
    with the `Apple Distribution` certificate.
@@ -86,9 +87,10 @@ device.
 
 ## The owner does: before either store shows it to the public
 
-1. **Decide on rude words** at the Open level and on real boards
-   ([why](app-store.md#rude-words-settle-before-submitting)).
-2. **Decide on the Kids Category** ([consequences](app-store.md#kids-category)).
+1. Rude words: decided 2026-12-12, the block list applies at every level and on real boards (nothing to do;
+   [what it says](app-store.md#rude-words)).
+2. Kids Category: decided 2026-12-12, the app enters it ([consequences](app-store.md#kids-category), [audit](kids-category.md)).
+   Answer the age rating, Kids age band and Data safety to match the audit.
 3. Cut the first final release, which publishes the website, and check that the privacy and support addresses open.
 4. Make the screenshots from the version being submitted ([how](screenshots.md)).
 5. App Store Connect: paste the [listing](app-store.md), answer the age rating, App Privacy and content rights,

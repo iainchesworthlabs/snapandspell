@@ -43,6 +43,7 @@ TestCase {
 
     function cleanup() {
         parentController.lock()
+        parentController.useGateQuestion(false)
         LagoonTheme.rightToLeft = false
         LagoonTheme.reducedMotion = false
     }
@@ -195,6 +196,36 @@ TestCase {
         parentController.gateTick(parentController.now())
         compare(parentController.unlocked, true)
         mouseRelease(testCase, 0, 0)
+        tryVerify(() => control(view, ParentWording.tabDashboard) !== null, 5000)
+    }
+
+    // After the hold comes a question a young child cannot answer (docs/store/kids-category.md).
+    function test_aQuestionFollowsTheHoldAndAWrongAnswerAsksAnother() {
+        parentController.useGateQuestion(true, 3)
+        const view = area(834, 1112)
+        parentController.unlockForAssistiveTechnology()
+        compare(parentController.unlocked, false)
+        tryVerify(() => named(view, "gateChoice0") !== null && named(view, "gateChoice0").visible, 5000)
+        wait(150)
+        // Four buttons, each in a place of its own.
+        const places = [0, 1, 2, 3].map(i => named(view, "gateChoice" + i).mapToItem(view, 0, 0))
+        for (let i = 1; i < 4; ++i)
+            verify(places[i].x !== places[0].x || places[i].y !== places[0].y)
+        verify(says(view, LagoonParentWording.gateQuestionTitle))
+        const first = parentController.gateQuestion
+        verify(says(view, LagoonParentWording.gateQuestion(first.left, first.right)))
+        const right = first.left * first.right
+        const wrong = first.choices.findIndex(value => value !== right)
+        press(named(view, "gateChoice" + wrong))
+        wait(50)
+        compare(parentController.unlocked, false)
+        compare(parentController.gateAsking, true)
+
+        const second = parentController.gateQuestion
+        const at = second.choices.indexOf(second.left * second.right)
+        verify(at >= 0)
+        press(named(view, "gateChoice" + at))
+        compare(parentController.unlocked, true)
         tryVerify(() => control(view, ParentWording.tabDashboard) !== null, 5000)
     }
 

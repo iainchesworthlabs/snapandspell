@@ -359,7 +359,7 @@ TEST_CASE("when every board would hold a blocked word there is none", "[goal][bl
     CHECK(board.error() == sns::GoalError::no_clean_board);
 }
 
-TEST_CASE("a blocked word is never a bonus, except on an open board", "[goal][block]") {
+TEST_CASE("a blocked word is never a bonus at any level", "[goal][block]") {
     const sns::Dictionary words = hand_words();
     sns::GoalBoard board = by_hand(words);
     sns::Lexicon lexicon;
@@ -371,10 +371,12 @@ TEST_CASE("a blocked word is never a bonus, except on an open board", "[goal][bl
     CHECK(refused.find == sns::GoalFind::not_a_word);
     CHECK(refused.word.empty());
 
-    // Open is the standard board, which the block list does not touch.
+    // Open is the standard board, and the block list applies there too (decided 2026-12-12).
     board.level = sns::Level::open;
     board.targets.clear();
-    CHECK(sns::classify_goal_path(board, cow, sources, found).find == sns::GoalFind::bonus);
+    const sns::GoalTrace open = sns::classify_goal_path(board, cow, sources, found);
+    CHECK(open.find == sns::GoalFind::not_a_word);
+    CHECK(open.word.empty());
 }
 
 TEST_CASE("a traced word on a goal board is a target, a bonus or not a word", "[goal][rules]") {
@@ -617,7 +619,8 @@ TEST_CASE("an open real board has no goal words", "[goal][real]") {
     CHECK(real.on(real_letters, sns::Level::open).targets.empty());
 }
 
-TEST_CASE("a blocked word on a real board is neither a goal nor a bonus", "[goal][real]") {
+TEST_CASE("a blocked word on a real board is neither a goal nor a bonus, at any level",
+          "[goal][real]") {
     RealBoard real = real_board();
     REQUIRE(real.lexicon.add_blocked("rat"));
     const sns::GoalBoard board = real.on(real_letters, sns::Level::starter);
@@ -625,10 +628,11 @@ TEST_CASE("a blocked word on a real board is neither a goal nor a bonus", "[goal
                                [](const sns::FoundWord& word) { return word.word == "RAT"; }));
     CHECK(std::ranges::none_of(board.targets,
                                [](const sns::GoalTarget& word) { return word.word == "RAT"; }));
-    // The open board is the whole dictionary, as a made open board is.
+    // Nor on the open board, to which the block list applies as well.
     const sns::GoalBoard open = real.on(real_letters, sns::Level::open);
-    CHECK(std::ranges::any_of(open.words,
-                              [](const sns::FoundWord& word) { return word.word == "RAT"; }));
+    CHECK(std::ranges::none_of(open.words,
+                               [](const sns::FoundWord& word) { return word.word == "RAT"; }));
+    CHECK(open.targets.empty());
 }
 
 TEST_CASE("a real board takes no more goal words than a made board of its size", "[goal][real]") {
@@ -641,4 +645,34 @@ TEST_CASE("a real board takes no more goal words than a made board of its size",
             CHECK((&a == &b || !a.word.contains(b.word)));
         }
     }
+}
+
+TEST_CASE("an open board never holds a blocked word, and is the next seed's when it would",
+          "[goal][block]") {
+    // The whole English dictionary, in which the block list's words are real words.
+    const sns::GoalSources sources{sns::test::shipped_english(), shipped_lexicon(), shipped_dice()};
+    bool skipped_one = false;
+    for (std::size_t size = 4; size <= 5; ++size) {
+        for (std::uint32_t seed = 1; seed <= 12; ++seed) {
+            CAPTURE(size, seed);
+            const auto board = sns::make_goal_board(sources, size, sns::Level::open, seed);
+            REQUIRE(board.has_value());
+            CHECK(board->targets.empty());
+            for (const sns::FoundWord& word : board->words) {
+                CHECK_FALSE(shipped_lexicon().is_blocked(word.word));
+            }
+            const auto standard = sns::deal_standard_board(
+                *shipped_dice().find(size), sns::WordSets::standard(sns::test::shipped_english()),
+                seed);
+            REQUIRE(standard.has_value());
+            if (sns::test::text_of(standard->board) != sns::test::text_of(board->board)) {
+                skipped_one = true;
+                CHECK(std::ranges::any_of(standard->viable, [](const sns::FoundWord& word) {
+                    return shipped_lexicon().is_blocked(word.word);
+                }));
+            }
+        }
+    }
+    // Some seed of these held one, so the case has held the rule down.
+    CHECK(skipped_one);
 }

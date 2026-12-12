@@ -33,7 +33,7 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <li><h3>Nothing to lose</h3><p>There is no game over, no buzzer and no score that goes down. There is no clock unless you switch one on.</p></li>
 <li><h3>You set it up</h3><p>Open For grown-ups and hold the button for two seconds. In there you choose the size of the board and how much help your child can ask for.</p></li>
 <li><h3>Private by design</h3><p>The game has no account and no network code. What your child does stays on your device.</p></li>
-<li><h3>Before you hand it over</h3><p>The words to find come from lists written for young children. Other words count as bonus words if they are in a large English dictionary. The Starter and Explorer levels block a short list of rude words, but not every word you might object to. The Open level blocks none.</p></li>
+<li><h3>Before you hand it over</h3><p>The words to find come from lists written for young children. Other words count as bonus words if they are in a large English dictionary. A short block list of swear words, slurs, sexual words and crude words applies at every level, but it matches whole words only and cannot promise to catch every word you might object to.</p></li>
 </ul>
 </div></section>
 

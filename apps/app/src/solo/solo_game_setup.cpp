@@ -116,6 +116,10 @@ std::expected<std::unique_ptr<SoloGameSetup>, std::string> SoloGameSetup::open(
                                                             store, options.seed, options.today));
 }
 
+void SoloGameSetup::applyBlockList(const std::unordered_set<std::string>& blocked) {
+    counted_ = dictionary_.without(blocked);
+}
+
 std::unique_ptr<SoloGame> SoloGameSetup::make() {
     const sns::Settings& settings = store_.settings();
     sns::SessionOptions options;
@@ -138,7 +142,10 @@ std::unique_ptr<SoloGame> SoloGameSetup::make() {
     // longer holds the board's words, or the record is not one a session makes) is
     // not the child's to hear of: a new game begins in the box and the old record
     // is cleared by it.
-    const sns::SessionData data{.dictionary = dictionary_, .dice = &dice_, .phase = phase_};
+    const sns::SessionData data{.dictionary = dictionary_,
+                                .dice = &dice_,
+                                .phase = phase_,
+                                .counted = counted_ ? &*counted_ : nullptr};
     if (const auto& saved = store_.session()) {
         if (auto snapshot = sns::session_snapshot_of(*saved)) {
             if (!options.help) {

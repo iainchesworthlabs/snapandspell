@@ -23,10 +23,9 @@ Not tested. It is meant as a learning aid for children of five and six playing
 with an adult. Solo Play is built for that age (large targets, no reading needed to
 play, nothing that can be lost), but it has not been tried with a child, and the
 literacy content (the phonics phases and sounds) does not exist because it needs a
-reviewer. A rude word can still get through. On the **Starter** and **Explorer** levels a
+reviewer. A rude word can still get through. At **every level** a
 short block list of swear words, slurs, sexual words and crude words never counts; it matches
-whole words only. On the **Open** level nothing is blocked, so any word in the ENABLE list
-counts ([Support](support.md#can-my-child-find-a-rude-word)). The plan for trying it is in
+whole words only, so it cannot promise to catch everything ([Support](support.md#can-my-child-find-a-rude-word)). The plan for trying it is in
 [Application design](design/application.md#user-study-plan-open).
 
 **Where is the word list? `sns-cli` says the dictionary file could not be opened.**

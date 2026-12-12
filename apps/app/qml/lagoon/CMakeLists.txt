@@ -37,7 +37,8 @@ qt_add_qml_module(sns_lagoon
         Pip.qml
         SoftShadow.qml
         SpeechBubble.qml
-        TraceRibbon.qml)
+        TraceRibbon.qml
+        WindowScrim.qml)
 
 # The gallery: every component in every state, for a person looking at the kit and
 # for the screenshot run. A module of its own so that the application does not
