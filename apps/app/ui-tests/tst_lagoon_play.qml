@@ -447,11 +447,67 @@ TestCase {
         compare(sheet.open, false)
     }
 
+    // Beside the board the words, then Help me, Clear and Done stand one over another: the words are
+    // over the buttons, and the buttons end inside the window.
+    function verifyColumn(view, words, what) {
+        const wordsAt = words.mapToItem(view, 0, 0)
+        const bottomOfWords = wordsAt.y + words.height
+        for (const name of ["helpButton", "clearButton", "doneButton"]) {
+            const button = item(view, name)
+            if (button === null)
+                continue
+            const at = button.mapToItem(view, 0, 0)
+            verify(at.y + button.height <= view.height + 1, what + ": " + name + " ends at " + (at.y + button.height)
+                   + " in a window " + view.height + " high")
+            // Help me is over Clear and Done, which stand side by side.
+            verify(at.y >= bottomOfWords - 1, what + ": " + name + " starts at " + at.y + ", the words end at "
+                   + bottomOfWords)
+        }
+    }
+
+    // An iPad on its side with a board of any number of words, and at larger text: Pip, the words,
+    // Help me, Clear and Done fit the height beside the board, which does not cover any of them.
+    function test_the_column_beside_the_board_fits_data() {
+        const rows = []
+        for (const shape of [{ w: 1180, h: 776 }, { w: 1024, h: 748 }])
+            for (const scale of [1.0, 1.3])
+                for (const seed of [11, 23, 31])
+                    rows.push({ tag: shape.w + "x" + shape.h + "-" + scale + "-seed" + seed,
+                                w: shape.w, h: shape.h, scale: scale, seed: seed })
+        return rows
+    }
+    function test_the_column_beside_the_board_fits(data) {
+        LagoonTheme.textScale = data.scale
+        const round = make(data.seed, "explorer", 4, data.w, data.h)
+        shake(round)
+        wait(50)
+        const view = page(round.screen, "playView")
+        const board = boardOf(round)
+        const boardAt = board.mapToItem(view, 0, 0)
+        const words = panel(round)
+        const wordsAt = words.mapToItem(view, 0, 0)
+        verify(wordsAt.x >= boardAt.x + board.width - 1, "the words are beside the board, not over it: "
+               + wordsAt.x + " against " + (boardAt.x + board.width))
+        verify(wordsAt.x + words.width <= view.width + 1, "the words end inside the window")
+        for (const name of ["helpButton", "clearButton", "doneButton"]) {
+            const button = item(view, name)
+            if (button === null)
+                continue
+            const at = button.mapToItem(view, 0, 0)
+            verify(at.x >= boardAt.x + board.width - 1, name + " is beside the board: " + at.x)
+            verify(at.x + button.width <= view.width + 1, name + " ends inside the window")
+        }
+        testCase.verifyColumn(view, words, data.tag + " (" + round.game.targetCount + " words)")
+    }
+
     // The screens at each shape: nothing a child presses leaves the window, the board stays
     // clear of the words and the buttons, and no tile is smaller than a finger.
     function test_everything_fits_data() {
         const rows = []
+        // The iPads on their side are shorter than their screens: the status bar and the home indicator
+        // are not the screen's.
         const shapes = [{ key: "tablet-portrait", w: 834, h: 1112 }, { key: "tablet-landscape", w: 1112, h: 834 },
+                        { key: "ipad-landscape", w: 1180, h: 776 }, { key: "ipad-landscape-small", w: 1024, h: 748 },
                         { key: "phone", w: 393, h: 852 }, { key: "desktop", w: 1160, h: 740 },
                         { key: "desktop-min", w: 900, h: 620 },
                         { key: "phone-side-small", w: 667, h: 375 }, { key: "phone-side", w: 844, h: 390 },
@@ -499,8 +555,10 @@ TestCase {
         // The board never mirrors: its first tile is at its left.
         verify(board.tileAt(0).x < board.tileAt(1).x)
         // Beside the words, the board is on the leading side.
-        if (data.w > data.h)
+        if (data.w > data.h) {
             compare(boardAt.x + board.width / 2 < wordsAt.x + words.width / 2, !data.rtl)
+            testCase.verifyColumn(view, words, data.w + "x" + data.h)
+        }
 
         press(round.screen, "finishButton")
         const summary = page(round.screen, "summaryView")

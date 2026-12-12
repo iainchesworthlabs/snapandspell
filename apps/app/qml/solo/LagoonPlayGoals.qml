@@ -39,6 +39,31 @@ Item {
 
     signal slotAsked(int index)
 
+    // The heading's line in each size, measured the way the heading itself is set.
+    LagoonLabel { id: headingRuler; visible: false; decorative: true; role: "heading"; text: "Ag" }
+    LagoonLabel { id: headingRulerSmall; visible: false; decorative: true; role: "buttonS"; text: "Ag" }
+
+    // How tall the panel is in the given size and number of columns, before it is made: the screen
+    // chooses the size from it, so it cannot be read from the panel's own height. The bonus words
+    // are a cell of the grid, or a row under a single column.
+    function heightFor(small, columns) {
+        const gap = small ? 5 : 8;
+        const end = small ? 8 : 14;
+        const cell = Math.max(small ? LagoonTheme.slotHeightCompact : LagoonTheme.slotHeight,
+                              LagoonTheme.textSize("word", small) * 1.1 + (small ? 6 : 12));
+        const heading = small ? headingRulerSmall.height : headingRuler.height;
+        let body;
+        if (root.open) {
+            body = root.openRows * cell + (root.openRows - 1) * gap;
+        } else if (columns > 1) {
+            const rows = Math.ceil((root.goal.targetCount + 1) / columns);
+            body = rows * cell + (rows - 1) * gap;
+        } else {
+            body = root.goal.targetCount * (cell + gap) + (small ? 24 : 32);
+        }
+        return 2 * end + heading + gap + body;
+    }
+
     function slotAt(index) {
         return slots.itemAt(index);
     }
