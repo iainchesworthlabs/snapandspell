@@ -456,8 +456,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game asks your child to find.</source>
-        <translation>וועלכע ווערטער דאָס שפּיל בעט אײַער קינד צו געפֿינען.</translation>
+        <source>Which words the game starts with. Your child can change it before a board.</source>
+        <translation>מיט וועלכע ווערטער דאָס שפּיל הייבט אָן. אײַער קינד קען עס טוישן פֿאַר אַ ברעט.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -485,13 +485,13 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, each with a slot to fill.</source>
-        <translation>ווערטער פֿון 3 אותיות, יעדעס מיט אַן אָרט אָנצופֿילן.</translation>
+        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
+        <translation>ווערטער פֿון 3 אותיות, אָדער 3 און 4 אויף גרויסע ברעטער, יעדעס מיט אַן אָרט אָנצופֿילן.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, each with a slot to fill.</source>
-        <translation>ווערטער פֿון 4 און 5 אותיות, יעדעס מיט אַן אָרט אָנצופֿילן.</translation>
+        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
+        <translation>ווערטער פֿון 4 און 5 אותיות, אָדער 4 ביז 6 אויף גרויסע ברעטער, יעדעס מיט אַן אָרט אָנצופֿילן.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -664,7 +664,42 @@
         <translation>מדרגה: %1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
+        <source>Words of 4 to 6 letters</source>
+        <translation>ווערטער פֿון 4 ביז 6 אותיות</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Words of 4 or 5 letters</source>
+        <translation>ווערטער פֿון 4 אָדער 5 אותיות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Any word. No list to find.</source>
+        <translation>יעדעס וואָרט. קיין רשימה צו געפֿינען ניטאָ.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words of 3 or 4 letters</source>
+        <translation>ווערטער פֿון 3 אָדער 4 אותיות</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Words of 3 letters</source>
+        <translation>ווערטער פֿון 3 אותיות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose your words</source>
+        <translation>קלײַב דײַנע ווערטער</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words</source>
+        <translation>ווערטער</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Pick one. Then shake!</source>
         <translation>קלײַב איינס. דערנאָך שאָקל!</translation>
     </message>

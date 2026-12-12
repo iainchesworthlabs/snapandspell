@@ -247,6 +247,8 @@ Item {
             objectName: "levelChoice"
             width: parent.width
             compact: root.compact || root.tight
+            // Large text or a short window leaves no height for the line under the cards.
+            describes: !root.tight && LagoonTheme.textScale <= 1.2
             levels: root.goal.levels
             chosen: root.goal.level
             boardSize: root.goal.boardSize

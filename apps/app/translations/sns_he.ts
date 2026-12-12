@@ -456,8 +456,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game asks your child to find.</source>
-        <translation>אילו מילים המשחק מבקש מהילד למצוא.</translation>
+        <source>Which words the game starts with. Your child can change it before a board.</source>
+        <translation>באילו מילים המשחק מתחיל. הילד יכול לשנות זאת לפני לוח.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -485,13 +485,13 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, each with a slot to fill.</source>
-        <translation>מילים בנות 3 אותיות, לכל אחת מקום למלא.</translation>
+        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
+        <translation>מילים בנות 3 אותיות, או 3 ו־4 בלוחות גדולים, לכל אחת מקום למלא.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, each with a slot to fill.</source>
-        <translation>מילים בנות 4 ו־5 אותיות, לכל אחת מקום למלא.</translation>
+        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
+        <translation>מילים בנות 4 ו־5 אותיות, או 4 עד 6 בלוחות גדולים, לכל אחת מקום למלא.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -664,7 +664,42 @@
         <translation>רמה: %1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
+        <source>Words of 4 to 6 letters</source>
+        <translation>מילים בנות 4 עד 6 אותיות</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Words of 4 or 5 letters</source>
+        <translation>מילים בנות 4 או 5 אותיות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Any word. No list to find.</source>
+        <translation>כל מילה. אין רשימה למצוא.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words of 3 or 4 letters</source>
+        <translation>מילים בנות 3 או 4 אותיות</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Words of 3 letters</source>
+        <translation>מילים בנות 3 אותיות</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose your words</source>
+        <translation>בחר מילים</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words</source>
+        <translation>מילים</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Pick one. Then shake!</source>
         <translation>בוחרים אחד. ואז מנערים!</translation>
     </message>

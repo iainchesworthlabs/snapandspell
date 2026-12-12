@@ -17,6 +17,9 @@ Column {
     property int boardSize: 3
     property bool busy: false
     property bool compact: false
+    // False where the box has no height for the line under the cards; each card still says it to a
+    // screen reader.
+    property bool describes: true
 
     signal picked(string level)
 
@@ -154,6 +157,7 @@ Column {
         horizontalAlignment: LagoonTheme.rightToLeft ? Text.AlignRight : Text.AlignLeft
         wrapMode: Text.WordWrap
         text: LagoonPlayWording.levelWords(root.chosen, root.boardSize)
+        visible: root.describes
         decorative: true
     }
 }

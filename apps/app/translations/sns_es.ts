@@ -456,8 +456,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game asks your child to find.</source>
-        <translation>Qué palabras pide el juego a su hijo.</translation>
+        <source>Which words the game starts with. Your child can change it before a board.</source>
+        <translation>Con qué palabras empieza el juego. Su hijo puede cambiarlo antes de un tablero.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -485,13 +485,13 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, each with a slot to fill.</source>
-        <translation>Palabras de 3 letras, cada una con un hueco por llenar.</translation>
+        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
+        <translation>Palabras de 3 letras, o de 3 y 4 en tableros grandes, cada una con un hueco por llenar.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, each with a slot to fill.</source>
-        <translation>Palabras de 4 y 5 letras, cada una con un hueco por llenar.</translation>
+        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
+        <translation>Palabras de 4 y 5 letras, o de 4 a 6 en tableros grandes, cada una con un hueco por llenar.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -664,7 +664,42 @@
         <translation>Nivel: %1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
+        <source>Words of 4 to 6 letters</source>
+        <translation>Palabras de 4 a 6 letras</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Words of 4 or 5 letters</source>
+        <translation>Palabras de 4 o 5 letras</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Any word. No list to find.</source>
+        <translation>Cualquier palabra. Sin lista que encontrar.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words of 3 or 4 letters</source>
+        <translation>Palabras de 3 o 4 letras</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Words of 3 letters</source>
+        <translation>Palabras de 3 letras</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose your words</source>
+        <translation>Elige tus palabras</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words</source>
+        <translation>Palabras</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Pick one. Then shake!</source>
         <translation>Elige uno. ¡Y agita!</translation>
     </message>
