@@ -64,7 +64,10 @@ Item {
                 status = mark.status;
             } else if (hints.length > 0 && hints[0] === i) {
                 status = "startHint";
-            } else if (hints.length > 1 && hints[1] === i) {
+            } else if (hints.length > 1 && hints.indexOf(i) > 0) {
+                // The second tile and, as the help's last rung, the rest of the word, each with
+                // its place in the word.
+                tile.order = hints.indexOf(i) + 1;
                 status = "secondHint";
             }
             tile.status = status;
@@ -237,6 +240,7 @@ Item {
                 letter: root.letterOf(die.index)
                 accessibleName: die.status === "startHint" ? die.letter + ", " + LagoonPlayWording.startHere
                               : die.status === "secondHint" ? die.letter + ", " + LagoonPlayWording.thenThis
+                                + (die.order > 2 ? " (" + die.order + ")" : "")
                               : LagoonPlayWording.tileName(die.letter, die.place + 1)
                 z: die.status === "selected" || die.status === "found" ? 1 : 0
 

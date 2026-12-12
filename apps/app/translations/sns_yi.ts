@@ -764,6 +764,11 @@
         <translation>דאָס האָסטו שוין געפֿונען!</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Pip found the last one with you!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>קענסטו געפֿינען מײַן וואָרט?</translation>

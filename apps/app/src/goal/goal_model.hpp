@@ -83,8 +83,11 @@ class GoalModel : public QObject {
 
     // The help. `helpLevel` is the parent's "off", "start" or "two". `hintLevel`
     // is the rung showing: 0 none, 1 the start tile and the clue, 2 the first
-    // two tiles. The clue is `hintFamily` ("" is "a word") and `hintLetters`;
-    // `hintSlot` is -1 on an Open board.
+    // two tiles, 3 every tile of the word (only with one word left). The help
+    // also comes by itself after a few bonus words, and a board with one word
+    // left is finished with the child after a few more (askHelp, bringHelp);
+    // neither happens when the parent has help off. The clue is `hintFamily` ("" is "a word") and
+    // `hintLetters`; `hintSlot` is -1 on an Open board.
     Q_PROPERTY(QString helpLevel READ helpLevel WRITE setHelpLevel NOTIFY helpChanged)
     Q_PROPERTY(bool helpAllowed READ helpAllowed NOTIFY helpChanged)
     Q_PROPERTY(int hintLevel READ hintLevel NOTIFY helpChanged)
@@ -220,6 +223,10 @@ signals:
     void bonusFound(const QString& word, const QVariantList& path, bool cleared);
     // Found before on this board. `slot` is -1 for a bonus word.
     void alreadyFound(const QString& word, int slot, const QVariantList& path);
+    // Pip filled the last slot with the child after many bonus words and no goal
+    // word: the board is cleared, no jewel is earned and nothing is added to the
+    // collection.
+    void goalRescued(int slot, const QString& word, const QString& family);
     void notAWord(const QVariantList& path);
 
     // "rattle", "tile" (detail: its letters), "word" (a goal word), "bonus" (a
@@ -236,6 +243,9 @@ private:
     void resetTracer();
     void clearHelp();
     void showHint(int level);
+    // After a bonus word: brings the help (or the rescue) when it is due.
+    void bringHelp();
+    void rescue();
     void readStores();
     // Puts the board on the table at the head of `earlierBoards`.
     void rememberBoard();

@@ -19,10 +19,23 @@
 // A target earns a jewel and a bonus word earns a star and no jewel. A word is
 // counted once.
 //
+// A child who finds real words and cannot find the one asked for is not left
+// stuck (the author, 2026-12-12; docs/design/game.md, "Never stuck"). The session
+// counts the bonus words found since the last target: at nudge_after_bonus, and
+// at each multiple of it, the application brings the help to the child, and once
+// rescue_after_bonus is reached with one target left, rescue() fills it. The
+// application decides whether the parent's help setting allows either; the
+// session only says when each is due.
+//
 // Like GameSession it holds no Qt, reads no clock and keeps nothing between
 // runs: the store of goal-word progress is sns/goal_store.hpp.
 
 namespace sns {
+
+// Bonus words found since the last target before the help is brought to the
+// child, and before the last slot is filled for her.
+inline constexpr std::size_t nudge_after_bonus = 3;
+inline constexpr std::size_t rescue_after_bonus = 6;
 
 // What one traced path did.
 struct GoalPlay {
@@ -50,6 +63,16 @@ struct GoalHint {
     // The first two tiles of one way to trace the word. The screens light the
     // first, and the second only when the parent allows two letters.
     std::vector<Position> tiles;
+    // Every tile of that way to trace the word, for the last rung of the help
+    // when one slot is left.
+    std::vector<Position> path;
+};
+
+// A slot filled for the child (GoalSession::rescue).
+struct GoalRescue {
+    std::size_t target = 0;  // the slot, an index into GoalBoard::targets
+    std::string word;        // upper-case
+    std::optional<Category> category;
 };
 
 class GoalSession {
@@ -66,6 +89,29 @@ public:
     // Whether the word of a slot has been found. False for no such slot.
     [[nodiscard]] bool found(std::size_t target) const;
     [[nodiscard]] std::size_t targets_found() const noexcept { return targets_found_; }
+
+    // The targets still to find, rescued ones not counted among them.
+    [[nodiscard]] std::size_t targets_left() const noexcept;
+
+    // The bonus words found since the last target.
+    [[nodiscard]] std::size_t stuck() const noexcept { return stuck_; }
+
+    // Call after a bonus word is found. True when the help should be brought to
+    // the child: stuck() is a multiple of nudge_after_bonus, a target is left and
+    // rescue() is not yet due.
+    [[nodiscard]] bool nudge_due() const noexcept;
+
+    // True when one target is left and stuck() has reached rescue_after_bonus.
+    [[nodiscard]] bool rescue_due() const noexcept;
+
+    // Fills the last slot, which clears the board. Nullopt unless rescue_due().
+    // The word is not found: it earns no jewel and is not counted in
+    // targets_found(), and the caller must keep it out of what the child has
+    // found.
+    [[nodiscard]] std::optional<GoalRescue> rescue();
+
+    // The slots filled by rescue(), in order.
+    [[nodiscard]] std::span<const std::size_t> rescued() const noexcept { return rescued_; }
 
     // The bonus words, upper-case, in the order found.
     [[nodiscard]] std::span<const std::string> bonus_words() const noexcept { return bonus_; }
@@ -101,6 +147,8 @@ private:
     FoundWords found_;
     std::vector<std::string> bonus_;
     std::size_t targets_found_ = 0;
+    std::size_t stuck_ = 0;
+    std::vector<std::size_t> rescued_;
     bool cleared_ = false;
     std::optional<GoalHint> lit_;
     std::string lit_word_;

@@ -47,6 +47,8 @@ QtObject {
     readonly property string youFoundIt: qsTr("You found it!")
     readonly property string notThatOne: qsTr("Hmm, not that one.")
     readonly property string foundBefore: qsTr("You found that one already!")
+    // Pip fills the last slot when the child has found many words and not that one.
+    readonly property string pipHelped: qsTr("Pip found the last one with you!")
 
     function canYouFind(count) {
         return count === 1 ? qsTr("Can you find my word?") : qsTr("Can you find my %1 words?").arg(count);

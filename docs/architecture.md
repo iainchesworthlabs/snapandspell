@@ -469,7 +469,10 @@ none it says so, and the board is drawn as letters.
 `GoalSession` (`sns/goal_session.hpp`) is one goal board being played: which
 targets are found, the bonus words, a jewel a target and a star a bonus, the help
 and the cleared condition. It is apart from `GameSession`, which plays free play
-as before.
+as before. It also counts the bonus words found since the last target and says
+when the help should come to the child (`nudge_due`) and when the last slot is
+filled for her (`rescue_due`, `rescue`); `GoalModel` decides, from the parent's help
+setting, whether to act on either ([never stuck](design/game.md#goal-word-boards)).
 
 `GoalStore` (`sns/goal_store.hpp`) keeps the level and what has been found in
 `goals.sns`, beside the store ([format](design/parent-area.md#goal-word-progress)).

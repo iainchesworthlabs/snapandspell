@@ -764,6 +764,11 @@
         <translation>这个你已经找到了！</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Pip found the last one with you!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>你能找到我的词吗？</translation>

@@ -152,6 +152,132 @@ TEST_CASE("a word found with no help shown is not a helped find", "[goal][sessio
     CHECK_FALSE(session.trace(cat).helped);
 }
 
+namespace {
+
+// The same board with more words on it, so that a child can find many bonus words
+// and not the goal words: CAT and DOG are the goals; there are eight others.
+const sns::Dictionary& rich_words() {
+    static const sns::Dictionary dictionary = sns::test::dictionary_of(
+        {"cat", "dog", "sun", "cot", "cog", "dot", "son", "sod", "god", "cod"});
+    return dictionary;
+}
+
+sns::GoalSources rich() {
+    return {rich_words(), shipped_lexicon(), shipped_dice()};
+}
+
+sns::GoalBoard rich_board() {
+    sns::Board board = sns::test::board_of("C A T/D O G/S U N");
+    auto words = sns::viable_words(board, sns::WordSets::standard(rich_words()));
+    return {std::move(board),
+            sns::Level::starter,
+            {{"CAT", cat, sns::Category::animals}, {"DOG", dog, sns::Category::animals}},
+            std::move(words)};
+}
+
+// Eight bonus words, none a goal.
+const std::vector<std::vector<Position>> bonus_paths{
+    sun,
+    cot,
+    {{0, 0}, {1, 1}, {1, 2}},  // COG
+    {{1, 0}, {1, 1}, {0, 2}},  // DOT
+    {{2, 0}, {1, 1}, {2, 2}},  // SON
+    {{2, 0}, {1, 1}, {1, 0}},  // SOD
+    {{1, 2}, {1, 1}, {1, 0}},  // GOD
+    {{0, 0}, {1, 1}, {1, 0}},  // COD
+};
+
+}  // namespace
+
+TEST_CASE("the help comes to a child after three bonus words and not the goal word",
+          "[goal][session]") {
+    sns::GoalSession session(rich(), rich_board());
+    for (std::size_t found = 1; found <= sns::nudge_after_bonus; ++found) {
+        CHECK_FALSE(session.nudge_due());
+        REQUIRE(session.trace(bonus_paths[found - 1]).find == sns::GoalFind::bonus);
+        CHECK(session.stuck() == found);
+    }
+    CHECK(session.nudge_due());
+    CHECK_FALSE(session.rescue_due());
+    // Three more, and it is due again; with two goal words left no slot is filled.
+    for (std::size_t found = 3; found < 3 + sns::nudge_after_bonus; ++found) {
+        REQUIRE(session.trace(bonus_paths[found]).find == sns::GoalFind::bonus);
+    }
+    CHECK(session.nudge_due());
+    CHECK_FALSE(session.rescue_due());
+    CHECK_FALSE(session.rescue().has_value());
+}
+
+TEST_CASE("finding a goal word starts the count again", "[goal][session]") {
+    sns::GoalSession session(rich(), rich_board());
+    for (std::size_t i = 0; i < 3; ++i) {
+        REQUIRE(session.trace(bonus_paths[i]).find == sns::GoalFind::bonus);
+    }
+    CHECK(session.nudge_due());
+    CHECK(session.trace(dog).find == sns::GoalFind::target);
+    CHECK(session.stuck() == 0);
+    CHECK_FALSE(session.nudge_due());
+}
+
+TEST_CASE(
+    "with one goal word left and many bonus words found, the last slot is filled for the child",
+    "[goal][session]") {
+    sns::GoalSession session(rich(), rich_board());
+    REQUIRE(session.trace(dog).find == sns::GoalFind::target);
+
+    for (std::size_t i = 0; i + 1 < sns::rescue_after_bonus; ++i) {
+        REQUIRE(session.trace(bonus_paths[i]).find == sns::GoalFind::bonus);
+        CHECK_FALSE(session.rescue_due());
+        CHECK_FALSE(session.rescue().has_value());
+    }
+    REQUIRE(session.trace(bonus_paths[sns::rescue_after_bonus - 1]).find == sns::GoalFind::bonus);
+    CHECK(session.targets_left() == 1);
+    CHECK(session.rescue_due());
+    CHECK_FALSE(session.nudge_due());
+
+    const auto rescue = session.rescue();
+    REQUIRE(rescue.has_value());
+    CHECK(rescue->target == 0U);
+    CHECK(rescue->word == "CAT");
+    CHECK(rescue->category == sns::Category::animals);
+
+    // The board is cleared, and the word is not the child's find.
+    CHECK(session.cleared());
+    CHECK(session.found(0));
+    CHECK(session.targets_left() == 0);
+    CHECK(session.targets_found() == 1);
+    CHECK(session.jewels() == 1);
+    CHECK(session.stars() == sns::rescue_after_bonus);
+    REQUIRE(session.rescued().size() == 1);
+    CHECK(session.rescued()[0] == 0U);
+    CHECK_FALSE(session.rescue().has_value());
+    CHECK(session.trace(cat).find == sns::GoalFind::not_a_word);
+}
+
+TEST_CASE("an Open board is never nudged or rescued", "[goal][session]") {
+    sns::GoalBoard open = rich_board();
+    open.level = sns::Level::open;
+    open.targets.clear();
+    sns::GoalSession session(rich(), std::move(open));
+    for (const auto& path : bonus_paths) {
+        if (session.cleared()) {
+            break;
+        }
+        CHECK(session.trace(path).find == sns::GoalFind::bonus);
+        CHECK_FALSE(session.nudge_due());
+        CHECK_FALSE(session.rescue_due());
+    }
+    CHECK_FALSE(session.rescue().has_value());
+}
+
+TEST_CASE("the help shows the whole word as well as its first two tiles", "[goal][session]") {
+    sns::GoalSession session(small(), hand_made());
+    const auto help = session.help();
+    REQUIRE(help.has_value());
+    CHECK(help->tiles.size() == 2);
+    CHECK(help->path == cat);
+}
+
 TEST_CASE("on a board with no goals every word is a bonus and help gives a start tile",
           "[goal][session]") {
     sns::GoalBoard open = hand_made();

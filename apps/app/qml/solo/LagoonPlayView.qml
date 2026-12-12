@@ -234,6 +234,20 @@ Item {
                 }
             });
         }
+        // Pip finishes the board with the child: the last slot fills, from Pip.
+        function onGoalRescued(slot, word, family) {
+            root.tell(LagoonPlayWording.pipHelped, "cheer", 2600);
+            pip.cheer();
+            const target = goals.slotAt(slot);
+            root.fly(family, pip, target ? target.jewelItem : null, {
+                "delay": LagoonTheme.flight.delay * 3,
+                "size": root.compact ? 34 : 44,
+                "arrived": () => {
+                    goals.receive(slot);
+                    clearedAfter.restart();
+                }
+            });
+        }
         function onBonusFound(word, path, cleared) {
             board.mark(path, "found");
             root.tell(LagoonPlayWording.bonusFound(word), "happy", 1800);

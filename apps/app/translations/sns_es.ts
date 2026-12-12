@@ -764,6 +764,11 @@
         <translation>¡Esa ya la tienes!</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Pip found the last one with you!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>Can you find my word?</source>
         <translation>¿Puedes encontrar mi palabra?</translation>
