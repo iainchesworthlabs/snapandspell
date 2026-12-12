@@ -7,8 +7,10 @@ import QtQuick
 // screen here, "solo", whose own state says which of them it shows.
 //
 // Back goes where the person came from, with the exceptions the screens make
-// (from solo.resting it goes home, and from solo.playing it goes home with the
-// round left in progress, to be found on the next visit).
+// (in free play from solo.resting it goes home, and from solo.playing it goes home
+// with the round left in progress, to be found on the next visit; in Lagoon's
+// goal-word play, Solo's own back() steps from the board and from the summary to
+// the box, and only the box goes home).
 QtObject {
     id: root
 

@@ -935,6 +935,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Change board size</source>
+        <translation>ボードの大きさを変える</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Home</source>
         <translation>ホーム</translation>
     </message>

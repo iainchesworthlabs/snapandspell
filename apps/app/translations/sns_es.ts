@@ -935,6 +935,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Change board size</source>
+        <translation>Cambiar el tamaño del tablero</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Home</source>
         <translation>Inicio</translation>
     </message>
