@@ -44,7 +44,6 @@ TestCase {
     Component { id: soloComponent; LagoonSoloScreen { showBackground: false } }
     Component { id: realComponent; LagoonRealBoardScreen { showBackground: false } }
     Component { id: scanComponent; LagoonScanScreen { showBackground: false } }
-    Component { id: assistComponent; LagoonAssistScreen { showBackground: false } }
 
     function init() {
         fixture.reset()
@@ -206,14 +205,6 @@ TestCase {
         scanModel.readAgain()
         show(on, scanComponent, {scan: scanModel, assist: assistModel})
         check(on, data, "scanner")
-    }
-
-    function test_assistant_data() { return shapes() }
-    function test_assistant(data) {
-        const on = device(data)
-        verify(assistModel.begin(3, 3, ["C", "A", "T", "D", "O", "G", "P", "I", "G"]))
-        show(on, assistComponent, {assist: assistModel})
-        check(on, data, "assistant")
     }
 
     // A sheet's dimming covers the window, the notch and home-indicator strips too.

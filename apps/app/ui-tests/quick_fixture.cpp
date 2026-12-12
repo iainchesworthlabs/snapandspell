@@ -11,7 +11,6 @@
 #include "../tests/unit/fake_camera.hpp"
 #include "assist_game.hpp"
 #include "camera_source.hpp"
-#include "fake_solo_game.hpp"
 #include "media_probe.hpp"
 #include "sns/scan/reading.hpp"
 #include "test_fonts.hpp"
@@ -53,7 +52,6 @@ void QuickFixture::qmlEngineAvailable(QQmlEngine* engine) {
 void QuickFixture::reset() {
     clock_ = 1000;
     useLanguage(QStringLiteral("en"));
-    resetSolo();
     resetParent(true);
     resetScan();
     resetAssist();
@@ -75,12 +73,6 @@ void QuickFixture::useLanguage(const QString& setting) {
 
 void QuickFixture::advance(qint64 milliseconds) {
     clock_ += milliseconds;
-}
-
-void QuickFixture::resetSolo() {
-    retired_solos_.push_back(std::move(solo_));
-    solo_ = std::make_unique<sns::app::SoloModel>(std::make_unique<sns::app::FakeSoloGame>());
-    setContextProperty("soloModel", solo_.get());
 }
 
 void QuickFixture::resetParent(bool busy) {

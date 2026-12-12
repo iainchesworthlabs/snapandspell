@@ -6,9 +6,8 @@ import SnapAndSpell.Lagoon
 
 // The parent area in Lagoon (apps/app/qml/parent/lagoon): the gate, the dashboard, every setting and the
 // two resets, driven through the application's own ParentController over the demo data's store and
-// phases, with goal-word progress where a case asks for it. It holds what tst_parent holds of the screens
-// this area replaces, and what is new: the families, the level, touch targets, reduced motion and the
-// window shapes.
+// phases, with goal-word progress where a case asks for it: the families, the level, touch targets,
+// reduced motion and the window shapes.
 TestCase {
     id: testCase
     name: "ParentLagoon"
@@ -437,18 +436,21 @@ TestCase {
         compare(parentController.goalLevel, "starter")
     }
 
-    // Free play's settings do nothing on a goal board: they are not shown, and keep their values.
-    function test_freePlaysSettingsAreNotShownOnGoalBoards() {
+    // Free play was removed on 2026-12-12: its settings are not shown, and what is saved for them is left as
+    // it is (the store's file does not change).
+    function test_freePlaysSettingsAreNotShownAndKeepTheirValues() {
         verify(parentController.setSetting("timer", "down"))
         verify(parentController.setSetting("timerLength", 10))
         verify(parentController.setSetting("board", "phonics"))
         const before = JSON.stringify(parentController.settings)
-        fixture.useParentGoals(false)
-        const view = openSettings()
-        for (const key of ["board", "phase", "focusSounds", "timer", "timerLength"])
-            compare(named(view, "setting_" + key).visible, false, key)
-        compare(named(view, "setting_boardSize").visible, true)
-        verify(control(named(view, "setting_boardSize"), ParentWording.boardSizeLabel(6)) !== null)
+        for (const played of [false, true]) {
+            fixture.useParentGoals(played)
+            const view = openSettings()
+            for (const key of ["board", "phase", "focusSounds", "timer", "timerLength"])
+                compare(named(view, "setting_" + key), null, key)
+            compare(named(view, "setting_boardSize").visible, true)
+            verify(control(named(view, "setting_boardSize"), ParentWording.boardSizeLabel(6)) !== null)
+        }
         for (const key of ["board", "timer", "timerLength"])
             compare(parentController.settings[key], JSON.parse(before)[key], key)
     }
@@ -477,34 +479,14 @@ TestCase {
         choose(view, "help", ParentWording.valueHelpTwo)
         compare(s().help, "two")
 
-        choose(view, "board", ParentWording.valueStandard)
-        compare(s().board, "standard")
+        // The demo store holds free play's phonics board, which allows 3 and 4 only: a bigger size
+        // takes the standard board with it.
+        compare(s().board, "phonics")
         choose(view, "boardSize", ParentWording.boardSizeLabel(6))
         compare(s().boardSize, 6)
-        choose(view, "board", ParentWording.valuePhonics)
-        compare(s().board, "phonics")
-        // The phonics board's sizes are 3 and 4.
-        compare(control(named(view, "setting_boardSize"), ParentWording.boardSizeLabel(6)), null)
+        compare(s().board, "standard")
         choose(view, "boardSize", ParentWording.boardSizeLabel(4))
         compare(s().boardSize, 4)
-
-        choose(view, "phase", "A")
-        compare(s().phase, "A")
-        choose(view, "phase", "B")
-        compare(s().phase, "B")
-
-        choose(view, "timer", ParentWording.valueCountUp)
-        compare(s().timer, "up")
-        compare(named(view, "setting_timerLength").visible, false)
-        choose(view, "timer", ParentWording.valueCountDown)
-        compare(s().timer, "down")
-        wait(150)
-        choose(view, "timerLength", ParentWording.timerLengthLabel(10))
-        compare(s().timerLength, 10)
-        choose(view, "timer", ParentWording.valueOff)
-        compare(s().timer, "off")
-        compare(s().timerLength, 10)
-        wait(150)
 
         choose(view, "soundItOut", ParentWording.valueWordOnly)
         compare(s().soundItOut, "word")
@@ -539,21 +521,6 @@ TestCase {
         }
         choose(view, "language", ParentWording.valueSystem)
         compare(parentController.language, "")
-    }
-
-    function test_aFocusSoundIsTickedAndUnticked() {
-        const view = openSettings()
-        const row = () => named(view, "setting_focusSounds")
-        // The demo phase B has ai and z, both ticked by the demo store.
-        compare(control(row(), "z").chosen, true)
-        press(control(row(), "z"))
-        wait(100)
-        verify(parentController.settings.focusSounds.indexOf("z") < 0)
-        verify(parentController.settings.focusSounds.indexOf("ai") >= 0)
-        compare(control(row(), "z").chosen, false)
-        press(control(row(), "z"))
-        wait(100)
-        verify(parentController.settings.focusSounds.indexOf("z") >= 0)
     }
 
     function test_musicIsOffUntilTheRowTurnsItOn() {

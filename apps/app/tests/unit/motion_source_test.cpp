@@ -10,7 +10,7 @@
 
 // The MotionSource the window binds to. On the desktops there is no
 // accelerometer: the source is unavailable, starting it is harmless, no sample
-// arrives, and the drag stands in (SoloScreen.qml). The processing itself is the
+// arrives, and the drag stands in (LagoonSoloScreen.qml). The processing itself is the
 // pure library's case (libs/core/tests/unit/motion_test.cpp), so the cases that need a
 // sensor play a recorded trace through accept(), the path the backend's readings
 // take; no hardware is needed here either.

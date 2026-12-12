@@ -21,7 +21,6 @@
 #include "sns/lexicon.hpp"
 #include "sns/phase_data.hpp"
 #include "sns/store.hpp"
-#include "solo_model.hpp"
 
 namespace sns::app {
 class CameraSource;
@@ -34,7 +33,6 @@ class CameraSource;
 // `qmlEngineAvailable` hook, which Quick Test calls once per tst_*.qml file,
 // registers these as context properties under the names the suites use:
 //
-//   soloModel        SoloModel over FakeSoloGame (the application's test game)
 //   parentController ParentController over an in-memory store and the demo phases
 //   scanModel        ScanModel (no camera on these desktops)
 //   assistModel      AssistModel, with a round maker over a test dictionary and store
@@ -42,7 +40,7 @@ class CameraSource;
 //   fixture          this object, for reset() and the few things only C++ can do
 //   goals            makes goal-word games and knows their answers (quick_goals.hpp)
 //
-// The Feedback seam's engine (kit/Feedback.qml) is left null here: the suites
+// The Feedback seam's engine (Feedback.qml) is left null here: the suites
 // record the cue signal and nothing plays or speaks, which is the quiet engine
 // a stub shell has. Main.qml is the only place that installs the real one.
 //
@@ -135,14 +133,10 @@ private:
         sns::Day today = sns::day_from_civil(2026, 10, 16);
     };
 
-    void resetSolo();
     void resetParent(bool busy);
     void resetScan();
     void resetAssist();
     void setContextProperty(const char* name, QObject* object);
-
-    std::unique_ptr<sns::app::SoloModel> solo_;
-    std::vector<std::unique_ptr<sns::app::SoloModel>> retired_solos_;
 
     std::unique_ptr<ParentData> parent_;
     std::vector<std::unique_ptr<ParentData>> retired_parents_;

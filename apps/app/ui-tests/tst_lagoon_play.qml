@@ -384,11 +384,8 @@ TestCase {
         press(round.screen, "finishButton")
         const sheet = createTemporaryObject(historyComponent, testCase,
             { goal: round.game, width: testCase.width, height: testCase.height })
-        sheet.older = [{ rows: 3, columns: 3, tiles: ["S", "A", "T", "P", "I", "N", "E", "O", "M"],
-                         found: ["sat", "tin"] }]
-        compare(sheet.boards.length, 2)
+        compare(sheet.boards.length, 1)
         compare(sheet.boards[0].words, 1)
-        compare(sheet.boards[1].words, 2)
         sheet.open = true
         waitForRendering(sheet)
         keyClick(Qt.Key_Escape)
