@@ -419,7 +419,9 @@ makes the board of [goal-word Solo Play](design/game.md#goal-word-boards), 3x3 t
 function of those, the size, the level, the recent targets and the seed.
 
 `Level` (`sns/level.hpp`) is the policy: `may_be_target` says which words of the
-lexicon a level allows, and `target_count` how many a board of each size aims for.
+lexicon a level allows on a board of a size (`target_length`: from 5x5 Starter adds
+four-letter words and Explorer six-letter ones), and `target_count` how many a board
+of each size aims for.
 The `Lexicon` also reads the block list (`blocked.txt`, `is_blocked`) and the words
 Starter never asks for (`starter-excluded.txt`); a directory without them does not
 load.

@@ -16,8 +16,9 @@
 namespace sns {
 
 enum class Level {
-    starter,   // targets of three letters, from any of the lists but the excluded words
-    explorer,  // targets of four and five letters, from any of the lists
+    starter,   // targets of three letters (four on the bigger boards), from any of the lists but
+               // the excluded words
+    explorer,  // targets of four and five letters (up to six on the bigger boards), from any list
     open,      // no targets: the standard board
 };
 
@@ -30,8 +31,34 @@ enum class Level {
 inline constexpr std::size_t smallest_goal_size = 3;
 inline constexpr std::size_t largest_goal_size = 6;
 
-// Whether a word of the lexicon may be a target at a level. Never for open.
-[[nodiscard]] bool may_be_target(Level level, const LexiconWord& word) noexcept;
+// The boards from this size up ask for longer words: a bigger board has the room, and a child who
+// picks it has asked for more (the author, 2026-12-12).
+inline constexpr std::size_t longer_words_from_size = 5;
+
+// The fewest and the most letters a target has on a board of `size` by `size`. Starter asks for
+// three letters, and for three or four on the bigger boards; Explorer for four and five, and for
+// four to six on the bigger boards. Both are zero for open.
+struct TargetLength {
+    std::size_t fewest = 0;
+    std::size_t most = 0;
+};
+
+[[nodiscard]] constexpr TargetLength target_length(Level level, std::size_t size) noexcept {
+    const bool bigger = size >= longer_words_from_size;
+    switch (level) {
+        case Level::starter:
+            return {3, bigger ? std::size_t{4} : std::size_t{3}};
+        case Level::explorer:
+            return {4, bigger ? std::size_t{6} : std::size_t{5}};
+        case Level::open:
+            break;
+    }
+    return {};
+}
+
+// Whether a word of the lexicon may be a target at a level on a board of `size` by `size`. Never
+// for open.
+[[nodiscard]] bool may_be_target(Level level, std::size_t size, const LexiconWord& word) noexcept;
 
 // How many targets a board of `size` by `size` aims for: 3, 5, 7 and 8 for sizes
 // 3 to 6. Zero for open, and for a size no goal board is made at.

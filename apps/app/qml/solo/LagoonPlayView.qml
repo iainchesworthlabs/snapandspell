@@ -275,6 +275,7 @@ Item {
         width: parent.width
         compact: root.compact
         level: root.goal.boardLevel
+        boardSize: root.goal.rows
         showFinish: true
         onBackRequested: root.backRequested()
         onFinishRequested: root.goal.finish()

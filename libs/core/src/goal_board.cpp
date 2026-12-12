@@ -226,7 +226,7 @@ struct Planting {
                                                        Level level) {
     std::vector<Candidate> candidates;
     for (const LexiconWord& entry : sources.lexicon.words()) {
-        if (!may_be_target(level, entry) || !sources.dictionary.contains(entry.word) ||
+        if (!may_be_target(level, size, entry) || !sources.dictionary.contains(entry.word) ||
             spells_blocked(entry.word, sources)) {
             continue;
         }

@@ -355,6 +355,29 @@ TestCase {
         compare(round.game.columns, 4)
     }
 
+    function test_the_level_is_chosen_in_the_box() {
+        const round = make()
+        compare(round.game.level, "starter")
+        press(round.screen, "level_explorer")
+        compare(round.game.level, "explorer")
+        // The words each level asks for follow the board picked.
+        compare(LagoonPlayWording.levelWords("explorer", 3), "Words of 4 or 5 letters")
+        compare(LagoonPlayWording.levelWords("explorer", 5), "Words of 4 to 6 letters")
+        shake(round)
+        compare(round.game.boardLevel, "explorer")
+        for (const answer of goals.answers(round.game))
+            verify(answer.word.length >= 4 && answer.word.length <= 5, answer.word)
+    }
+
+    function test_the_level_is_chosen_again_for_the_next_board() {
+        const round = make(7, "explorer", 3)
+        press(round.screen, "level_open")
+        compare(round.game.level, "open")
+        shake(round)
+        compare(round.game.boardLevel, "open")
+        compare(round.game.targetCount, 0)
+    }
+
     function test_leaving_during_the_shake_ends_it() {
         LagoonTheme.reducedMotion = false
         const round = make()

@@ -24,18 +24,15 @@ std::optional<Level> level_from_string(std::string_view name) noexcept {
     return std::nullopt;
 }
 
-bool may_be_target(Level level, const LexiconWord& word) noexcept {
+bool may_be_target(Level level, std::size_t size, const LexiconWord& word) noexcept {
     const std::size_t letters = word.word.size();
-    switch (level) {
-        case Level::starter:
-            return letters == 3 && (word.core || !word.categories.empty()) &&
-                   !word.starter_excluded;
-        case Level::explorer:
-            return letters == 4 || letters == 5;
-        case Level::open:
-            return false;
+    const TargetLength length = target_length(level, size);
+    if (level == Level::open || letters < length.fewest || letters > length.most) {
+        return false;
     }
-    return false;
+    // Starter asks only for words a child can picture, from the early-reader tier or a category.
+    return level != Level::starter ||
+           ((word.core || !word.categories.empty()) && !word.starter_excluded);
 }
 
 }  // namespace sns

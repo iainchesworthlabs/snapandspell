@@ -116,7 +116,6 @@ Item {
         id: bar
         width: parent.width
         compact: root.compact
-        level: root.goal.level
         onBackRequested: root.backRequested()
         onGrownUpsRequested: root.parentRequested()
     }
@@ -234,6 +233,25 @@ Item {
             chosen: root.goal.boardSize
             busy: root.busy
             onPicked: size => root.goal.chooseSize(size)
+        }
+        LagoonLabel {
+            width: parent.width
+            role: "heading"
+            compact: root.compact
+            color: LagoonTheme.groundInk
+            text: LagoonPlayWording.chooseWords
+            horizontalAlignment: LagoonTheme.rightToLeft ? Text.AlignRight : Text.AlignLeft
+            visible: !root.tight
+        }
+        LagoonLevelChoice {
+            objectName: "levelChoice"
+            width: parent.width
+            compact: root.compact || root.tight
+            levels: root.goal.levels
+            chosen: root.goal.level
+            boardSize: root.goal.boardSize
+            busy: root.busy
+            onPicked: level => root.goal.level = level
         }
         Item {
             width: parent.width

@@ -17,31 +17,57 @@ sns::LexiconWord animal(const std::string& word) {
 }  // namespace
 
 TEST_CASE("starter targets are three letters from the early-reader tier or a category", "[level]") {
-    CHECK(sns::may_be_target(sns::Level::starter, core("sun")));
-    CHECK(sns::may_be_target(sns::Level::starter, animal("cat")));
+    CHECK(sns::may_be_target(sns::Level::starter, 4, core("sun")));
+    CHECK(sns::may_be_target(sns::Level::starter, 4, animal("cat")));
     // Three letters on no list at all.
-    CHECK_FALSE(
-        sns::may_be_target(sns::Level::starter, {.word = "ado", .core = false, .categories = {}}));
-    CHECK_FALSE(sns::may_be_target(sns::Level::starter, core("go")));
-    CHECK_FALSE(sns::may_be_target(sns::Level::starter, core("jump")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 4,
+                                   {.word = "ado", .core = false, .categories = {}}));
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 4, core("go")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 4, core("jump")));
 }
 
 TEST_CASE("a starter board never asks for an excluded word", "[level]") {
     sns::LexiconWord the = core("the");
     the.starter_excluded = true;
-    CHECK_FALSE(sns::may_be_target(sns::Level::starter, the));
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 4, the));
 }
 
 TEST_CASE("explorer targets are four and five letters from any list", "[level]") {
-    CHECK(sns::may_be_target(sns::Level::explorer, core("jump")));
-    CHECK(sns::may_be_target(sns::Level::explorer, animal("tiger")));
-    CHECK_FALSE(sns::may_be_target(sns::Level::explorer, animal("cat")));
-    CHECK_FALSE(sns::may_be_target(sns::Level::explorer, animal("monkey")));
+    CHECK(sns::may_be_target(sns::Level::explorer, 4, core("jump")));
+    CHECK(sns::may_be_target(sns::Level::explorer, 4, animal("tiger")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::explorer, 4, animal("cat")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::explorer, 4, animal("monkey")));
+}
+
+TEST_CASE("the bigger boards ask for longer words", "[level]") {
+    // From 5 by 5, Starter adds four-letter words and Explorer adds six-letter ones; the smaller
+    // boards ask as they always did.
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 3, core("jump")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 4, core("jump")));
+    CHECK(sns::may_be_target(sns::Level::starter, 5, core("jump")));
+    CHECK(sns::may_be_target(sns::Level::starter, 6, animal("lion")));
+    CHECK(sns::may_be_target(sns::Level::starter, 5, core("sun")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 6, animal("tiger")));
+
+    CHECK_FALSE(sns::may_be_target(sns::Level::explorer, 3, animal("monkey")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::explorer, 4, animal("monkey")));
+    CHECK(sns::may_be_target(sns::Level::explorer, 5, animal("monkey")));
+    CHECK(sns::may_be_target(sns::Level::explorer, 6, animal("tiger")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::explorer, 6, animal("cat")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::explorer, 6, animal("giraffe")));
+}
+
+TEST_CASE("a four-letter starter word still needs a picture", "[level]") {
+    sns::LexiconWord word = core("with");
+    word.starter_excluded = true;
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 5, word));
+    CHECK_FALSE(sns::may_be_target(sns::Level::starter, 5,
+                                   {.word = "arid", .core = false, .categories = {}}));
 }
 
 TEST_CASE("an open board has no targets", "[level]") {
-    CHECK_FALSE(sns::may_be_target(sns::Level::open, core("sun")));
-    CHECK_FALSE(sns::may_be_target(sns::Level::open, animal("tiger")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::open, 4, core("sun")));
+    CHECK_FALSE(sns::may_be_target(sns::Level::open, 4, animal("tiger")));
     for (std::size_t size = 3; size <= 6; ++size) {
         CHECK(sns::target_count(sns::Level::open, size) == 0);
     }
