@@ -106,4 +106,8 @@ QtObject {
 
     readonly property string settingsMusic: qsTr("Music")
     readonly property string settingsMusicHint: qsTr("A calm tune on the home screen.")
+
+    readonly property string settingsVoice: qsTr("Voice for words")
+    readonly property string settingsVoiceHint: qsTr("Add a clearer Enhanced or Premium English voice in the device's accessibility settings, then reopen the game.")
+    readonly property string settingsVoiceNone: qsTr("No voice on this device")
 }

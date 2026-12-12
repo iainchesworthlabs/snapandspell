@@ -47,6 +47,9 @@ class FeedbackEngine : public QObject {
     Q_PROPERTY(int utterances READ utterances NOTIFY requestsChanged)
     Q_PROPERTY(int hapticsRequested READ hapticsRequested NOTIFY requestsChanged)
 
+    // The name of the voice that says the words (Speech::voiceName), for the parent area.
+    Q_PROPERTY(QString voiceName READ voiceName CONSTANT)
+
     // The music bed (docs/design/lagoon/sound.md): heard while the parent has
     // Music on, the master Sound switch is on and the screen showing wants it.
     // musicEnabled is the parent's, off by default, and follows "music" in the
@@ -65,6 +68,7 @@ public:
     [[nodiscard]] int soundsPlayed() const;
     [[nodiscard]] int utterances() const noexcept;
     [[nodiscard]] int hapticsRequested() const noexcept { return haptics_requested_; }
+    [[nodiscard]] QString voiceName() const { return speech_.voiceName(); }
 
     // One cue from the screens or a model: "rattle", "tile", "tile-landed",
     // "word", "tick", "chime", "cleared", "speak", "tap", "jewel", "bonus",

@@ -22,6 +22,10 @@ bool SpeechBackend::available() const {
     return sns::platform::speech_output_available();
 }
 
+QString SpeechBackend::voice_name() const {
+    return QString::fromStdString(sns::platform::speech_voice_name());
+}
+
 void SpeechBackend::say(const QString& text, double volume) {
     if (text.isEmpty()) {
         return;

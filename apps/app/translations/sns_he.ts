@@ -620,6 +620,21 @@
         <source>A calm tune on the home screen.</source>
         <translation>מנגינה רגועה במסך הבית.</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Voice for words</source>
+        <translation>קול להקראת מילים</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <translation>הוסיפו בהגדרות הנגישות של המכשיר קול אנגלי ברור יותר, Enhanced או Premium, ואז פתחו את המשחק מחדש.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No voice on this device</source>
+        <translation>אין קול במכשיר הזה</translation>
+    </message>
 </context>
 <context>
     <name>LagoonPlayWording</name>

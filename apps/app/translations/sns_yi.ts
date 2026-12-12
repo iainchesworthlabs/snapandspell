@@ -620,6 +620,21 @@
         <source>A calm tune on the home screen.</source>
         <translation>אַ רויִקער ניגון אויפֿן היים־עקראַן.</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Voice for words</source>
+        <translation>שטימע פֿאַר ווערטער</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <translation>לייגט צו אין די צוטריטלעכקייט־סעטינגס פֿון דעם מכשיר א קלערערע ענגלישע שטימע, Enhanced אָדער Premium, און עפֿנט דאָס שפּיל נאָך אַמאָל.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No voice on this device</source>
+        <translation>קיין שטימע אויף דעם מכשיר</translation>
+    </message>
 </context>
 <context>
     <name>LagoonPlayWording</name>

@@ -22,6 +22,8 @@ TestCase {
 
     Component { id: areaComponent; LagoonParentArea { } }
     Component { id: settingsComponent; LagoonParentSettings { } }
+    // What the application's feedback engine offers the settings page: the name of its voice.
+    Component { id: voiceComponent; QtObject { property string voiceName: "Daniel (Enhanced)" } }
     SignalSpy { id: closedSpy; signalName: "closed" }
     SignalSpy { id: scanSpy; signalName: "scanRequested" }
 
@@ -91,10 +93,10 @@ TestCase {
         return shownItems(root).find(item => item.label === label && item.chosen !== undefined) ?? null
     }
 
-    function area(width, height) {
+    function area(width, height, feedback) {
         const view = createTemporaryObject(areaComponent, testCase,
                                            { width: width ?? testCase.width, height: height ?? testCase.height,
-                                             controller: parentController })
+                                             controller: parentController, feedback: feedback ?? null })
         verify(view !== null)
         return view
     }
@@ -115,8 +117,8 @@ TestCase {
         wait(150)
     }
 
-    function openSettings() {
-        const view = area()
+    function openSettings(feedback) {
+        const view = area(undefined, undefined, feedback)
         openGate(view)
         openPage(view, ParentWording.tabSettings)
         tryVerify(() => named(view, "setting_help") !== null, 5000)
@@ -500,6 +502,22 @@ TestCase {
         compare(chosenIn(view, "music"), [ParentWording.valueOn])
         choose(view, "music", ParentWording.valueOff)
         compare(parentController.settings.music, false)
+    }
+
+    function test_theVoiceThatSaysTheWordsIsNamed() {
+        const view = openSettings(createTemporaryObject(voiceComponent, testCase))
+        const voice = named(view, "setting_voice_name")
+        verify(voice !== null)
+        compare(voice.text, "Daniel (Enhanced)")
+        verify(says(view, LagoonParentWording.settingsVoice))
+        // What to do about a voice that sounds wrong is said beside it.
+        verify(says(view, LagoonParentWording.settingsVoiceHint))
+    }
+
+    function test_aDeviceWithNoVoiceSaysSoAndOffersNoAdvice() {
+        const view = openSettings()
+        compare(named(view, "setting_voice_name").text, LagoonParentWording.settingsVoiceNone)
+        verify(!says(view, LagoonParentWording.settingsVoiceHint))
     }
 
     // --- the resets ----------------------------------------------------------

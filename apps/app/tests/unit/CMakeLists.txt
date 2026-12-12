@@ -22,6 +22,7 @@ add_executable(sns_app_tests
     startup_failure_test.cpp
     system_colour_scheme_test.cpp
     system_motion_test.cpp
+    voice_choice_test.cpp
     "${PROJECT_SOURCE_DIR}/apps/app/src/camera/camera_source.cpp"
     "${PROJECT_SOURCE_DIR}/apps/app/src/camera/frame_conversion.cpp"
     "${PROJECT_SOURCE_DIR}/apps/app/src/goal/goal_context.cpp"
