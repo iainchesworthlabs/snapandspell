@@ -12,6 +12,8 @@ Item {
     property bool compact: false
     // "starter", "explorer" or "open"; "" shows no chip.
     property string level: ""
+    // The size of the board the level is for.
+    property int boardSize: 3
     // The round button is a close rather than a way back.
     property bool closes: false
     property bool showFinish: false
@@ -55,6 +57,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         visible: root.showLevel && root.level !== ""
         level: root.level
+        boardSize: root.boardSize
         compact: root.compact
     }
 

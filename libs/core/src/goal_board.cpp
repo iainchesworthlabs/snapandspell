@@ -234,7 +234,7 @@ void order_slots(std::vector<GoalTarget>& targets) {
                                                        Level level) {
     std::vector<Candidate> candidates;
     for (const LexiconWord& entry : sources.lexicon.words()) {
-        if (!may_be_target(level, entry) || !sources.dictionary.contains(entry.word) ||
+        if (!may_be_target(level, size, entry) || !sources.dictionary.contains(entry.word) ||
             spells_blocked(entry.word, sources)) {
             continue;
         }
@@ -548,9 +548,13 @@ GoalBoard goal_board_on(const GoalSources& sources, Board board, Level level) {
         bool core;
         std::optional<Category> category;
     };
+    // The board's shorter side, held to the sizes of a goal board: it says how long the words may
+    // be and how many are asked for.
+    const std::size_t side =
+        std::clamp(std::min(board.rows(), board.columns()), smallest_goal_size, largest_goal_size);
     std::vector<Held> held;
     for (const LexiconWord& entry : sources.lexicon.words()) {
-        if (!may_be_target(level, entry) || spells_blocked(entry.word, sources)) {
+        if (!may_be_target(level, side, entry) || spells_blocked(entry.word, sources)) {
             continue;
         }
         const auto found = std::ranges::find(words, ascii::upper(entry.word), &FoundWord::word);
@@ -576,8 +580,6 @@ GoalBoard goal_board_on(const GoalSources& sources, Board board, Level level) {
         return a.found->word < b.found->word;
     });
 
-    const std::size_t side =
-        std::clamp(std::min(board.rows(), board.columns()), smallest_goal_size, largest_goal_size);
     const std::size_t wanted = target_count(level, side);
     std::vector<GoalTarget> targets;
     for (const Held& word : held) {

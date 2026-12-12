@@ -18,7 +18,7 @@ QtObject {
 
     //: How hard the words are that the game asks for: a setting, and a heading on the dashboard.
     readonly property string level: qsTr("Level")
-    readonly property string levelHint: qsTr("Which words the game asks your child to find.")
+    readonly property string levelHint: qsTr("Which words the game starts with. Your child can change it before a board.")
     //: The button on the dashboard that goes to the level setting.
     readonly property string change: qsTr("Change")
 
@@ -41,9 +41,9 @@ QtObject {
     function levelSays(key) {
         switch (key) {
         case "starter":
-            return qsTr("Words of 3 letters, each with a slot to fill.");
+            return qsTr("Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.");
         case "explorer":
-            return qsTr("Words of 4 and 5 letters, each with a slot to fill.");
+            return qsTr("Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.");
         default:
             return qsTr("Any word in the dictionary. No slots to fill.");
         }

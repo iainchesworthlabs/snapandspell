@@ -297,6 +297,7 @@ Item {
         width: parent.width
         compact: root.compact
         level: root.goal.boardLevel
+        boardSize: root.goal.rows
         showFinish: true
         showGrownUps: !root.realBoard
         showBoards: root.realBoard

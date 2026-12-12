@@ -143,12 +143,13 @@ the child is asked to find.
 - The board is **cleared** when every target is found.
 - Help is a **clue by category and the start tile**: "a 3-letter animal", with
   the tile it starts on lit. Never the word.
-- A **parent chooses the level**:
+- A **parent sets the level** the game starts at, and the child can change it in the box, before a board
+  (the author, 2026-12-12). Bigger boards ask for longer words (from 5x5):
 
 | Level | Targets | 3x3 | 4x4 | 5x5 | 6x6 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| **Starter** | Three letters, from any of the lists, but no word with nothing to picture | 3 | 5 | 7 | 8 |
-| **Explorer** | Four and five letters, from any of the lists | 3 | 5 | 7 | 8 |
+| **Starter** | Three letters (three or four from 5x5), from any of the lists, but no word with nothing to picture | 3 | 5 | 7 | 8 |
+| **Explorer** | Four and five letters (four to six from 5x5), from any of the lists | 3 | 5 | 7 | 8 |
 | **Open** | None: the standard board against the full dictionary, unchanged | | | | |
 
 The counts are what a board aims for; one whose words would not all fit holds
@@ -612,7 +613,8 @@ without a camera.
   from the settings on 2026-12-12 with free play, the one game that showed it; the store keeps the saved value
   untouched. The app starts no clock of its own, locks no session and keeps no total.
 - **No level that changes itself.** The app never moves a child from 3x3 to
-  4x4, from one phase to another, or raises the help.
+  4x4, from one phase to another, or raises the help. A child who picks a bigger
+  board or another level in the box gets longer words; that is the child's choice.
 - **No streaks, daily rewards, unlockables to buy.**
 - **No scoreboard across players, and no accounts.** My jewels compares a child
   only with their own earlier boards.

@@ -103,7 +103,7 @@ enum class GoalError {
 // that a grown-up has confirmed. Nothing is planted or filled; the targets are
 // words of the lexicon that happen to be on it, chosen by this rule:
 //
-//   1. A target is a word that may_be_target at the level, is on the board, and
+//   1. A target is a word that may_be_target at the level and side, is on the board, and
 //      spells no blocked word, either way round.
 //   2. Shorter words come first; of those as long as each other, the words that
 //      are in a family (DOG before DIG: it can be pictured and clued), then the

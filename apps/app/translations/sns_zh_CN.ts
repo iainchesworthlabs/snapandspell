@@ -258,8 +258,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game asks your child to find.</source>
-        <translation>游戏让孩子寻找哪些词。</translation>
+        <source>Which words the game starts with. Your child can change it before a board.</source>
+        <translation>游戏从哪些词开始。孩子可以在下一块棋盘前更改。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -287,13 +287,13 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, each with a slot to fill.</source>
-        <translation>3 个字母的词，每个都有一个空格要填。</translation>
+        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
+        <translation>3 个字母的词，大棋盘为 3 或 4 个，每个都有一个空格要填。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, each with a slot to fill.</source>
-        <translation>4 和 5 个字母的词，每个都有一个空格要填。</translation>
+        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
+        <translation>4 和 5 个字母的词，大棋盘为 4 到 6 个，每个都有一个空格要填。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -511,7 +511,42 @@
         <translation>级别：%1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
+        <source>Words of 4 to 6 letters</source>
+        <translation>4 到 6 个字母的词</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Words of 4 or 5 letters</source>
+        <translation>4 或 5 个字母的词</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Any word. No list to find.</source>
+        <translation>任何词。没有要找的列表。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words of 3 or 4 letters</source>
+        <translation>3 或 4 个字母的词</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Words of 3 letters</source>
+        <translation>3 个字母的词</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose your words</source>
+        <translation>选择你的词</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Words</source>
+        <translation>词</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Pick one. Then shake!</source>
         <translation>选一个，然后摇一摇！</translation>
     </message>

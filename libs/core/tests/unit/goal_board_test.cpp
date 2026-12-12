@@ -98,7 +98,7 @@ void check_goal_board(const sns::GoalBoard& board, std::size_t size, sns::Level 
         static const std::vector<sns::LexiconWord> all = shipped_lexicon().words();
         const auto entry = std::ranges::find(all, lower, &sns::LexiconWord::word);
         REQUIRE(entry != all.end());
-        CHECK(sns::may_be_target(level, *entry));
+        CHECK(sns::may_be_target(level, size, *entry));
         CHECK(shipped_lexicon().contains(target.word));
         CHECK(target.category == sns::category_of(target.word, shipped_lexicon()));
 
