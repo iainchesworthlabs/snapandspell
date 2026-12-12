@@ -5,7 +5,7 @@
 
 // Nothing to do: this variant is compiled when Qt Sensors is not in the kit.
 // available() and start() are false, no sample is ever sent, and the drag that
-// stands in for a shake stays (SoloScreen.qml).
+// stands in for a shake stays (LagoonSoloScreen.qml).
 
 namespace sns::app {
 

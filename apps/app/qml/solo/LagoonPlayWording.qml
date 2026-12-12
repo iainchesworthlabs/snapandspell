@@ -137,6 +137,10 @@ QtObject {
     readonly property string home: qsTr("Home")
     readonly property string wordsSafe: qsTr("Your words are safe in your collection.")
 
+    // --- the word lists could not be read ------------------------------------
+    readonly property string noListsMessage: qsTr("Oh no! My word lists are lost.")
+    readonly property string noListsHint: qsTr("Snap and Spell cannot make a board right now. A grown-up can install the game again.")
+
     function allFound(count) {
         return count === 1 ? qsTr("You found my word!") : qsTr("You found all %1 words!").arg(count);
     }

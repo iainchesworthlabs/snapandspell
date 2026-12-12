@@ -26,7 +26,6 @@ import QtQuick
 // the sentence is this file's and not the code's.
 QtObject {
     // --- the screens ------------------------------------------------------
-    readonly property string wordmarkTitle: qsTr("Snap and Spell")
     readonly property string appName: qsTr("Snap and Spell")
     readonly property string tagline: qsTr("A word-finding game for young readers, played with a grown-up.")
     readonly property string parentArea: qsTr("Parent area")
@@ -54,8 +53,6 @@ QtObject {
     readonly property string gateWhy: qsTr("This keeps little fingers out of the settings and the progress.")
     readonly property string gateKeys: qsTr("With a keyboard, hold Space or Enter for two seconds.")
     readonly property string gateHoldButton: qsTr("Hold to enter")
-    readonly property string gateHoldHint: qsTr("Keep holding until the bar is full")
-    readonly property string gateSpot: qsTr("Open the parent area")
 
     // --- the dashboard ---------------------------------------------------------
     //: The graphemes of the phonics phase, and how often each has come up.
@@ -92,6 +89,7 @@ QtObject {
     function foundWithoutStartTile(n) {
         return qsTr("Found without a start tile: %1.").arg(n);
     }
+
 
     // "on 6 boards; found on 1": the same two counts, shorter.
     function onBoardsFoundOn(met, found) {
@@ -130,10 +128,6 @@ QtObject {
         return qsTr("%1 x %1").arg(size);
     }
 
-    // "3 x 3: 12 stars"
-    function bestLine(size, starCount) {
-        return qsTr("%1: %2").arg(boardSizeLabel(size)).arg(stars(starCount));
-    }
 
     // A count-down's length, in whole minutes: "5 min".
     function timerLengthLabel(n) {
@@ -146,7 +140,6 @@ QtObject {
     }
 
     // --- the settings ----------------------------------------------------------
-    readonly property string settingsTitle: qsTr("Settings")
     readonly property string settingsSubtitle: qsTr("How the game behaves for your child.")
     //: The settings' groups: headings, written in the language's own case.
     readonly property string groupPlay: qsTr("Play")
@@ -159,22 +152,8 @@ QtObject {
     readonly property string valueHelpStart: qsTr("A start tile")
     //: The help's fullest level: the start tile, then its first two letters.
     readonly property string valueHelpTwo: qsTr("Two letters")
-    //: The board setting (standard dice or the phonics words), not its size.
-    readonly property string settingsBoard: qsTr("Board")
-    readonly property string settingsBoardHint: qsTr("Standard: dice and any word. Phonics: the words of a phase, with their sounds.")
-    //: A phase of the phonics scheme; the repository's are named A and B.
-    readonly property string settingsPhase: qsTr("Phase")
-    //: The graphemes the school is working on this week.
-    readonly property string settingsFocus: qsTr("Focus sounds")
-    readonly property string settingsFocusHint: qsTr("The sounds the school is on this week. The phonics board prefers words with them.")
-    //: The phonics board's words, only where the build carries them.
-    readonly property string settingsBoardNoPhonics: qsTr("Phonics needs the phonics data, which is not in this build.")
     readonly property string settingsBoardSize: qsTr("Board size")
     readonly property string settingsBoardSizeHint: qsTr("The size the box offers first.")
-    readonly property string settingsTimer: qsTr("Timer")
-    readonly property string settingsTimerHint: qsTr("Count up shows how long a board has been open. Count down ends the board when it reaches zero.")
-    //: How long a count-down board has, chosen in whole minutes.
-    readonly property string settingsTimerLength: qsTr("Time on the board")
     readonly property string settingsSoundItOut: qsTr("Sound it out")
     readonly property string settingsCelebration: qsTr("Celebration sounds")
     //: The sound-effects switch, not the sounds of the letters.

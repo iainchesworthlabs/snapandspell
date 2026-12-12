@@ -43,8 +43,8 @@ ApplicationWindow {
 
     width: 1160
     height: 740
-    minimumWidth: desktopWindow ? Theme.desktopMinWidth : 0
-    minimumHeight: desktopWindow ? Theme.desktopMinHeight : 0
+    minimumWidth: desktopWindow ? LagoonTheme.desktopMinWidth : 0
+    minimumHeight: desktopWindow ? LagoonTheme.desktopMinHeight : 0
     visible: true
     title: qsTr("Snap and Spell")
     color: LagoonTheme.groundBottom
@@ -87,21 +87,10 @@ ApplicationWindow {
         }
     }
 
-    // Free play, Toybox's Solo Play: what is shown when the program has no
-    // children's lists to make goal boards from, and what the smoke run plays. It
-    // also holds the boards of free play the store keeps, which the earlier boards
-    // list.
-    SoloModel {
-        id: soloGame
-        onCue: (kind, detail) => Feedback.cue(kind, detail)
-    }
-
     // Mode A, the Family Companion. The check screen's draft and the camera's
-    // little lifecycle are ScanModel's; the confirmed board is the assistant's.
-    // Both live for the run, so the draft survives a trip to the parent area or
-    // home. The board is played by realGame; without the children's lists the
-    // assistant plays it itself, and records its round when its screen is left
-    // (assist.leave()).
+    // little lifecycle are ScanModel's; the confirmed board is the assistant's,
+    // which only holds it until realGame is handed it. Both live for the run, so
+    // the draft survives a trip to the parent area or home.
     //
     // The camera is made here and handed to the model, which starts it only while
     // scan.ready is shown and stops it as soon as a frame is in hand. A kit
@@ -116,16 +105,15 @@ ApplicationWindow {
     }
     AssistModel {
         id: assistGame
-        onCue: (kind, detail) => Feedback.cue(kind, detail)
     }
 
     // ---- The smoke run (--smoke): the workload a capture attaches to ------------
     // main.cpp sets this before the window is completed; the frames are counted
     // by FrameProfiler in C++, which prints the report and quits. This gives the
-    // counter work: Solo Play is shown, the box is shaken whenever it is ready,
-    // and a board that has settled is put away again, so a capture sees the
-    // scene's whole cycle. The seed is fixed for a smoke run (main.cpp), so the
-    // boards are the same on every run.
+    // counter work: Solo Play is shown, a board is made whenever the box is
+    // ready, and a board that has been played a while is put away again, so a
+    // capture sees the whole cycle. The seed is fixed for a smoke run (main.cpp),
+    // so the boards are the same on every run.
     property bool smoke: false
 
     function startSmoke() {
@@ -133,12 +121,15 @@ ApplicationWindow {
         smokeTimer.running = true;
     }
 
+    // Quarter-seconds a board has been in play in a smoke run.
+    property int smokePlayed: 0
+
     Component.onCompleted: {
         // main.cpp applied this before the engine loaded; doing it again is the
         // same language and changes nothing. Kept here so the window is right
-        // even when its owner did not (the stub shells).
+        // even when its owner did not.
         languageManager.apply(parentController.language);
-        // The one seam every cue goes through (kit/Feedback.qml), and the
+        // The one seam every cue goes through (Feedback.qml), and the
         // parent's settings that decide what a cue plays and says.
         Feedback.engine = feedback;
         feedback.settings = parentController.settings;
@@ -176,76 +167,28 @@ ApplicationWindow {
         repeat: true
         running: false
         onTriggered: {
-            if (soloGame.state === "box") {
-                soloGame.shake();
-            } else if (soloGame.state === "playing") {
-                soloGame.lidOn();
+            if (!goalGame.available) {
+                return;
+            }
+            if (goalGame.state === "box") {
+                window.smokePlayed = 0;
+                goalGame.start();
+            } else if (goalGame.state === "playing") {
+                // A few seconds of the board, and then the box again.
+                if (++window.smokePlayed >= 12) {
+                    goalGame.back();
+                }
             }
         }
     }
 
-    // What the parent chooses for the whole program: the Motion setting and the Text
-    // size. Reduced forces reduced motion on; System follows what the operating
-    // system asks for (SystemMotion), and the system's text size is not read.
-    Binding {
-        target: Theme
-        property: "reducedMotion"
-        value: window.parentController.reducedMotion
-               || (window.parentController.motion === "system" && SystemMotion.reduced)
-    }
-    Binding {
-        target: Theme
-        property: "textScale"
-        value: window.parentController.textScale
-    }
-
-    // The parent's Colour scheme setting: System follows the operating system,
-    // Light and Dark are the person's choice for every screen's chrome.
-    Binding {
-        target: Theme
-        property: "colourScheme"
-        value: window.parentController.colourScheme
-    }
-
-    // The parent's clock for solo boards: off, a count-up, or a count-down of
-    // the minutes chosen. Solo Play reads it from the model the board is made
-    // from; a board in play keeps the clock it began with.
-    Binding {
-        target: soloGame
-        property: "clockMode"
-        value: window.parentController.soloClock
-    }
-    Binding {
-        target: soloGame
-        property: "clockMinutes"
-        value: window.parentController.soloClockMinutes
-    }
-
-    // The parent's help level for Solo Play: off, the start tile alone, or the
-    // start tile and its first two letters. Applied at once, as the parent's
-    // other switches are.
-    Binding {
-        target: soloGame
-        property: "helpLevel"
-        value: window.parentController.helpLevel
-    }
-
-    // The interface's direction: the screens' positioners, icons and the split
-    // read this; the window's anchors follow the same choice through
-    // LayoutMirroring on the shell.
-    Binding {
-        target: Theme
-        property: "rightToLeft"
-        value: window.languageManager.rightToLeft
-    }
-    // The language, for which bundled face a glyph the house faces lack is drawn in.
-    Binding {
-        target: Theme
-        property: "language"
-        value: window.languageManager.code
-    }
-
-    // The same five choices for the Lagoon screens.
+    // What the parent chooses for the whole program: the Motion setting (Reduced
+    // forces reduced motion on; System follows what the operating system asks
+    // for, SystemMotion), the Text size, the Colour scheme (System follows the
+    // operating system), the interface's direction (the screens' positioners,
+    // icons and the split read it; the window's anchors follow the same choice
+    // through LayoutMirroring on the shell) and the language, for which bundled
+    // face a glyph the house faces lack is drawn in.
     Binding {
         target: LagoonTheme
         property: "reducedMotion"
@@ -287,7 +230,6 @@ ApplicationWindow {
     Connections {
         target: window.parentController
         function onStoreEdited() {
-            soloGame.storeEdited();
             goalGame.storeEdited();
             realGame.storeEdited();
         }
@@ -353,9 +295,8 @@ ApplicationWindow {
                 opacity: 0
                 visible: opacity > 0
                 enabled: Navigation.screen === "solo"
-                // The smoke run's workload is still free play: the profiling test reads its
-                // zones (tests/profiling/check_trace.cmake).
-                sourceComponent: goalGame.available && !window.smoke ? goalSoloComponent : freeSoloComponent
+                // Without the children's lists there is no game to play: a kind message.
+                sourceComponent: goalGame.available ? goalSoloComponent : noListsComponent
             }
 
             // The screen on show, untyped: a screen with a deeper state has a back().
@@ -410,9 +351,9 @@ ApplicationWindow {
                     case "scan":
                         return scanScreen;
                     case "assist":
-                        // The goal screens draw square boards.
-                        return goalGame.available && assistGame.rows === assistGame.columns
-                               ? realBoardScreen : assistScreen;
+                        // The check screen only confirms a square board, which is all the goal
+                        // screens draw; without the lists there is no game to play it in.
+                        return goalGame.available ? realBoardScreen : noListsComponent;
                     case "parent":
                         return parentScreen;
                     case "jewels":
@@ -434,7 +375,6 @@ ApplicationWindow {
                                            .concat(Array.from(realGame.earlierBoards))
                                            .sort((a, b) => b.order - a.order)
                       }) : null
-                older: soloGame.history
                 onOpenChanged: {
                     if (!open && screens.item) {
                         (screens.item as Item).forceActiveFocus();
@@ -501,13 +441,10 @@ ApplicationWindow {
         }
     }
     Component {
-        id: freeSoloComponent
-        SoloScreen {
-            solo: soloGame
-            motionSource: window.motion
-            shakeEnabled: window.parentController.settings.shake === true
+        id: noListsComponent
+        LagoonNoListsScreen {
+            showBackground: false
             onHomeRequested: Navigation.home()
-            onParentRequested: Navigation.go("parent")
         }
     }
 
@@ -566,24 +503,6 @@ ApplicationWindow {
             showBackground: false
             onClosed: Navigation.back()
             onHomeRequested: Navigation.home()
-            onNewBoardRequested: {
-                scanGame.readAgain();
-                Navigation.go("scan");
-            }
-        }
-    }
-    Component {
-        id: assistScreen
-        LagoonAssistScreen {
-            assist: assistGame
-            rightToLeft: window.languageManager.rightToLeft
-            showBackground: false
-            // The check screen is where the person came from, with the board it
-            // confirmed still in the draft; the assistant's board is recorded.
-            onClosed: Navigation.back()
-            // A new round is a new scan, but it is still entered from the board
-            // the child was on: Back returns to that board rather than jumping
-            // out to the parent area. The board that was left is already saved.
             onNewBoardRequested: {
                 scanGame.readAgain();
                 Navigation.go("scan");

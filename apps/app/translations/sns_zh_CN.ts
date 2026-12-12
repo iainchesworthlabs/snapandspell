@@ -4,44 +4,9 @@
 <context>
     <name>AppBar</name>
     <message>
-        <location filename="../qml/kit/AppBar.qml" line="+41"/>
-        <source>Back</source>
-        <translation>返回</translation>
-    </message>
-    <message>
-        <location line="+130"/>
-        <location line="+1"/>
-        <source>My boards</source>
-        <translation>我的棋盘</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="+21"/>
-        <location filename="../qml/kit/AppBar.qml" line="+10"/>
-        <location line="+1"/>
         <source>My jewels</source>
         <translation>我的珠宝</translation>
-    </message>
-    <message>
-        <location filename="../qml/kit/AppBar.qml" line="+25"/>
-        <location line="+1"/>
-        <source>For grown-ups</source>
-        <translation>给大人</translation>
-    </message>
-</context>
-<context>
-    <name>AssistScreen</name>
-    <message>
-        <location filename="../qml/scan/AssistScreen.qml" line="+114"/>
-        <source>Find words</source>
-        <translation>找词</translation>
-    </message>
-</context>
-<context>
-    <name>CheckScreen</name>
-    <message>
-        <location filename="../qml/scan/CheckScreen.qml" line="+380"/>
-        <source>Turn</source>
-        <translation>转动</translation>
     </message>
 </context>
 <context>
@@ -180,50 +145,32 @@
 <context>
     <name>Home</name>
     <message>
-        <location filename="../qml/Home.qml" line="+171"/>
-        <location line="+97"/>
-        <source>Shake. Find. Collect.</source>
-        <translation>摇一摇。找一找。收集。</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-3"/>
-        <location filename="../qml/Home.qml" line="-210"/>
         <source>Shake the box. Find words. Collect jewels.</source>
         <translation>摇动盒子。找词。收集珠宝。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Home.qml" line="+1"/>
         <source>Play</source>
         <translation>玩</translation>
     </message>
     <message>
-        <location filename="../qml/Home.qml" line="+105"/>
-        <source>A word-finding game for young readers</source>
-        <translation>适合年轻读者的找词游戏</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+7"/>
-        <location filename="../qml/Home.qml" line="-104"/>
+        <location line="+7"/>
         <source>Use the camera, or type the board. A grown-up sets&#xa0;this&#xa0;up.</source>
         <translation>使用摄像头，或手动输入棋盘。由成年人设置。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Home.qml" line="+1"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
         <location line="-14"/>
-        <location filename="../qml/Home.qml" line="+163"/>
         <source>Snap and Spell</source>
         <translation>Snap and Spell</translation>
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../qml/Home.qml" line="+7"/>
-        <location line="+116"/>
         <source>Everything stays on this device.</source>
         <translation>一切都保留在该设备上。</translation>
     </message>
@@ -231,22 +178,17 @@
 <context>
     <name>HomeWording</name>
     <message>
-        <location filename="../qml/HomeWording.qml" line="+10"/>
+        <location line="-12"/>
         <source>Play on my own</source>
         <translation>自己玩</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>For children</source>
-        <translation>适合儿童</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+8"/>
         <source>Play with a real board</source>
         <translation>玩真实棋盘</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1"/>
         <source>For grown-ups</source>
         <translation>给大人</translation>
     </message>
@@ -254,167 +196,15 @@
 <context>
     <name>JewelsWording</name>
     <message>
-        <location filename="../qml/solo/JewelsWording.qml" line="+10"/>
-        <source>My jewels</source>
-        <translation>我的珠宝</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Back</source>
-        <translation>返回</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>1 jewel collected</source>
-        <translation>收集了 1 颗珠宝</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 jewels collected</source>
-        <translation>收集了 %1 颗珠宝</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>1 point</source>
-        <translation>1 分</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 points</source>
-        <translation>%1 分</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+46"/>
-        <source>1 word</source>
-        <translation>1 个词</translation>
-    </message>
-    <message>
-        <location line="-46"/>
-        <location line="+46"/>
-        <source>%1 words</source>
-        <translation>%1 个词</translation>
-    </message>
-    <message>
-        <location line="-16"/>
-        <source>This week</source>
-        <translation>本周</translation>
-    </message>
-    <message>
-        <location line="-3"/>
-        <location line="+5"/>
-        <location line="+13"/>
-        <source>1 star</source>
-        <translation>1 颗星星</translation>
-    </message>
-    <message>
-        <location line="-24"/>
-        <source>My best boards</source>
-        <translation>我的最佳棋盘</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <location line="+5"/>
-        <location line="+13"/>
-        <source>%1 stars</source>
-        <translation>%1 颗星星</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+5"/>
-        <location filename="../qml/solo/JewelsWording.qml" line="-21"/>
+        <location line="+10"/>
         <source>%1 × %2</source>
         <translation>%1 × %2</translation>
-    </message>
-    <message>
-        <location filename="../qml/solo/JewelsWording.qml" line="-20"/>
-        <source>Stars</source>
-        <translation>星星</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Points</source>
-        <translation>分数</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Words</source>
-        <translation>单词</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>all boards</source>
-        <translation>所有棋盘</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>found so far</source>
-        <translation>目前找到</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Stars each day this week: %1</source>
-        <translation>本周每日的星星：%1</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>1 new word</source>
-        <translation>1 个新词</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 new words</source>
-        <translation>%1 个新词</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Longest word: %1</source>
-        <translation>最长的词：%1</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>My words</source>
-        <translation>我的词</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Words you find will land here.</source>
-        <translation>你找到的词会出现在这里。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards I played</source>
-        <translation>我玩过的棋盘</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards you finish will appear here.</source>
-        <translation>你完成的棋盘会出现在这里。</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Your jewel box is waiting</source>
-        <translation>你的珠宝盒在等着你</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Play a board and the words you find will fill this shelf.</source>
-        <translation>玩一个棋盘，你找到的词就会摆满这个架子。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Play on my own</source>
-        <translation>自己玩</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Hear the word</source>
-        <translation>听这个词</translation>
     </message>
 </context>
 <context>
     <name>LagoonHomeWording</name>
     <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="-19"/>
+        <location line="-19"/>
         <source>Hello! Shall we play?</source>
         <translation>你好！我们玩吧？</translation>
     </message>
@@ -1002,6 +792,16 @@
     </message>
     <message>
         <location line="+3"/>
+        <source>Oh no! My word lists are lost.</source>
+        <translation>不好了!我的单词表没有了。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap and Spell cannot make a board right now. A grown-up can install the game again.</source>
+        <translation>Snap and Spell 现在不能出棋盘。请大人把游戏再安一次。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>You found my word!</source>
         <translation>你找到了我的词！</translation>
     </message>
@@ -1117,7 +917,6 @@
     <name>ParentWording</name>
     <message>
         <location filename="../qml/parent/ParentWording.qml" line="+29"/>
-        <location line="+1"/>
         <source>Snap and Spell</source>
         <translation>Snap and Spell</translation>
     </message>
@@ -1148,12 +947,11 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+113"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location line="-111"/>
+        <location line="+2"/>
         <source>About</source>
         <extracomment>The About tab of the parent area, and the heading of the page it shows.</extracomment>
         <translation>关于</translation>
@@ -1217,16 +1015,6 @@
         <location line="+1"/>
         <source>Hold to enter</source>
         <translation>按住进入</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Keep holding until the bar is full</source>
-        <translation>请继续按住，直到进度条填满</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open the parent area</source>
-        <translation>打开家长区</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1327,7 +1115,7 @@
         <translation>未使用起始格找到：%1。</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>on %1; found on %2</source>
         <translation>在 %1 上；在 %2 上找到</translation>
     </message>
@@ -1367,7 +1155,7 @@
         <translation>最长的词：%1。</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+20"/>
         <source>How the game behaves for your child.</source>
         <translation>对于您的孩子来说，游戏的表现如何。</translation>
     </message>
@@ -1377,42 +1165,8 @@
         <translation>帮助</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Board</source>
-        <extracomment>The board setting (standard dice or the phonics words), not its size.</extracomment>
-        <translation>棋盘</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Standard: dice and any word. Phonics: the words of a phase, with their sounds.</source>
-        <translation>标准：骰子和任意词语。自然拼读：某一阶段的词语及其发音。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Phase</source>
-        <extracomment>A phase of the phonics scheme; the repository&apos;s are named A and B.</extracomment>
-        <translation>阶段</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Focus sounds</source>
-        <extracomment>The graphemes the school is working on this week.</extracomment>
-        <translation>重点发音</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>The sounds the school is on this week. The phonics board prefers words with them.</source>
-        <translation>学校本周学习的发音。自然拼读棋盘会优先选择含有这些发音的词语。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Phonics needs the phonics data, which is not in this build.</source>
-        <extracomment>The phonics board&apos;s words, only where the build carries them.</extracomment>
-        <translation>自然拼读需要自然拼读数据，但此版本不包含。</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-16"/>
-        <location filename="../qml/parent/ParentWording.qml" line="+1"/>
+        <location filename="../qml/parent/ParentWording.qml" line="+6"/>
         <source>Board size</source>
         <translation>棋盘大小</translation>
     </message>
@@ -1420,22 +1174,6 @@
         <location filename="../qml/parent/ParentWording.qml" line="+1"/>
         <source>The size the box offers first.</source>
         <translation>盒子首先提供的棋盘大小。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Timer</source>
-        <translation>计时器</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Count up shows how long a board has been open. Count down ends the board when it reaches zero.</source>
-        <translation>“正计时”显示棋盘已打开多久；“倒计时”在到达零时结束棋盘。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Time on the board</source>
-        <extracomment>How long a count-down board has, chosen in whole minutes.</extracomment>
-        <translation>棋盘用时</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1494,24 +1232,19 @@
         <translation>学校字体</translation>
     </message>
     <message>
-        <location line="-34"/>
-        <location line="+36"/>
+        <location line="-20"/>
+        <location line="+22"/>
         <source>Language</source>
         <extracomment>The interface&apos;s language; the board and its letters stay English.</extracomment>
         <translation>语言</translation>
     </message>
     <message>
-        <location line="-61"/>
+        <location line="-42"/>
         <source>%1 x %1</source>
         <translation>%1 x %1</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>%1: %2</source>
-        <translation>%1：%2</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>%1 min</source>
         <translation>%1分钟</translation>
     </message>
@@ -1521,7 +1254,7 @@
         <translation>%1%</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+6"/>
         <source>Play</source>
         <extracomment>The settings&apos; groups: headings, written in the language&apos;s own case.</extracomment>
         <translation>玩</translation>
@@ -1537,7 +1270,7 @@
         <translation>外观</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+24"/>
         <source>The words on the screens. The board and its letters stay English.</source>
         <translation>屏幕上的文字。棋盘及其字母保持英文。</translation>
     </message>
@@ -1652,14 +1385,14 @@
         <translation>已清除。</translation>
     </message>
     <message>
-        <location line="-197"/>
-        <location line="+200"/>
+        <location line="-177"/>
+        <location line="+180"/>
         <source>Licences</source>
         <extracomment>The Licences tab of the parent area, and the heading of the page it shows.</extracomment>
         <translation>许可</translation>
     </message>
     <message>
-        <location line="-83"/>
+        <location line="-69"/>
         <source>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</source>
         <translation>起始格会发光，显示词语从哪里开始。游戏最多只会显示两个字母。</translation>
     </message>
@@ -1676,7 +1409,7 @@
         <translation>两个字母</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+67"/>
         <source>Licence and source</source>
         <extracomment>The heading of the About block that says under what licence the program is and where its source is.</extracomment>
         <translation>许可证和源代码</translation>
@@ -1735,62 +1468,11 @@
     </message>
 </context>
 <context>
-    <name>PlayingPanel</name>
-    <message>
-        <location filename="../qml/solo/PlayingPanel.qml" line="+63"/>
-        <source>Tap the last die again, or press Done</source>
-        <translation>再次点击最后一个骰子，或按“完成”</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>1 word</source>
-        <translation>1 个字</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 words</source>
-        <translation>%1 字</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 points</source>
-        <translation>%1 分</translation>
-    </message>
-    <message>
-        <location line="+283"/>
-        <source>Your words will land here.</source>
-        <translation>你的话将会落到这里。</translation>
-    </message>
-    <message>
-        <location line="-218"/>
-        <source>Clear</source>
-        <translation>清除</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Done</source>
-        <translation>完成</translation>
-    </message>
-</context>
-<context>
-    <name>ScanScreen</name>
-    <message>
-        <location filename="../qml/scan/ScanScreen.qml" line="+119"/>
-        <source>Set up a board</source>
-        <translation>设置棋盘</translation>
-    </message>
-</context>
-<context>
     <name>ScanWording</name>
     <message>
         <location filename="../qml/scan/ScanWording.qml" line="+18"/>
         <source>Back</source>
         <translation>返回</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>For grown-ups</source>
-        <translation>给大人</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1819,12 +1501,7 @@
         <translation>正在读取棋盘…</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
-        <translation>相机未被允许，所以无法读取棋盘。大人可以在设备设置中允许相机，然后再试一次。拍到的内容不会被保存或发送。你也可以手动输入棋盘。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
+        <location line="+8"/>
         <source>I could not read the board. Try again, or type it in.</source>
         <translation>我无法读取棋盘。请重试，或手动输入。</translation>
     </message>
@@ -1855,18 +1532,23 @@
         <translation>每个格子都需要一个字母，棋盘才能开始游戏。</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>The board could not be started. Try again.</source>
         <translation>无法开始棋盘。请重试。</translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-63"/>
         <source>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</source>
         <extracomment>A camera that was not found may still be there: covered, busy or plugged in after the screen opened. The retry button is the way to look again.</extracomment>
         <translation>未找到摄像头。如果此设备有摄像头，它可能被遮挡或正被其他应用使用。您可以输入您的棋盘。</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <translation>相机未被允许，所以无法读取棋盘。大人可以在设备设置中允许相机，然后再试一次。拍到的内容不会被保存或发送。你也可以手动输入棋盘。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
         <translation>摄像头没有启动。请关闭正在使用它的其他应用后重试，或输入您的棋盘。</translation>
     </message>
@@ -1919,7 +1601,12 @@
         <translation>第 %1 步，共 3 步：%2</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+39"/>
+        <source>The board has to be square. Choose its size, 3 to 6 each way.</source>
+        <translation>棋盘要是方的。请选择大小,3 到 6 格。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Start over</source>
         <extracomment>A typed board&apos;s secondary action: clear it and start typing a fresh one.</extracomment>
         <translation>重新开始</translation>
@@ -1937,7 +1624,7 @@
         <translation>开始游戏</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Tap a square to choose its letter. Start playing opens when every square has one.</source>
         <extracomment>Shown over a blank typed board, so the empty grid says what to do.</extracomment>
         <translation>点按一个格子以选择它的字母。每个格子都有字母后，才能点“开始游戏”。</translation>
@@ -2021,24 +1708,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Show me a start</source>
-        <translation>给我看一个开头</translation>
-    </message>
-    <message>
-        <location line="+1"/>
         <source>New board</source>
         <translation>新棋盘</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Start here</source>
-        <extracomment>The screen-reader name of the ring that lights the start tile.</extracomment>
-        <translation>从这里开始</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Earlier boards</source>
-        <translation>之前的棋盘</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -2069,22 +1740,6 @@
         <translation>在棋盘上划出一个词，它就会出现在这里。</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>No earlier boards yet</source>
-        <translation>还没有之前的棋盘</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>A board you leave is kept here.</source>
-        <translation>您离开的棋盘会保存在这里。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>%1 x %1, %2 found</source>
-        <extracomment>One earlier board&apos;s caption: its size and how many words were found.</extracomment>
-        <translation>%1 x %1，找到 %2 个</translation>
-    </message>
-    <message>
         <location line="+4"/>
         <source>%1, found</source>
         <translation>%1，已找到</translation>
@@ -2097,390 +1752,16 @@
     </message>
 </context>
 <context>
-    <name>Sheet</name>
-    <message>
-        <location filename="../qml/kit/Sheet.qml" line="+26"/>
-        <source>Close</source>
-        <translation>关闭</translation>
-    </message>
-</context>
-<context>
-    <name>SoloBox</name>
-    <message>
-        <location filename="../qml/solo/SoloBox.qml" line="+130"/>
-        <source>%1. %2</source>
-        <translation>%1. %2</translation>
-    </message>
-</context>
-<context>
-    <name>SoloScreen</name>
-    <message>
-        <location filename="../qml/solo/SoloScreen.qml" line="+257"/>
-        <source>Solo Play</source>
-        <translation>独奏</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Board finished</source>
-        <translation>棋盘完成</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>All words found</source>
-        <translation>找到所有单词</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Find a word</source>
-        <translation>找一个词</translation>
-    </message>
-    <message>
-        <location line="+248"/>
-        <source>You found all %1 words!</source>
-        <translation>您找到了所有 %1 个单词！</translation>
-    </message>
-    <message>
-        <location line="+76"/>
-        <source>Look at the jewels you collected.</source>
-        <translation>看看你收集的珠宝。</translation>
-    </message>
-    <message>
-        <location line="-77"/>
-        <source>You found the word!</source>
-        <translation>你找到这个词了！</translation>
-    </message>
-    <message>
-        <location line="+164"/>
-        <source>+%1</source>
-        <translation>+%1</translation>
-    </message>
-    <message>
-        <location line="+124"/>
-        <source>You found this one already.</source>
-        <translation>这个你已经找到了。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>You found a word. +%1 points</source>
-        <translation>你找到了一个词。+%1 分</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>That&apos;s a real word.</source>
-        <translation>这是一个真正的词。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>It is not on this board.</source>
-        <translation>它不在这个棋盘上。</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Not this time.</source>
-        <translation>这次不对。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Try another word.</source>
-        <translation>试试别的词。</translation>
-    </message>
-</context>
-<context>
     <name>SoloWording</name>
     <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+17"/>
-        <source>Back</source>
-        <translation>返回</translation>
-    </message>
-    <message>
         <location filename="../qml/home/LagoonHomeWording.qml" line="-9"/>
-        <location filename="../qml/solo/SoloWording.qml" line="+1"/>
         <source>Earlier boards</source>
         <translation>之前的棋盘</translation>
     </message>
     <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+1"/>
-        <source>For grown-ups</source>
-        <translation>给大人</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Shake</source>
-        <extracomment>Shake the box to roll the dice; the button and Space do the same.</extracomment>
-        <translation>摇一摇</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Shake the box to start</source>
-        <extracomment>The line under the closed box, before the first roll.</extracomment>
-        <translation>摇一摇盒子开始</translation>
-    </message>
-    <message>
-        <location filename="../qml/home/LagoonHomeWording.qml" line="+15"/>
-        <location filename="../qml/solo/SoloWording.qml" line="+4"/>
+        <location line="+15"/>
         <source>%1 by %1 board</source>
-        <extracomment>The size of the board: &quot;3 by 3 board&quot;.</extracomment>
         <translation>%1×%1 棋盘</translation>
-    </message>
-    <message>
-        <location filename="../qml/solo/SoloWording.qml" line="+4"/>
-        <source>Choose a board</source>
-        <extracomment>The box panel&apos;s title over the row of board sizes.</extracomment>
-        <translation>选择棋盘</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>3 × 3 is a good start. Bigger boards hold more words.</source>
-        <translation>3 × 3 是一个好的开始。更大的木板可以容纳更多的单词。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>How it works</source>
-        <extracomment>The box panel&apos;s card of three steps.</extracomment>
-        <translation>它是如何运作的</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Shake the box.</source>
-        <translation>摇一摇盒子。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Find a word.</source>
-        <translation>找一个单词。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Collect the jewels.</source>
-        <translation>收集宝石。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Shaking the box…</source>
-        <extracomment>The line under the box while it shakes.</extracomment>
-        <translation>正在摇晃盒子…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Words I found</source>
-        <translation>我找到的词语</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Show me a start</source>
-        <extracomment>Light the first tile of a word that has not been found yet.</extracomment>
-        <translation>给我看一个开头</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Done</source>
-        <extracomment>Hand in the word that has been traced or tapped.</extracomment>
-        <translation>完成</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>%1, found</source>
-        <translation>%1，已找到</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Close</source>
-        <translation>关闭</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>No boards yet</source>
-        <extracomment>The history sheet&apos;s empty state: nothing has been played yet.</extracomment>
-        <translation>还没有棋盘</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Boards you play will be kept here.</source>
-        <translation>你玩过的棋盘会保存在这里。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>%1 × %1, 1 word</source>
-        <extracomment>A board in the history sheet: its size and how many words were found.</extracomment>
-        <translation>%1 × %1，1个单词</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 × %1, %2 words</source>
-        <translation>%1 × %1，%2个单词</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Play again</source>
-        <translation>再玩一次</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Home</source>
-        <translation>主页</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Board</source>
-        <translation>棋盘</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Start here</source>
-        <extracomment>The screen-reader name of the ring that lights the start tile.</extracomment>
-        <translation>从这里开始</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>The next letter</source>
-        <extracomment>The screen-reader name of the second ring, when the child asks for more.</extracomment>
-        <translation>下一个字母</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Show me two letters</source>
-        <extracomment>The second rung of the help: two tiles are lit.</extracomment>
-        <translation>给我看两个字母</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Hide the hint</source>
-        <extracomment>Put the help away and quiet the board again.</extracomment>
-        <translation>隐藏提示</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Finish board</source>
-        <extracomment>End this board early: the words are saved, and the child sees what was found.</extracomment>
-        <translation>结束棋盘</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Board finished!</source>
-        <translation>棋盘完成了！</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Your words are safe in your collection.</source>
-        <translation>你的词都安全地保存在你的收藏里。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Time left: %1</source>
-        <extracomment>The board&apos;s clock for a screen reader: what it is, then what it shows.</extracomment>
-        <translation>剩余时间：%1</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Time on this board: %1</source>
-        <translation>这个棋盘用时：%1</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>You played for %1.</source>
-        <extracomment>On the finish summary, after a count-up board.</extracomment>
-        <translation>你玩了 %1。</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>1 star</source>
-        <extracomment>The finish summary&apos;s reward line: how many stars the board earned.</extracomment>
-        <translation>1 颗星星</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 stars</source>
-        <translation>%1 颗星星</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>1 point</source>
-        <extracomment>The finish summary&apos;s reward line: the board&apos;s points.</extracomment>
-        <translation>1 分</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>%1 points</source>
-        <translation>%1 分</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Your word</source>
-        <extracomment>The finish summary&apos;s list of the words found, with their count: how many words it holds, so a finished board says its total without a count in the title.</extracomment>
-        <translation>你的词</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Your words (%1)</source>
-        <translation>你的词 (%1)</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>The time ran out. Everything you found is kept.</source>
-        <extracomment>The finish summary of a count-down board whose time ran out.</extracomment>
-        <translation>时间到了。你找到的都保留着。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>No words this time. Every board is a new chance.</source>
-        <extracomment>The finish summary&apos;s words card when no word was found.</extracomment>
-        <translation>这次没有词。每个棋盘都是新的机会。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>The first letter is lit. Trace a word from it.</source>
-        <extracomment>Shown under the button at the first rung.</extracomment>
-        <translation>第一个字母亮着。从它开始描一个词。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Two letters are lit. Find the rest of the word.</source>
-        <extracomment>Shown under the button at the second rung.</extracomment>
-        <translation>两个字母亮着。找出这个词的其余部分。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>1 more word starts with these letters.</source>
-        <extracomment>After a find made from the hint&apos;s start: more words begin with those tiles.</extracomment>
-        <translation>还有 1 个词以这些字母开头。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 more words start with these letters.</source>
-        <translation>还有 %1 个词以这些字母开头。</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>No more words start with these letters.</source>
-        <extracomment>After a find made from the hint&apos;s start: nothing else begins with those tiles.</extracomment>
-        <translation>没有更多以这些字母开头的词了。</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>%1, row %2, column %3</source>
-        <translation>%1，第 %2 行，第 %3 列</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Jewel, row %1, column %2</source>
-        <translation>宝石，第 %1 行，第 %2 列</translation>
-    </message>
-</context>
-<context>
-    <name>WordChips</name>
-    <message>
-        <location filename="../qml/kit/WordChips.qml" line="+137"/>
-        <source>+%1</source>
-        <translation>+%1</translation>
-    </message>
-</context>
-<context>
-    <name>Wordmark</name>
-    <message>
-        <location filename="../qml/kit/Wordmark.qml" line="+19"/>
-        <location line="+37"/>
-        <source>Snap and Spell</source>
-        <translation>Snap and Spell</translation>
     </message>
 </context>
 </TS>

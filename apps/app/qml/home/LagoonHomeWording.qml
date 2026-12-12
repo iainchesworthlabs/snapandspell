@@ -3,9 +3,9 @@ pragma Singleton
 import QtQuick
 import SnapAndSpell
 
-// The words of Lagoon's Home. What the Toybox screens already say is taken from them (HomeWording, or
-// qsTranslate with the context the catalogues file it under), so it is translated already; only what is
-// new is a qsTr of this file's own.
+// The words of Lagoon's Home. What the earlier design already said is taken with the context the
+// catalogues file it under (qsTranslate), so it is translated already; only what is new is a qsTr of
+// this file's own.
 QtObject {
     id: root
 
@@ -14,15 +14,15 @@ QtObject {
 
     readonly property string greeting: qsTr("Hello! Shall we play?")
 
-    readonly property string playTitle: HomeWording.soloPicture
+    readonly property string playTitle: qsTranslate("HomeWording", "Play on my own")
     readonly property string playSubtitle: qsTranslate("Home", "Shake the box. Find words. Collect jewels.")
     readonly property string play: qsTranslate("Home", "Play")
 
     readonly property string myJewels: qsTranslate("AppBar", "My jewels")
     readonly property string earlierBoards: qsTranslate("SoloWording", "Earlier boards")
 
-    readonly property string forGrownUps: HomeWording.forGrownUps
-    readonly property string realBoard: HomeWording.familyPicture
+    readonly property string forGrownUps: qsTranslate("HomeWording", "For grown-ups")
+    readonly property string realBoard: qsTranslate("HomeWording", "Play with a real board")
     readonly property string realBoardHint: qsTranslate("Home", "Use the camera, or type the board. A grown-up sets this up.")
     readonly property string carryOn: qsTranslate("Home", "Continue")
 

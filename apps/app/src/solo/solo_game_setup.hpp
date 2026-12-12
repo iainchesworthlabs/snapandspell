@@ -4,34 +4,30 @@
 #include <cstdint>
 #include <expected>
 #include <filesystem>
-#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 #include <unordered_set>
 #include <vector>
 
-#include "sns/calendar.hpp"
 #include "sns/dice_sets.hpp"
 #include "sns/dictionary.hpp"
 #include "sns/phase_data.hpp"
 #include "sns/store.hpp"
-#include "solo_game.hpp"
 
-// What the real game needs to exist, loaded and owned in one place for the
-// program's whole run: the English word list always, the dice of the standard
-// board, and the phases of a data directory when the program was told where one
-// is. The store is the program's one (main.cpp opens it and the parent area
-// shares it), held here by reference. The game (RealSoloGame) holds the phase
-// and the store by reference too, so this outlives every game it makes.
-// Qt-free; the program supplies the paths and the calendar.
+// What the games are made from, loaded and owned in one place for the program's
+// whole run: the English word list always, the dice of the standard board, and
+// the phases of a data directory when the program was told where one is. Goal-word
+// boards (GoalContext), the Family Assistant's rounds, the parent area's Sounds
+// card and the feedback engine all read it, and it outlives them. Qt-free; the
+// program supplies the paths.
 //
-// The standard board (dice, 3x3 to 6x6, the full dictionary) is the default and
-// needs no phase directory. The phonics board is played when the parent's
-// switch is on and a phase directory was given: the repository has no phase to
-// load (the files are written and reviewed by a person qualified to do it,
-// docs/design/phonics.md), and a phase given that way is reported as test data
-// unless every file in it carries a complete review header.
+// The repository has no phase to load (the files are written and reviewed by a
+// person qualified to do it, docs/design/phonics.md), and a phase given by
+// `--phase-directory` is reported as test data unless every file in it carries a
+// complete review header. Free play, the one game that played a phase as a board,
+// was removed on 2026-12-12; the phases are still read for the dashboard's Sounds
+// card and for sounding a found word out.
 
 namespace sns::app {
 
@@ -47,10 +43,8 @@ struct SoloGameOptions {
     // The directory of the standard board's dice, 3x3.txt to 6x6.txt.
     std::filesystem::path dice_directory;
     // The seed of the run's boards; a random one when not given. A fixed seed
-    // makes a run repeat, which a test and a screenshot want.
+    // makes a run repeat, which a test, a screenshot and the smoke run want.
     std::optional<std::uint32_t> seed;
-    // The device's calendar day. Required: open() refuses without it.
-    std::function<sns::Day()> today;
 };
 
 class SoloGameSetup {
@@ -58,8 +52,8 @@ public:
     // Loads everything the game needs, or says in a sentence why it cannot: the
     // dictionary or the dice cannot be read, the phase files cannot be read
     // (every problem of the files is listed), the phase asked for is not in
-    // them, or it cannot make a board. `store` is the program's own, which must
-    // outlive the setup.
+    // them, or it cannot make a board. `store` is the program's own, read for the
+    // phase the parent chose.
     [[nodiscard]] static std::expected<std::unique_ptr<SoloGameSetup>, std::string> open(
         const SoloGameOptions& options, sns::Store& store);
 
@@ -67,36 +61,15 @@ public:
     SoloGameSetup& operator=(const SoloGameSetup&) = delete;
     ~SoloGameSetup();
 
-    // The game to play, over the store, with the parent's settings as they are
-    // now (the board, the size to offer first, the help, the sounds in focus).
-    // A change made in the meantime is read by the next game made: the program
-    // makes one when the parent has changed a setting (SoloModel::storeEdited),
-    // and at its next start. The standard board is the default; the phonics
-    // board is played when the parent chose it and a phase was loaded, and the
-    // standard board otherwise.
-    //
-    // If the store holds a game in progress of the board being played (a board
-    // on the table, or the resting screen), that game, as it was left. Otherwise
-    // a new game in the box: the store holds none, or the one it holds cannot
-    // come back (GameSession::restore refuses it: the other board mode, another
-    // phase, a board the words no longer fit, a record no session makes), and is
-    // then cleared. Nothing is said of either to the child. Null only if a
-    // session cannot be made at all, which open() has checked it can; the
-    // factory (make_solo_game) then plays no game rather than fail in QML.
-    [[nodiscard]] std::unique_ptr<SoloGame> make();
-
-    // The phase the game plays; null when no phase directory was given (the
-    // standard board).
+    // The phase to sound words out in; null when no phase directory was given.
     [[nodiscard]] const sns::PhaseIndex* phase() const noexcept { return phase_; }
-    // The English word list every game is played against, and the Family
-    // Assistant's words too: the program's Mode A maker is made from the same
-    // list (main.cpp).
+    // The English word list every game is played against.
     [[nodiscard]] const sns::Dictionary& dictionary() const noexcept { return dictionary_; }
     // The block list (the words of data/lexicon/blocked.txt) applied to every game made from
     // now on: a blocked word is still a real word, and no longer counts, is named, read, saved
-    // or rewarded (the owner's decision of 2026-12-12). Call it before make().
+    // or rewarded (the owner's decision of 2026-12-12). Call it before any game is made.
     void applyBlockList(const std::unordered_set<std::string>& blocked);
-    // The words that count on the standard board: the dictionary without the block list.
+    // The words that count: the dictionary without the block list.
     [[nodiscard]] const sns::Dictionary& counted() const noexcept {
         return counted_ ? *counted_ : dictionary_;
     }
@@ -116,17 +89,13 @@ public:
 
 private:
     SoloGameSetup(sns::Dictionary dictionary, sns::DiceSets dice, sns::PhaseSet phases,
-                  std::string phase, sns::Store& store, std::optional<std::uint32_t> seed,
-                  std::function<sns::Day()> today);
+                  std::string phase);
 
     sns::Dictionary dictionary_;
     std::optional<sns::Dictionary> counted_;
     sns::DiceSets dice_;
     sns::PhaseSet phases_;
     const sns::PhaseIndex* phase_;
-    sns::Store& store_;
-    std::optional<std::uint32_t> seed_;
-    std::function<sns::Day()> today_;
 };
 
 }  // namespace sns::app

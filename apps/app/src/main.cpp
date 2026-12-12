@@ -44,7 +44,6 @@
 #include "sns/settings.hpp"
 #include "sns/store.hpp"
 #include "sns/version.hpp"
-#include "solo/solo_game_factory.hpp"
 #include "solo/solo_game_setup.hpp"
 #include "startup_failure.hpp"
 
@@ -68,15 +67,15 @@ namespace {
 // ---------------------------------------------------------------------------
 // The smoke run (docs/profiling.md, "The smoke mode")
 //
-// `SnapAndSpell --smoke [<frames>]` shows Solo Play, plays the shake cycle
-// again and again, counts the frames, prints the frame-time report and leaves
-// with 0. It is the workload a capture attaches to, and the frame check's
-// program. The frames are measured by FrameProfiler; the scene and the screens
-// are the application's own.
+// `SnapAndSpell --smoke [<frames>]` shows Solo Play, makes a goal-word board and
+// puts it away again and again, counts the frames, prints the frame-time report
+// and leaves with 0. It is the workload a capture attaches to, and the frame
+// check's program. The frames are measured by FrameProfiler; the screens are the
+// application's own.
 // ---------------------------------------------------------------------------
 
 // How many frames a smoke run measures when the option gives no number: five
-// seconds at 60 Hz, two shakes and the screens around them.
+// seconds at 60 Hz, a board made and played, and the screens around it.
 constexpr int kSmokeFrames = 300;
 // How many frame intervals a smoke run leaves out before it measures: the
 // window's first frames create the scene graph and its textures, and are not a
@@ -191,14 +190,14 @@ void wait_for_profiler() {
     return sns::Store::open(file);
 }
 
-// What the real game is to be made from: the English word list and the standard
+// What the games are to be made from: the English word list and the standard
 // board's dice, both defaulting to the directories the build places beside the
 // executable, and the phases of a data directory when the program is told where
 // one is (`--phase-directory <dir>`, with `--phase <name>` to go with it). The
 // repository has no phase (the files have to be written and reviewed by a person
-// qualified to do it), so without the directory the program plays the standard
-// board, the game's default. `repeatable` gives the run a fixed seed when none
-// is asked for: the smoke's boards are the same on every run.
+// qualified to do it), so without the directory the dashboard's Sounds card has
+// none to show. `repeatable` gives the run a fixed seed when none is asked for:
+// the smoke's boards are the same on every run.
 [[nodiscard]] sns::app::SoloGameOptions real_game_options(const QStringList& arguments,
                                                           bool repeatable) {
     sns::app::SoloGameOptions options;
@@ -230,7 +229,6 @@ void wait_for_profiler() {
     } else if (repeatable) {
         options.seed = kSmokeSeed;
     }
-    options.today = device_today;
     return options;
 }
 
@@ -305,7 +303,7 @@ struct Startup {
     if (!made->lexicon) {
         qWarning() << "The children's word lists could not be read; goal-word play is off.";
     } else {
-        // The block list applies to every game, free play and the scan assist included.
+        // The block list applies to every game, the scan assist included.
         made->solo_setup->applyBlockList(made->lexicon->blocked());
     }
     made->goals = open_goal_progress(made->opened.store);
@@ -335,22 +333,20 @@ int main(int argc, char* argv[]) {
         sns::project_version.data(), static_cast<qsizetype>(sns::project_version.size())));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/app.png")));
 
-    // The house faces and Andika are compiled into the program (apps/app/src/
+    // Fredoka, Andika and the Noto faces are compiled into the program (apps/app/
     // CMakeLists.txt). Register them before the engine loads so every QML
     // `font.family` resolves to the face the design names rather than a
     // platform fallback.
     {
-        // Fourteen font files read and parsed before the first screen: a cost every
+        // Eleven font files read and parsed before the first screen: a cost every
         // launch pays, so it has a name in the profile.
         auto zone = sns::profiling::zone<"app.fonts">();
-        for (const char* font :
-             {":/fonts/PixelifySans-Medium.ttf", ":/fonts/PixelifySans-Bold.ttf",
-              ":/fonts/Silkscreen-Regular.ttf", ":/fonts/Andika-Regular.ttf",
-              ":/fonts/Andika-Bold.ttf", ":/fonts/NotoSansSC-Regular.ttf",
-              ":/fonts/NotoSansSC-Bold.ttf", ":/fonts/NotoSansJP-Regular.ttf",
-              ":/fonts/NotoSansJP-Bold.ttf", ":/fonts/NotoSansHebrew-Regular.ttf",
-              ":/fonts/NotoSansHebrew-Bold.ttf", ":/fonts/Fredoka-Medium.ttf",
-              ":/fonts/Fredoka-SemiBold.ttf", ":/fonts/Fredoka-Bold.ttf"}) {
+        for (const char* font : {":/fonts/Andika-Regular.ttf", ":/fonts/Andika-Bold.ttf",
+                                 ":/fonts/NotoSansSC-Regular.ttf", ":/fonts/NotoSansSC-Bold.ttf",
+                                 ":/fonts/NotoSansJP-Regular.ttf", ":/fonts/NotoSansJP-Bold.ttf",
+                                 ":/fonts/NotoSansHebrew-Regular.ttf",
+                                 ":/fonts/NotoSansHebrew-Bold.ttf", ":/fonts/Fredoka-Medium.ttf",
+                                 ":/fonts/Fredoka-SemiBold.ttf", ":/fonts/Fredoka-Bold.ttf"}) {
             const int id = QFontDatabase::addApplicationFont(QString::fromLatin1(font));
             if (id < 0) {
                 qWarning() << "The bundled font" << font << "could not be loaded.";
@@ -372,13 +368,10 @@ int main(int argc, char* argv[]) {
         qWarning() << "The phase files are test data, not a reviewed phase; they are for a"
                       " run on this machine and are not content for a child.";
     }
-    const sns::app::ScopedSoloGameMaker solo_maker(
-        [game_setup = setup.solo_setup.get()] { return game_setup->make(); });
 
-    // Mode A's rounds, over the same dictionary and the same store: the
-    // assistant's board is recorded where Solo Play's is, so the dashboard
-    // counts both. The maker is installed before the engine loads, and the
-    // engine is gone before the setup and the store it points to (below).
+    // Mode A's rounds, over the same dictionary and the same store. The maker is
+    // installed before the engine loads, and the engine is gone before the setup
+    // and the store it points to (below).
     const sns::app::ScopedAssistGameMaker assist_maker([game_setup = setup.solo_setup.get(),
                                                         &store](sns::Board board) {
         return std::make_unique<sns::app::AssistGame>(std::move(board), game_setup->dictionary(),
@@ -466,8 +459,8 @@ int main(int argc, char* argv[]) {
             {QStringLiteral("languageManager"), QVariant::fromValue(&language)},
             {QStringLiteral("feedback"), QVariant::fromValue(&feedback)},
             {QStringLiteral("motion"), QVariant::fromValue(&motion)},
-            // The smoke run's switch: Main.qml shows Solo Play and shakes the
-            // box, and the frames are counted below, in C++.
+            // The smoke run's switch: Main.qml shows Solo Play and makes boards,
+            // and the frames are counted below, in C++.
             {QStringLiteral("smoke"), smoke > 0},
             {QStringLiteral("desktopWindow"), kDesktopWindow},
         });

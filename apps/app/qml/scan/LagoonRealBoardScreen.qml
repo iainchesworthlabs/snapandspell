@@ -134,7 +134,6 @@ FocusScope {
         objectName: "realHistory"
         anchors.fill: parent
         goal: root.goal
-        older: root.assist.history
         onOpenChanged: {
             if (!open)
                 root.takeKeys();

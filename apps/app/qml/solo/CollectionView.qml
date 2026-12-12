@@ -138,7 +138,7 @@ FocusScope {
         }
     }
     function speak(word) {
-        // The route every spoken word takes (kit/Feedback.qml).
+        // The route every spoken word takes (Feedback.qml).
         Feedback.cue("speak", word);
         root.readAloud(word);
     }

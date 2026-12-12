@@ -22,8 +22,8 @@ namespace sns::app {
 
 // What a goal-word play screen binds to (docs/architecture.md, "Goal-word
 // play"). The rules are the library's (sns::GoalSession); what a find earns is
-// kept in the goal-word progress (sns::GoalStore). Like SoloModel it turns the
-// touch input into paths and plays nothing: a moment that wants a sound is a
+// kept in the goal-word progress (sns::GoalStore). It turns the touch input
+// into paths and plays nothing: a moment that wants a sound is a
 // `cue`.
 //
 //   box ──start()──▶ making ──(board made)──▶ shaking ──sceneSettled()──▶ playing
@@ -57,8 +57,7 @@ class GoalModel : public QObject {
     Q_PROPERTY(int boardSize READ boardSize NOTIFY sizeChanged)
     Q_PROPERTY(QVariantList sizes READ sizes CONSTANT)
 
-    // The board on the table, with the names SoloModel has so that the board
-    // scene takes either. `faces` (the six faces of the die on each tile) and
+    // The board on the table. `faces` (the six faces of the die on each tile) and
     // `up` are empty when the dice cannot show the board; the scene then draws
     // each tile's letters.
     Q_PROPERTY(int rows READ rows NOTIFY boardChanged)
@@ -175,7 +174,7 @@ public:
     // not available or the letters are not a square board.
     Q_INVOKABLE bool playBoard(int rows, int columns, const QStringList& letters);
 
-    // --- making a word, as SoloModel takes it. Pixels from the board's top left.
+    // --- making a word. Pixels from the board's top left.
     Q_INVOKABLE void setGeometry(qreal tile, qreal gap);
     Q_INVOKABLE void pressAt(qreal x, qreal y);
     Q_INVOKABLE void moveTo(qreal x, qreal y);

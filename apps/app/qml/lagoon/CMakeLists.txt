@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # ---------------------------------------------------------------------------
 # The Lagoon component kit (docs/design/lagoon/DESIGN.md): a QML module of its
-# own, `SnapAndSpell.Lagoon`, beside the Toybox kit in qml/kit until every screen
-# has moved over. A module rather than more files in the application's own,
-# because the two kits share names, and so that the application, the Qt Quick
-# Test suites and the gallery link one copy.
+# own, `SnapAndSpell.Lagoon`. A module rather than more files in the application's
+# own, so that the application, the Qt Quick Test suites and the gallery link one
+# copy.
 #
 #   import SnapAndSpell.Lagoon
 #
