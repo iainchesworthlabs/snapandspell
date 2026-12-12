@@ -61,8 +61,8 @@ GrayImage die(const OutlineFace& face, std::size_t glyph, const Drawing& drawing
             const int ry = static_cast<int>(std::floor(uy + kRaster / 2.0));
             double covered = 0.0;
             if (rx >= 0 && ry >= 0 && rx < kRaster && ry < kRaster) {
-                covered =
-                    ink[static_cast<std::size_t>(ry) * kRaster + static_cast<std::size_t>(rx)];
+                covered = static_cast<double>(
+                    ink[static_cast<std::size_t>(ry) * kRaster + static_cast<std::size_t>(rx)]);
             }
             image.at(x, y) = static_cast<std::uint8_t>(215.0 * (1.0 - covered) + 40.0 * covered);
         }
