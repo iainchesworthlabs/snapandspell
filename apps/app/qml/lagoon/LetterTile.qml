@@ -451,7 +451,8 @@ Item {
                 role: "word"
                 size: Math.max(LagoonTheme.minTextSize, disc.width * 0.62)
                 lineRatio: 1.2
-                text: root.badge === "order" ? root.order : "2"
+                // The second tile of a hint says "2"; the rest of a whole-word hint say their place.
+                text: root.badge === "order" || root.order > 2 ? root.order : "2"
                 color: disc.mark
                 decorative: true
             }

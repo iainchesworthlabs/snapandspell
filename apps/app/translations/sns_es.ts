@@ -611,6 +611,11 @@
         <translation>¡Esa ya la tienes!</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Pip found the last one with you!</source>
+        <translation>¡Pip encontró la última contigo!</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>No hidden words here. Find any word!</source>
         <translation>Aquí no hay palabras escondidas. ¡Busca una!</translation>

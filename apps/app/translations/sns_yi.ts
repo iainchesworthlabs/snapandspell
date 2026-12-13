@@ -611,6 +611,11 @@
         <translation>דאָס האָסטו שוין געפֿונען!</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Pip found the last one with you!</source>
+        <translation>Pip האָט געפֿונען דאָס לעצטע מיט דיר!</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>No hidden words here. Find any word!</source>
         <translation>דאָ איז נישטאָ קיין באַהאַלטן וואָרט. געפֿין אַ וואָרט!</translation>

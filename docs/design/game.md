@@ -178,6 +178,32 @@ the block list does not touch it, and the
 stands there. The list is short on purpose and is not a promise that no word a
 parent would dislike can appear.
 
+**Never stuck.** Decided by the author on 2026-12-12, after a six-year-old found
+eight real words on a 3x3 board and could not find the one asked for. A child who
+is finding words is not left with a board she cannot clear. The session counts the
+bonus words found since the last target (a target found starts it again), and
+`GoalSession` says when each of these is due:
+
+- **The help comes to the child.** At the third bonus word since the last target,
+  and at every third after it, the application shows the help for the next word
+  (rung 1: the clue and the start tile) without her asking, and Pip says the clue.
+  Help showing already is left as it is.
+- **The help has a last rung.** With one target left, a fourth press of Help me
+  (after the start tile and the second tile) lights every tile of the word, each
+  with its place in it. She still traces the word.
+- **Pip finishes the board with her.** With one target left, at the sixth bonus
+  word since the last target the last slot fills, from Pip, and the board is
+  cleared with the usual celebration. The word is shown and read aloud. It is
+  **not the child's find**: no jewel, nothing added to her collection or to the
+  words found, and the board's summary counts the jewels she earned.
+
+Both ride on the parent's help setting: with help **off** neither the nudge nor
+Pip's finish happens, and with **start tile only** the last rung does not appear.
+Open boards have no targets and are not touched. The two numbers are
+`nudge_after_bonus` (3) and `rescue_after_bonus` (6) in `sns/goal_session.hpp`.
+**Not built:** a nudge after a wait with nothing found, which needs a clock the
+library does not read; the screen does not time the child.
+
 ### Goal words on a real board
 
 A board a grown-up scans or types is played the same way (the author,

@@ -611,6 +611,11 @@
         <translation>את זו כבר מצאתם!</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Pip found the last one with you!</source>
+        <translation>Pip מצא איתכם את האחרונה!</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>No hidden words here. Find any word!</source>
         <translation>אין כאן מילים מוסתרות. מצאו מילה!</translation>

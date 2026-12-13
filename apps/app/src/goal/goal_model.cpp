@@ -414,6 +414,12 @@ void GoalModel::submitPath() {
         rememberBoard();
         setState(State::cleared);
         emit cue(QStringLiteral("cleared"), {});
+        return;
+    }
+    // Real words found and the word asked for still not: the help comes to the
+    // child, and in the end Pip finishes the board with her.
+    if (play.find == sns::GoalFind::bonus) {
+        bringHelp();
     }
 }
 
@@ -584,6 +590,9 @@ QVariantList GoalModel::hintTiles() const {
     if (hint_level_ == 0 || !session_ || !session_->lit()) {
         return {};
     }
+    if (hint_level_ >= 3) {
+        return indices(session_->lit()->path);
+    }
     return indices(session_->lit()->tiles).mid(0, hint_level_);
 }
 
@@ -638,7 +647,45 @@ void GoalModel::askHelp() {
         showHint(2);
         return;
     }
+    // With one word left the help has a last rung: every tile of the word.
+    if (hint_level_ == 2 && help_level_ == sns::HelpLevel::two_letters &&
+        session_->targets_left() == 1 && session_->lit() && session_->lit()->path.size() > 2) {
+        showHint(3);
+        return;
+    }
     clearHelp();
+}
+
+void GoalModel::bringHelp() {
+    if (!helpAllowed() || !session_ || session_->cleared()) {
+        return;
+    }
+    if (session_->rescue_due()) {
+        rescue();
+    } else if (session_->nudge_due() && hint_level_ == 0 && session_->help()) {
+        showHint(1);
+    }
+}
+
+void GoalModel::rescue() {
+    const auto filled = session_->rescue();
+    if (!filled) {
+        return;
+    }
+    // Pip's find, not the child's: no jewel, nothing for the collection, and the
+    // board is cleared all the same.
+    const int slot = static_cast<int>(filled->target);
+    const QString word = shown(filled->word);
+    clearHelp();
+    slot_model_.fill(slot);
+    context_.progress->record_cleared(context_.today());
+    refreshSaveStatus();
+    emit progressChanged();
+    emit goalRescued(slot, word, family_key(filled->category));
+    emit cue(QStringLiteral("word"), word);
+    rememberBoard();
+    setState(State::cleared);
+    emit cue(QStringLiteral("cleared"), {});
 }
 
 void GoalModel::askAbout(int slot) {

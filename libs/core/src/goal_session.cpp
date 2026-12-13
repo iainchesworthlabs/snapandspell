@@ -35,8 +35,10 @@ GoalPlay GoalSession::trace(std::span<const Position> path) {
     play.helped = helped_.contains(play.word);
     if (play.find == GoalFind::target) {
         ++targets_found_;
+        stuck_ = 0;
     } else {
         bonus_.push_back(play.word);
+        ++stuck_;
     }
     if (lit_ && lit_word_ == play.word) {
         dismiss_help();
@@ -50,12 +52,45 @@ bool GoalSession::found(std::size_t target) const {
     return target < board_.targets.size() && found_.contains(board_.targets[target].word);
 }
 
+std::size_t GoalSession::targets_left() const noexcept {
+    const std::size_t done = targets_found_ + rescued_.size();
+    return done < board_.targets.size() ? board_.targets.size() - done : 0;
+}
+
+bool GoalSession::rescue_due() const noexcept {
+    return !cleared_ && targets_left() == 1 && stuck_ >= rescue_after_bonus;
+}
+
+bool GoalSession::nudge_due() const noexcept {
+    return !cleared_ && targets_left() > 0 && stuck_ > 0 && stuck_ % nudge_after_bonus == 0 &&
+           !rescue_due();
+}
+
+std::optional<GoalRescue> GoalSession::rescue() {
+    if (!rescue_due()) {
+        return std::nullopt;
+    }
+    for (std::size_t slot = 0; slot < board_.targets.size(); ++slot) {
+        const GoalTarget& target = board_.targets[slot];
+        if (found_.contains(target.word)) {
+            continue;
+        }
+        found_.insert(target.word);
+        rescued_.push_back(slot);
+        dismiss_help();
+        cleared_ = is_goal_cleared(board_, found_);
+        return GoalRescue{.target = slot, .word = target.word, .category = target.category};
+    }
+    return std::nullopt;
+}
+
 GoalHint GoalSession::light(const GoalClue& clue) {
     const GoalTarget& target = board_.targets[clue.target];
     lit_ = GoalHint{.target = clue.target,
                     .category = clue.category,
                     .letters = clue.letters,
-                    .tiles = opening(target.path)};
+                    .tiles = opening(target.path),
+                    .path = target.path};
     lit_word_ = target.word;
     helped_.insert(lit_word_);
     return *lit_;
@@ -87,7 +122,8 @@ std::optional<GoalHint> GoalSession::help() {
     lit_ = GoalHint{.target = std::nullopt,
                     .category = std::nullopt,
                     .letters = word->word.size(),
-                    .tiles = opening(word->path)};
+                    .tiles = opening(word->path),
+                    .path = word->path};
     lit_word_ = word->word;
     helped_.insert(lit_word_);
     return lit_;
