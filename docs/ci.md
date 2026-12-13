@@ -35,7 +35,7 @@ Install the hooks once per clone with `git config core.hooksPath tools/hooks`.
 | `ios-build.yml` | an unsigned compile of the application for an iPhone/iPad, only when what iOS reads changes; no secret, not required ([iOS](#ios)) | yes |
 | `web-build.yml` | the web application (WebAssembly) built, looked inside and started in a headless Chrome, only when what the web build reads changes; no secret, not required ([Web](#web)) | yes |
 | `docs.yml` | the product's part of the company website: on a pull request that touches it, the pages built and checked and a preview; on a push to `site`, the pages and the web version of the game, deployed to iainchesworthlabs.com ([The website](#the-website)) | yes (the build; deploying needs the AWS secrets) |
-| `publish-site.yml` | on a push to `develop` that changes only-site files, and by hand: puts those files on `site` after the owner's approval ([Publishing the site between releases](#publishing-the-site-between-releases)) | no |
+| `site-release.yml` | by hand only: a site release, which puts the current site files of `develop` on `site` with no approval, after the page checks ([Publishing the site between releases](#publishing-the-site-between-releases)) | no |
 | `dev-docs.yml` | `mkdocs build --strict` of the developer documentation, and its publication to GitHub Pages on every push to `main` that changes the docs ([Documentation site](#documentation-site)) | yes (the build; the publication needs Pages) |
 | `release-tooling.yml` | lints the workflows (actionlint, ShellCheck) and self-tests the release scripts with a throw-away key; only when those files change (anything under `.github/`, `tools/release`, `tools/package`, a platform's `packaging/`, `tests/package`, the packaging CMake, the version files) | yes |
 | `codeql.yml` | nightly CodeQL static analysis of the C++, a call of the shared `codeql.yml` of icl-common-infra | no - skipped |
@@ -84,7 +84,7 @@ GitHub's default. The limits, by workflow:
 | `ios-build.yml` | `iOS (device, unsigned compile)` | 90 |
 | `android-build.yml` | `Android (arm64-v8a, debug-signed APK)` | 90 |
 | `web-build.yml` | `Web (WebAssembly, one thread)` | 60 |
-| `docs.yml` | `Build site` / `Build site for the domain` / `Build the web app` (`web-build.yml`) | 15 / 20 / 60 |
+| `docs.yml` | `Build site` / `Get the released game` / `Build site for the domain` | 15 / 10 / 20 |
 | `dev-docs.yml` | `Build the documentation (strict)`, `Publish to GitHub Pages` | 20 / 10 (the shared workflow's) |
 | `release-tooling.yml` | `Lint the workflows and release scripts` / `Release tooling self-test` | 10 / 15 |
 | `scorecard.yml` | `Analyze` | 15 |
@@ -284,9 +284,8 @@ repository wants it.
 - **Qt on the Windows leg.** The Windows leg installs the prebuilt Qt 6.12.0
   kit with `jurplel/install-qt-action` (pinned to v4.4.1 by commit SHA) and
 configures with `-DSNS_BUILD_APP=ON`, so the
-  Qt Quick application, the app tests, `parent.screens`,
-  `scan.screens`, `camera.screens`, `parent.languages`, `scan.languages`, the `quick.*`
-  suites, `i18n.catalogues`, `app.scene_contract`, `app.qml_lint` and `quick.lint` all run on
+  Qt Quick application, the app tests, the `quick.*`
+  suites, `i18n.catalogues`, `app.qml_lint` and `quick.lint` all run on
 every push. The install names the modules `qtshadertools qtmultimedia qtsensors
   qtspeech` (see `aqt list-qt windows desktop --modules 6.12.0
   win64_msvc2022_64`): the shader tools are a module of their own
@@ -757,9 +756,13 @@ the QML modules the application imports, and Gradle makes the package.
   not defined anywhere here), which has not been checked on a device. The licence is
   not the issue it might be for a desktop package (the application is GPL-3.0-or-later); the open
   question is whether a release should carry a debug server at all.
-- *The platform levels:* minimum 28 (what Qt 6.12 supports), target and compile 36 (Google
-  Play's requirement is 35 or later). `versionCode` is derived from the version
-  (0.1.0 is 10000); `-DSNS_ANDROID_VERSION_CODE=<n>` overrides it.
+- *The platform levels:* minimum 28 (what Qt 6.12 supports), target and compile 36 (what
+  Google Play requires of new apps and updates since 31 August 2026).
+- *The version code* is the version (major, two digits of minor, two of patch) followed by four
+  digits of build number: run 57 of version 1.0.0 is `100000057`. The release job passes
+  `-DSNS_ANDROID_BUILD_NUMBER=$GITHUB_RUN_NUMBER`, so a release candidate and the release of one
+  version differ and Play takes both; a build without it ends in `0000`.
+  `-DSNS_ANDROID_VERSION_CODE=<n>` replaces the whole code.
 - *One application id,* `com.iainchesworthlabs.snapandspell`, the iOS bundle identifier.
 
 **The toolchain.** A Qt for Android kit (arm64-v8a) and, for the host tools a cross build
@@ -782,7 +785,7 @@ several gigabytes, so the jobs do not cache them. The runner image already has t
 **`android-build.yml`: the debug-signed APK.** `Android (arm64-v8a, debug-signed APK)` runs
 on `ubuntu-24.04`: the toolchain above, `cmake --preset android-arm64-debuggable`, the
 build (which runs the `apk` target), then `verify_apk.sh` on what came out (the application
-id and version, `minSdkVersion` 28 or later, `targetSdkVersion` 35 or later, the camera as the
+id and version, `minSdkVersion` 28 or later, `targetSdkVersion` 36 or later, the camera as the
 only permission, the camera and accelerometer not required, `arm64-v8a` only, the program's
 library inside, a launcher icon and activity, a valid signature) and an upload of
 `SnapAndSpell-<v>-android-arm64-debug-signed.apk` as `android-apk-debug-signed`
@@ -808,11 +811,11 @@ author's upload key, in four repository secrets. In order:
 3. *Write the upload keystore* from the base64 secret into a file in the runner's temporary
    directory (`umask 077`); the file is removed at the end whatever happened.
 4. *Configure* `android-arm64-release` with `-DQT_ANDROID_SIGN_APK=ON
-   -DQT_ANDROID_SIGN_AAB=ON`, then *build* the `apk` and `aab` targets, with the keystore's
+   -DQT_ANDROID_SIGN_AAB=ON -DSNS_ANDROID_BUILD_NUMBER=<run number>`, then *build* the `apk` and `aab` targets, with the keystore's
    path, alias and passwords in `QT_ANDROID_KEYSTORE_PATH`, `QT_ANDROID_KEYSTORE_ALIAS`,
    `QT_ANDROID_KEYSTORE_STORE_PASS` and `QT_ANDROID_KEYSTORE_KEY_PASS`, which
    `androiddeployqt` reads. The files are
-   `SnapAndSpell-<v>-android-arm64.apk` and `.aab`.
+   `SnapAndSpell-<v>-android-arm64.apk` and `.aab`; `jarsigner -verify` proves the AAB is signed.
 5. *Check the APK* with `verify_apk.sh --release --signed --version <v>`: as above, plus not
    debuggable and not signed with the debug key.
 6. Upload `package-android`.
@@ -918,7 +921,7 @@ queue, run only when something the web build reads changes (`libs/`, `apps/`, `c
 5. **Check the bundle** with `libs/platforms/web/packaging/verify_web.sh`: the files the page needs are
    there and it names only those; the page and its scripts fetch nothing from another site; the program is
    a WebAssembly module with no `SharedArrayBuffer` (single-threaded) and without Quick 3D, Qt Multimedia
-   or Qt Test in it; it is inside its size budget (40 MB as built, 14 MB gzipped; about 32 and 11 today);
+   or Qt Test in it; it is inside its size budget (40 MB as built, 14 MB gzipped; about 32 and 11 when last measured, before the Toybox removal of 2026-12-12 took the old design out of the build: to be measured again);
    the manifest is JSON and names icons that are there; and the program carries the project's version.
 6. **Start it in Chrome** with `libs/platforms/web/packaging/smoke_web.sh`: the runner image's Google
    Chrome, headless, with software WebGL, loads the bundle from a throw-away local server for a minute
@@ -939,8 +942,7 @@ queue, run only when something the web build reads changes (`libs/`, `apps/`, `c
 
 Verified here, on a Linux machine with Emscripten 5.0.5 and Qt 6.12.0's `wasm_singlethread` kit
 installed without a module: `platform.web` (and the mutations above), `platform.fragments` and the
-other fragment checks pass; the 2D scene declares the interface and the colours the screen hands it
-(`app.scene_contract`); the program **configures, compiles, links and bundles** (31 MB, 11 MB gzipped;
+other fragment checks pass; the program **configures, compiles, links and bundles** (31 MB, 11 MB gzipped;
 43 and 15 MB before the import scan was turned off), also against a kit with no module added;
 `verify_web.sh` passes and fails on a bundle with a file removed or a URL added; and in a headless
 Chromium (Playwright's, software WebGL, 1100 x 700) the program started, drew Home with the bundled
@@ -982,21 +984,68 @@ then `python3 tools/ci/check_site_kit.py` and `python3 tools/ci/check_site_pages
 
 `docs.yml` does this on a pull request into `develop` that touches the site, and puts a preview at
 `https://iainchesworthlabs.com/_preview/snap-and-spell/pr-<n>/` (removed when the pull request closes). On a push to
-the branch `site` it first checks what the push changed (the shared `site-guard.yml`), builds the web version of the
-game with `web-build.yml`, puts it under `play/` and deploys the whole to the bucket's `snap-and-spell/` folder with
-the shared `docs-deploy-aws.yml`. A push builds the game every time, about ten minutes. Without the four `DOCS_*`
-secrets the deploy and preview jobs skip their steps and say so. None of `docs.yml` is a required check.
+the branch `site` it first checks what the push changed (the shared `site-guard.yml`), takes the web version of the
+game from the latest final release (`tools/docs/fetch_released_game.sh`), puts it under `play/` and deploys the whole to
+the bucket's `snap-and-spell/` folder with the shared `docs-deploy-aws.yml`. **The site never builds the game.** The
+script downloads `SnapAndSpell-<version>-web.zip` of the latest final release (`releases/latest`: not a pre-release, not a
+draft), and trusts it only after the zip's SHA-512 matches `SHA512SUMS`, `SHA512SUMS` verifies against
+`docs/signing-key.asc`, and `gh attestation verify` passes. `site_bundle.py` then makes the website's copy. Before the first
+final release there is none: `tools/docs/play_placeholder.py` writes a page under `play/` that says the game is coming,
+so the buttons that link to `play/` still work. Without the four `DOCS_*` secrets the deploy and preview jobs skip their
+steps and say so. None of `docs.yml` is a required check.
 
 What the owner sets up once is in [Releasing](releasing.md#the-website).
 
 ### Publishing the site between releases
 
-A release moves `site`, so a fix to a page would otherwise wait for the next release. `publish-site.yml` (the shared
-`publish-site.yml` of `icl-common-infra`) runs on a push to `develop` that changes a file listed in
-`tools/docs/site_paths.json`. It lists what would change in its summary, waits for the owner's approval of the
-environment `site-release`, and makes one commit on `site` that holds those files and nothing else. Until the first
-release has created `site`, it says so and does nothing. The game, the build files, the workflows and the changelog
-reach `site` only with a release.
+There are two kinds of release ([Releasing](releasing.md)). A **code release** (a `v*` tag) keeps the owner's approval
+(the `release` environment of the shared `release-publish.yml`); its job `site` then moves `site` to the tag, and
+`docs.yml` publishes the pages and the game of that release. A **site release** (`site-release.yml`) publishes the
+pages alone and needs nobody's approval. Both end the same way: the release bot's App token moves `site`, and the push
+runs `docs.yml`.
+
+`site-release.yml` runs by hand (`gh workflow run site-release.yml --ref develop`), and only from `develop`. A merge to
+`develop` does not start it. Its jobs:
+
+1. `checks`: the composite action `docs-site` (strict build, `check_site_kit.py`, `check_site_pages.py`,
+   `held_sections.py check`, the wiring tests). A failure publishes nothing.
+2. `bootstrap`, only while the branch `site` does not exist: creates `site` at the checked commit of `develop`, with the
+   release bot's token. This is what makes the pages publishable before the first code release.
+3. `publish`, once `site` exists: the shared `publish-site.yml`. It lists what would change, then makes one commit on top
+   of `site` that holds the files matching `tools/docs/site_paths.json` and nothing else, and pushes it.
+
+Where the approval went. The shared `publish-site.yml` waits for a GitHub environment, by default `site-release`. This
+repository passes `environment: site-publish` instead, an environment with no required reviewer, so the job runs at
+once. The checks above stand in for the approval: the build checks, the shared construction of the commit (only site
+paths are copied), the job `guard` of `docs.yml` (a push to `site` that changes any other file is refused before
+anything is built, unless it moves `site` to a release tag), and the game, which `docs.yml` takes from the latest
+release and never builds. The only approval left in the website path is the `release` environment of a code release.
+
+What a site release cannot change: the game, the build files, the workflows (`docs.yml` and the `docs-site` action
+included) and the changelog. They reach `site` with a code release, so a change to the way the site is deployed needs a
+code release before it takes effect. A site release can change `tools/docs/` (the placeholder, the held-section tool and
+the fetch script), because those are site paths.
+
+#### Holding a section of a page
+
+A page is published from `develop`, the game from the last release, so a page can get ahead of the game. To hold a
+section until a release, wrap it in the source of the page:
+
+```html
+<!-- held-until 1.1.0 -->
+
+The words that need release 1.1.0.
+
+<!-- /held-until -->
+```
+
+`tools/docs/held_sections.py strip` runs in the assembly of `docs.yml`: the section is removed from the built page
+while the released version is older than 1.1.0 (or there is no release), and kept, without the markers, from 1.1.0 on.
+`held_sections.py check` (in every build) fails on a marker that is not closed, a nested one, or a version that is not
+`MAJOR.MINOR.PATCH`. The words are checked in the full build before the removal, so a held section in the home page
+still has to match `docs/site/landing.md`. Nothing holds a section automatically: someone has to add the markers, and
+a page that needs no marker is the owner's discipline, as before. A pull request preview shows held sections, because
+it shows the pages of the branch.
 
 ## Documentation site
 

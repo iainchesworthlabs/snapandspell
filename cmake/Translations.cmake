@@ -15,7 +15,7 @@
 # the sources and are not edited by hand except for the translations themselves.
 #
 # The source list is explicit because the QML lives in several modules under
-# apps/app/qml (the application's shell and kit, and the parent, scan and scene
+# apps/app/qml (the application's shell, the Lagoon kit, and the parent, scan and scene
 # modules): one directory covers them today, and a module added outside it must
 # be added here.
 # ---------------------------------------------------------------------------

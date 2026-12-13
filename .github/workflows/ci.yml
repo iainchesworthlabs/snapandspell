@@ -178,7 +178,7 @@ jobs:
       - name: Check out the shared scripts
         uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
       - name: Test the planner
-        run: python3 -m unittest tools/ci/test_plan.py tools/ci/test_quality_history.py tools/ci/test_osv_requirements.py tools/ci/test_merge_sarif.py tools/design/test_make_pixel_art.py
+        run: python3 -m unittest tools/ci/test_plan.py tools/ci/test_quality_history.py tools/ci/test_osv_requirements.py tools/ci/test_merge_sarif.py
       - name: Plan
         id: plan
         shell: bash
@@ -429,7 +429,7 @@ jobs:
         run: build/"$CMAKE_PRESET"/bin/SnapAndSpell.exe --smoke 60
 
       # A picture of every screen and dialog, from the offscreen app, for a reviewer to look at
-      # (docs/testing.md, "Screenshots"): the Toybox restyle is checked against its mockups with
+      # (docs/testing.md, "Screenshots"): the screens are checked against the Lagoon mockups with
       # them. It is not a check, so it never fails the leg; a step that cannot take them says so
       # in its log and the upload finds nothing.
       - name: Screenshots (Windows)

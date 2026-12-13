@@ -3,11 +3,8 @@
 # that open Tracy zones from QML:
 #
 #   import SnapAndSpell.Scene
-#   Profiler.begin("ui.trace")
+#   Profiler.begin("ui.screen")
 #
-# The board scene itself is not here. It is the application's own QML (apps/app/qml/solo/BoardScene.qml):
-# it draws with the kit, which a module built before the application cannot import, and it is plain
-# 2D, so it needs nothing of Qt but Qt Quick (docs/design/board.md, "The shake and the drop").
 
 # The application's QML module sets these for its own target; a module compiled
 # in a directory of its own sets them again (as the parent area's does).

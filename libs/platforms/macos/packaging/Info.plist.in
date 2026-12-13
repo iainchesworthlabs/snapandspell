@@ -46,6 +46,6 @@
          camera. The scanner reads the letters of a board from the camera's
          picture on this device (docs/design/scanner.md). -->
     <key>NSCameraUsageDescription</key>
-    <string>SnapAndSpell uses the camera to read the letters of a board you point it at. The picture stays on this device.</string>
+    <string>Snap and Spell uses the camera to read the letters of a board of dice that you point it at. The pictures are not kept and are never sent anywhere: they stay on this device.</string>
 </dict>
 </plist>

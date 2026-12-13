@@ -1,7 +1,8 @@
 # Toybox Pixel for Snap and Spell
 
-> **Superseded by [Lagoon](../lagoon/DESIGN.md)**, signed off 2026-12-11. Toybox is still what the application
-> looks like until Lagoon is built.
+> **Replaced by [Lagoon](../lagoon/DESIGN.md) on 2026-12-12 and no longer built.** The Toybox screens, kit and
+> pixel fonts were deleted from the program that day. This page is kept as the record of the old design; the
+> files it names (`Theme.qml`, the `qml/kit/` components, the old screens) no longer exist.
 
 Status: draft 1 for sign-off, 2026-10-24. Nothing here is built. It describes the restyle that Stage 5 builds, screen by screen, against the application as it is in `develop` (fa1159b) and the screens listed in section 8. The mockups are in `screens/` and `screenshots/`; `gallery.html` is the gallery. The values are in `tokens.json` (Snake, unchanged) and `sns-tokens.json` (what this project adds).
 

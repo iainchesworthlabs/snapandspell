@@ -44,7 +44,7 @@ bad() { checks=$((checks + 1)); failures=$((failures + 1)); echo "  FAIL  $1" >&
 echo "web bundle: $bundle"
 
 for file in index.html sns-boot.js qtloader.js SnapAndSpell.js SnapAndSpell.wasm \
-            manifest.webmanifest icon-64.png icon-256.png LICENSE.txt NOTICES.txt; do
+            manifest.webmanifest icon-64.png icon-192.png icon-256.png icon-512.png icon-maskable-512.png LICENSE.txt NOTICES.txt; do
   if [ -s "$bundle/$file" ]; then
     ok "$file is there"
   else
@@ -168,6 +168,27 @@ if python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); assert m["name"]
   done
 else
   bad "manifest.webmanifest is not JSON with a name and icons"
+fi
+
+# Each icon is the size the manifest says it is, and the set has the maskable one a home screen asks for
+# (a restyle that remakes the icons must remake them all: a stale 512 is a different picture on the
+# home screen from the favicon).
+if python3 - "$bundle" <<'PY' 2>/dev/null
+import json, os, struct, sys
+bundle = sys.argv[1]
+icons = json.load(open(os.path.join(bundle, "manifest.webmanifest")))["icons"]
+assert any(i.get("purpose") == "maskable" for i in icons)
+for icon in icons:
+    with open(os.path.join(bundle, icon["src"]), "rb") as f:
+        head = f.read(24)
+    assert head[1:4] == b"PNG", icon["src"]
+    width, height = struct.unpack(">II", head[16:24])
+    assert "%dx%d" % (width, height) == icon["sizes"], icon["src"]
+PY
+then
+  ok "the manifest's icons are PNGs of the sizes it declares, with a maskable one"
+else
+  bad "an icon is not a PNG of the size the manifest declares, or there is no maskable icon"
 fi
 
 echo

@@ -13,9 +13,12 @@ Item {
     property string tail: "start"
     property bool compact: false
     property real maximumWidth: 400
+    // Where there is a height it may not pass, the sentence is drawn smaller until it fits. 0 is
+    // no limit.
+    property real maximumHeight: 0
 
     readonly property real paddingX: root.compact ? 14 : 20
-    readonly property real paddingY: root.compact ? 10 : 14
+    readonly property real paddingY: root.maximumHeight > 0 ? 4 : root.compact ? 10 : 14
     readonly property real radius: root.compact ? LagoonTheme.radiusM : LagoonTheme.radiusL
     readonly property real lip: 5
     readonly property real tailSide: 20
@@ -40,6 +43,18 @@ Item {
         role: "speech"
         compact: root.compact
         text: root.text
+    }
+
+    // The height the sentence takes at its full size, wrapped.
+    LagoonLabel {
+        id: wrapped
+        visible: false
+        decorative: true
+        role: "speech"
+        compact: root.compact
+        text: root.text
+        width: label.width
+        wrapMode: Text.Wrap
     }
 
     Rectangle {
@@ -77,6 +92,10 @@ Item {
         x: root.paddingX
         y: root.paddingY
         width: Math.max(0, Math.min(Math.ceil(measure.implicitWidth), root.maximumWidth - 2 * root.paddingX))
+        height: root.maximumHeight > 0 ? Math.min(wrapped.implicitHeight, root.maximumHeight - 2 * root.paddingY)
+                                       : implicitHeight
+        fontSizeMode: root.maximumHeight > 0 ? Text.Fit : Text.FixedSize
+        minimumPixelSize: LagoonTheme.minTextSize
         role: "speech"
         compact: root.compact
         text: root.text

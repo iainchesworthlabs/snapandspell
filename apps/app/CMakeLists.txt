@@ -29,14 +29,12 @@ target_link_libraries(sns_i18n
 sns_add_translations(sns_i18n)
 
 # The profiling seam: one small QML module (`SnapAndSpell.Scene`) with the
-# Profiler singleton, built in scene/. (The board scene itself is the application's own
-# QML, qml/solo/BoardScene.qml: it draws with the kit, which a module built before the
-# application cannot import.)
+# Profiler singleton, built in scene/.
 add_subdirectory(src/scene)
 set(SNS_SCENE_IMPORT_DIR "${CMAKE_CURRENT_BINARY_DIR}/src/scene")
 
 # The touch half of making a word (PathTracer), plain C++ and shared by the two
-# modes' models: Solo Play's SoloModel and the Family Assistant's AssistModel.
+# modes' models: Solo Play's GoalModel and the Family Assistant's AssistModel.
 # A library of its own so the scan module can use it without a second copy of the
 # same object in one application.
 add_library(sns_trace STATIC
@@ -93,50 +91,27 @@ qt_add_executable(SnapAndSpell
 target_compile_definitions(SnapAndSpell PRIVATE
     SNS_DESKTOP_WINDOW=$<BOOL:${SNS_PLATFORM_DESKTOP}>)
 
-# The kit's singletons: tokens, navigation, the sound and touch seam, and the
-# two wording files of the child-facing screens.
+# The window's singletons: the navigation state and the sound and touch seam.
 set_source_files_properties(
-    qml/HomeWording.qml
-    qml/kit/Feedback.qml
-    qml/kit/Navigation.qml
-    qml/kit/Theme.qml
-    qml/solo/JewelsWording.qml
-    qml/solo/SoloWording.qml
+    qml/Feedback.qml
+    qml/Navigation.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # Main.qml shows the parent area and the Family Assistant's screens, modules of
-# their own that are built under parent/ and scan/ (added below), and SoloScreen
-# uses the scene module built above: qmllint looks for them there. The type
-# compiler cannot compile those two (they instantiate types of other modules,
-# whose compiled C++ classes are not theirs to reference), so they are skipped
-# from qmltc - their scripts are still compiled to bytecode by qmlcachegen -
-# and they instantiate their screens dynamically.
+# their own that are built under parent/ and scan/ (added below): qmllint looks
+# for them there. The type compiler cannot compile it (it instantiates types of
+# other modules, whose compiled C++ classes are not theirs to reference), so it
+# is skipped from qmltc - its scripts are still compiled to bytecode by
+# qmlcachegen - and it instantiates its screens dynamically.
 set_source_files_properties(
     qml/Main.qml
-    qml/solo/SoloScreen.qml
     PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
 
-# The rest of the skips are things the shared aqtinstall kit cannot link:
-# - FlatBoard's Timer needs qqmltimer_p.h, and its old-form Connections needs
-#   qqmlconnections_p.h, neither of which the kit ships;
-# - Home, PlayingPanel and JewelsScreen set LayoutMirroring, whose compiled
-#   private class (QQuickLayoutMirroringAttached) the kit's QtQuick DLL does not
-#   export, so qmltc's C++ for them cannot link.
+# SafeStage sets LayoutMirroring, whose compiled private class
+# (QQuickLayoutMirroringAttached) the shared aqtinstall kit's QtQuick DLL does
+# not export, so qmltc's C++ for it cannot link.
 set_source_files_properties(
-    qml/Home.qml
-    qml/solo/FlatBoard.qml
-    qml/solo/JewelsScreen.qml
-    qml/solo/PlayingPanel.qml
-    PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
-
-# The wording singletons carry qsTr(): compiled by qmltc, a translation is
-# captured once at creation, before the catalogue is installed, and is never
-# retranslated when the parent changes the language. They are made dynamically;
-# the tokens (Theme) and the state (Navigation) hold no qsTr and stay compiled.
-set_source_files_properties(
-    qml/HomeWording.qml
-    qml/solo/JewelsWording.qml
-    qml/solo/SoloWording.qml
+    qml/SafeStage.qml
     PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
 
 # My jewels in Lagoon (qml/solo/Collection*.qml). Two singletons, one of them
@@ -156,14 +131,6 @@ set_source_files_properties(
     qml/solo/CollectionWording.qml
     qml/solo/LagoonJewelsScreen.qml
     PROPERTIES QT_QML_SKIP_TYPE_COMPILER TRUE)
-
-# The kit's files are listed once, in qml/kit/kit_files.cmake: the previews and
-# the Qt Quick Test module embed the same set.
-include("${CMAKE_CURRENT_SOURCE_DIR}/qml/kit/kit_files.cmake")
-set(SNS_APP_KIT_SOURCES "")
-foreach(_sns_kit_file IN LISTS SNS_KIT_QML_FILES)
-    list(APPEND SNS_APP_KIT_SOURCES "qml/kit/${_sns_kit_file}")
-endforeach()
 
 # Solo Play in Lagoon, goal-word boards (qml/solo/lagoon_play_files.cmake). It
 # instantiates the Lagoon kit's types, another module's, so the type compiler is
@@ -189,12 +156,10 @@ qt_add_qml_module(SnapAndSpell
     IMPORT_PATH "${CMAKE_CURRENT_BINARY_DIR}/qml/lagoon"
     QML_FILES
         ${SNS_APP_LAGOON_PLAY_SOURCES}
-        qml/Home.qml
-        qml/HomeWording.qml
+        qml/Feedback.qml
         qml/Main.qml
-        ${SNS_APP_KIT_SOURCES}
-        qml/solo/BoardScene.qml
-        qml/solo/BoardThumb.qml
+        qml/Navigation.qml
+        qml/SafeStage.qml
         qml/solo/CollectionEmpty.qml
         qml/solo/CollectionJewel.qml
         qml/solo/CollectionMemory.qml
@@ -203,17 +168,6 @@ qt_add_qml_module(SnapAndSpell
         qml/solo/CollectionView.qml
         qml/solo/CollectionWording.qml
         qml/solo/LagoonJewelsScreen.qml
-        qml/solo/FlatBoard.qml
-        qml/solo/HistorySheet.qml
-        qml/solo/JewelsScreen.qml
-        qml/solo/JewelsWording.qml
-        qml/solo/PlayingPanel.qml
-        qml/solo/SceneDie.qml
-        qml/solo/SceneScript.js
-        qml/solo/ScrollCue.qml
-        qml/solo/SoloBox.qml
-        qml/solo/SoloScreen.qml
-        qml/solo/SoloWording.qml
     SOURCES
         src/frame_profiler.cpp
         src/frame_profiler.hpp
@@ -226,21 +180,9 @@ qt_add_qml_module(SnapAndSpell
         src/goal/goal_slot_model.hpp
         src/goal/sliced_goal_board_job.cpp
         "${SNS_BOARD_MAKER_VARIANT_DIR}/sns/app/board_maker.cpp"
-        src/solo/board_layout.cpp
-        src/solo/board_layout.hpp
         src/solo/path_tracer.hpp
-        src/solo/real_solo_game.cpp
-        src/solo/real_solo_game.hpp
-        src/solo/solo_game.cpp
-        src/solo/solo_game.hpp
-        src/solo/solo_game_factory.cpp
-        src/solo/solo_game_factory.hpp
         src/solo/solo_game_setup.cpp
         src/solo/solo_game_setup.hpp
-        src/solo/solo_layout.cpp
-        src/solo/solo_layout.hpp
-        src/solo/solo_model.cpp
-        src/solo/solo_model.hpp
         src/startup_failure.cpp
         src/startup_failure.hpp
         src/system_colour_scheme.cpp
@@ -299,19 +241,14 @@ qt_add_resources(SnapAndSpell sns_sounds
     BASE "${PROJECT_SOURCE_DIR}/assets/sounds"
     FILES ${SNS_SOUND_FILES})
 
-# The fonts the screens use: the Toybox faces (Pixelify Sans for the chrome, Silkscreen
-# for the upper-case labels) and Andika for the learning text, the dice and every
-# numeral (docs/design/toybox/DESIGN.md, section 4), and Noto Sans SC, JP and Hebrew,
-# subset to the catalogues' characters (tools/design/make_noto_subsets.py), for the
-# languages the first three lack (the web has no system fonts). Fredoka is the display face
-# of the Lagoon design (docs/design/lagoon/DESIGN.md, section 5). They
-# are SIL Open Font Licence works; the notices carry the licence text. They are
+# The fonts the screens use: Fredoka, the display face of the Lagoon design
+# (docs/design/lagoon/DESIGN.md, section 5), Andika for the learning text, the dice and
+# every numeral, and Noto Sans SC, JP and Hebrew, subset to the catalogues' characters
+# (tools/design/make_noto_subsets.py), for the languages the first two lack (the web has no
+# system fonts). They are SIL Open Font Licence works; the notices carry the licence text. They are
 # compiled in rather than installed beside the program, so a package cannot be
 # missing one and QML's font lookup is the same on every target.
 set(SNS_FONT_FILES
-    "${PROJECT_SOURCE_DIR}/assets/fonts/PixelifySans-Medium.ttf"
-    "${PROJECT_SOURCE_DIR}/assets/fonts/PixelifySans-Bold.ttf"
-    "${PROJECT_SOURCE_DIR}/assets/fonts/Silkscreen-Regular.ttf"
     "${PROJECT_SOURCE_DIR}/assets/fonts/Andika-Regular.ttf"
     "${PROJECT_SOURCE_DIR}/assets/fonts/Andika-Bold.ttf"
     "${PROJECT_SOURCE_DIR}/assets/fonts/NotoSansSC-Regular.ttf"

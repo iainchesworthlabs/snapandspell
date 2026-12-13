@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import SnapAndSpell
+import SnapAndSpell.Lagoon
 import "SizeMatrix.js" as SizeMatrix
 
 // The size matrix's audit held to cases: it must find the things it is there to
@@ -22,22 +22,22 @@ TestCase {
         Item {
             width: 400
             height: 300
-            AppButton { x: 10; y: 10; size: "min"; label: "Fine" }
+            LagoonButton { x: 10; y: 10; target: "grownUp"; text: "Fine"; accessibleName: "Fine" }
             Flickable {
                 x: 10; y: 100; width: 300; height: 150
                 contentWidth: 300; contentHeight: 600
                 clip: true
                 // Off the end of a vertical scroller is scrolling, not clipping.
-                AppButton { x: 0; y: 400; size: "min"; label: "Scrolled to" }
+                LagoonButton { x: 0; y: 400; target: "grownUp"; text: "Scrolled to"; accessibleName: "Scrolled to" }
             }
             // A text below the fold of a scroller is read by scrolling; a short text in a wide label is fine.
             Flickable {
                 x: 10; y: 260; width: 300; height: 30
                 contentWidth: 300; contentHeight: 600
                 clip: true
-                Label { x: 0; y: 400; width: 280; text: "Scrolled text" }
+                LagoonLabel { x: 0; y: 400; width: 280; text: "Scrolled text" }
             }
-            Label { x: 10; y: 70; width: 380; text: "Short" }
+            LagoonLabel { x: 10; y: 70; width: 380; text: "Short" }
             // A list that scrolls sideways on purpose.
             Flickable {
                 x: 10; y: 300; width: 300; height: 0
@@ -66,11 +66,11 @@ TestCase {
         Item {
             width: 400
             height: 300
-            Label { x: 330; y: 10; text: "A text that runs off the window" }
+            LagoonLabel { x: 330; y: 10; text: "A text that runs off the window" }
             Item {
                 x: 10; y: 100; width: 120; height: 40
                 clip: true
-                Label { x: 0; y: 30; text: "Cut off below" }
+                LagoonLabel { x: 0; y: 30; text: "Cut off below" }
             }
         }
     }
@@ -80,7 +80,7 @@ TestCase {
         Item {
             width: 400
             height: 300
-            AppButton { x: 10; y: 10; width: 30; height: 30; size: "min"; label: "" }
+            LagoonButton { x: 10; y: 10; width: 30; height: 30; target: "grownUp"; text: ""; accessibleName: "" }
         }
     }
 
@@ -92,9 +92,9 @@ TestCase {
             Item {
                 x: 10; y: 10; width: 100; height: 100
                 clip: true
-                AppButton { x: 60; y: 10; size: "min"; label: "Clipped" }
+                LagoonButton { x: 60; y: 10; target: "grownUp"; text: "Clipped"; accessibleName: "Clipped" }
             }
-            AppButton { x: 380; y: 250; size: "min"; label: "Off the window" }
+            LagoonButton { x: 380; y: 250; target: "grownUp"; text: "Off the window"; accessibleName: "Off the window" }
         }
     }
 
@@ -103,7 +103,11 @@ TestCase {
         Item {
             width: 400
             height: 300
-            AppButton { x: 10; y: 10; width: 60; height: 48; size: "min"; wrap: false; label: "A long label indeed" }
+            Item {
+                x: 10; y: 10; width: 60; height: 48
+                activeFocusOnTab: true
+                Text { width: parent.width; wrapMode: Text.NoWrap; elide: Text.ElideRight; text: "A long label indeed" }
+            }
         }
     }
 
@@ -112,14 +116,14 @@ TestCase {
         Item {
             width: 400
             height: 300
-            AppButton { x: 10; y: 10; size: "min"; label: "One" }
-            AppButton { x: 20; y: 20; size: "min"; label: "Two" }
+            LagoonButton { x: 10; y: 10; target: "grownUp"; text: "One"; accessibleName: "One" }
+            LagoonButton { x: 20; y: 20; target: "grownUp"; text: "Two"; accessibleName: "Two" }
         }
     }
 
     function init() {
         failOnWarning(/.?/)
-        Theme.textScale = 1.0
+        LagoonTheme.textScale = 1.0
     }
 
     function audit(component) {

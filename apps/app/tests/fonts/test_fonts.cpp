@@ -13,9 +13,8 @@ namespace sns::app::test {
 
 bool load_house_fonts() {
     static const bool loaded = [] {
-        // The same fourteen files as SNS_FONT_FILES in apps/app/CMakeLists.txt.
-        constexpr std::array<const char*, 14> files = {
-            "PixelifySans-Medium.ttf",    "PixelifySans-Bold.ttf",   "Silkscreen-Regular.ttf",
+        // The same eleven files as SNS_FONT_FILES in apps/app/CMakeLists.txt.
+        constexpr std::array<const char*, 11> files = {
             "Andika-Regular.ttf",         "Andika-Bold.ttf",         "NotoSansSC-Regular.ttf",
             "NotoSansSC-Bold.ttf",        "NotoSansJP-Regular.ttf",  "NotoSansJP-Bold.ttf",
             "NotoSansHebrew-Regular.ttf", "NotoSansHebrew-Bold.ttf", "Fredoka-Medium.ttf",

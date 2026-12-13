@@ -39,9 +39,8 @@ sns_add_tests(libs/scan/tests)
 sns_add_tests(libs/core/bench)
 
 if(SNS_BUILD_APP)
-    # The application's model tier, the scene script, the window's frame budget
-    # and the two stub shells the screens are checked in. Qt is only here when
-    # the application is.
+    # The application's model tier, the profiler seam and the window's frame
+    # budget. Qt is only here when the application is.
     #
     # Whether Qt Multimedia has a backend here, before the directories whose
     # camera cases skip without one.
@@ -54,14 +53,12 @@ if(SNS_BUILD_APP)
     # each, under the offscreen platform (docs/testing.md, "The interactive
     # QML"). Its own directory scope, not only for tidiness: a QML module's
     # generated qrc is named after its URI and written to the directory scope's
-    # build directory, and the scan preview in apps/app/tests/unit builds a module of the
-    # same URI (measured: "Module "SnapAndSpell" contains no type named
-    # "PreviewHost"" when the two shared a scope).
+    # build directory.
     #
-    # The QML under test aliases the kit and Solo Play files under qml/kit/ and
-    # qml/solo/ into the module. Qt's policy QTP0004 (a qmldir for every such
-    # directory) is NEW; its previous behaviour is deprecated. Set here, in the
-    # scope the directory inherits, as it is in apps/app/tests/unit for the preview.
+    # The QML under test aliases the Solo Play files under qml/solo/ and the
+    # Home files under qml/home/ into the module. Qt's policy QTP0004 (a qmldir
+    # for every such directory) is NEW; its previous behaviour is deprecated.
+    # Set here, in the scope the directory inherits.
     qt_policy(SET QTP0004 NEW)
     sns_add_tests(apps/app/ui-tests)
 endif()

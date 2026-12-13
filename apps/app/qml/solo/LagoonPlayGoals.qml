@@ -276,7 +276,8 @@ Item {
                         size: LagoonTheme.textSize("label", false) * (root.compact ? 0.875 : 1)
                         color: LagoonTheme.textSoft
                         text: LagoonPlayWording.bonusWords
-                        visible: !bonusCell.boxed || chips.count === 0
+                        // In a cell too narrow for the words the star says it alone.
+                        visible: !bonusCell.boxed || (chips.count === 0 && implicitWidth <= bonusFlow.width)
                     }
                     Repeater {
                         model: chips

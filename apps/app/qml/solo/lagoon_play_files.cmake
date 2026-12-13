@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The files of Solo Play in Lagoon (goal-word boards), listed once: the
-# application and the Qt Quick Test module embed the same set. They stand beside
-# Toybox's Solo Play files in this directory until those are removed.
+# application and the Qt Quick Test module embed the same set.
 set(SNS_LAGOON_PLAY_QML_FILES
     LagoonBoxView.qml
     LagoonChest.qml
     LagoonEntrance.qml
     LagoonHistorySheet.qml
     LagoonLevelChip.qml
+    LagoonNoListsScreen.qml
     LagoonPage.qml
     LagoonPlayBar.qml
     LagoonPlayBoard.qml

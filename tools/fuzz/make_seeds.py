@@ -179,6 +179,19 @@ def frame_seeds() -> None:
             if on_line or mark:
                 image[y * side + x] = 220
     write(d, "grid-96x96-gray.bin", frame(side, side, 0, bytes(image)))
+    # Four by four dice with a letter-like mark on each, which the finder fits a grid to and the
+    # reader reads: the way into both that noise does not find.
+    side, pitch = 200, 44
+    dice = bytearray([45]) * (side * side)
+    for row in range(4):
+        for column in range(4):
+            left, top = 14 + column * pitch, 14 + row * pitch
+            for y in range(38):
+                for x in range(38):
+                    stem = 13 <= x <= 17 and 9 <= y <= 28
+                    bar = 13 <= x <= 27 and (24 <= y <= 28 if (row + column) % 2 else 9 <= y <= 13)
+                    dice[(top + y) * side + left + x] = 35 if stem or bar else 215
+    write(d, "dice-200x200-gray.bin", frame(side, side, 0, bytes(dice)))
     rgb = bytearray()
     for value in image:
         rgb += bytes([value, value, value])

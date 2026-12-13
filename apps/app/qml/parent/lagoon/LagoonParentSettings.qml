@@ -12,6 +12,8 @@ Item {
     id: root
 
     required property var controller
+    // The name of the voice that says the words, or "" where there is none.
+    property string voiceName: ""
 
     readonly property var s: controller.settings
     readonly property bool wide: width > height && width >= 900
@@ -170,131 +172,22 @@ Item {
                     }
 
                     Setting {
-                        objectName: "setting_board"
-                        stacked: true
-                        title: ParentWording.settingsBoard
-                        hint: ParentWording.settingsBoardHint
-                        options: [
-                            {value: "standard", label: ParentWording.valueStandard},
-                            {value: "phonics", label: ParentWording.valuePhonics,
-                             enabled: root.controller.phonicsAvailable}
-                        ]
-                        current: root.s.board
-                        onChosen: value => root.controller.setSetting("board", value)
-
-                        LagoonLabel {
-                            Layout.fillWidth: true
-                            visible: !root.controller.phonicsAvailable
-                            role: "caption"
-                            text: ParentWording.settingsBoardNoPhonics
-                            wrapMode: Text.WordWrap
-                        }
-                    }
-
-                    Setting {
-                        objectName: "setting_phase"
-                        visible: root.controller.phonicsAvailable
-                        title: ParentWording.settingsPhase
-                        options: root.controller.phases.map(name => ({value: name, label: name}))
-                        current: root.s.phase
-                        onChosen: value => root.controller.setSetting("phase", value)
-                    }
-
-                    LagoonParentSettingRow {
-                        objectName: "setting_focusSounds"
-                        Layout.fillWidth: true
-                        compact: root.compact
-                        visible: root.controller.focusChoices.length > 0
-                        title: ParentWording.settingsFocus
-                        hint: ParentWording.settingsFocusHint
-
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: LagoonTheme.space2
-
-                            Repeater {
-                                model: root.controller.focusChoices.length
-
-                                LagoonParentOption {
-                                    required property int index
-                                    compact: root.compact
-                                    radio: false
-                                    label: root.controller.focusChoices[index] ?? ""
-                                    chosen: root.s.focusSounds.indexOf(label) >= 0
-                                    accessibleName: ParentWording.settingsFocus + ": " + label
-                                    onClicked: root.controller.toggleFocusSound(label)
-                                }
-                            }
-                        }
-
-                        // How each ticked sound is going, in the words of the dashboard.
-                        Repeater {
-                            model: root.controller.dashboard.sounds.filter(row => row.focus)
-
-                            ColumnLayout {
-                                id: ticked
-                                required property var modelData
-                                Layout.fillWidth: true
-                                spacing: 0
-
-                                LagoonLabel {
-                                    Layout.fillWidth: true
-                                    textFormat: Text.StyledText
-                                    wrapMode: Text.WordWrap
-                                    role: "caption"
-                                    text: "<i>" + ticked.modelData.letters + "</i>: "
-                                          + (ticked.modelData.boardsMet > 0
-                                                 ? ParentWording.onBoardsFoundOn(ticked.modelData.boardsMet,
-                                                                                 ticked.modelData.boardsFound)
-                                                 : ParentWording.notMetYet)
-                                    Accessible.name: text.replace(/<[^>]*>/g, "")
-                                }
-                                LagoonLabel {
-                                    Layout.fillWidth: true
-                                    visible: ticked.modelData.fewWords
-                                    wrapMode: Text.WordWrap
-                                    role: "caption"
-                                    color: LagoonTheme.textSoft
-                                    text: ParentWording.fewWords
-                                }
-                            }
-                        }
-                    }
-
-                    Setting {
                         objectName: "setting_boardSize"
                         stacked: true
                         title: ParentWording.settingsBoardSize
                         hint: ParentWording.settingsBoardSizeHint
-                        options: (root.s.board === "standard" ? [3, 4, 5, 6] : [3, 4]).map(
+                        options: [3, 4, 5, 6].map(
                             size => ({value: size, label: ParentWording.boardSizeLabel(size)}))
                         current: root.s.boardSize
-                        onChosen: value => root.controller.setSetting("boardSize", value)
-                    }
-
-                    Setting {
-                        objectName: "setting_timer"
-                        stacked: true
-                        title: ParentWording.settingsTimer
-                        hint: ParentWording.settingsTimerHint
-                        options: [
-                            {value: "off", label: ParentWording.valueOff},
-                            {value: "up", label: ParentWording.valueCountUp},
-                            {value: "down", label: ParentWording.valueCountDown}
-                        ]
-                        current: root.s.timer
-                        onChosen: value => root.controller.setSetting("timer", value)
-                    }
-
-                    Setting {
-                        objectName: "setting_timerLength"
-                        visible: root.s.timer === "down"
-                        stacked: true
-                        title: ParentWording.settingsTimerLength
-                        options: root.controller.timerLengthChoices.map(
-                            choice => ({value: choice, label: ParentWording.timerLengthLabel(choice)}))
-                        current: root.s.timerLength
-                        onChosen: value => root.controller.setSetting("timerLength", value)
+                        // The library lets a phonics board (free play's, which a store may still hold) be
+                        // 3 or 4 each way only. Goal boards are every size, so a bigger size takes the
+                        // standard board's rule with it: the one change this page makes to a value it
+                        // no longer shows.
+                        onChosen: value => {
+                            if (value > 4 && root.s.board !== "standard")
+                                root.controller.setSetting("board", "standard");
+                            root.controller.setSetting("boardSize", value);
+                        }
                     }
                 }
             }
@@ -362,6 +255,23 @@ Item {
                         options: root.onOff()
                         current: root.s.shake
                         onChosen: value => root.controller.setSetting("shake", value)
+                    }
+                    // Not a setting: the device's voice, named so that one that sounds wrong can be told
+                    // from the rest, and what to do about it.
+                    LagoonParentSettingRow {
+                        objectName: "setting_voice"
+                        Layout.fillWidth: true
+                        compact: root.compact
+                        title: LagoonParentWording.settingsVoice
+                        hint: root.voiceName.length > 0 ? LagoonParentWording.settingsVoiceHint : ""
+                        LagoonLabel {
+                            objectName: "setting_voice_name"
+                            Layout.fillWidth: true
+                            role: "caption"
+                            text: root.voiceName.length > 0 ? root.voiceName : LagoonParentWording.settingsVoiceNone
+                            color: LagoonTheme.textSoft
+                            wrapMode: Text.WordWrap
+                        }
                     }
                 }
 

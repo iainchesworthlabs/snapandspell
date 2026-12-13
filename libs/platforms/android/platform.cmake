@@ -87,17 +87,27 @@ set(SNS_ANDROID_PACKAGING_DIR "${CMAKE_CURRENT_LIST_DIR}/packaging")
 set(SNS_ANDROID_APPLICATION_ID "com.iainchesworthlabs.snapandspell")
 
 # The platform levels. 28 is the lowest Qt 6.12 supports (its toolchain file's
-# default). The target and compile level are the newest the Play Console takes: a level
-# the SDK in use does not have fails androiddeployqt by name.
+# default). The target and compile level are 36, which Google Play requires of a new
+# app and of an update since 31 August 2026: a level the SDK in use does not have
+# fails androiddeployqt by name.
 set(SNS_ANDROID_MIN_SDK 28)
 set(SNS_ANDROID_TARGET_SDK 36)
 
-# Play wants an integer that only grows. Derived from the version so that a tag is
-# enough to make one: 0.1.0 is 10000, 0.2.3 is 20300, 1.0.0 is 1000000. A build that
-# must go out under a number of its own (a second upload of one version) passes
-# -DSNS_ANDROID_VERSION_CODE=...
+# Play wants an integer that only grows, and refuses one it has seen. It is the
+# version, as major, two digits of minor and two of patch, then four digits for the
+# build: 1.0.0 built as run 57 is 100000057, and any 1.0.1 is above every 1.0.0. The
+# build number is what tells two uploads of one version apart (a release candidate and
+# the release have the same version); release.yml gives it the number of the workflow
+# run. -DSNS_ANDROID_VERSION_CODE=... replaces the whole code.
 set(SNS_ANDROID_VERSION_CODE "" CACHE STRING
-    "versionCode of the package (empty: derived from the project version)")
+    "versionCode of the package (empty: derived from the version and SNS_ANDROID_BUILD_NUMBER)")
+set(SNS_ANDROID_BUILD_NUMBER "" CACHE STRING
+    "Build number inside versionCode, 1 to 9999 (empty: 0, for a build that is not uploaded)")
+if(SNS_ANDROID_BUILD_NUMBER AND NOT SNS_ANDROID_BUILD_NUMBER MATCHES "^[1-9][0-9]?[0-9]?[0-9]?$")
+    message(FATAL_ERROR
+        "SNS_ANDROID_BUILD_NUMBER is '${SNS_ANDROID_BUILD_NUMBER}': it is a whole number from 1 to "
+        "9999 without a leading zero (it has four digits of the versionCode).")
+endif()
 
 # The data the program reads beside its executable on a desktop is compiled into the
 # application's resources here and unpacked on first start (paths_android.cpp, which
@@ -112,8 +122,12 @@ function(sns_platform_configure_app target)
     if(SNS_ANDROID_VERSION_CODE)
         set(_code "${SNS_ANDROID_VERSION_CODE}")
     else()
+        set(_build 0)
+        if(SNS_ANDROID_BUILD_NUMBER)
+            set(_build "${SNS_ANDROID_BUILD_NUMBER}")
+        endif()
         math(EXPR _code
-            "${PROJECT_VERSION_MAJOR} * 1000000 + ${PROJECT_VERSION_MINOR} * 10000 + ${PROJECT_VERSION_PATCH} * 100")
+            "${PROJECT_VERSION_MAJOR} * 100000000 + ${PROJECT_VERSION_MINOR} * 1000000 + ${PROJECT_VERSION_PATCH} * 10000 + ${_build}")
     endif()
 
     # A package source directory is copied over Qt's own template by androiddeployqt:

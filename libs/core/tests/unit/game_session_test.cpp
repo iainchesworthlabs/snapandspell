@@ -2764,3 +2764,27 @@ TEST_CASE("a dealt standard board has the dice its reported seed rolls, face for
         }
     }
 }
+
+TEST_CASE("a blocked word on the standard board is a real word that does not count",
+          "[session][block]") {
+    // The dictionary without TIP, as the program builds it from the block list.
+    const sns::Dictionary counted = english().without({"tip"});
+    const sns::SessionData data{.dictionary = english(), .dice = &test_dice(), .counted = &counted};
+
+    sns::SessionSnapshot snapshot = standard_snapshot();
+    snapshot.board->viable_total = standard_hand_words.size() - 1;
+    auto restored = sns::GameSession::restore(snapshot, data, {});
+    REQUIRE(restored.has_value());
+    sns::GameSession session = *std::move(restored);
+
+    // TIP is real and is on the board, and it is neither found, named, recorded nor rewarded.
+    const sns::TraceOutcome blocked = session.trace(tip, 5);
+    CHECK(blocked.kind == TraceKind::real_not_todays);
+    CHECK_FALSE(blocked.find.has_value());
+    CHECK(blocked.stars() == 0);
+    CHECK(session.finds().empty());
+    CHECK(session.stars() == 0);
+
+    // The words next to it still count.
+    CHECK(session.trace(pit_path, 6).find.has_value());
+}

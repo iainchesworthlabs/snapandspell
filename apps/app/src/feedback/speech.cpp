@@ -32,6 +32,12 @@ void Speech::setOutput(Output output) {
     impl_->output = std::move(output);
 }
 
+QString Speech::voiceName() const {
+    // An output put in its place is not a voice, and asking for the engine's name would
+    // make an engine the test said it did not want.
+    return impl_->output ? QString() : impl_->backend.voice_name();
+}
+
 bool Speech::say(const QString& text, double volume) {
     if (text.isEmpty()) {
         return false;

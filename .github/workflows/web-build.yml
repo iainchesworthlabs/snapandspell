@@ -17,7 +17,7 @@ name: Web build
 # What the browser run does not show is listed in docs/ci.md ("What the web has and has not
 # shown"): nothing here plays a game, and no mobile browser runs it.
 #
-# docs.yml calls it too, on a push to the branch `site`, for the game on the website.
+# The website does not call it: the site serves the web bundle that a release attached (docs.yml, tools/docs/fetch_released_game.sh).
 #
 # release.yml calls this workflow (the `web` job) to make the web bundle of a release: the
 # artifact is then named package-web, so that the shared Publish job collects it with the other

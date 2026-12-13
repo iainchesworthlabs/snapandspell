@@ -224,3 +224,20 @@ TEST_CASE("the backend with nothing to capture is safe to stop and to read",
     backend.reset();
     SUCCEED("destroyed without a camera, a session or a preview in use");
 }
+
+TEST_CASE("the camera format asked for is the smallest with a long side of 1280 or more",
+          "[app][camera][backend]") {
+    using sns::app::preferred_format_index;
+    CHECK_FALSE(preferred_format_index({}).has_value());
+
+    // A phone's list: 1280 by 720 is enough and is the smallest that is.
+    CHECK(preferred_format_index({{640, 480}, {1920, 1080}, {1280, 720}, {3840, 2160}}) == 2);
+    // A portrait format counts by its long side.
+    CHECK(preferred_format_index({{720, 1280}, {1080, 1920}}) == 0);
+    // None reaches it: the largest there is.
+    CHECK(preferred_format_index({{320, 240}, {640, 480}, {160, 120}}) == 1);
+    // One format is the answer whatever it is.
+    CHECK(preferred_format_index({{176, 144}}) == 0);
+    // Equal sizes: the first.
+    CHECK(preferred_format_index({{1280, 720}, {1280, 720}}) == 0);
+}

@@ -16,17 +16,18 @@ QtObject {
 
     // --- the way in and out --------------------------------------------------
     readonly property string back: qsTr("Back")
-    readonly property string parent: qsTr("For grown-ups")
 
     // --- scan.ready ----------------------------------------------------------
     readonly property string readyTitle: qsTr("Put the board in the frame")
+    //: Under the frame: how to hold the board so that the letters can be read.
+    readonly property string readyHint: qsTr("Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.")
     readonly property string capture: qsTr("Capture")
     readonly property string typeBoard: qsTr("Type in your board")
     readonly property string reading: qsTr("Reading the board…")
     //: A camera that was not found may still be there: covered, busy or plugged
     //: in after the screen opened. The retry button is the way to look again.
     readonly property string cameraAbsent: qsTr("No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.")
-    readonly property string cameraRefused: qsTr("The camera is not allowed. Allow it in your device settings, then try again. You can type in your board.")
+    readonly property string cameraRefused: qsTr("The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.")
     readonly property string cameraBroken: qsTr("The camera did not start. Close other apps that use it and try again, or type in your board.")
     //: Look for the camera again without leaving the ready screen.
     readonly property string tryCameraAgain: qsTr("Try camera again")
@@ -87,6 +88,7 @@ QtObject {
     readonly property string boardSize: qsTr("Board size")
     readonly property string doubtfulHint: qsTr("A ringed tile may be wrong. Tap it to change the letter.")
     readonly property string incomplete: qsTr("Every tile needs a letter before the board can play.")
+    readonly property string notSquare: qsTr("The board has to be square. Choose its size, 3 to 6 each way.")
     readonly property string noGame: qsTr("The board could not be started. Try again.")
     //: A typed board's secondary action: clear it and start typing a fresh one.
     readonly property string startOver: qsTr("Start over")
@@ -95,7 +97,6 @@ QtObject {
     readonly property string scanAgain: qsTr("Scan again")
     //: The grown-up confirms the board and starts the round.
     readonly property string startPlaying: qsTr("Start playing")
-    readonly property string doubtfulMark: "?"
     //: Shown over a blank typed board, so the empty grid says what to do.
     readonly property string typedHint: qsTr("Tap a square to choose its letter. Start playing opens when every square has one.")
     //: Under the typed board once every square has a letter.
@@ -127,11 +128,7 @@ QtObject {
     // --- assist.playing ------------------------------------------------------
     readonly property string wordsFound: qsTr("Words I found")
     readonly property string noWordsYet: qsTr("No words yet")
-    readonly property string showStart: qsTr("Show me a start")
     readonly property string newBoard: qsTr("New board")
-    //: The screen-reader name of the ring that lights the start tile.
-    readonly property string startHere: qsTr("Start here")
-    readonly property string earlierBoards: qsTr("Earlier boards")
     //: Puts the path being made down.
     readonly property string clear: qsTr("Clear")
     //: Hands the path being made in as a word.
@@ -147,13 +144,7 @@ QtObject {
     }
 
     readonly property string noWordsHint: qsTr("Trace a word on the board and it lands here.")
-    readonly property string historyEmpty: qsTr("No earlier boards yet")
-    readonly property string historyEmptyHint: qsTr("A board you leave is kept here.")
 
-    //: One earlier board's caption: its size and how many words were found.
-    function historyCaption(size, found) {
-        return qsTr("%1 x %1, %2 found").arg(size).arg(found);
-    }
 
     function foundName(word) {
         return qsTr("%1, found").arg(word);

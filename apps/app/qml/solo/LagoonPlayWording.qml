@@ -50,6 +50,11 @@ QtObject {
     // Pip fills the last slot when the child has found many words and not that one.
     readonly property string pipHelped: qsTr("Pip found the last one with you!")
 
+    // A real board, which hides what it hides.
+    readonly property string noHiddenWords: qsTr("No hidden words here. Find any word!")
+    function boardHides(count) {
+        return count === 1 ? qsTr("Your board hides 1 word!") : qsTr("Your board hides %1 words!").arg(count);
+    }
     function canYouFind(count) {
         return count === 1 ? qsTr("Can you find my word?") : qsTr("Can you find my %1 words?").arg(count);
     }
@@ -131,8 +136,13 @@ QtObject {
     // --- after a board ------------------------------------------------------
     readonly property string myWords: qsTr("My words")
     readonly property string playAgain: qsTr("Play again")
+    readonly property string changeSize: qsTr("Change board size")
     readonly property string home: qsTr("Home")
     readonly property string wordsSafe: qsTr("Your words are safe in your collection.")
+
+    // --- the word lists could not be read ------------------------------------
+    readonly property string noListsMessage: qsTr("Oh no! My word lists are lost.")
+    readonly property string noListsHint: qsTr("Snap and Spell cannot make a board right now. A grown-up can install the game again.")
 
     function allFound(count) {
         return count === 1 ? qsTr("You found my word!") : qsTr("You found all %1 words!").arg(count);

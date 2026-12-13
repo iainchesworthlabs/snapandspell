@@ -465,3 +465,20 @@ TEST_CASE("a board the store cannot keep is told as a save failure, once", "[app
     good.model->leave();
     CHECK_FALSE(good.model->saveFailed());
 }
+
+TEST_CASE("a round played as a goal board is not recorded here", "[app][scan][assist]") {
+    Fixture fixture;
+    AssistModel& model = *fixture.model;
+    REQUIRE(model.begin(3, 3, the_tiles));
+    model.discard();
+    // The board is still there to be read.
+    CHECK(model.tiles() == the_tiles);
+    model.leave();
+    CHECK(fixture.store.data().boards.empty());
+    CHECK_FALSE(model.saveFailed());
+
+    // The next round is recorded as before.
+    REQUIRE(model.begin(3, 3, the_tiles));
+    model.leave();
+    CHECK(fixture.store.data().boards.size() == 1);
+}

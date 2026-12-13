@@ -58,6 +58,10 @@ FocusScope {
         return sizes.map(side => ({value: side, label: ScanWording.sizeLabel(side)}));
     }
 
+    // The game draws square boards, 3 to 6 each way: a reading that came out another shape has to be
+    // given a size (the size choice below) before it can be played.
+    readonly property bool square: root.scan.rows === root.scan.columns
+
     // The one thing the grown-up most needs to know now.
     readonly property string guidance: {
         if (root.problem === "noGame") {
@@ -65,6 +69,9 @@ FocusScope {
         }
         if (!root.scan.draftFromCamera && root.blank) {
             return ScanWording.typedHint;
+        }
+        if (!root.square) {
+            return ScanWording.notSquare;
         }
         if (root.scan.doubtful.length > 0) {
             return ScanWording.doubtfulHint;
@@ -99,7 +106,7 @@ FocusScope {
 
     // With ringed tiles left, ask first.
     function requestPlay() {
-        if (!root.scan.complete) {
+        if (!root.scan.complete || !root.square) {
             return;
         }
         if (root.scan.doubtful.length > 0) {
@@ -285,7 +292,7 @@ FocusScope {
                         Layout.row: 1
                         Layout.fillWidth: true
                         options: root.sizeOptions
-                        current: root.scan.size
+                        current: root.square ? root.scan.size : 0
                         onChosen: value => root.scan.resize(value, value)
                     }
 
@@ -374,7 +381,7 @@ FocusScope {
             compact: root.compact || root.shortWindow
             glyph: "check"
             text: ScanWording.startPlaying
-            enabled: root.scan.complete
+            enabled: root.scan.complete && root.square
             width: actions.stacked ? actions.width : actions.width - againButton.width - actions.gap
             x: actions.stacked || root.mirrored ? 0 : againButton.width + actions.gap
             onClicked: root.requestPlay()

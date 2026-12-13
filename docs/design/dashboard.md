@@ -11,8 +11,9 @@ page, and what is for the reviewer.
 **Scope.** The MVP's dashboard is **on the device and nowhere else**
 (section 12.2): no export, no printable summary, no e-mail, no voice clip, no
 time played and no limit on play. Those stay in the brief and are deferred, not
-removed (question 62). (A board clock the parent can set is built and is not
-the limit this sentence defers: [D8](../roadmap.md#4-decisions-that-gate-the-plan).) This page designs the part that is in the MVP and records the
+removed (question 62). (A board clock the parent could set was built and was not
+the limit this sentence defers: [D8](../roadmap.md#4-decisions-that-gate-the-plan). It was removed from the
+settings on 2026-12-12 with free play.) This page designs the part that is in the MVP and records the
 constraints the deferred parts have to meet when they return.
 
 Everything shown is a statement about a child's learning. It needs the literacy
@@ -109,6 +110,9 @@ Observations, not assessments, and never about a gap:
 
 ## Focus sounds
 
+*Not shown since 2026-12-12: the Lagoon settings no longer have Focus sounds, because only free play, the one game that
+seeded a phonics board, used them. The store keeps the saved choice untouched. The dashboard's Sounds card is unchanged.*
+
 The parent ticks the sounds the school is on this week (7.4). They steer
 seeding (see [Phonics](phonics.md#seeding)): targets prefer words with a ticked
 grapheme. The relationship to phases (question 45): **a phase is a set of
@@ -119,14 +123,19 @@ use this sound yet".
 
 ## Settings
 
+**Since 2026-12-12 the Lagoon parent settings no longer show Board, Phase, Focus sounds, Time on the board (the
+clock) or its length**: free play was the only game they drove. The store keeps their saved values untouched
+(`ParentController` still reads and writes them; no file format change). Those rows of the table below are the
+design as it was, and are marked.
+
 | Setting | Values | Default |
 | --- | --- | --- |
 | Help | **As built:** Off, a start tile (the first press lights it, the next hides it), or two letters (the start tile, then the word's first two tiles); default two letters ([D12](../roadmap.md#4-decisions-that-gate-the-plan), to confirm). The design: On or Off, and after the MVP a dial of five stops | Two letters |
-| Time on the board | Off, count up, or count down for 1, 2, 3, 5, 10, 15, 20 or 30 minutes (default 5 when counting down); a count-down ends the board and keeps what was found. Not in the original design ([D8](../roadmap.md#4-decisions-that-gate-the-plan)) | Off |
-| Board | Standard (dice) or Phonics (a phase's words, grapheme blocks, sounding out) | Standard |
-| Phase | A or B (generic names; contents are the reviewer's). Used by the Phonics board | A |
-| Focus sounds | A subset of the phase's graphemes | None |
-| Board size | 3x3 to 6x6 on the standard board, 3x3 or 4x4 on the phonics board | 3x3, then the last used |
+| Time on the board (**no longer shown**) | Off, count up, or count down for 1, 2, 3, 5, 10, 15, 20 or 30 minutes (default 5 when counting down); a count-down ends the board and keeps what was found. Not in the original design ([D8](../roadmap.md#4-decisions-that-gate-the-plan)) | Off |
+| Board (**no longer shown**) | Standard (dice) or Phonics (a phase's words, grapheme blocks, sounding out) | Standard |
+| Phase (**no longer shown**) | A or B (generic names; contents are the reviewer's). Used by the Phonics board | A |
+| Focus sounds (**no longer shown**) | A subset of the phase's graphemes | None |
+| Board size | 3x3 to 6x6 (the phonics board's 3x3 or 4x4 limit went with free play) | 3x3, then the last used |
 | Sound it out | Full, the word only, off | Full |
 | Celebration sounds | Full, quiet, off | Full |
 | Sound, Vibration | On, off | On |
@@ -158,7 +167,7 @@ use this sound yet".
 | --- | --- | --- |
 | "Read aloud" voice recording | 41 | Have its privacy review first; the microphone permission, its retention and deletion, and each store's children's-app policy |
 | Time played | 52 | Define "played" as active play (a touch within the last 30 s, say) and a day's end; not stored in the MVP, so nothing past can be reconstructed |
-| A parent-set limit on play (a daily or weekly allowance, a locked session) | 53, 54 | Sit beside the system's own screen-time controls (iPadOS has them; a browser has none); never end play abruptly; and square with "nothing pushes the child to continue". The board clock above is not this: it ends one board, on the parent's setting, and nothing is stored |
+| A parent-set limit on play (a daily or weekly allowance, a locked session) | 53, 54 | Sit beside the system's own screen-time controls (iPadOS has them; a browser has none); never end play abruptly; and square with "nothing pushes the child to continue". The board clock above was not this (it ended one board, on the parent's setting, with nothing stored) and is gone |
 | Weekly milestone callouts ("their first 5-letter word") and parent advice lines ("point out a *ch* word") (PRD 7.4) | | Be reviewed wording, as the definitions above are. **Not built**: the dashboard has a "This week" line and the longest word only; these were neither built nor listed here until 2026-10-22 |
 | The printable summary and its e-mail | 55 to 57 | Be a parent's action with a preview, behind the gate, handed to the system's share and print facilities with no stored address; the first route by which a child's data leaves |
 

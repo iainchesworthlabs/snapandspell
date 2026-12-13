@@ -135,14 +135,13 @@ struct Dealt {
 // dictionary, and roll again, with the next seed of the stream, until the board
 // holds a word. Nothing else is asked of it: there is no range of words to land.
 [[nodiscard]] std::expected<Dealt, SessionError> deal_standard(const DiceSets& dice,
-                                                               const Dictionary& dictionary,
+                                                               const WordSets& words,
                                                                const SessionOptions& options,
                                                                BoardSize size, std::uint32_t seed) {
     const DiceSet* set = dice.find(side(size));
     if (set == nullptr) {
         return std::unexpected(SessionError::bad_dice);
     }
-    const WordSets words = WordSets::standard(dictionary);
     const DealOptions deal_options{.min_viable = 1, .max_rolls = options.max_rolls};
     auto dealt = deal_standard_board(*set, words, seed, deal_options);
     if (!dealt) {
@@ -235,6 +234,7 @@ std::string_view to_string(SessionError error) noexcept {
 
 GameSession::GameSession(const SessionData& data, SessionOptions options)
     : dictionary_(&data.dictionary),
+      counted_(data.counted != nullptr ? data.counted : &data.dictionary),
       dice_(data.dice),
       phase_(data.phase),
       options_(std::move(options)),
@@ -274,7 +274,7 @@ std::expected<GameSession, SessionError> GameSession::create(const SessionData& 
 }
 
 WordSets GameSession::words() const noexcept {
-    return options_.mode == BoardMode::standard ? WordSets::standard(*dictionary_)
+    return options_.mode == BoardMode::standard ? WordSets{*dictionary_, *counted_}
                                                 : WordSets::phonics(*dictionary_, *phase_);
 }
 
@@ -341,8 +341,9 @@ std::expected<void, SessionError> GameSession::shake() {
     auto zone = profiling::zone<"board.deal">();
 
     const bool standard = options_.mode == BoardMode::standard;
-    auto dealt = standard ? deal_standard(*dice_, *dictionary_, options_, size_, seed_)
-                          : deal_phonics(*phase_, options_, size_, recent_, seed_);
+    auto dealt =
+        standard ? deal_standard(*dice_, WordSets{*dictionary_, *counted_}, options_, size_, seed_)
+                 : deal_phonics(*phase_, options_, size_, recent_, seed_);
     if (!dealt) {
         return std::unexpected(dealt.error());
     }

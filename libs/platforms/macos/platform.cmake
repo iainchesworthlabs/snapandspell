@@ -50,7 +50,7 @@ set(SNS_MACOS_PACKAGING_DIR "${CMAKE_CURRENT_LIST_DIR}/packaging")
 # (packaging/Info.plist.in: the identifier, the version, the languages and the
 # camera usage text macOS requires before it lets a program use the camera) and
 # its icon (packaging/AppIcon.icns, made from assets/icon by
-# tools/package/make_icns.py). CMake fills the template's ${MACOSX_BUNDLE_...}
+# tools/package/make_icons.py). CMake fills the template's ${MACOSX_BUNDLE_...}
 # names in from the properties below.
 function(sns_platform_configure_app target)
     set_target_properties(${target} PROPERTIES

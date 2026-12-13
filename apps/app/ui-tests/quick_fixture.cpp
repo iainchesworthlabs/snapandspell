@@ -4,13 +4,13 @@
 #include <QDir>
 #include <QQmlContext>
 #include <array>
+#include <filesystem>
 #include <string_view>
 #include <utility>
 
 #include "../tests/unit/fake_camera.hpp"
 #include "assist_game.hpp"
 #include "camera_source.hpp"
-#include "fake_solo_game.hpp"
 #include "media_probe.hpp"
 #include "sns/scan/reading.hpp"
 #include "test_fonts.hpp"
@@ -52,7 +52,6 @@ void QuickFixture::qmlEngineAvailable(QQmlEngine* engine) {
 void QuickFixture::reset() {
     clock_ = 1000;
     useLanguage(QStringLiteral("en"));
-    resetSolo();
     resetParent(true);
     resetScan();
     resetAssist();
@@ -76,12 +75,6 @@ void QuickFixture::advance(qint64 milliseconds) {
     clock_ += milliseconds;
 }
 
-void QuickFixture::resetSolo() {
-    retired_solos_.push_back(std::move(solo_));
-    solo_ = std::make_unique<sns::app::SoloModel>(std::make_unique<sns::app::FakeSoloGame>());
-    setContextProperty("soloModel", solo_.get());
-}
-
 void QuickFixture::resetParent(bool busy) {
     auto data = std::make_unique<ParentData>();
     if (busy) {
@@ -94,6 +87,16 @@ void QuickFixture::resetParent(bool busy) {
     retired_parents_.push_back(std::move(parent_));
     parent_ = std::move(data);
     setContextProperty("parentController", &parent_->controller);
+}
+
+void QuickFixture::useSavedParentStore() {
+    resetParent(false);
+    const std::filesystem::path file(
+        QDir::temp().filePath(QStringLiteral("sns-store-screenshots.json")).toStdU16String());
+    std::error_code ignored;
+    std::filesystem::remove(file, ignored);
+    parent_->store = sns::Store::open(file).store;
+    parent_->controller.useStore(&parent_->store);
 }
 
 void QuickFixture::resetParentWithEmptyStore() {

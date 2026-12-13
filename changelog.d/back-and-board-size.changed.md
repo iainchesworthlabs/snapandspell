@@ -1,0 +1,1 @@
+**Back from a board goes to the box, and the summary can change the board size.** Back on a board in play now goes to the box, where the size is chosen, rather than to Home with the board waiting behind the Play button; Back from the box goes Home. After a board, "Change board size" sits between Play again and Home.

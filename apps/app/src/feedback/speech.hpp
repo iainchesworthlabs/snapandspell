@@ -24,6 +24,11 @@ class Speech : public QObject {
 
     // Whether the platform has a text-to-speech engine at all.
     Q_PROPERTY(bool available READ available CONSTANT)
+    // The name of the voice that says the words, as the platform gives it, or empty
+    // where there is none. Chosen when first asked for or when the first word is said
+    // (voice_choice.hpp), and not changed after, so it is constant. Shown in the
+    // parent area so that a voice that sounds wrong can be named.
+    Q_PROPERTY(QString voiceName READ voiceName CONSTANT)
     // How many utterances have been asked for. A request, not a voice heard.
     Q_PROPERTY(int utterances READ utterances NOTIFY spoken)
 
@@ -33,6 +38,7 @@ public:
 
     [[nodiscard]] bool available() const;
     [[nodiscard]] int utterances() const;
+    [[nodiscard]] QString voiceName() const;
 
     // The whole word, through the platform's voice. `volume` is 0 to 1. False,
     // and nothing said, for an empty word.

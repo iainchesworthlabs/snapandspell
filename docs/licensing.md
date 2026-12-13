@@ -29,7 +29,7 @@ How to read the evidence marks:
 the CLI do not use it). The window links Qt under the LGPL-3.0 and draws its board in 2D, so a
    build of the window is **GPL-3.0-or-later**, like the sources (see [Qt](#qt)). Until 2026-10-24
    the board was 3D, with Qt Quick 3D, which Qt offers only under the GPL-3.0 or commercially, and
-   the binary was GPL-3.0 only; the pixel scene of the Toybox restyle removed it. A package of the
+   the binary was GPL-3.0 only; the 2D board that replaced it removed it. A package of the
    window says what it is in its notices.
 5. **The English word list is ENABLE**, a separate public-domain work kept
    unmodified in `data/dictionaries/` (see [The word list](#the-word-list)).
@@ -52,16 +52,50 @@ unmodified GPLv3. `vcpkg.json` says `GPL-3.0-or-later`, and so does this page.
   is no contributor agreement.
 - **Not covered by that statement:** the third-party components below, and the
   code from before the licence was chosen ([History](#history)).
-- **App stores.** Nothing has been released and there are no store listings
-  yet, so GPLv3's friction with some stores' terms is not a live question for
-  the first release. A ZIP that a CI run produces is a package, not a
-  distribution. It will be a live question when the tablet and phone targets in
-  the
-  [product requirements](product-requirements.md) and the
-  [roadmap](roadmap.md) are built: the Apple App Store in particular. The
-  analysis to repeat is the one in Cubeulator's
-  [LICENSE-NOTE.md](https://github.com/iainchesworthlabs/cubeulator/blob/main/LICENSE-NOTE.md)
-  and [licensing paper](https://github.com/iainchesworthlabs/cubeulator/blob/main/docs/licensing.md).
+- **App stores.** Nothing has been released to a store yet. The release workflow can send an iOS build
+  to TestFlight and make a signed Android bundle, so the question below is now live.
+
+## App stores
+
+This section lists what is open. It decides nothing.
+
+Decided 2026-12-12 by the owner: the recommendation is accepted. Internal TestFlight goes ahead; legal advice on the GPL
+and a statically linked Qt is taken **before external testing or any public release**. The legal question itself, and
+the questions below, remain the owner's and are open.
+
+Facts:
+
+- GPLv3 forbids adding restrictions to the rights it gives (sections 10 and 12), and, for software conveyed in
+  a consumer device, asks that the recipient can install a modified version (section 6) [V: `LICENSE`].
+- Apple distributes App Store and TestFlight apps under its own terms and code signing. The Free Software
+  Foundation's published position is that the App Store's terms conflict with the GPL, and apps have been
+  removed after a copyright holder complained (VLC, 2011) [I][L].
+- A copyright holder may license their own code on other terms, or add a permission for app stores (GPLv3
+  section 7). The history has one author for this project's code [V: `git shortlog`].
+- Qt is not the author's code. On iOS it is linked **statically** into the app
+  (`libs/platforms/ios/platform.cmake`). It is offered under LGPL-3.0, GPL-2.0, GPL-3.0 or a commercial
+  licence [I].
+- The word list is in the public domain, and the typefaces are under the SIL Open Font License; neither adds to
+  the question [V], [I].
+
+Open questions for the owner:
+
+1. **May this program go on the App Store as it is?** As the only author you cannot infringe your own
+   copyright, but the terms you publish it under tell others what they may do. Do you want to add an app store
+   permission (GPLv3 section 7) to the licence notice?
+2. **What about outside contributions?** They are accepted as GPL-3.0-or-later with no contributor agreement, so a
+   permission added now does not cover another person's earlier code, and later contributors would need to
+   agree to it.
+3. **Does Qt's licence allow it?** Your permission cannot cover Qt. Under the LGPL-3.0 a statically linked app
+   must let a user relink it with a changed Qt (section 4) and, on a consumer device, install the result. The
+   source is public and anyone with a Mac and a developer account can rebuild it; whether that satisfies the
+   licence on iOS is disputed. The alternatives are a commercial Qt licence or no iOS release.
+4. **Google Play** has no code signing barrier to installing a modified build from outside the store, and its
+   terms are generally thought compatible [I][L]. Do you want legal confirmation for it too?
+
+The analysis behind these for a sibling project is in Cubeulator's
+[LICENSE-NOTE.md](https://github.com/iainchesworthlabs/cubeulator/blob/main/LICENSE-NOTE.md) and
+[licensing paper](https://github.com/iainchesworthlabs/cubeulator/blob/main/docs/licensing.md).
 
 ## Inventory
 
@@ -105,8 +139,8 @@ build used and a package cannot be made without it. Its layers:
 - ENABLE, the public-domain word list ([below](#the-word-list)), with its
   SHA-256 and the pointer to `data/README.md`;
 - the interface's translations, which are this repository's own text;
-- the bundled light probe, the project's own, and the six bundled typefaces
-  (Pixelify Sans, Silkscreen, Andika, and Noto Sans SC, JP and Hebrew), each under the SIL Open Font License with
+- the bundled light probe, the project's own, and the five bundled typefaces
+  (Fredoka, Andika, and Noto Sans SC, JP and Hebrew), each under the SIL Open Font License with
   its copyright and licence text reproduced in the notices;
 - Catch2, BSL-1.0, used to build and test and **not shipped**.
 
@@ -124,7 +158,7 @@ optional window (`SNS_BUILD_APP`) uses it. The modules it links are Core, Gui,
 Qml, Quick, Quick Controls 2, Quick Shapes, Multimedia, Sensors and TextToSpeech, which Qt
 offers under the LGPL-3.0 as well as the GPL (2 or 3) and a commercial licence. The board
 scene was 3D until 2026-10-24, with **Quick 3D**, which Qt offers only as commercial or
-GPL-3.0-only, and the binary was GPL-3.0 only; the owner chose the 2D pixel scene
+GPL-3.0-only, and the binary was GPL-3.0 only; the owner chose a 2D board
 (DESIGN.md, 12.1) and the "or later" is back. Qt Quick 3D is not linked, deployed or listed
 in the package any more. The three
 feedback modules are optional at configure time: a kit without them builds the
@@ -198,15 +232,12 @@ Rules for word lists:
 
 ## Fonts and the interface's languages
 
-**Six typefaces are bundled**, all under the SIL Open Font License 1.1:
+**Five typefaces are bundled** (eleven files), all under the SIL Open Font License 1.1:
 
-- **Andika** (Regular, Bold), SIL Global, for the reading text and the dice;
-- **Pixelify Sans** (Medium, Bold), The Pixelify Sans Project Authors, for the
-  interface's wordmark, headings, buttons and labels (static instances of the
-  upstream variable font, made by `tools/design/make_fonts.py`; the licence names
-  no Reserved Font Name);
-- **Silkscreen** (Regular), The Silkscreen Project Authors, for small upper-case
-  labels;
+- **Fredoka** (Medium, SemiBold, Bold), The Fredoka Project Authors, for the titles,
+  headings, buttons and labels (static instances of the upstream variable font, made
+  by `tools/design/make_fredoka.py`; the licence names no Reserved Font Name);
+- **Andika** (Regular, Bold), SIL Global, for the reading text, the dice and the numerals;
 - **Noto Sans SC** and **Noto Sans JP** (Regular, Bold), Adobe (the Source Han Sans
   family, published by Google under these names), for Chinese and Japanese text;
 - **Noto Sans Hebrew** (Regular, Bold), The Noto Project Authors, for Hebrew and
@@ -239,11 +270,16 @@ catalogues (`qtbase_*.qm` and friends) are **not** installed or merged.
 
 Both are built (`libs/scan`) and add **no third-party code beyond Qt**: the desktops'
 camera backend is Qt Multimedia (already recorded above), and the reader is the
-project's own C++23 over a byte buffer, matching glyphs against the project's own stroke
-font (a drawing of the project's, not a typeface of anyone's), with no trained model and
-no data file. So nothing here has a further licence to record yet. An OpenCV-backed reader, a Vision
-reader on the iPad, or a font or model trained from the real dice would each add one
-([Scanner design](design/scanner.md#no-image-dependency)). When one is added:
+project's own C++23 over a byte buffer, with no trained model and no data file. It
+matches glyphs against the project's own stroke font and against the outlines of A to
+Z and Qu from three typefaces, compiled in: Noto Sans JP Bold and Fredoka Bold
+(OFL-1.1) and DejaVu Sans Bold (Bitstream Vera licence). Each generated file in
+`libs/scan/src/faces` carries its copyright and licence, the package says so in
+`notices/fragments/scan-letters.txt`, and
+[Scanner design](design/scanner.md#typefaces) lists them. An OpenCV-backed reader, a
+Vision reader on the iPad, or a font or model trained from the real dice would each add
+a licence to record ([Scanner design](design/scanner.md#no-image-dependency)). When
+one is added:
 
 - record the licence of every library, and also of any trained model or data
   file: they often carry terms of their own, different from the code's, and

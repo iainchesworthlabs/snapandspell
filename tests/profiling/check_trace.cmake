@@ -61,17 +61,13 @@ elseif(CASE STREQUAL "app")
     set(_capture_seconds 60)
     set(_timeout 180)
     set(_ends_by_timeout FALSE)
-    # scene.show is not asked for here: the pixel scene loads so quickly that the smoke run's first shake
-    # starts before the closed box is shown, so whether the zone is emitted depends on timing. The
-    # static check (check_zone_names.cmake) still requires it to exist in the QML.
-    # The QML stage zones are in it (BoardScene.stageZone() chooses them, so only
-    # a run can show they are emitted), and the frame's plots. render.record_ms is
-    # not asked for: the offscreen platform draws with a software renderer that has
-    # no render pass to record, so the window never emits the signals it is made from.
+    # The smoke run plays goal-word boards (Main.qml): a board is made (the solver runs for it), played
+    # and put away again. board.goal is not asked for: the run can end before its zone closes.
+    # The window's frame plots are in it, and render.record_ms is not asked for: the offscreen
+    # platform draws with a software renderer that has no render pass to record, so the window
+    # never emits the signals it is made from.
     set(_zones
-        app.startup app.load_qml data.load_dictionary data.load_store data.save_store
-        board.deal board.roll solver.solve
-        scene.prepare scene.play scene.shake scene.drop scene.settle)
+        app.startup app.load_qml data.load_dictionary data.load_store solver.solve)
     set(_plots
         solver.visits ui.frame_ms ui.first_frame_ms ui.sync_ms ui.animate_ms render.frame_ms)
 else()
@@ -122,7 +118,7 @@ file(REMOVE "${_trace}")
 if(CASE STREQUAL "app")
     # The same trace on every run, in this build directory or a fresh one: a store
     # left by an earlier run holds a game to resume, and an app that resumes a game
-    # does not show the closed box first, so a trace of it has no scene.show.
+    # does not make a board first, so a trace of it has no solver.solve.
     file(GLOB _stale_store "${WORK_DIR}/app-store.sns*")
     if(_stale_store)
         file(REMOVE ${_stale_store})

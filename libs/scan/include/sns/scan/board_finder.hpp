@@ -24,10 +24,20 @@ struct BoardFind {
     // tenth of a die): 4.0 for a 4x4. Good to a few percent of N, which is enough to
     // tell 4 from 5 when a highlight has washed the comb out.
     double size_estimate = 0.0;
+    // When a grid could be fitted to the dice: how many there are along a side,
+    // and a die's side as a share of the distance from one die to the next, which
+    // together say where each die is within the corners. 0 when no grid was
+    // fitted, and then the cells are counted from the board drawn square.
+    std::size_t cells = 0;
+    double die_share = 0.0;
 };
 
-// Finds the board in a grey image: the largest convex quadrilateral of a lattice
-// of dice.
+// Finds the board in a grey image.
+//
+// Die-shaped blobs are looked for at several thresholds and a perspective grid is
+// fitted to their middles, which reaches the dice a highlight or a shadow hid and
+// says how many there are along a side. Where no grid fits, the board is the
+// largest convex quadrilateral of a lattice of dice, as follows.
 //
 // The dice are the bright, die-shaped blobs: a local threshold marks the pixels
 // brighter than their surroundings, and a blob is a die if it is a convex,

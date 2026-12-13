@@ -21,13 +21,13 @@ This policy applies from 11 December 2026.
 
 ## What the game saves on your device
 
-The game saves one file, so that a child can carry on later. It contains:
+The game saves two small files, so that a child's progress is there next time. They contain:
 
-- the words found, the stars and jewels earned, and the day they were earned (not the time of day);
-- the letters of recent boards, and a game that is not finished;
+- the words found, the stars and jewels earned, and the days they were found (not the time of day);
+- how many boards were finished, and how often help was used;
 - the settings a grown-up chose.
 
-The game never asks for a name, an age or an email address. The file holds no picture, no sound and no location.
+The game never asks for a name, an age or an email address. The files hold no picture, no sound and no location.
 
 ## The camera
 
@@ -41,7 +41,7 @@ The game can read a word aloud. The apps use your device's own text-to-speech vo
 
 ## Backups
 
-On an iPhone, iPad or Mac, a backup of your device, for example iCloud Backup, can include the game's file. Your device settings control this, and we cannot see the backup. The Android version tells Android not to back the file up.
+On an iPhone, iPad or Mac, a backup of your device, for example iCloud Backup, can include the game's files. Your device settings control this, and we cannot see the backup. The Android version tells Android not to back the files up.
 
 ## How to delete the saved data
 
@@ -56,7 +56,7 @@ Deleting the app does not delete a copy in a device backup.
 
 The web version runs in your web browser. Your browser downloads the game's files from the website iainchesworthlabs.com, which Amazon Web Services hosts. Amazon Web Services receives your IP address when it sends you the files. We do not keep access logs for the website.
 
-After the game has loaded, it sends nothing. It saves its file in your browser's storage, on your device. It uses no cookies.
+After the game has loaded, it sends nothing. It saves its files in your browser's storage, on your device. It uses no cookies.
 
 ## Links and other websites
 

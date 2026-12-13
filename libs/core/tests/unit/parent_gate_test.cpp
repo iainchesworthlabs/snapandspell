@@ -513,3 +513,37 @@ TEST_CASE("the gate opens exactly when two spots were held for the whole time", 
     CHECK(opened > 20);
     CHECK(refused > 20);
 }
+
+TEST_CASE("the gate's question is a hard times table with four different answers",
+          "[gate][question]") {
+    for (std::uint32_t seed = 0; seed < 500; ++seed) {
+        CAPTURE(seed);
+        const sns::GateQuestion question = sns::make_gate_question(seed);
+        CHECK(question.left >= 6);
+        CHECK(question.left <= 9);
+        CHECK(question.right >= 6);
+        CHECK(question.right <= 9);
+        REQUIRE(question.choices.size() == sns::gate_choice_count);
+        CHECK(question.choices[question.right_choice] == question.left * question.right);
+        CHECK(question.is_right(question.left * question.right));
+        std::vector<int> sorted = question.choices;
+        std::ranges::sort(sorted);
+        CHECK(std::ranges::adjacent_find(sorted) == sorted.end());
+        CHECK(sorted.front() > 0);
+        // Only one answer is right.
+        CHECK(std::ranges::count_if(question.choices,
+                                    [&](int c) { return question.is_right(c); }) == 1);
+    }
+}
+
+TEST_CASE("a seed asks the same question every time, and the seeds ask different ones",
+          "[gate][question]") {
+    CHECK(sns::make_gate_question(7).choices == sns::make_gate_question(7).choices);
+    std::vector<int> products;
+    for (std::uint32_t seed = 1; seed <= 200; ++seed) {
+        products.push_back(sns::make_gate_question(seed).answer());
+    }
+    std::ranges::sort(products);
+    products.erase(std::ranges::unique(products).begin(), products.end());
+    CHECK(products.size() >= 6);
+}

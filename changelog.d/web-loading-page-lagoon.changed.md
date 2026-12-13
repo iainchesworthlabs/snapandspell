@@ -1,0 +1,1 @@
+**The web version's loading page has the new look.** While the game loads, and if it cannot start, the page is the teal of the game, by day and by night, with four letter tiles that light up in turn. An installed web app takes the same colour.

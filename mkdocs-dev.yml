@@ -67,6 +67,11 @@ nav:
       - Releasing: releasing.md
       - Branch protection: branch-protection.md
       - Installing on my iPhone/iPad: ios-install.md
+      - Submitting to the stores: store/submission.md
+      - App Store listing: store/app-store.md
+      - Google Play listing: store/google-play.md
+      - Kids Category audit: store/kids-category.md
+      - Store screenshots: store/screenshots.md
       - Playing in a browser: web.md
   - How it works:
       - Architecture: architecture.md
@@ -97,7 +102,7 @@ nav:
           - Design: design/lagoon/DESIGN.md
           - Motion: design/lagoon/motion.md
           - Sound brief: design/lagoon/sound.md
-      - Toybox Pixel restyle: design/toybox/DESIGN.md
+      - Toybox Pixel restyle (replaced): design/toybox/DESIGN.md
       - Parent dashboard: design/dashboard.md
       - The parent area as built: design/parent-area.md
       - Scanner: design/scanner.md

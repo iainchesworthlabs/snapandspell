@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-// The house faces for the test programs that start Qt Quick (the Quick Test harness and the two
-// stub shells): Pixelify Sans, Silkscreen and Andika, the files the application compiles in and
+// The house faces for the test programs that start Qt Quick (the Quick Test harness and the parent
+// area's preview): Fredoka, Andika and the Noto faces, the files the application compiles in and
 // registers before its engine loads (apps/app/src/main.cpp). Without them a screen is laid out in
 // whatever the machine has: a different width for every label, so the layout assertions measure the
 // fallback, and on macOS Qt warns that it is replacing the missing family, which fails the run.

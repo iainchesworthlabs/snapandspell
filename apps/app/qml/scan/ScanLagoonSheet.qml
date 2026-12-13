@@ -123,10 +123,8 @@ FocusScope {
         }
     }
 
-    Rectangle {
+    WindowScrim {
         id: scrim
-        anchors.fill: parent
-        color: LagoonTheme.scrim
         opacity: LagoonTheme.scrimOpacity
 
         MouseArea {

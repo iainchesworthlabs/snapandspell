@@ -46,7 +46,7 @@ A board in play, in Solo Play at its smallest window (more in
 | The library: board parsing, a trie dictionary, scoring, a depth-first solver, dice and deals, the game session, the store, the parent gate and dashboard. No GUI, no operating system code | `libs/core` | Unit tested |
 | `sns-cli`, a command-line front end | `apps/cli` | Works; not covered by a test of its own |
 | Per-OS code (finding the executable, a UTF-8 console), and nothing else per-OS | `libs/platforms` | Built and tested by CI on Windows, Linux and macOS |
-| **The Solo Play game in Qt Quick**: home, the box, play (the board and the panel), the end-of-board summary, My jewels and the parent area (gate, dashboard, settings, about), playing the real standard board — the project's dice at 3x3 to 6x6 against the full dictionary — with the library's session and store; the phonics board behind a phase directory; the interface in eight languages (English, French, Spanish, German, Yiddish, Hebrew, Chinese and Japanese) with RTL for Hebrew and Yiddish; the feedback engines (Qt Multimedia sound, the device's own text-to-speech, Qt Sensors motion and a haptics platform interface) behind the parent's Sound, Celebration sounds, Sound it out, Vibration and Shake rows | `apps/app/src`, `libs/core` | Built when a prebuilt Qt 6.12 is found (`SNS_BUILD_APP=AUTO`; `ON` requires it, `OFF` skips it); model, touch, session, parent, settings, feedback and motion tests, the language and catalogue checks, a lint of the QML and the scene contract; built on the Windows leg of CI (the Linux and macOS legs build the library and the command-line solver; the release workflow builds the application on those two); installed and packaged with CPack, with its Qt runtime and the third-party notices. The three feedback modules are optional: a kit without them builds their silent variants |
+| **The Solo Play game in Qt Quick** (goal-word boards, in the Lagoon design): home, the box, play (the board and its goals), the end-of-board summary, My jewels and the parent area (gate, dashboard, settings, about), playing the real standard board — the project's dice at 3x3 to 6x6 against the full dictionary — with the library's session and store; the phonics board is in the library, but no screen offers it since the free-play settings were hidden on 2026-12-12; the interface in eight languages (English, French, Spanish, German, Yiddish, Hebrew, Chinese and Japanese) with RTL for Hebrew and Yiddish; the feedback engines (Qt Multimedia sound, the device's own text-to-speech, Qt Sensors motion and a haptics platform interface) behind the parent's Sound, Celebration sounds, Sound it out, Vibration and Shake rows | `apps/app/src`, `libs/core` | Built when a prebuilt Qt 6.12 is found (`SNS_BUILD_APP=AUTO`; `ON` requires it, `OFF` skips it); model, touch, session, parent, settings, feedback and motion tests, the language and catalogue checks, a lint of the QML; built on the Windows leg of CI (the Linux and macOS legs build the library and the command-line solver; the release workflow builds the application on those two); installed and packaged with CPack, with its Qt runtime and the third-party notices. The three feedback modules are optional: a kit without them builds their silent variants |
 | A scanning library: finds a board in a camera frame, reads each die's letter, and a confirm-and-correct model so the solver sees only a confirmed board; the `camera` and `board_reader` interfaces, and a desktop camera over Qt Multimedia | `libs/scan`, `apps/app/src/scan`, `libs/platforms` | Unit tested and held to an accuracy target on **synthetic frames only**; the camera backend is never constructed in a test and has not read a real frame; never tried on a real board ([design](docs/design/scanner.md)) |
 | Catch2 unit, scanner, app and performance tests, Quick Test suites for the QML, and the repository checks (platform isolation, privacy, packaging, translations, toolchain pins) | `tests`, `tools/checks` | Pass in CI on Windows, Linux and macOS (what each leg runs: [docs/ci.md](docs/ci.md)) |
 | An iOS build for TestFlight | `libs/platforms/ios`, `.github/workflows/release.yml` | Written; the App Store signing, the upload and the install have **never run** ([docs/ios-install.md](docs/ios-install.md)) |
@@ -84,7 +84,7 @@ cmake --build --preset windows-msvc-debug
 ctest --preset windows-msvc-debug
 ```
 
-The window is built too when a prebuilt Qt 6.12 kit is found: `SNS_BUILD_APP` defaults to `AUTO`, and the labs' shared kit at `C:\Repos\common\qt` is searched automatically (set `QT_ROOT_DIR` or `CMAKE_PREFIX_PATH` for a kit somewhere else). Pass `-DSNS_BUILD_APP=OFF` for a solver-only build, `ON` to require Qt, and `-DSNS_BUILD_SHAKE_PROTOTYPE=ON` for the scene harness (see [docs/building.md](docs/building.md#the-qt-quick-window)).
+The window is built too when a prebuilt Qt 6.12 kit is found: `SNS_BUILD_APP` defaults to `AUTO`, and the labs' shared kit at `C:\Repos\common\qt` is searched automatically (set `QT_ROOT_DIR` or `CMAKE_PREFIX_PATH` for a kit somewhere else). Pass `-DSNS_BUILD_APP=OFF` for a solver-only build, `ON` to require Qt (see [docs/building.md](docs/building.md#the-qt-quick-window)).
 
 The presets are `windows-msvc-{debug,release,profiling,analysis}`,
 `windows-clang-coverage`, `linux-gcc-{debug,release,profiling,coverage,analysis}`,
@@ -186,9 +186,9 @@ libs/
 apps/
   cli/            sns-cli
   app/            the Qt Quick application (SnapAndSpell; SNS_BUILD_APP=AUTO):
-    qml/            the screens (kit/ is the design system), solo/, scan/, parent/
-    src/            the C++ behind them: solo/, scan/, parent/, feedback/, scene/
-                    (the 3D board), camera/, variants/
+    qml/            the screens (lagoon/ is the design system), home/, solo/, scan/, parent/
+    src/            the C++ behind them: solo/, scan/, parent/, feedback/, goal/, scene/
+                    (the profiler seam), camera/, variants/
     translations/   the eight interface catalogues (Qt Linguist .ts)
 cmake/            Platform.cmake (the one place the OS is chosen), Vcpkg.cmake,
                   warnings, sanitizers, coverage, Tracy, Qt discovery,
@@ -203,8 +203,7 @@ tests/            the repository's own checks: system/, checks/ (the quality
                   (platform/, privacy/, package/, notices/, ...)
                   The tests of the code are beside it: libs/core/tests/unit,
                   libs/core/bench (work budgets), libs/scan/tests,
-                  apps/app/tests/unit (the application's models and the stub
-                  shells), apps/app/tests/prototype, apps/app/ui-tests (Quick Test)
+                  apps/app/tests/unit (the application's models), apps/app/ui-tests (Quick Test)
 tools/
   checks/         check_platform_isolation.ps1
   coverage/ data/ the coverage gate; the word-list, dice and phonics checks
@@ -212,7 +211,7 @@ tools/
   package/        check_package.ps1, the packaged programs' check
   policy/         check_text_policy.ps1, the rule for commit and PR text
   release/ repo/  signing, SBOM and release checks; the repository rulesets
-  design/ scan/   the fonts, pixel art and sounds; the scanner's corpus renderer
+  design/ scan/   the fonts and sounds; the scanner's corpus renderer
 .github/          CI workflows, rulesets and pinned requirements
 docs/             this documentation (mkdocs-material)
 ```

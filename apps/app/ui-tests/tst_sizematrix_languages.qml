@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import SnapAndSpell
+import SnapAndSpell.Lagoon
 import SnapAndSpell.Parent
 
 // The size matrix in other languages, on the shapes where words have the least room: a phone upright, small
 // and on its side, and big text on one. German for the long translations, Hebrew for the right-to-left
 // layout (the bar, the panel and the tabs mirror; the board's tiles do not), Japanese for the wide scripts in
-// their own face. A screen a person meets first or most: Home, My jewels, the parent area with its gate open,
-// and Solo Play's box and board. Every control that takes Tab focus is at least 48 dp each way, wholly inside
-// the window, with no truncated label and on no other control (apps/app/ui-tests/SizeMatrix.js).
+// their own face. The screens a person meets first or most: Home, My jewels, the parent area with its gate
+// open, and Solo Play's box and board. Every control that takes Tab focus is at least 48 dp each way, wholly
+// inside the window, with no truncated label and on no other control (apps/app/ui-tests/SizeMatrix.js).
 SizeMatrixCase {
     name: "SizeMatrixLanguages"
     settle: 700
@@ -25,13 +26,13 @@ SizeMatrixCase {
     ]
     subjects: [homeComponent, jewelsComponent, areaComponent, boxComponent, playComponent]
 
-    Component { id: stubScene; StubBoardScene { } }
-    Component { id: homeComponent; Home { controller: parentController } }
-    Component { id: jewelsComponent; JewelsScreen { controller: parentController } }
+    Component { id: homeComponent; LagoonHome { controller: parentController; showBackground: false } }
+    Component { id: jewelsComponent; CollectionView { controller: parentController; showBackground: false } }
     Component {
         id: areaComponent
-        ParentArea {
+        LagoonParentArea {
             controller: parentController
+            showBackground: false
             Component.onCompleted: parentController.unlockForAssistiveTechnology()
         }
     }
@@ -39,36 +40,20 @@ SizeMatrixCase {
         id: boxComponent
         Item {
             id: host
-            readonly property var game: { fixture.reset(); return soloModel }
-            SoloScreen {
-                sceneComponent: stubScene
-                anchors.fill: parent
-                solo: host.game
-            }
+            readonly property var game: { fixture.reset(); return goals.make(7, "starter", 3) }
+            LagoonSoloScreen { anchors.fill: parent; goal: host.game; showBackground: false }
         }
     }
     Component {
         id: playComponent
         Item {
             id: host
-            readonly property var game: { fixture.reset(); return soloModel }
-            SoloScreen {
-                sceneComponent: stubScene
-                anchors.fill: parent
-                solo: host.game
-            }
+            readonly property var game: { fixture.reset(); return goals.make(7, "starter", 3) }
+            LagoonSoloScreen { anchors.fill: parent; goal: host.game; showBackground: false }
             Timer {
                 interval: 50
                 running: true
-                onTriggered: host.game.shake()
-            }
-            Timer {
-                interval: 600
-                running: true
-                onTriggered: {
-                    host.game.tapTile(2)
-                    host.game.tapTile(5)
-                }
+                onTriggered: host.game.start()
             }
         }
     }

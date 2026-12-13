@@ -154,6 +154,9 @@ public:
     // and is not recorded (the screen only confirms such boards).
     void leave();
 
+    // The round is played and kept elsewhere: leave() records nothing.
+    void discard() noexcept { recorded_ = true; }
+
     [[nodiscard]] bool recorded() const noexcept { return recorded_; }
 
     // The board could not be kept: the store refused it, or its file could not be

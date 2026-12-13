@@ -18,6 +18,8 @@ FocusScope {
 
     required property var controller
     property var goals: null
+    // False where the window draws the water itself, behind the safe area too.
+    property bool showBackground: true
 
     signal closed
     signal playRequested
@@ -136,7 +138,7 @@ FocusScope {
         }
     }
     function speak(word) {
-        // The route every spoken word takes (kit/Feedback.qml).
+        // The route every spoken word takes (Feedback.qml).
         Feedback.cue("speak", word);
         root.readAloud(word);
     }
@@ -234,6 +236,7 @@ FocusScope {
 
     LagoonBackground {
         anchors.fill: parent
+        visible: root.showBackground
     }
 
     Item {

@@ -6,9 +6,8 @@ import SnapAndSpell.Lagoon
 
 // The parent area in Lagoon (apps/app/qml/parent/lagoon): the gate, the dashboard, every setting and the
 // two resets, driven through the application's own ParentController over the demo data's store and
-// phases, with goal-word progress where a case asks for it. It holds what tst_parent holds of the screens
-// this area replaces, and what is new: the families, the level, touch targets, reduced motion and the
-// window shapes.
+// phases, with goal-word progress where a case asks for it: the families, the level, touch targets,
+// reduced motion and the window shapes.
 TestCase {
     id: testCase
     name: "ParentLagoon"
@@ -22,6 +21,8 @@ TestCase {
 
     Component { id: areaComponent; LagoonParentArea { } }
     Component { id: settingsComponent; LagoonParentSettings { } }
+    // What the application's feedback engine offers the settings page: the name of its voice.
+    Component { id: voiceComponent; QtObject { property string voiceName: "Daniel (Enhanced)" } }
     SignalSpy { id: closedSpy; signalName: "closed" }
     SignalSpy { id: scanSpy; signalName: "scanRequested" }
 
@@ -43,6 +44,7 @@ TestCase {
 
     function cleanup() {
         parentController.lock()
+        parentController.useGateQuestion(false)
         LagoonTheme.rightToLeft = false
         LagoonTheme.reducedMotion = false
     }
@@ -91,10 +93,10 @@ TestCase {
         return shownItems(root).find(item => item.label === label && item.chosen !== undefined) ?? null
     }
 
-    function area(width, height) {
+    function area(width, height, feedback) {
         const view = createTemporaryObject(areaComponent, testCase,
                                            { width: width ?? testCase.width, height: height ?? testCase.height,
-                                             controller: parentController })
+                                             controller: parentController, feedback: feedback ?? null })
         verify(view !== null)
         return view
     }
@@ -115,8 +117,8 @@ TestCase {
         wait(150)
     }
 
-    function openSettings() {
-        const view = area()
+    function openSettings(feedback) {
+        const view = area(undefined, undefined, feedback)
         openGate(view)
         openPage(view, ParentWording.tabSettings)
         tryVerify(() => named(view, "setting_help") !== null, 5000)
@@ -195,6 +197,36 @@ TestCase {
         parentController.gateTick(parentController.now())
         compare(parentController.unlocked, true)
         mouseRelease(testCase, 0, 0)
+        tryVerify(() => control(view, ParentWording.tabDashboard) !== null, 5000)
+    }
+
+    // After the hold comes a question a young child cannot answer (docs/store/kids-category.md).
+    function test_aQuestionFollowsTheHoldAndAWrongAnswerAsksAnother() {
+        parentController.useGateQuestion(true, 3)
+        const view = area(834, 1112)
+        parentController.unlockForAssistiveTechnology()
+        compare(parentController.unlocked, false)
+        tryVerify(() => named(view, "gateChoice0") !== null && named(view, "gateChoice0").visible, 5000)
+        wait(150)
+        // Four buttons, each in a place of its own.
+        const places = [0, 1, 2, 3].map(i => named(view, "gateChoice" + i).mapToItem(view, 0, 0))
+        for (let i = 1; i < 4; ++i)
+            verify(places[i].x !== places[0].x || places[i].y !== places[0].y)
+        verify(says(view, LagoonParentWording.gateQuestionTitle))
+        const first = parentController.gateQuestion
+        verify(says(view, LagoonParentWording.gateQuestion(first.left, first.right)))
+        const right = first.left * first.right
+        const wrong = first.choices.findIndex(value => value !== right)
+        press(named(view, "gateChoice" + wrong))
+        wait(50)
+        compare(parentController.unlocked, false)
+        compare(parentController.gateAsking, true)
+
+        const second = parentController.gateQuestion
+        const at = second.choices.indexOf(second.left * second.right)
+        verify(at >= 0)
+        press(named(view, "gateChoice" + at))
+        compare(parentController.unlocked, true)
         tryVerify(() => control(view, ParentWording.tabDashboard) !== null, 5000)
     }
 
@@ -343,21 +375,30 @@ TestCase {
         tryVerify(() => named(view, "setting_level") !== null, 5000)
     }
 
-    function test_theRealBoardKeepsTheGateOpenAndBackToPlayShutsIt() {
+    // A child holding the device at the scanner or the real board presses Back until something
+    // happens: what they reach is the gate.
+    function test_theGateShutsOnTheWayToTheRealBoard() {
         const view = area()
         openGate(view)
         scanSpy.target = view
         scanSpy.clear()
         press(named(view, "setUpBoard"))
         compare(scanSpy.count, 1)
-        compare(view.stayUnlockedOnClose, true)
-        view.visible = false
-        compare(parentController.unlocked, true)
-        view.visible = true
+        compare(parentController.unlocked, false)
 
+        // Back from the scanner makes the parent area afresh.
+        view.destroy()
+        const again = area()
+        compare(parentController.unlocked, false)
+        tryVerify(() => named(again, "gateHoldTarget") !== null, 5000)
+        compare(named(again, "setUpBoard"), null)
+    }
+
+    function test_backToPlayShutsTheGate() {
+        const view = area()
+        openGate(view)
         closedSpy.target = view
         closedSpy.clear()
-        wait(100)
         press(named(view, "backToPlay"))
         compare(closedSpy.count, 1)
         compare(parentController.unlocked, false)
@@ -397,6 +438,37 @@ TestCase {
         compare(parentController.goalLevel, "starter")
     }
 
+    // Free play was removed on 2026-12-12: its settings are not shown, and what is saved for them is left as
+    // it is (the store's file does not change).
+    function test_freePlaysSettingsAreNotShownAndKeepTheirValues() {
+        verify(parentController.setSetting("timer", "down"))
+        verify(parentController.setSetting("timerLength", 10))
+        verify(parentController.setSetting("board", "phonics"))
+        const before = JSON.stringify(parentController.settings)
+        for (const played of [false, true]) {
+            fixture.useParentGoals(played)
+            const view = openSettings()
+            for (const key of ["board", "phase", "focusSounds", "timer", "timerLength"])
+                compare(named(view, "setting_" + key), null, key)
+            compare(named(view, "setting_boardSize").visible, true)
+            verify(control(named(view, "setting_boardSize"), ParentWording.boardSizeLabel(6)) !== null)
+        }
+        for (const key of ["board", "timer", "timerLength"])
+            compare(parentController.settings[key], JSON.parse(before)[key], key)
+    }
+
+    // Free play's own lines of the week have nothing to say of a week of goal boards.
+    function test_theWeekOfGoalBoardsHasNoFreePlayLines() {
+        fixture.resetParentWithEmptyStore()
+        fixture.useParentGoals(true)
+        const view = area()
+        openGate(view)
+        verify(named(view, "weekCard").visible)
+        const lines = textsShown(named(view, "weekCard"))
+        verify(!lines.some(text => text === ParentWording.startTilesShown(0, 0)))
+        verify(!lines.some(text => text.startsWith(ParentWording.longestWord("").slice(0, 8))))
+    }
+
     function test_eachSettingChangesTheController() {
         const view = openSettings()
         const s = () => parentController.settings
@@ -409,34 +481,14 @@ TestCase {
         choose(view, "help", ParentWording.valueHelpTwo)
         compare(s().help, "two")
 
-        choose(view, "board", ParentWording.valueStandard)
-        compare(s().board, "standard")
+        // The demo store holds free play's phonics board, which allows 3 and 4 only: a bigger size
+        // takes the standard board with it.
+        compare(s().board, "phonics")
         choose(view, "boardSize", ParentWording.boardSizeLabel(6))
         compare(s().boardSize, 6)
-        choose(view, "board", ParentWording.valuePhonics)
-        compare(s().board, "phonics")
-        // The phonics board's sizes are 3 and 4.
-        compare(control(named(view, "setting_boardSize"), ParentWording.boardSizeLabel(6)), null)
+        compare(s().board, "standard")
         choose(view, "boardSize", ParentWording.boardSizeLabel(4))
         compare(s().boardSize, 4)
-
-        choose(view, "phase", "A")
-        compare(s().phase, "A")
-        choose(view, "phase", "B")
-        compare(s().phase, "B")
-
-        choose(view, "timer", ParentWording.valueCountUp)
-        compare(s().timer, "up")
-        compare(named(view, "setting_timerLength").visible, false)
-        choose(view, "timer", ParentWording.valueCountDown)
-        compare(s().timer, "down")
-        wait(150)
-        choose(view, "timerLength", ParentWording.timerLengthLabel(10))
-        compare(s().timerLength, 10)
-        choose(view, "timer", ParentWording.valueOff)
-        compare(s().timer, "off")
-        compare(s().timerLength, 10)
-        wait(150)
 
         choose(view, "soundItOut", ParentWording.valueWordOnly)
         compare(s().soundItOut, "word")
@@ -462,32 +514,15 @@ TestCase {
         compare(LagoonTheme.textScale, 1.25)
     }
 
-    // Not Chinese: ParentController::setSetting lower-cases the code before it checks it, so "zh_CN" is
-    // refused whichever screen sends it. When the controller is mended, take the filter out.
     function test_theLanguageIsChosen() {
         const view = openSettings()
-        for (const language of ParentWording.languageChoices.filter(choice => choice.code !== "zh_CN")) {
+        for (const language of ParentWording.languageChoices) {
             choose(view, "language", language.label)
             compare(parentController.language, language.code)
             compare(chosenIn(view, "language"), [language.label])
         }
         choose(view, "language", ParentWording.valueSystem)
         compare(parentController.language, "")
-    }
-
-    function test_aFocusSoundIsTickedAndUnticked() {
-        const view = openSettings()
-        const row = () => named(view, "setting_focusSounds")
-        // The demo phase B has ai and z, both ticked by the demo store.
-        compare(control(row(), "z").chosen, true)
-        press(control(row(), "z"))
-        wait(100)
-        verify(parentController.settings.focusSounds.indexOf("z") < 0)
-        verify(parentController.settings.focusSounds.indexOf("ai") >= 0)
-        compare(control(row(), "z").chosen, false)
-        press(control(row(), "z"))
-        wait(100)
-        verify(parentController.settings.focusSounds.indexOf("z") >= 0)
     }
 
     function test_musicIsOffUntilTheRowTurnsItOn() {
@@ -500,6 +535,22 @@ TestCase {
         compare(chosenIn(view, "music"), [ParentWording.valueOn])
         choose(view, "music", ParentWording.valueOff)
         compare(parentController.settings.music, false)
+    }
+
+    function test_theVoiceThatSaysTheWordsIsNamed() {
+        const view = openSettings(createTemporaryObject(voiceComponent, testCase))
+        const voice = named(view, "setting_voice_name")
+        verify(voice !== null)
+        compare(voice.text, "Daniel (Enhanced)")
+        verify(says(view, LagoonParentWording.settingsVoice))
+        // What to do about a voice that sounds wrong is said beside it.
+        verify(says(view, LagoonParentWording.settingsVoiceHint))
+    }
+
+    function test_aDeviceWithNoVoiceSaysSoAndOffersNoAdvice() {
+        const view = openSettings()
+        compare(named(view, "setting_voice_name").text, LagoonParentWording.settingsVoiceNone)
+        verify(!says(view, LagoonParentWording.settingsVoiceHint))
     }
 
     // --- the resets ----------------------------------------------------------
@@ -520,7 +571,7 @@ TestCase {
         tryVerify(() => sheetOf(view) !== null)
         wait(400)
         verify(says(view, LagoonParentWording.question(ParentWording.resetBoards)))
-        verify(says(view, ParentWording.resetBoardsSays))
+        verify(says(view, LagoonParentWording.resetBoardsSaysGoals))
         compare(named(view, "resetKeep").activeFocus, true)
         compare(parentController.dashboard.week.finds, finds)
 
@@ -550,7 +601,8 @@ TestCase {
         press(named(view, "resetStars"))
         tryVerify(() => sheetOf(view) !== null)
         wait(400)
-        verify(says(view, ParentWording.resetStarsSays))
+        // The collection of jewels goes too, and the sheet says so.
+        verify(says(view, LagoonParentWording.resetStarsSaysGoals))
         verify(parentController.dashboard.vault.length > 0)
         press(named(view, "resetConfirm"))
         tryVerify(() => sheetOf(view) === null)
@@ -609,6 +661,37 @@ TestCase {
         verify(says(view, ParentWording.privacyNever))
         compare(named(view, "sourceAddress").text, "github.com/iainchesworthlabs/snapandspell")
         compare(named(view, "versionDetails").text, parentController.versionDetails)
+    }
+
+    // Where goal words are played, what is kept includes the jewels.
+    function test_aboutSaysThatJewelsAreKept() {
+        fixture.useParentGoals(true)
+        const view = area()
+        openGate(view)
+        openPage(view, ParentWording.tabAbout)
+        verify(says(view, LagoonParentWording.privacyKeptGoals))
+        verify(!says(view, ParentWording.privacyKept))
+    }
+
+    // The App Store asks for the privacy policy inside the app. Written out, not a link that leaves it.
+    function test_aboutGivesThePrivacyPolicyAndSupportAddresses_data() {
+        return [{tag: "tablet", w: 834, h: 1112}, {tag: "phone", w: 320, h: 693}]
+    }
+    function test_aboutGivesThePrivacyPolicyAndSupportAddresses(data) {
+        const view = area(data.w, data.h)
+        openGate(view)
+        openPage(view, ParentWording.tabAbout)
+        const privacy = named(view, "privacyAddress")
+        const support = named(view, "supportAddress")
+        compare(privacy.text, "iainchesworthlabs.com/snap-and-spell/privacy/")
+        compare(support.text, "iainchesworthlabs.com/snap-and-spell/support/")
+        for (const address of [privacy, support]) {
+            compare(address.textFormat, Text.PlainText)
+            verify(address.visible)
+            const left = address.mapToItem(view, 0, 0).x
+            verify(left >= 0 && left + address.width <= view.width)
+            verify(!allItems(address).some(item => item.pressed !== undefined))
+        }
     }
 
     function test_theLicencesScrollInTheirOwnBox() {

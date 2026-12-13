@@ -38,6 +38,10 @@ public:
     Q_INVOKABLE QVariantList answers(sns::app::GoalModel* game) const;
     Q_INVOKABLE QVariantList bonusAnswers(sns::app::GoalModel* game) const;
 
+    // The goal words of the real board on the table (GoalModel::playBoard), as
+    // `answers` gives them.
+    Q_INVOKABLE QVariantList answersOn(sns::app::GoalModel* game) const;
+
 private:
     struct Game;
     std::vector<std::unique_ptr<Game>> games_;

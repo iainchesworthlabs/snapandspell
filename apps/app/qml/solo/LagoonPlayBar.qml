@@ -16,12 +16,19 @@ Item {
     property bool closes: false
     property bool showFinish: false
     property bool showGrownUps: true
+    // The earlier boards, by their picture alone.
+    property bool showBoards: false
+    property bool showLevel: true
+    // What the buttons take at each end, with a gap: what is between them is free.
+    readonly property real leadingRoom: root.edge + backButton.width + (root.compact ? LagoonTheme.space2 : 14)
+    readonly property real trailingRoom: root.edge + trailing.width + (root.compact ? LagoonTheme.space2 : 14)
 
     readonly property real edge: root.compact ? LagoonTheme.screenEdgeCompact : LagoonTheme.screenEdge
 
     signal backRequested
     signal finishRequested
     signal grownUpsRequested
+    signal boardsRequested
 
     implicitHeight: root.compact ? 68 : 80
 
@@ -46,7 +53,7 @@ Item {
         anchors.left: backButton.right
         anchors.leftMargin: root.compact ? LagoonTheme.space2 : 14
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.level !== ""
+        visible: root.showLevel && root.level !== ""
         level: root.level
         compact: root.compact
     }
@@ -66,6 +73,17 @@ Item {
             compact: root.compact
             text: LagoonPlayWording.finish
             onClicked: root.finishRequested()
+        }
+        LagoonPlayButton {
+            objectName: "boardsButton"
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.showBoards
+            kind: "quiet"
+            compact: root.compact
+            glyph: "boards"
+            width: 64
+            accessibleName: LagoonPlayWording.earlierBoards
+            onClicked: root.boardsRequested()
         }
         LagoonButton {
             objectName: "grownUpsButton"

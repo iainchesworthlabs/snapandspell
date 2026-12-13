@@ -76,8 +76,10 @@ be taken back from App Store Connect once uploaded, so validate first.
 ## What has not been tried
 
 - The signed App Store build, Apple's validation and the upload (a first run is expected to meet something: Apple's checks
-  name the icon, the property list and the privacy declarations of the statically linked Qt libraries, and
-  `ITSAppUsesNonExemptEncryption` and the icon without alpha are already dealt with).
+  name the icon, the property list and the privacy declarations of the statically linked Qt libraries;
+  `ITSAppUsesNonExemptEncryption`, the icon without alpha and the privacy manifest
+  (`libs/platforms/ios/packaging/PrivacyInfo.xcprivacy`) are already dealt with, though no build with the manifest has been
+  made yet: `verify_ipa.sh` compares it with the symbols of the built program).
 - Installing from TestFlight and running the app on any iPhone or iPad: the camera permission, the shake with the
   accelerometer, speech, the store in the app's container, rotation and the layouts on an iPad.
 - External testers. They need Beta App Review and the store listing's metadata, which are the owner's to decide; this

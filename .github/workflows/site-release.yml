@@ -1,0 +1,121 @@
+name: Site release
+
+# A site release publishes the current pages of `develop` to https://iainchesworthlabs.com/snap-and-spell/ without a
+# code release and without anyone's approval (docs/releasing.md, "A site release"). Anyone who can run workflows here can
+# start one:
+#
+#   gh workflow run site-release.yml --ref develop
+#
+# What it does, and what keeps it safe in place of an approval:
+#
+#   checks   builds the pages with --strict and runs the kit, page and wiring checks, from `develop`, and fails on any
+#            other ref. Nothing is published if one fails.
+#   bootstrap  only when the branch `site` does not exist yet (before the first code release): creates it at the commit
+#            of `develop` that was checked. docs.yml then publishes the pages, with a "coming soon" page under play/.
+#   publish  the shared publish-site.yml of icl-common-infra: lists the site files that `site` would change, then makes
+#            one commit on top of `site` that holds those files, and nothing else, and pushes it. Only the files that
+#            match tools/docs/site_paths.json are copied; the code and the workflows on `site` stay at the last release.
+#
+# docs.yml deploys on the push to `site`. Its job `guard` first refuses a push that changed anything but site files
+# (unless it moves `site` to a release), and its jobs take the game from the latest final release, never from `develop`.
+# So a site release can change what the pages say, not what the game is.
+#
+# The environment `site-publish` has no required reviewer, which is what makes this a release that needs no approval.
+# GitHub creates an environment the first time a workflow names it, with no protection. The `release` environment of a
+# code release is a different environment and keeps its approval. The site files (tools/docs/site_paths.json) reach `site`
+# here; the application, the build files, the workflows and the changelog reach it only with a code release.
+#
+# The push is made with the release bot's App token, because a push made with GITHUB_TOKEN does not start workflows. The
+# `site-publish-only` ruleset lets that App, and nothing else, create or move the branch.
+#
+# It runs by hand only. A merge to develop does not publish: a page that describes a feature waits for a person to decide.
+
+on:
+  workflow_dispatch:
+
+# One site release at a time, in the order they were started.
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  checks:
+    name: Check the pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      site-exists: ${{ steps.exists.outputs.exists }}
+    steps:
+      - name: Only from develop
+        shell: bash
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          [ "$REF" = refs/heads/develop ] || { echo "::error::a site release runs from develop, not $REF (gh workflow run site-release.yml --ref develop)"; exit 1; }
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build and check the pages
+        uses: ./.github/actions/docs-site
+
+      - name: Is there a site branch
+        id: exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git rev-parse --verify --quiet refs/remotes/origin/site >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Before the first code release the branch `site` does not exist. Create it at the checked commit of develop. The
+  # guard of docs.yml allows the creation of the branch, the game is not built (there is no release to take it from), and
+  # the first code release then moves `site` on to its tag.
+  bootstrap:
+    name: Create the site branch
+    needs: checks
+    if: ${{ needs.checks.outputs.site-exists == 'false' }}
+    environment: site-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Create a token for the release bot
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Create the branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/$REPO/git/refs" -f ref="refs/heads/site" -f sha="$GITHUB_SHA"
+          echo "The branch site was created at \`${GITHUB_SHA::12}\`. The Docs workflow publishes the pages from it." >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish the site
+    needs: checks
+    if: ${{ needs.checks.outputs.site-exists == 'true' }}
+    permissions:
+      contents: read
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/publish-site.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+    with:
+      environment: site-publish
+    secrets:
+      RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
+      RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}

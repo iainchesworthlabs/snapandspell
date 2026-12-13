@@ -6,6 +6,13 @@ import QtQuick
 // what their week says. Everything the old screens already said is still said from ParentWording.qml. The
 // same rules hold (parent.wording): observations, never assessments, and nothing about a gap.
 QtObject {
+    //: The heading of the question after the hold, which only a grown-up can answer.
+    readonly property string gateQuestionTitle: qsTr("One more thing for grown-ups")
+    //: The question; %1 and %2 are numbers from 6 to 9, for example "What is 7 × 8?".
+    function gateQuestion(left, right) {
+        return qsTr("What is %1 × %2?").arg(left).arg(right);
+    }
+
     //: Under the gate's button while it is held.
     readonly property string gateHoldingNote: qsTr("Keep holding until the ring is full")
 
@@ -104,6 +111,24 @@ QtObject {
         return qsTr("%1?").arg(label);
     }
 
+    //: In About, before the web address of the privacy policy.
+    readonly property string privacyPolicyAt: qsTr("The privacy policy is at:")
+    //: In About, before the web address of the help page.
+    readonly property string supportAt: qsTr("Help and contact:")
+
+    // What ParentWording says of the two resets and of what is kept was written before the game had
+    // jewels. These are said instead where goal words are played.
+    //: Under the question that asks before "Clear boards and finds".
+    readonly property string resetBoardsSaysGoals: qsTr("This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.")
+    //: Under the question that asks before "Clear stars and stickers".
+    readonly property string resetStarsSaysGoals: qsTr("This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.")
+    //: In About, under Privacy.
+    readonly property string privacyKeptGoals: qsTr("This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.")
+
     readonly property string settingsMusic: qsTr("Music")
     readonly property string settingsMusicHint: qsTr("A calm tune on the home screen.")
+
+    readonly property string settingsVoice: qsTr("Voice for words")
+    readonly property string settingsVoiceHint: qsTr("Add a clearer Enhanced or Premium English voice in the device's accessibility settings, then reopen the game.")
+    readonly property string settingsVoiceNone: qsTr("No voice on this device")
 }

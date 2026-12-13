@@ -18,6 +18,8 @@ FocusScope {
     // A GoalModel, for the level the grown-up chose and the board size. Null shows neither.
     property var goal: null
     property bool showSizeChoice: true
+    // False where the window draws the water itself, behind the safe area too.
+    property bool showBackground: true
     // False where whoever shows the page brings it on (the window's own screen transition).
     property bool entersItself: true
     // How long Pip says hello before settling into the idle breathing; a test shortens it.
@@ -95,6 +97,7 @@ FocusScope {
 
     LagoonBackground {
         anchors.fill: parent
+        visible: root.showBackground
     }
 
     Item {

@@ -2,8 +2,10 @@
 #include "sns/scan/reader.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <optional>
+#include <string_view>
 #include <utility>
 
 #include "scratch.hpp"
@@ -66,6 +68,58 @@ namespace {
 constexpr double kPatchOfCell = 0.34;
 constexpr double kStrokeFontGlyphRatio = 0.55;
 
+// What a template of another typeface than the board's loses.
+constexpr double kOtherFaceCost = 0.04;
+
+// The typeface whose templates fit the board's cells best, taken together.
+std::size_t board_face(const std::vector<GlyphRead>& reads) {
+    std::array<double, kTemplateFaces> fit{};
+    for (const GlyphRead& read : reads) {
+        if (!read.has_ink) {
+            continue;
+        }
+        for (std::size_t f = 0; f < kTemplateFaces; ++f) {
+            fit[f] += static_cast<double>(*std::ranges::max_element(read.by_face[f]));
+        }
+    }
+    return static_cast<std::size_t>(std::ranges::max_element(fit) - fit.begin());
+}
+
+// Where the middle of each die is when a grid was fitted: the corners are the
+// outer edges of the outer dice, and the dice are evenly spaced between them.
+CellCentres grid_cells(std::size_t size, double die_share, int side) {
+    CellCentres centres;
+    const double length = static_cast<double>(size - 1) + die_share;
+    for (std::size_t k = 0; k < size; ++k) {
+        const double middle = (die_share / 2.0 + static_cast<double>(k)) / length * side;
+        centres.x.push_back(middle);
+        centres.y.push_back(middle);
+    }
+    return centres;
+}
+
+// Letters that are each other turned over: M and W by half a turn, N and Z by a
+// quarter. A die may lie any way up, so unless it prints a line under the letter,
+// telling them apart rests on how the two are shaped, which differs by typeface.
+// The pair needs this many times the usual lead before it is trusted.
+constexpr double kTwinLead = 2.0;
+
+bool twins(std::string_view a, std::string_view b) {
+    const auto pair = [&](std::string_view x, std::string_view y) {
+        return (a == x && b == y) || (a == y && b == x);
+    };
+    return pair("M", "W") || pair("N", "Z");
+}
+
+// A confidence from one of the figures behind it: from 0 to one half up to the
+// threshold, and from there to 1 over `span` more.
+double sureness(double value, double threshold, double span) {
+    if (value < threshold) {
+        return 0.5 * std::max(value, 0.0) / threshold;
+    }
+    return 0.5 + 0.5 * std::min((value - threshold) / span, 1.0);
+}
+
 TileReading to_tile(const GlyphRead& read, const ReadOptions& options) {
     TileReading tile;
     if (!read.has_ink || read.found == 0) {
@@ -80,9 +134,19 @@ TileReading to_tile(const GlyphRead& read, const ReadOptions& options) {
     tile.rotation_degrees = first.rotation_degrees;
     tile.score = first.score;
     tile.margin = margin;
-    tile.doubtful = first.score < options.min_score || margin < options.min_margin;
-    tile.confidence = std::clamp(
-        0.5 * std::min(first.score / options.min_score, margin / options.min_margin), 0.0, 1.0);
+    double needed = options.min_margin;
+    if (!read.underlined && read.found > 1 &&
+        twins(tile.letters, font[read.best[1].glyph].letters)) {
+        needed *= kTwinLead;
+    }
+    tile.doubtful = first.score < options.min_score || margin < needed;
+    // A score has little room above its threshold and a lead has a lot: each is
+    // as sure as it gets (1) a fair way up its own range.
+    const double score_span = std::max(0.8 * (1.0 - options.min_score), 0.05);
+    const double margin_span = std::max(2.0 * std::abs(needed), 0.01);
+    tile.confidence = std::clamp(std::min(sureness(first.score, options.min_score, score_span),
+                                          sureness(margin, needed, margin_span)),
+                                 0.0, 1.0);
     for (std::size_t k = 0; k < tile.alternatives.size(); ++k) {
         if (k + 1 < read.found) {
             tile.alternatives[k] = {std::string(font[read.best[k + 1].glyph].letters),
@@ -156,7 +220,12 @@ std::expected<BoardReading, ReadError> read_board(const Frame& frame, const Read
     // count and the cell centres (each computed them for itself before).
     const BoardProfiles profiles = profiles_of(board);
     std::optional<CellCount> count;
-    if (options.size) {
+    // A grid fitted to the dice has counted them already.
+    const bool gridded = found->cells >= options.min_size && found->cells <= options.max_size &&
+                         (!options.size || *options.size == found->cells);
+    if (gridded) {
+        count = CellCount{found->cells, 1.0};
+    } else if (options.size) {
         count = CellCount{*options.size, 1.0};
     } else {
         count = count_cells(board, profiles, options.min_size, options.max_size, found->dice,
@@ -184,7 +253,9 @@ std::expected<BoardReading, ReadError> read_board(const Frame& frame, const Read
             static_cast<double>(options.board_side) / static_cast<double>(count->size);
         const double half_side =
             kPatchOfCell * cell * (options.glyph_height_ratio / kStrokeFontGlyphRatio);
-        const CellCentres centres = locate_cells(board, profiles, count->size);
+        const CellCentres centres =
+            gridded ? grid_cells(count->size, found->die_share, options.board_side)
+                    : locate_cells(board, profiles, count->size);
 
         // The glyph height, from a sample of the cells read at trial heights: the
         // height at which they match best. Coarse (a quarter either way), then fine.
@@ -257,7 +328,8 @@ std::expected<BoardReading, ReadError> read_board(const Frame& frame, const Read
         for (std::size_t i = 0; i < sample_cells.size() && i < sample_reads.size(); ++i) {
             cached[sample_cells[i]] = sample_reads[i];
         }
-        std::size_t blank = 0;
+        std::vector<GlyphRead> reads;
+        reads.reserve(count->size * count->size);
         {
             [[maybe_unused]] auto glyph_zone = profiling::zone<"scan.read_glyphs">();
             for (std::size_t row = 0; row < count->size; ++row) {
@@ -265,14 +337,21 @@ std::expected<BoardReading, ReadError> read_board(const Frame& frame, const Read
                     const std::size_t index = row * count->size + column;
                     const Point centre{centres.x[column], centres.y[row]};
                     const std::optional<GlyphRead>& kept = cached[index];
-                    const GlyphRead read =
+                    reads.push_back(
                         kept ? *kept
-                             : reader.read(board, centre, half_side * scale, options.min_contrast);
-                    reading.tiles.push_back(to_tile(read, options));
-                    if (reading.tiles.back().letters.empty()) {
-                        ++blank;
-                    }
+                             : reader.read(board, centre, half_side * scale, options.min_contrast));
                 }
+            }
+        }
+        // One set of dice is printed in one typeface: the one that fits the
+        // board's cells best is preferred in each of them.
+        const std::size_t face = board_face(reads);
+        std::size_t blank = 0;
+        for (GlyphRead& read : reads) {
+            rank_glyphs(read, face, kOtherFaceCost);
+            reading.tiles.push_back(to_tile(read, options));
+            if (reading.tiles.back().letters.empty()) {
+                ++blank;
             }
         }
         // A "board" in which most cells are empty is a pattern that is not one.

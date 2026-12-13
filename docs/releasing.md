@@ -26,7 +26,7 @@ required check. The iOS and Android builds are described in [CI](ci.md#ios).
 5. The `Publish` job waits for your approval in the `release` environment. When it is green the release
    is public and, for a final release, `main` has been fast-forwarded to the tag. The push to `main`
    publishes the documentation site, and the release bot moves `site`, which publishes
-   [the website](#the-website).
+   [the website](#the-website) with the game of this release.
 
 A packaging fix after a tag is a new tag (`v0.1.1`). The `tags` ruleset refuses moving or deleting a
 `v*` tag, and a moved tag would make the signatures and attestations of the first describe something
@@ -97,13 +97,39 @@ that a Release build that has quietly stopped working is found on a Sunday, not 
 
 ## The website
 
-<https://iainchesworthlabs.com/snap-and-spell/> shows the latest **final** release, and the web version of the game
-under `play/` is that release's. After `Publish`, the job `Move the site branch` moves `site` to the tag and `docs.yml`
-builds and deploys it: check that run. A pre-release (`v1.0.0-rc.1`) does not move `site`. Between releases a change to
-the pages alone goes live through [`publish-site.yml`](ci.md#publishing-the-site-between-releases); the next release
-then makes a merge commit on `site` with the tag's tree. `site` is never moved backwards.
+<https://iainchesworthlabs.com/snap-and-spell/> is published by two kinds of release. Neither builds the game for the
+site: `play/` is always the web bundle that the latest final code release attached
+(`SnapAndSpell-<version>-web.zip`, checked against `SHA512SUMS`, its signature and its attestation), so an unreleased
+game never reaches the public through the site. Before the first final release `play/` holds a "coming soon" page.
 
-The owner sets up once, before the first release that should publish the site:
+### A code release
+
+The `v*` tag flow above, with the owner's approval of the `release` environment. After `Publish`, the job
+`Move the site branch` moves `site` to the tag and `docs.yml` builds the pages of that tag, takes the game from the
+release that has just been published, and deploys both: check that run. A pre-release (`v1.0.0-rc.1`) does not move
+`site` and is not the game the site serves.
+
+### A site release
+
+Publishes the current pages of `develop` (the files in `tools/docs/site_paths.json`: the three pages, `theme.css`,
+`icl-app.json`, `docs/assets/`, the copy deck, `mkdocs.yml`, the page checks and `tools/docs/`) without a code release
+and **without anyone's approval**. Anyone who can run workflows in this repository can start one:
+
+```sh
+gh workflow run site-release.yml --ref develop
+gh run watch
+```
+
+It checks the pages first (the strict build, the kit and page checks, the wiring tests), then puts one commit with
+only the site files on `site`; the run of `docs.yml` on that push deploys it. It does not touch the game: the site
+keeps serving the latest release's. The next code release makes a merge commit on `site` that has the tag's tree, and
+`site` is never moved backwards. A merge to `develop` does not publish by itself. Before the first code release the run
+creates `site` itself and the pages go up with the "coming soon" page for the game.
+
+A page section that describes something the released game does not have yet can be held until a release with
+`<!-- held-until X.Y.Z -->` markers ([CI](ci.md#holding-a-section-of-a-page)). Writing the markers is a manual step.
+
+### What the owner sets up once
 
 1. In `iainchesworthlabs/icl-site`: register the app `snap-and-spell` in `infra/lib/apps.ts` with `publishRef: 'site'`,
    and deploy the infrastructure (its `deploy-infra.yml` workflow), which creates the production and preview deploy
@@ -113,14 +139,23 @@ The owner sets up once, before the first release that should publish the site:
 3. Set the repository secrets `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`, `DOCS_BUCKET` and `DOCS_DISTRIBUTION_ID`
    (values from the deployed stack). The organisation's `RELEASE_BOT_APP_ID` and `RELEASE_BOT_PRIVATE_KEY` already
    reach this repository.
-4. Create the environment `site-release` with the owner as a required reviewer. Without a reviewer a publish between
-   releases does not wait for anyone.
+4. Environments. `site-publish` (used by a site release): create it with **no required reviewers** and no wait timer.
+   Optionally limit its deployment branches to `develop`. GitHub also creates it on the first run, unprotected, if it
+   is absent. The environment `site-release` (the shared workflow's default name, used by the previous design) is no
+   longer used: delete it, or leave it. If a reviewer is added to `site-publish`, a site release waits for approval
+   again. The `release` environment is untouched and keeps the approval of a code release.
 5. Add `refs/heads/site` to the excluded names of the `branch-names` ruleset, or the release bot cannot create the
    branch.
 6. Add the ruleset in `.github/rulesets/site-publish-only.json`, with the release bot's App ID in place of
    `__RELEASE_BOT_APP_ID__`: only the bot creates or moves `site`.
+7. Nothing else is needed for the first site release. Run it once from `develop` with `gh workflow run site-release.yml
+   --ref develop` and check the run of `docs.yml` that follows (see "Trying it" below).
 
-The branch `site` itself is created by the first final release.
+Trying it for the first time: nothing here has run on GitHub. The safe order is (a) open a pull request that touches
+`docs/` and see the preview deploy, which exercises the build and the preview role; (b) run the site release once while
+no code release exists, which creates `site` and publishes the pages with the placeholder under `play/`, and read the
+page at `/snap-and-spell/` and `/snap-and-spell/play/`; (c) cut `v0.1.0-rc.1` (a rehearsal that does not move `site`),
+then the first final release, and read `play/` again.
 
 ## What the author sets up once
 
@@ -142,7 +177,9 @@ This repository adds:
   build that installs from a file would list its devices' identifiers, and the repository is public.
 - **Android**: four repository secrets for the upload keystore, made with
   `tools/release/new_android_keystore.sh` ([Android](ci.md#android)). With none set the release has no
-  Android file; with some set and not all, the job fails.
+  Android file; with some set and not all, the job fails. The job does not upload to Google Play:
+  the `.aab` is on the release, and the owner adds it in Play Console
+  ([Submitting to the stores](store/submission.md)). It has never run with real secrets.
 - **macOS signing** (optional): `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `MACOS_SIGN_IDENTITY`,
   `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID`, `NOTARY_PASSWORD`. Without them the disk image is unsigned and
   Gatekeeper warns.

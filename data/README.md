@@ -55,8 +55,8 @@ parent, they hold base forms only (no plurals), and a word can be in more than
 one category (`star` is in `nature` and `shapes`). The library reads them
 (`libs/core/include/sns/lexicon.hpp`: the tier, the categories and a category hint). The
 application carries the whole directory, as `lexicon/` beside the program (in the resources on
-Android and the web), and makes goal-word boards from it; no screen plays them yet. They are the
-project's own work, under its licence.
+Android and the web), and makes goal-word boards from it, which Solo Play and a real board a
+grown-up confirms are played as. They are the project's own work, under its licence.
 
 ## `dice/`: the standard board's dice
 

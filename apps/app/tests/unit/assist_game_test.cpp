@@ -224,3 +224,22 @@ TEST_CASE("the standard board counts every real word and the middle state never 
     CHECK(store.data().boards.front().viable_total == 6);
     CHECK(store.data().boards.front().phase.empty());
 }
+
+TEST_CASE("a blocked word on a typed board is real and does not count, named by nobody",
+          "[app][scan][assist][block]") {
+    // The program hands the assist the dictionary and the dictionary without the block list.
+    const sns::Dictionary dictionary = dictionary_with({"SAT", "SIT", "PINT", "TAP", "PIN", "NIP"});
+    const sns::Dictionary counted = dictionary.without({"tap"});
+    sns::Store store = sns::Store::in_memory();
+    sns::app::AssistGame game(the_board(), dictionary, counted, store, [] { return today; });
+
+    CHECK(game.viableCount() == 5);
+    for (const sns::FoundWord& word : game.viable()) {
+        CHECK(word.word != "TAP");
+    }
+    const sns::app::AssistTraceOutcome blocked = game.submit(tap);
+    CHECK(blocked.kind == sns::app::AssistWordKind::realNotTodays);
+    CHECK(blocked.found.word.empty());
+    CHECK(game.found().empty());
+    CHECK(game.stars() == 0);
+}

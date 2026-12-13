@@ -86,7 +86,7 @@ if [ -n "$code" ] && [ "$code" -gt 0 ]; then ok "versionCode is $code"; else bad
 min_sdk="$(printf '%s\n' "$badging" | sed -n "s/^minSdkVersion:'\([0-9]*\)'.*/\1/p")"
 target_sdk="$(printf '%s\n' "$badging" | sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p")"
 if [ "${min_sdk:-0}" -ge 28 ]; then ok "minSdkVersion is $min_sdk"; else bad "minSdkVersion is '${min_sdk:-}', Qt 6.12 needs 28 or later"; fi
-if [ "${target_sdk:-0}" -ge 35 ]; then ok "targetSdkVersion is $target_sdk"; else bad "targetSdkVersion is '${target_sdk:-}', Google Play wants 35 or later"; fi
+if [ "${target_sdk:-0}" -ge 36 ]; then ok "targetSdkVersion is $target_sdk"; else bad "targetSdkVersion is '${target_sdk:-}', Google Play wants 36 or later"; fi
 
 # Permissions: the camera, and nothing else of the system's. The one other line AndroidX
 # adds is the application's own signature-level permission for dynamic receivers, in the

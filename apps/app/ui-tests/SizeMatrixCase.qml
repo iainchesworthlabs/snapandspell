@@ -2,6 +2,7 @@
 import QtQuick
 import QtTest
 import SnapAndSpell
+import SnapAndSpell.Lagoon
 import "SizeMatrix.js" as SizeMatrix
 
 // The size matrix as a test case. A suite for a screen or a kit component is
@@ -10,7 +11,7 @@ import "SizeMatrix.js" as SizeMatrix
 //   SizeMatrixCase {
 //       name: "SizeMatrixHome"
 //       subjects: [homeComponent]            // Components, each made to fill the stage
-//       Component { id: homeComponent; Home { } }
+//       Component { id: homeComponent; LagoonHome { } }
 //   }
 //
 // Each subject is created at every size and text scale of SizeMatrix.sizes
@@ -59,25 +60,25 @@ TestCase {
 
     function init() {
         failOnWarning(/.?/)
-        Theme.colourScheme = "light"
-        Theme.textScale = 1.0
-        Theme.reducedMotion = true
-        Theme.rightToLeft = false
+        LagoonTheme.colourScheme = "light"
+        LagoonTheme.textScale = 1.0
+        LagoonTheme.reducedMotion = true
+        LagoonTheme.rightToLeft = false
     }
 
     function useLanguage(language) {
         fixture.useLanguage(language.code)
-        Theme.language = language.code
-        Theme.rightToLeft = language.rtl
+        LagoonTheme.language = language.code
+        LagoonTheme.rightToLeft = language.rtl
     }
 
     function cleanup() {
         fixture.useLanguage("en")
-        Theme.language = "en"
-        Theme.colourScheme = "system"
-        Theme.textScale = 1.0
-        Theme.reducedMotion = false
-        Theme.rightToLeft = false
+        LagoonTheme.language = "en"
+        LagoonTheme.colourScheme = "system"
+        LagoonTheme.textScale = 1.0
+        LagoonTheme.reducedMotion = false
+        LagoonTheme.rightToLeft = false
     }
 
     // Destroys a subject and waits until it is gone. `destroy()` only queues the deletion: left to
@@ -126,7 +127,7 @@ TestCase {
         if (root.skipSubjects.indexOf(data.subject) >= 0) {
             skip(root.skipReason);
         }
-        Theme.textScale = data.scale;
+        LagoonTheme.textScale = data.scale;
         root.useLanguage(data.language);
         stage.width = data.w;
         stage.height = data.h;
@@ -139,7 +140,7 @@ TestCase {
         // A screen still settling (a board easing into place on a slow machine) is a pixel off for a
         // moment: a finding must still be there a little later to count.
         const check = function () {
-            const problems = SizeMatrix.audit(item, Theme.targetMin);
+            const problems = SizeMatrix.audit(item, LagoonTheme.targetMin);
             return data.onePage ? problems.concat(SizeMatrix.scrollingPages(item)) : problems;
         };
         let found = check();
@@ -176,12 +177,12 @@ TestCase {
         const stale = root.knownIssues.slice();
         for (let subject = 0; subject < root.subjects.length; ++subject) {
             for (const size of root.sizes) {
-                Theme.textScale = size.scale;
+                LagoonTheme.textScale = size.scale;
                 stage.width = size.w;
                 stage.height = size.h;
                 const item = root.subjects[subject].createObject(stage, {width: size.w, height: size.h});
                 wait(root.settle);
-                const found = SizeMatrix.audit(item, Theme.targetMin);
+                const found = SizeMatrix.audit(item, LagoonTheme.targetMin);
                 root.discard(item);
                 for (const finding of found) {
                     for (let i = stale.length - 1; i >= 0; --i) {

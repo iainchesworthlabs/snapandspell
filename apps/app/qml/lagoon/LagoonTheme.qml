@@ -7,8 +7,7 @@ import QtQuick
 // its own (the quick.lint test). The values are those of docs/design/lagoon/lagoon-tokens.json, which
 // the quick.lagoon.tokens test compares with this file; the motion groups have the JSON's own names.
 //
-// Lagoon stands beside the Toybox kit (kit/Theme.qml) until every screen has moved over. Nothing here
-// reads that kit: whoever shows a Lagoon screen binds the five properties below to the same settings.
+// Whoever shows a Lagoon screen (Main.qml) binds the five properties below to the parent's settings.
 QtObject {
     id: root
 
@@ -25,7 +24,7 @@ QtObject {
                                  || (colourScheme !== "light" && Qt.styleHints.colorScheme === Qt.ColorScheme.Dark)
 
     // The sound and touch hook. A component that has a cue to give calls cue(); the sound work
-    // connects `cued` to kit/Feedback.cue(). Nothing here plays anything.
+    // connects `cued` to Feedback.cue(). Nothing here plays anything.
     signal cued(string kind, string detail)
     function cue(kind, detail) {
         root.cued(kind, detail === undefined ? "" : detail);
@@ -196,6 +195,10 @@ QtObject {
     readonly property real screenEdgeCompact: space4
 
     readonly property real compactWidth: 600
+    // A desktop window has a floor under its size; a phone, a tablet and a browser page have none
+    // (docs/design/application.md, "Window sizes").
+    readonly property real desktopMinWidth: 900
+    readonly property real desktopMinHeight: 620
     function isCompact(width) {
         return width < compactWidth;
     }

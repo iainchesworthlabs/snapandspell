@@ -1,0 +1,1 @@
+**The scanner reads real lettering.** It now knows the letter shapes of ordinary typefaces, finds the board when light or a busy table hides some of the dice, uses the line under M, W, N and Z on dice that have one, and rings far fewer letters for you to check. It has been measured on drawn boards, not yet on photographs of real ones.

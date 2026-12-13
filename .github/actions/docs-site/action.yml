@@ -32,5 +32,6 @@ runs:
       run: |
         set -euo pipefail
         python3 tools/ci/check_site_kit.py
+        python3 tools/docs/held_sections.py check site
         python3 tools/ci/check_site_pages.py --site site
-        python3 -m unittest discover -s tools/ci -p 'test_site_wiring.py' -v
+        python3 -m unittest discover -s tools/ci -p 'test_site_*.py' -v

@@ -49,6 +49,39 @@ std::string_view to_string(DictionaryError error) noexcept {
 
 Dictionary::Dictionary() : nodes_(1) {}
 
+Dictionary Dictionary::without(const std::unordered_set<std::string>& words) const {
+    Dictionary copy = *this;
+    for (const std::string& word : words) {
+        const auto upper = normalise(word);
+        if (!upper) {
+            continue;
+        }
+        // The nodes of the word's path, so a branch left with no word can be cut.
+        std::vector<Cursor> path{root};
+        for (const char letter : *upper) {
+            const Cursor next = copy.step(path.back(), letter);
+            if (next == no_node) {
+                break;
+            }
+            path.push_back(next);
+        }
+        if (path.size() != upper->size() + 1 || !copy.nodes_[path.back()].terminal) {
+            continue;
+        }
+        copy.nodes_[path.back()].terminal = false;
+        --copy.word_count_;
+        for (std::size_t i = path.size() - 1; i > 0; --i) {
+            const Node& node = copy.nodes_[path[i]];
+            if (node.terminal || !node.edges.empty()) {
+                break;
+            }
+            std::erase_if(copy.nodes_[path[i - 1]].edges,
+                          [&](const Edge& edge) { return edge.target == path[i]; });
+        }
+    }
+    return copy;
+}
+
 bool Dictionary::insert(std::string_view word) {
     if (word.empty()) {
         return false;

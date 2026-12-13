@@ -439,8 +439,7 @@ TEST_CASE("the bundled faces carry every character of every catalogue", "[app][i
 
     // The house faces: whatever a language needs beyond them comes from its own Noto face.
     const QList<QRawFont> house = {bundled_face("Andika-Regular.ttf"),
-                                   bundled_face("PixelifySans-Medium.ttf"),
-                                   bundled_face("Silkscreen-Regular.ttf")};
+                                   bundled_face("Fredoka-Medium.ttf")};
     const struct {
         const char* code;
         std::vector<const char*> noto;

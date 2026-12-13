@@ -9,6 +9,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <functional>
 #include <optional>
@@ -49,6 +50,12 @@ class ParentController : public QObject {
     Q_PROPERTY(double gateProgress READ gateProgress NOTIFY gateProgressChanged)
     // The two spots, [{x, y, r}, {x, y, r}], in the units layoutGate was given.
     Q_PROPERTY(QVariantList gateSpots READ gateSpots NOTIFY gateSpotsChanged)
+    // The hold is done and the question after it is not: the screen shows `gateQuestion`, a
+    // times table a child of five or six cannot answer, as {left, right, choices}. Always false
+    // unless useGateQuestion(true) was called (the program does; a test of something else need
+    // not).
+    Q_PROPERTY(bool gateAsking READ gateAsking NOTIFY gateQuestionChanged)
+    Q_PROPERTY(QVariantMap gateQuestion READ gateQuestion NOTIFY gateQuestionChanged)
 
     // --- what the screens show ------------------------------------------------
     // Computed when the dashboard is opened (refresh()), never on a schedule.
@@ -181,6 +188,20 @@ public:
     // The parent area is left: shut again.
     Q_INVOKABLE void lock();
 
+    // Whether the hold has to be followed by the question (sns::make_gate_question). On in the
+    // program. `seed` makes the questions repeatable, which a test wants; 0 draws from the clock.
+    Q_INVOKABLE void useGateQuestion(bool on, std::uint32_t seed = 0);
+    // The child-proof answer: a choice of the question. Right opens the gate; wrong asks a new
+    // question and returns false.
+    Q_INVOKABLE bool answerGateQuestion(int choice);
+
+    // The application's state changed (QGuiApplication::applicationStateChanged, which the
+    // controller listens to itself): the area is shut when the app is no longer in front of
+    // anyone, hidden or suspended, so a parent who leaves it open and puts the device down
+    // does not leave it open to the child on return. An inactive app (a system sheet over
+    // it, the notification shade) keeps it open.
+    void applicationStateChanged(Qt::ApplicationState state);
+
     // --- the screens (QML) ---------------------------------------------------------
 
     // Computes the dashboard and reads the settings, as of now.
@@ -209,6 +230,8 @@ public:
     [[nodiscard]] bool gateHolding() const noexcept { return holding_; }
     [[nodiscard]] double gateProgress() const noexcept { return progress_; }
     [[nodiscard]] QVariantList gateSpots() const;
+    [[nodiscard]] bool gateAsking() const noexcept { return asking_; }
+    [[nodiscard]] QVariantMap gateQuestion() const;
     [[nodiscard]] QVariantMap dashboard() const { return dashboard_; }
     [[nodiscard]] int lifetimeStars() const;
     [[nodiscard]] int lifetimePoints() const;
@@ -249,6 +272,7 @@ signals:
     void unlockedChanged();
     void gateProgressChanged();
     void gateSpotsChanged();
+    void gateQuestionChanged();
     void dashboardChanged();
     void settingsChanged();
     void storeNoteChanged();
@@ -263,6 +287,7 @@ signals:
 
 private:
     void afterGateEvent(std::chrono::milliseconds now);
+    [[nodiscard]] std::uint32_t next_question_seed();
     [[nodiscard]] const sns::PhaseIndex* activeIndex() const;
     void applySettings(sns::Settings settings);
     void updateNote();
@@ -280,6 +305,12 @@ private:
     std::function<qint64()> clock_;
 
     sns::Gate gate_;
+    bool ask_ = false;       // the question is part of the gate
+    bool asking_ = false;    // the hold is done and the question is not answered
+    bool answered_ = false;  // answered, until the gate is shut again
+    std::uint32_t fixed_seed_ = 0;
+    std::uint32_t question_seed_ = 0;
+    sns::GateQuestion question_;
     bool unlocked_ = false;
     bool holding_ = false;
     double progress_ = 0.0;

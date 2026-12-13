@@ -26,8 +26,9 @@ struct TileReading {
     // "A" to "Z" or "QU" (upper-case); empty if the cell held no glyph the reader
     // could see.
     std::string letters;
-    // From 0 to 1. 0.5 is the doubt threshold: below it the tile is `doubtful`,
-    // at 1 the reader is twice as sure as it needs to be.
+    // From 0 to 1. 0.5 is the doubt threshold: below it the tile is `doubtful`.
+    // Higher is surer; what each band has meant on the benchmark's trays is in
+    // docs/design/scanner.md, "Confidence".
     double confidence = 0.0;
     // The reader does not trust this tile. It is the ring and the `?` of the check
     // screen, and the tile a grown-up should look at.
@@ -109,14 +110,15 @@ struct ReadOptions {
     // trial height, before any cell is read for good.
     bool estimate_glyph_height = true;
     // The doubt thresholds: a tile is doubtful if its best correlation is under
-    // `min_score` or beats the next letter by less than `min_margin`, or has less
-    // than `min_contrast` grey levels of ink. Starting values, chosen on the tuning
-    // split of the synthetic corpus and nothing else (docs/design/scanner.md).
+    // `min_score` or beats the next letter by less than `min_margin` (twice that
+    // between M and W, or N and Z, on a die with no underline), or has less than
+    // `min_contrast` grey levels of ink. Chosen on the tuning split of the
+    // benchmark's trays and nothing else (docs/design/scanner.md, "Confidence").
     //
     // A negative threshold switches that doubt off (the tuning tools do); zero is
     // refused, since the confidence divides by it.
-    double min_score = 0.55;
-    double min_margin = 0.06;
+    double min_score = 0.78;
+    double min_margin = 0.04;
     double min_contrast = 24.0;
 
     // Whether read_board can use these. The sizes are held to what the pictures and

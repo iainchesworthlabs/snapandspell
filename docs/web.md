@@ -21,6 +21,11 @@ game is put on a web address. How it is built is in [Building](building.md#web) 
   (`gzip`). It is a download on the first visit and is then in the browser's cache. The budget that CI holds
   it to is 40 MB and 14 MB: what takes most of it is Qt Quick itself, the fonts (2.8 MB), the English word
   list (1.7 MB) and the sounds (1.2 MB, 0.9 MB gzipped; most of that is the minute of music).
+  The bundled fonts are Fredoka, Andika and the Noto Sans SC, JP and Hebrew subsets: eleven files.
+  *Note, 2026-12-12:* the figures above were measured with both designs compiled in, and the build later reached
+  the budget (14 MB gzipped against 14 MB; 39 MB against 40 MB) for that reason. The removal of Toybox on that day takes the old
+  design's QML, its pixel art and its two pixel fonts (Pixelify Sans and Silkscreen, about 132 KB of font data)
+  out of the build. The sizes are to be measured again on the next web build; the figures here are not yet new.
 
 ## What it does not have
 
@@ -30,7 +35,7 @@ game is put on a web address. How it is built is in [Building](building.md#web) 
 | No shake of the device | No Qt Sensors in the kit. The Shake button, Space and a drag are the ways in, as on a desktop. |
 | No camera: Mode A reads a typed board | No Qt Multimedia. The scan screens say "No camera" and offer **Type in your board**. |
 | A vibration, where the browser has one | `navigator.vibrate`: Chrome on Android. Safari, and every desktop browser, do not. |
-| Hebrew, Chinese and Japanese show missing-letter boxes until their fonts are bundled | A browser has no system fonts the page may count on. The Latin faces are in the program; the Noto subsets for these scripts are the fonts work's ([Toybox restyle, 12.4](design/toybox/DESIGN.md)). A browser that grants Qt its local fonts may supply them meanwhile. |
+| Hebrew, Chinese and Japanese are drawn only in the characters the catalogues use | A browser has no system fonts the page may count on. The program carries Noto Sans SC, JP and Hebrew cut down to those characters ([Languages](i18n.md#changing-a-string)), as every platform's build does. Not looked at in a browser. |
 | One thread | The multithreaded kit needs the page served with `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers, which GitHub Pages cannot send. The one thing the game does on a thread of its own elsewhere, making a goal-word board, is done here in slices of about 8 ms between frames, so the page keeps drawing while it is made. A host that can send the headers could use the other kit later. |
 | A viewport that is a phone's | A browser page has no least size: the layouts follow the width and the height of the page, as they do on a phone (narrow below 600, short below 500). The screens that are not yet laid out for a phone (Solo Play, the scanner) still want a window of about 900 x 620. |
 
@@ -65,7 +70,8 @@ attaches it as `SnapAndSpell-<version>-web.zip` ([Releasing](releasing.md)).
 
 **The address is the company website: `https://iainchesworthlabs.com/snap-and-spell/play/`**, a folder of a private
 S3 bucket behind CloudFront, beside the product's pages ([The website](ci.md#the-website)). The game there is the one
-of the last final release. A pull request preview has the pages only, because previews block every script.
+of the latest final release: the website downloads the `SnapAndSpell-<version>-web.zip` that release attached and never
+builds the game, and before the first final release `play/` holds a page that says the game is coming. A pull request preview has the pages only, because previews block every script.
 
 What the website serves differs from the bundle in one way. CloudFront does not compress a file over 10 MB, and the
 program is about 31 MB, so `libs/platforms/web/packaging/site_bundle.py` stores it as `SnapAndSpell.wasm.gz` and names
