@@ -613,7 +613,7 @@
     <message>
         <location line="+2"/>
         <source>Pip found the last one with you!</source>
-        <translation type="unfinished"></translation>
+        <translation>Pip 和你一起找到了最后一个！</translation>
     </message>
     <message>
         <location line="+3"/>
