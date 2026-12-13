@@ -288,12 +288,12 @@
     <message>
         <location line="+7"/>
         <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
-        <translation>3 个字母的词，大棋盘为 3 或 4 个，每个都有一个空格要填。</translation>
+        <translation>3 个字母的词，大棋盘上是 3 或 4 个字母，每个都有一个空格要填。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
-        <translation>4 和 5 个字母的词，大棋盘为 4 到 6 个，每个都有一个空格要填。</translation>
+        <translation>4 和 5 个字母的词，大棋盘上是 4 到 6 个字母，每个都有一个空格要填。</translation>
     </message>
     <message>
         <location line="+2"/>

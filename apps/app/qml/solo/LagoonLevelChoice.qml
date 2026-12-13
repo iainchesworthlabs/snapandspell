@@ -140,7 +140,10 @@ Column {
                             size: LagoonTheme.textSize("buttonS", root.compact)
                             color: card.ink
                             text: LagoonPlayWording.levelName(card.modelData)
-                            elide: Text.ElideRight
+                            // A long name in a narrow card or at large text gets smaller, to the
+                            // least size, and is never cut.
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: LagoonTheme.minTextSize
                             decorative: true
                         }
                     }

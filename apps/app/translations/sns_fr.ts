@@ -523,7 +523,7 @@
     <message>
         <location line="+2"/>
         <source>Any word. No list to find.</source>
-        <translation>N'importe quel mot. Pas de liste à trouver.</translation>
+        <translation>N’importe quel mot. Pas de liste à trouver.</translation>
     </message>
     <message>
         <location line="+1"/>

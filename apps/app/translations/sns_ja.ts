@@ -288,12 +288,12 @@
     <message>
         <location line="+7"/>
         <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
-        <translation>3文字のことば（大きいボードでは3〜4文字）。それぞれにうめる場所があります。</translation>
+        <translation>3文字のことば（大きいボードでは3か4文字）。それぞれにうめる場所があります。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
-        <translation>4文字と5文字のことば（大きいボードでは4〜6文字）。それぞれにうめる場所があります。</translation>
+        <translation>4文字と5文字のことば（大きいボードでは4から6文字）。それぞれにうめる場所があります。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -513,7 +513,7 @@
     <message>
         <location line="+6"/>
         <source>Words of 4 to 6 letters</source>
-        <translation>4〜6文字のことば</translation>
+        <translation>4から6文字のことば</translation>
     </message>
     <message>
         <location line="+0"/>
