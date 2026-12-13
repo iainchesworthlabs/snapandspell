@@ -327,6 +327,158 @@ TEST_CASE("goal help goes a rung at a time and then away", "[app][goal]") {
     CHECK(model.hintLevel() == 0);
 }
 
+namespace {
+
+// A seed whose 4x4 starter board has at least six words that are no goal word.
+std::uint32_t seed_with_many_bonus_words() {
+    for (std::uint32_t seed = 1; seed < 400; ++seed) {
+        const auto board = sns::make_goal_board(sources(), 4, sns::Level::starter, seed);
+        REQUIRE(board.has_value());
+        if (board->words.size() >= board->targets.size() + sns::rescue_after_bonus) {
+            return seed;
+        }
+    }
+    FAIL("no 4x4 starter board in the first 400 seeds has six bonus words");
+}
+
+// The paths of the words on the board that are not goals.
+std::vector<std::vector<sns::Position>> bonus_paths(const sns::GoalBoard& board) {
+    std::vector<std::vector<sns::Position>> paths;
+    for (const sns::FoundWord& found : board.words) {
+        if (std::ranges::find(board.targets, found.word, &sns::GoalTarget::word) ==
+            board.targets.end()) {
+            paths.push_back(found.path);
+        }
+    }
+    return paths;
+}
+
+}  // namespace
+
+TEST_CASE("the help comes by itself after three bonus words and not the goal word", "[app][goal]") {
+    Fixture fixture;
+    const std::uint32_t seed = seed_with_many_bonus_words();
+    const auto expected = sns::make_goal_board(sources(), 4, sns::Level::starter, seed);
+    REQUIRE(expected.has_value());
+    const auto bonus = bonus_paths(*expected);
+    REQUIRE(bonus.size() >= sns::rescue_after_bonus);
+
+    GoalModel model(fixture.context(seed));
+    model.chooseSize(4);
+    deal(model);
+
+    for (std::size_t i = 0; i < sns::nudge_after_bonus - 1; ++i) {
+        trace(model, bonus[i]);
+        CHECK(model.hintLevel() == 0);
+    }
+    trace(model, bonus[sns::nudge_after_bonus - 1]);
+    CHECK(model.hintLevel() == 1);
+    CHECK(model.hintSlot() >= 0);
+    CHECK(model.state() == "playing");
+
+    // A parent who has switched the help off has not asked for it to come.
+    GoalModel quiet(fixture.context(seed));
+    quiet.chooseSize(4);
+    quiet.setHelpLevel("off");
+    deal(quiet);
+    for (std::size_t i = 0; i < sns::rescue_after_bonus; ++i) {
+        trace(quiet, bonus[i]);
+    }
+    CHECK(quiet.hintLevel() == 0);
+    CHECK(quiet.state() == "playing");
+}
+
+TEST_CASE("with one goal word left, Pip finishes the board after six bonus words", "[app][goal]") {
+    Fixture fixture;
+    const std::uint32_t seed = seed_with_many_bonus_words();
+    const auto expected = sns::make_goal_board(sources(), 4, sns::Level::starter, seed);
+    REQUIRE(expected.has_value());
+    const auto bonus = bonus_paths(*expected);
+    const std::size_t targets = expected->targets.size();
+    REQUIRE(targets >= 2);
+
+    GoalModel model(fixture.context(seed));
+    model.chooseSize(4);
+    deal(model);
+    int rescued_slot = -1;
+    QString rescued_word;
+    int rescues = 0;
+    QObject::connect(&model, &GoalModel::goalRescued, &model,
+                     [&](int slot, const QString& word, const QString&) {
+                         rescued_slot = slot;
+                         rescued_word = word;
+                         ++rescues;
+                     });
+
+    // Every goal word but the first.
+    for (std::size_t row = 1; row < targets; ++row) {
+        trace(model, expected->targets[row].path);
+    }
+    CHECK(model.state() == "playing");
+    for (std::size_t i = 0; i + 1 < sns::rescue_after_bonus; ++i) {
+        trace(model, bonus[i]);
+        CHECK(model.state() == "playing");
+    }
+    CHECK(rescues == 0);
+    trace(model, bonus[sns::rescue_after_bonus - 1]);
+
+    CHECK(rescues == 1);
+    CHECK(rescued_slot == 0);
+    CHECK(rescued_word == QString::fromStdString(expected->targets[0].word).toLower());
+    CHECK(model.state() == "cleared");
+    CHECK(slot_value(model, 0, GoalSlotModel::foundRole).toBool());
+    CHECK(slot_value(model, 0, GoalSlotModel::wordRole).toString() == rescued_word);
+
+    // Pip's word is not the child's: no jewel for it, and it is not in the collection.
+    CHECK(model.jewels() == static_cast<int>(targets) - 1);
+    CHECK(model.totalJewels() == static_cast<int>(targets) - 1);
+    CHECK(model.totalStars() == static_cast<int>(sns::rescue_after_bonus));
+    for (const QVariant& shelf : model.collection()) {
+        CHECK_FALSE(shelf.toMap().value("words").toStringList().contains(
+            QString::fromStdString(expected->targets[0].word)));
+    }
+    // And nothing more is counted once the board is cleared.
+    trace(model, expected->targets[0].path);
+    CHECK(model.totalJewels() == static_cast<int>(targets) - 1);
+}
+
+TEST_CASE("with one goal word left, the help has a last rung that shows every tile",
+          "[app][goal]") {
+    Fixture fixture;
+    const std::uint32_t seed = seed_with_many_bonus_words();
+    const auto expected = sns::make_goal_board(sources(), 4, sns::Level::starter, seed);
+    REQUIRE(expected.has_value());
+    GoalModel model(fixture.context(seed));
+    model.chooseSize(4);
+    deal(model);
+
+    // With several words left the help stops at two tiles.
+    model.askHelp();
+    model.askHelp();
+    CHECK(model.hintLevel() == 2);
+    model.askHelp();
+    CHECK(model.hintLevel() == 0);
+
+    for (std::size_t row = 1; row < expected->targets.size(); ++row) {
+        trace(model, expected->targets[row].path);
+    }
+    model.askHelp();
+    CHECK(model.hintLevel() == 1);
+    model.askHelp();
+    CHECK(model.hintLevel() == 2);
+    model.askHelp();
+    CHECK(model.hintLevel() == 3);
+    CHECK(model.hintTiles().size() == static_cast<qsizetype>(expected->targets[0].path.size()));
+    model.askHelp();
+    CHECK(model.hintLevel() == 0);
+
+    // A parent who allows the start tile only has not allowed the whole word.
+    model.setHelpLevel("start");
+    model.askHelp();
+    model.askHelp();
+    CHECK(model.hintLevel() == 0);
+}
+
 TEST_CASE("leaving while a board is being made gives it up", "[app][goal]") {
     Fixture fixture;
     GoalModel model(fixture.context(1));

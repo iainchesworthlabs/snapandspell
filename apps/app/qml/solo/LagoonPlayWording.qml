@@ -58,6 +58,8 @@ QtObject {
     readonly property string youFoundIt: qsTr("You found it!")
     readonly property string notThatOne: qsTr("Hmm, not that one.")
     readonly property string foundBefore: qsTr("You found that one already!")
+    // Pip fills the last slot when the child has found many words and not that one.
+    readonly property string pipHelped: qsTr("Pip found the last one with you!")
 
     // A real board, which hides what it hides.
     readonly property string noHiddenWords: qsTr("No hidden words here. Find any word!")

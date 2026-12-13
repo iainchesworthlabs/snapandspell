@@ -646,6 +646,11 @@
         <translation>这个你已经找到了！</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Pip found the last one with you!</source>
+        <translation>Pip 和你一起找到了最后一个！</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>No hidden words here. Find any word!</source>
         <translation>这里没有藏起来的词。找一个词吧！</translation>
