@@ -24,10 +24,30 @@ One thing outside this listing:
 | Name under the icon | | `Snap and Spell` (set in the build) |
 | Subtitle | 30 | `Shake the box, find words` |
 | Promotional text | 170 | `Shake the box, find the hidden words and collect a jewel for each one. No adverts, nothing to buy, no accounts, and nothing your child does leaves the device.` |
-| Keywords | 100 | `spelling,words,letters,reading,literacy,word search,early reader,puzzle,offline,phonics,learn` |
+| Keywords | 100 | `spelling,words,letters,reading,literacy,word search,early reader,puzzle,offline,learn` (entered without `phonics`, owner 2026-12-16) |
 
-`phonics` is in the keywords from the time a grown-up could choose a phonics board in Settings. Since 2026-12-12
-the Settings do not offer it (free play was removed), so **the owner decides whether the word stays**.
+`phonics` was in the keywords from the time a grown-up could choose a phonics board in Settings. Since 2026-12-12 the
+Settings do not offer it (free play was removed), and **on 2026-12-16 it was left out of the record**.
+
+## What is entered in App Store Connect (2026-12-16)
+
+The record is filled in and **saved, not submitted** (entered by the owner with the cleanup session in App Store
+Connect). Where the live record and the rest of this page differ, the record is what was entered, and this list says so:
+
+- Name, subtitle, promotional text, description and URLs as on this page, except the keywords (no `phonics`) and the
+  description's level line, which reads "Starter (short words), Explorer (longer words)" because the letter counts went
+  stale after #150 (the level rule is one table, `target_length` in `libs/core/include/sns/level.hpp`).
+- Primary language English (Australia). Copyright `2026 Iain Chesworth`. Price free.
+- Categories Education and Games (Word). Content rights: Yes, held. Age rating 4+ and Made for Kids, age band
+  "Ages 5 and under".
+- Privacy policy URL set and the App Privacy answer "Data Not Collected" saved (**not yet published**: the privacy page
+  must be live first).
+- App Review notes as on this page. EU trader status: the developer is shown as a non-trader and the owner says it is fine.
+- **Release: manual** (the owner presses the button after approval).
+- **Availability: 173 countries and regions. China mainland and Vietnam were removed** (the owner agreed on 2026-12-16):
+  no security assessment, ICP filing or game licence can be supplied for them.
+- Screenshots and the product page header are made by the repository ([Store screenshots](screenshots.md)); the build
+  is not chosen yet, because it must be a 1.0.x build.
 
 ## Description
 
@@ -43,7 +63,7 @@ Shake the box and the letters tumble into a new board. A few words are hiding in
 
 HOW IT PLAYS
 • Each board has a few words to find, shown as empty spaces to fill
-• Three levels: Starter (three-letter words), Explorer (four and five letters) and Open (any real word that is not on a short block list)
+• Three levels: Starter (short words), Explorer (longer words) and Open (any real word that is not on a short block list)
 • Other real words count too, as bonus words
 • A hint shows where a word begins
 • Found words are sorted into families such as animals, food and colours
@@ -52,7 +72,7 @@ NOTHING TO LOSE
 There is no game over, no buzzer and no score that goes down. There is no clock.
 
 FOR GROWN-UPS
-Press and hold to open the parent area. There you can choose the level, the size of the board and how much help your child can ask for, see which words and sounds they have been finding, make the text larger, and turn sound and movement down.
+Press and hold to open the parent area. There you can choose the level, the size of the board and how much help your child can ask for, see which words they have been finding, make the text larger, and turn sound and movement down.
 
 PRIVATE BY DESIGN
 • No adverts
@@ -83,7 +103,7 @@ yet read real boards reliably; it stays out of the listing until it does.
 | Copyright | `2026 Iain Chesworth` — **Owner decides** the legal name; the app's own property list says "Iain Chesworth and contributors" |
 | SKU | Any; `snapandspell` |
 | Bundle ID | `com.iainchesworthlabs.snapandspell` |
-| Primary language | **Decided 2026-12-12 by the owner:** English (UK), as the interface's wording is British ("Colours") |
+| Primary language | **Decided 2026-12-16 by the owner: English (Australia), `en-AU`** (the record was first drafted as English (UK) on 2026-12-12). The app's own spelling ("Colours") is unaffected |
 | Price | **Decided 2026-12-12 by the owner:** free |
 | Sign-in required | No. No demo account |
 
@@ -153,6 +173,9 @@ If App Store Connect offers "Made for Kids" here, that is the Kids Category choi
 
 ## App Privacy ("nutrition label")
 
+*Answers to type into App Store Connect, from what the build does (2026-12-16):* "Do you or your third-party partners
+collect data from this app?" **No**; the result is "Data Not Collected"; tracking **No**.
+
 **Data Not Collected.** Tracking: **No**.
 
 Apple counts data as collected only when it is sent off the device. The app has no network code, and its tests and
@@ -186,11 +209,11 @@ a trader; this is a legal statement, not an engineering one.
 ```text
 Snap and Spell needs no account and makes no network requests.
 
-To play: tap Play on my own, shake the box, then slide a finger across touching letters to spell a word.
+To play: tap Play, choose a board size and a level if you like, shake the box (the Shake button does it on a simulator), then slide a finger across touching letters to spell a word and tap Done.
 
-Parent area: tap For grown-ups, then press and hold the button for two seconds. Settings, the progress dashboard, About and the licences are there.
+Grown-ups area: tap For grown-ups, press and hold the button for two seconds, then answer the times-table question (for example 7 x 8 = 56). Settings, the progress dashboard, About and the licences are there.
 
-Camera: only on the "Set up a real board" screen in the parent area, to read the letters of a physical letter-dice game. The picture is processed on the device and not saved. If the camera does not read the board, the letters can be typed in instead, so no physical game is needed to review the app.
+Camera: only on the real-board set-up in the grown-ups area, to read the letters of a physical letter-dice game. The picture is processed on the device and not saved or sent. If the camera does not read the board, the letters can be typed in instead, so no physical game is needed to review the app.
 
 The app is open source: https://github.com/iainchesworthlabs/snapandspell
 ```

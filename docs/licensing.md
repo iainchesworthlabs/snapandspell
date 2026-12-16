@@ -61,7 +61,8 @@ This section lists what is open. It decides nothing.
 
 Decided 2026-12-12 by the owner: the recommendation is accepted. Internal TestFlight goes ahead; legal advice on the GPL
 and a statically linked Qt is taken **before external testing or any public release**. The legal question itself, and
-the questions below, remain the owner's and are open.
+the questions below, remain the owner's and are open. **Confirmed by the owner on 2026-12-16:** the approach is
+approved: get the advice before external testing or release; internal TestFlight needs none.
 
 Facts:
 

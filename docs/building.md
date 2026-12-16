@@ -943,7 +943,7 @@ Debug with the sanitizers); the Qt Quick window has never been built for either 
 **iOS.** The same call finds the executable, which is the root of the flat bundle,
 and the dictionary and dice are beside it; the data directory is
 `Library/Application Support` in the application's own container. The unsigned build
-compiles in CI; it has never run on a device ([iOS](#ios)).
+compiles in CI, and a signed build has been installed from TestFlight by the owner's testers ([iOS](#ios)).
 
 **Android.** The program is a shared library inside a package, so there is no executable beside
 the data: `paths_android.cpp` unpacks the dictionary and the dice, which are compiled into the

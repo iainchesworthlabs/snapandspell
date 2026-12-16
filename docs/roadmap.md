@@ -2,7 +2,8 @@
 
 Written 2026-10-15, at the end of the restructure, from the
 [product requirements](product-requirements.md); section 2 and the decision
-table were brought up to the 0.1 build on 2026-10-22. It says what exists, what
+table were brought up to the 0.1 build on 2026-10-22; sections 2, 4 and 9 were brought up to
+2026-12-16, the eve of 1.0, from the repository, its workflows and their recent runs. It says what exists, what
 each requirement needs, the decisions that gate the plan, and the order of work.
 Claims that were not verified are marked **unverified**. What each requirement is
 and which test shows it is in [Requirements and traceability](requirements.md).
@@ -24,26 +25,77 @@ riskiest part, so it comes after there is a game worth scanning for.**
 
 ## 2. Where it stands
 
+As of **2026-12-16** (`develop` at `e34d9fb`), checked from the repository and from the last runs of its
+workflows on GitHub. **Almost nothing below has been checked on a phone or a tablet**: TestFlight builds 20 to 32 of
+version 0.1.0 (made on 2026-12-11 and 12, before most of what is described here) have been installed by the
+owner's testers, but what they saw is not recorded here and no Android device has run the app; every picture of
+it (including the store screenshots) was drawn on Windows. The goal for **1.0** is iPad, iPhone, Android, the web and the desktops, free on the App Store
+([D14](#4-decisions-that-gate-the-plan)).
+
 | Area | State | How it was checked |
 | --- | --- | --- |
 | Solver library (board, trie dictionary, scoring, depth-first search) | Done | Catch2 cases; the 3x3 reference board checked by hand |
 | `sns-cli` | Done | Run end to end on Windows |
 | Platform isolation (`libs/platforms`, one CMake selector, enforcing check) | Done | `platform.isolation` and `platform.fragments` ctests |
-| Solo Play in Qt Quick: home, the box, goal-word boards, play (tracing and tapping), the summary card, My jewels, the boards played this run | Built on the Windows desktop, on the Lagoon design (the Toybox screens and free play were deleted on 2026-12-12); **never run on a tablet** | Quick Test suites over the goal game, the size matrix, the offscreen `--smoke` run in CI; driven by hand on a desktop with a GPU. Confetti, sparkle and the Mega burst are **not built** |
-| The parent area: gate, dashboard, settings, About and licences, eight languages with right-to-left | Built | Library and app tests, the wording and privacy checks, the screens run in all eight languages. The gate is one press-and-hold ([D9](#4-decisions-that-gate-the-plan)); the translations are mechanical and unreviewed |
+| Solo Play on the **Lagoon** design: Home, the box, **goal-word boards** (3 to 8 words from the children's lists, bonus words, Pip's clue, never stuck), play, the summary, My jewels, the boards played this run | Built on the Windows desktop; **never run on a tablet or phone**. The Toybox screens and free play were deleted on 2026-12-12 | Quick Test suites over the goal game, the size matrix at the design's shapes, the offscreen `--smoke` run in CI; driven by hand on a desktop. Confetti, sparkle and the Mega burst are **not built** |
+| The level (Starter, Explorer, Open) chosen in the box, the block list at every level, real-board goal words | Built (#150, [D13](#4-decisions-that-gate-the-plan)) | Library and app tests. The block list was applied at every level on 2026-12-12 |
+| The parent area: gate, dashboard, settings, About and licences, eight languages with right-to-left | Built | Library and app tests, the wording and privacy checks, the screens run in all eight languages. The gate is one press-and-hold with a times-table question added in `main.cpp` ([D9](#4-decisions-that-gate-the-plan)): **not tried with children**. The seven non-English translations are the agents' own, **mechanical and unreviewed by a speaker** (Yiddish and Hebrew most of all) |
+| Sound: 35 cues and a music bed, and the device's voice for words | Built; the sounds were **synthesised and measured by `tools/design/make_sounds.py`, and nobody has listened to them**. The voice is the device's own English voice, named in Settings (#151); whether it is good enough has not been judged on an iPad | Library and app tests; the web build's looping code ran only in Node against a fake audio system |
 | Windows build (MSVC 19.51, Qt 6.12.0, `/W4 /WX`, ASan) | Verified | CI, Debug: the whole ctest, the application's smoke, a Release package job that checks the ZIP |
-| Linux (GCC 15.2) and macOS (Apple clang 21) builds | The library, `sns-cli` and their tests verified in CI | Debug, warnings as errors, sanitizers. The Qt application is built on neither in `ci.yml`; `release.yml` builds it (an AppImage and a macOS bundle) and has **never run** |
-| iOS and Android builds of this app | iOS: platform section, preset, unsigned compile check and signed ad-hoc release job written: the unsigned compile has passed on a hosted runner, the signing and the install have **never run** ([CI](ci.md#ios)). Android: **in progress** on a separate branch; `cmake/Platform.cmake` still refuses it | CountdownSolver has both working: a signed Android APK, and an ad-hoc signed iOS IPA that has been installed and run on your iPhone and iPad |
-| Releases | `release.yml` written: Release packages, SBOM, GPG signatures, attestations, a draft release verified from the public side | **Has never run on GitHub**: `main` is behind `develop`, so scheduled and manually dispatched workflows cannot start yet ([CI](ci.md#releases)) |
-| CI, repository rules, documentation | Running; rulesets applied and enforced | Required checks on every pull request; the docs build strictly (`dev-docs.yml`); the nightly analysis jobs are written and wait for `develop` to reach `main` |
-| Touch tracing, dice, shake, audio, stars and points | Built | The path tracer, the dice sets and deal, the staged 3D shake script, the feedback engines (placeholder sounds, the device's voice, Qt Sensors motion) behind the parent's settings. Haptics are a no-op on the desktops |
-| Path validation and shake detection | Done, **on synthetic data**: `validate_path`, `detect_shakes` | Catch2 cases. The detector's thresholds are starting values that have to be tuned on a device |
-| Dice for the standard board: a set model, a roll, the project's own dice for 3x3 to 6x6 | Done | Catch2 cases, `data.dice`, boards of 300 rolls a size solved against the dictionary |
-| Phonics machinery: phase-file reader and checker, review gate, seeding, grapheme binder | Done, **on test data**. No phase file exists, and none may be added without a reviewer (G7) | Catch2 cases, `data.phonics` and `data.phonics.checker`, the gate exercised on a release build. See [Testing](testing.md#phonics-data-the-checker-and-the-review-gate) |
-| Hints | The start-tile help is built (one, two letters or off, the parent's choice); a count of words that begin with the lit tiles follows a find | Catch2 cases and Quick tests. The nudge by category ("a 3-letter animal") is **not built** |
-| Child-appropriate lexicon | Data only: `data/lexicon/` is checked against ENABLE and **nothing in `libs/` or `apps/` reads it** | `data.wordlists` |
-| Camera scan (Mode A) | The reader, the confirm-and-correct model, the screens and a desktop camera over Qt Multimedia are built; **no real board has been read** | Synthetic frames only; the camera backend is never constructed in a test. See [Scanner design](design/scanner.md) |
-| An English word list | ENABLE in `data/dictionaries/`; category and tier lists in `data/lexicon/` | `tools/data/check_wordlists.ps1`. The authored lists are **unreviewed** by a teacher or parent |
+| Linux (GCC 15.2/16) and macOS (Apple clang 21) | The library, `sns-cli` and their tests are verified on every change. The Qt application is **not built on either in `ci.yml`**; `release.yml` builds it (an AppImage and a macOS bundle) and runs its tests | `release.yml` rehearsals on `feature/lagoon-finish` (11 and 12 December) passed; the **weekly scheduled runs on `develop` on 6 and 13 December failed in the Test step of all three desktop builds** (the `quick.sizematrix*` suites on 13 December). Not yet re-run on the current `develop` here |
+| iOS | The preset, the unsigned compile (`ios-build.yml`, passing on a hosted runner on 2026-12-16), the privacy manifest and the signed App Store job (`SIGN_IOS_UPLOAD`) are written | The signed build and the upload **have run**: three `release.yml` runs on 2026-12-11 and 12 uploaded TestFlight builds 20 to 32 of 0.1.0, which testers installed. **Not recorded or not done:** what was seen on a device, Apple's privacy report, and a build of the 1.0 marketing version ([CI](ci.md#ios), [Submitting](store/submission.md)) |
+| Android | The platform fragment, the preset and a debug-signed APK build in `android-build.yml`; a signed APK and AAB job in `release.yml` | The debug APK builds and is looked inside in CI (it passed on 2026-12-13 and on a pull request on 2026-12-16; one push run to `develop` on 2026-12-16 failed in Install Qt on a 403 from `packages.microsoft.com`, a runner network failure and not the code). The signed job needs four secrets and **has never run**; nothing has run on a device |
+| Web (WebAssembly, one thread) | Built; `web-build.yml` builds, looks inside and starts it in a headless Chrome. The page is served from the website, which has not been published | CI. **Not tried in a browser by a person**; the bundle size (about 32 MB estimated against a 40 MB budget) is unmeasured |
+| The website (`/snap-and-spell/`, `/play/`, privacy and support pages) and its release workflow | Pages written; `site-release.yml` (by hand only) written | `docs.yml` builds and checks the pages on a pull request; **`site-release.yml` has never run**, and the one-time site steps in [Releasing](releasing.md) are not done |
+| Releases | `release.yml` (packages, SBOM, signatures, attestations, a draft release verified from the public side) | **No release has ever been cut.** `main` is two months old by design: the release bot moves it at a final release. Scheduled runs rehearse and publish nothing |
+| CI, repository rules, documentation | Running; rulesets applied and enforced | Required checks on every pull request. **The nightly analysis is red**: clang-tidy and MSVC `/analyze` failed on every scheduled run from 10 to 15 December |
+| Store files: listings, Kids Category audit, privacy page, screenshots, icons | Written in `docs/store/` and `docs/privacy.md` | **Not submitted.** Not checked on a Mac, in App Store Connect or in Play Console: the privacy manifest in the bundle, the name being free, the questionnaires' wording and review. "phonics" is in the App Store keywords: confirm that or drop it |
+| Touch tracing, dice, shake, haptics | Built | The path tracer, the dice sets and deal, the feedback engines behind the parent's settings. Haptics are a no-op on the desktops. The shake and tracing thresholds are starting values and **need a device** |
+| Path validation and shake detection | Done, **on synthetic data** | Catch2 cases |
+| Dice for the standard board: a set model, a roll, the project's own dice for 3x3 to 6x6 | Done | Catch2 cases, `data.dice` |
+| Goal-word library and the children's lists | Built (`data/`), checked against ENABLE | `data.wordlists`. The authored lists are **unreviewed by a teacher or parent** (G2) |
+| Phonics machinery: phase-file reader and checker, review gate, seeding, grapheme binder | Done, **on test data**. No phase file exists, and none may be added without a reviewer (G7). Nothing on a goal board uses it | Catch2 cases; the dashboard's Sounds card is shown but can never change on goal boards (an open owner question) |
+| Hints | The clue by category and length and the start tile are built, and Pip finishes a board for a child who is stuck (the clue after 3 bonus words, Pip at the 6th) | Catch2 cases and Quick tests. The flight of Pip into the last slot and the numbered tiles of the last help step have **no UI test yet** |
+| Camera scan (Mode A) | The reader, the confirm-and-correct model, the screens and a desktop camera over Qt Multimedia are built. On drawn trays it reads 99.5% of letters and 91.9% of whole boards (47% and 0.3% before the 2026-12 work). **No real photograph has been tried** | Synthetic frames only. Known weak: unusual lettering, M read as W, glare, `Qu` read as P. Autofocus and the 1280-pixel format are untested on a device. See [Scanner design](design/scanner.md) |
+| An English word list | ENABLE in `data/dictionaries/`; category and tier lists in `data/lexicon/` | `tools/data/check_wordlists.ps1` |
+
+### Known red and unverified, 2026-12-16
+
+- The scheduled `release.yml` rehearsals on `develop` failed on 6 and 13 December; a rehearsal on the current
+  `develop` was started on 2026-12-16 and its result is not recorded here.
+- The nightly clang-tidy and MSVC `/analyze` jobs fail; they are not required checks.
+- Two Dependabot pull requests (the CI tooling and the Actions groups) are open and each moves a pinned tool off
+  `.github/toolchain-versions.json`.
+- Not verified anywhere: touch devices and real phones or tablets; the web build in a browser; the built website;
+  GCC, macOS and Linux application builds; screen readers; sound by ear; the camera on a real board; the
+  translations by a speaker; the Release-only store size budgets.
+
+### The owner's own steps
+
+These cannot be done from the repository. The ones for the stores are in order in
+[Submitting to the stores](store/submission.md).
+
+1. Answer the App Privacy (Apple) and Data safety (Google) forms to match [Kids Category](store/kids-category.md);
+   decide whether the privacy page should say that Android's speech engine may use a network voice.
+2. Take advice on shipping a GPL program with statically linked Qt through the App Store
+   ([Licensing](licensing.md#app-stores)) before external testing or release. Make the legal statements the stores
+   ask for: the copyright name and the EU trader status.
+3. Create the GitHub environment `site-publish` with **no** required reviewer (the older `site-release` is unused),
+   and do the one-time site steps in [Releasing](releasing.md): the `icl-site` registration, the OIDC claim keys,
+   the four `DOCS_*` secrets, excluding `site` from the `branch-names` ruleset, and the `site-publish-only` ruleset
+   with the bot's App ID.
+4. Take about 30 photographs of the real dice for the scanner (10 in daylight from above; 5 each at an angle, with
+   lamp glare, in dim light and on a patterned cloth; every box size owned), each with a same-named `.txt` of the
+   letters row by row, in `tests/data/captures/`, then run `python tools/scan/photos.py`.
+5. Try the parent gate's times-table question with children, and **listen to the new sounds**: the music bed,
+   `cheer` then `jewel`, `rattle` and `pip` first.
+6. Have a speaker read the seven translations, the Yiddish and Hebrew above all, and the six non-English lines of
+   Pip's "Pip found the last one with you!".
+7. Try an Enhanced or Premium English voice on the iPad and say whether the voice is good enough (see Q9 in
+   [section 9](#9-questions-for-you)).
+8. Cut the releases and tags, and make the store consoles' and signing steps ([Submitting](store/submission.md)).
+   The first sequence for the site is in [Releasing](releasing.md): a pull request that touches `docs/`, one site
+   release before any code release, a `v0.1.0-rc.1`, then the first final release.
 
 ## 3. The PRD, requirement by requirement
 
@@ -75,10 +127,11 @@ riskiest part, so it comes after there is a game worth scanning for.**
 | D7 | Engine word list | **Done:** ENABLE, unmodified. The child-facing layer is an allow-list (categories and a core tier), not a filter over it, so nothing unsuitable can appear by omission. **Amended 2026-10-21:** the MVP standard board plays the full ENABLE list with no block list (accepted risk, decided 2026-10-16 and pinned by a test), so on it any ENABLE word can be shown and spoken; the allow-list is the phonics board's and the lexicon's, and nothing reads the lexicon yet. | See G2 and [MVP library](design/mvp-library.md). |
 | D8 | A board clock | **Decided 2026-10-21: the parent-set clock stays.** Settings: Time on the board = off (default), count up, or count down for 1 to 30 minutes, which ends the board and keeps everything found. No duration is stored. **Since 2026-12-12 the Settings do not show the clock** (free play was the only game it drove); its saved values stay in the store. Amends PRD 12.3 "no timers or limits" | The clock was built in the October 2026 play-through passes and tested, and the author kept it. *Weakness:* a clock a child can see is a pull, and a count-down is a limit; both are the parent's behind the gate, and the app never starts one. Pages amended: PRD 10, 12.3, 12.5; [Game](design/game.md), [Application](design/application.md), [Parent area](design/parent-area.md), [Dashboard](design/dashboard.md). |
 | D9 | The parental gate | **Decided 2026-10-21: one press-and-hold.** A single large button, held two seconds (Space or Enter by keyboard), puts both of the gate's virtual touches down. Amends "two fingers on two spots" | The two-spot gate asked a parent to discover that two touches, or a mouse on one circle and Space on the keyboard, had to coincide. *Weakness:* a determined child passes it with one finger; [the Dashboard page](design/dashboard.md#the-gate) rated a plain long press "too weak alone". It guards the settings, the dashboard and the scanner, none of which is a purchase, a network or an export, so it is a brake against accidents and not security. Reconsider before a store listing (G6). |
-| D10 | "My jewels" | **Decided 2026-10-21: the ungated collection screen stays**, showing the best board for each size, the points, the words and the week. Amends "the best is shown to the parent only" | *Weakness:* it is a number a child can try to beat. It is the device's own record with no name and no other child's score, and nothing is lost by a poor board. The first thing to revisit if testing with children shows a pull. **Amended 2026-12-11** (the owner's sign-off of [Lagoon](design/lagoon/DESIGN.md#14-decided-at-sign-off); not built): the ungated collection screen stays, but shows jewels only, a shelf for each word family: no points, stars, best boards or week on it or on the end-of-board summary. The parent dashboard shows goal words found by family in place of "The vault" and "Best"; its other lines stay. Nothing is deleted from the store. |
-| D11 | What 0.1 is | **Decided 2026-10-21: the three desktops (Windows, Linux, macOS) and an ad-hoc iOS build for the author's own devices.** Android is in progress in a separate stream and is not built; web and phone layouts come after 0.1 | Amends D1 and M3, which had Android first. iOS is written and has **never run on a device**; a desktop build is the one that has been run. **Amended 2026-10-26:** the iOS build is distributed through TestFlight, not ad hoc: an ad-hoc IPA lists the devices' identifiers and this repository is public ([iOS](ci.md#ios)). |
-| D12 | Recorded from the build, **awaiting the author's confirmation** | Help is the parent's three-step setting (off; the start tile; the start tile then its first two letters; default the last), not one level (PRD 12.5). The resting screen is not built: a cleared board waits on a summary card ([Game](design/game.md#the-end-of-a-board)). Back from play leaves the round in progress. A child's size pick becomes the next default | Each is built and tested and differs from the text it replaces. Say if any should be reversed. |
-| D13 | Solo Play's core loop | **Decided 2026-12-11: goal-word boards.** A Solo Play board is made around 3 to 8 target words from the children's lists, shown as empty slots; any other dictionary word is a bonus, never an error; help is a clue by category and the start tile. The parent chooses Starter (three letters), Explorer (four and five) or Open (the standard board, unchanged); Starter and Explorer boards hold no word of a short block list; a bonus is read aloud and earns a star, no jewel ([Game](design/game.md#goal-word-boards)) | A standard board gives a child nothing in particular to look for. The library is built; the screens are not. |
+| D10 | "My jewels" | **Decided 2026-10-21: the ungated collection screen stays**, showing the best board for each size, the points, the words and the week. Amends "the best is shown to the parent only" | *Weakness:* it is a number a child can try to beat. It is the device's own record with no name and no other child's score, and nothing is lost by a poor board. The first thing to revisit if testing with children shows a pull. **Amended 2026-12-11** (the owner's sign-off of [Lagoon](design/lagoon/DESIGN.md#14-decided-at-sign-off); not built): the ungated collection screen stays, but shows jewels only, a shelf for each word family: no points, stars, best boards or week on it or on the end-of-board summary. The parent dashboard shows goal words found by family in place of "The vault" and "Best"; its other lines stay. Nothing is deleted from the store. **Built** in the Lagoon screens (#147) (2026-12-16). |
+| D11 | What 0.1 is | **Decided 2026-10-21: the three desktops (Windows, Linux, macOS) and an ad-hoc iOS build for the author's own devices.** Android is in progress in a separate stream and is not built; web and phone layouts come after 0.1 | Amends D1 and M3, which had Android first. iOS is written and has **never run on a device**; a desktop build is the one that has been run. **Amended 2026-10-26:** the iOS build is distributed through TestFlight, not ad hoc: an ad-hoc IPA lists the devices' identifiers and this repository is public ([iOS](ci.md#ios)). **Superseded by D14** (2026-12-16): no 0.x release was cut, and Android is no longer a separate stream. |
+| D12 | Recorded from the build, **awaiting the author's confirmation** | Help is the parent's three-step setting (off; the start tile; the start tile then its first two letters; default the last), not one level (PRD 12.5). The resting screen is not built: a cleared board waits on a summary card ([Game](design/game.md#the-end-of-a-board)). Back from play leaves the round in progress. A child's size pick becomes the next default | Each is built and tested and differs from the text it replaces. Say if any should be reversed. **Update, 2026-12-16:** the three-step help was replaced by goal-word help and Pip's finish ([D13](#4-decisions-that-gate-the-plan)); the size pick moved into the box and the summary (#149, #150); **Back from a board in play now goes to the box and puts the unfinished board away** (#149), which is awaiting the owner's confirmation (Q5 below). |
+| D13 | Solo Play's core loop | **Decided 2026-12-11: goal-word boards.** A Solo Play board is made around 3 to 8 target words from the children's lists, shown as empty slots; any other dictionary word is a bonus, never an error; help is a clue by category and the start tile. The parent chooses Starter (three letters), Explorer (four and five) or Open (the standard board, unchanged); Starter and Explorer boards hold no word of a short block list; a bonus is read aloud and earns a star, no jewel ([Game](design/game.md#goal-word-boards)) | A standard board gives a child nothing in particular to look for. The library is built; the screens are not. **Built** (2026-12-16): the screens (#147), real-board goal words (#148), the level chosen in the box and longer words on bigger boards from 5x5 (`target_length`, #150: Starter asks for 3 or 4 letters, Explorer 4 to 6), and never being stuck (#152: the clue after 3 bonus words, Pip finishes the board at the 6th). The block list was applied at every level on 2026-12-12 (Open included, redealing an Open board that spells one). Awaiting the owner's confirmation: Q3, Q4, Q6 below. |
+| D14 | What 1.0 is | **Set 2026-12-16 (the owner's brief): a 1.0 on iPad, iPhone, Android, the web and the desktops, free on the App Store**, in the Kids Category ("Ages 5 and Under", decided 2026-12-12; hard to undo) with Education first and Games second on Apple and Game > Educational on Play. Internal TestFlight may go ahead before the legal advice on GPL and static Qt; external testing and any public release wait for it ([Licensing](licensing.md#app-stores)). The sequence for the site is in [Releasing](releasing.md): publish the site with or after a release that has goal boards | The app, the website and the store files are written (section 2); the signed builds, the site and every device check are not done, and the owner's steps are listed under section 2. Amends D1, D11 and M3, which had private builds and a 0.1. |
 
 ## 5. Where the new code goes
 
@@ -113,8 +166,9 @@ your Android tablet and a child can shake, see the dice drop, trace a word, hear
 it, and collect a jewel.
 
 - Android arm64 build and signed APK, following CountdownSolver (Qt Android kit
-  via `QT_ANDROID_ROOT`/`QT_HOST_PATH`, `android-arm64-v8a-*` presets). **In
-  progress in a separate stream; not built, and nothing here claims it works.**
+  via `QT_ANDROID_ROOT`/`QT_HOST_PATH`, `android-arm64-v8a-*` presets). **Built in CI as
+  a debug-signed APK (`android-build.yml`); the signed APK and AAB job in `release.yml` has never run,
+  and nothing has run on a device.**
 - iOS ad-hoc IPA from a macOS CI runner, following CountdownSolver's
   `ios-release` job and install page, with this app's own bundle identifier,
   certificate and profile. Written, and **not yet run** ([CI](ci.md#ios),
@@ -240,8 +294,8 @@ The same application on the other targets named in the brief.
   exist and the command-line solver is built and tested there. Packaging exists
   on all three (CPack: ZIP and NSIS on Windows, an AppImage and tar.gz on Linux,
   a bundle and disk image on macOS, with the notices and the Qt runtime), written
-  by `release.yml`; the Linux and macOS applications have never been built in CI
-  or released, and the Qt window is tested in CI on Windows only.
+  by `release.yml`; the Linux and macOS applications are built only by `release.yml`'s
+  rehearsals (section 2), never released, and the Qt window is tested in `ci.yml` on Windows only.
 
 ### Cross-cutting
 
@@ -279,7 +333,7 @@ release, and between a release and a store.
 - **G3 Linux and macOS compile and pass. Done** for the library and the
   command-line solver: green on GCC 15.2 and Apple clang 21. Still open: the Qt
   window is built and tested in `ci.yml` on Windows only; Linux and macOS build it
-  in `release.yml`, which has never run.
+  in `release.yml`, whose weekly rehearsals on `develop` failed on 6 and 13 December (section 2).
 - **G4 Rulesets applied.** Branch protection, the merge queue and the rule that
   rejects any branch not named in the scheme are the shared rulesets of
   `icl-common-infra`, applied with its `admin/apply.sh`; they were unavailable while
@@ -319,17 +373,44 @@ Constraints to decide before a camera ships, not a policy:
 
 ## 9. Questions for you
 
-1. The MVP assumptions in PRD questions 58 to 69, above all the dictionary scope,
-   whether the scanner is in the first release, and who the literacy reviewer is.
-2. Is the Apple developer account behind CountdownSolver's profile the one to
-   use here, and are the family devices' UDIDs still registered? (A new profile
-   for this app is needed either way.)
-3. D5: who records the phonemes and words?
-4. Who reads `data/lexicon/` before a child sees it, and is the category set
-   (animals, colours, shapes, food, body, family, nature, home, clothes,
-   transport) the one you want for the hints?
-5. D12: should the three-step help, the missing resting screen, Back leaving the
-   round open and the child's size pick stay as built?
+Asked on 2026-12-16. **The owner answered the same day: use the recommended default for every question, with these
+changes:** Q2 is approved (legal advice before external testing or release); Q7 the dead Sounds card is gone (#158);
+Q8 earlier boards are now kept between runs (goals.sns version 2, [format](design/parent-area.md#goal-word-progress));
+Q11 the owner fills in the App Store Connect forms, from the answers in [App Store listing](store/app-store.md).
+Q10 stays open: nobody has read the translations yet, so they remain mechanical and unreviewed. The questions are kept
+as asked.
+
+1. **Kids Category** [yes, "Ages 5 and Under": decided 2026-12-12; hard to undo]. The copyright name and the EU
+   trader status are legal statements only the owner makes.
+2. **GPL and statically linked Qt on the App Store**: advice is needed before external testing or release
+   ([Licensing](licensing.md#app-stores)).
+3. **The block list at the Open level** [as applied: a blocked word never counts at any level and an Open board is
+   redealt while one spells it]: is that wanted?
+4. **The level rule** from #150 [keep]: 5x5 and up, Starter asks for 3- or 4-letter words, Explorer 4 to 6 (one
+   table, `target_length` in `libs/core/include/sns/level.hpp`). A different cut-off?
+5. **Back from a board in play** [keep: to the box, the unfinished board put away (#149)], or keep resuming boards
+   and relabel Home's Play button "Back to my board"?
+6. **Never-stuck thresholds** [keep]: the clue after 3 bonus words, Pip finishes the board at the 6th. Add a
+   wait-based nudge too? It needs a timer in the app, because the library reads no clock.
+7. **The dashboard's Sounds card** lists phonics sounds as "not met yet", can never change on goal boards and is in
+   the tablet store screenshots. The owner said "leave it for now" on 2026-12-12: hide it, or leave it, before the
+   screenshots are final?
+8. **Real-board finds** now go only to `goals.sns`, so earlier real boards vanish when the app closes. Acceptable
+   for 1.0?
+9. **The voice** (#151 shows the voice's name in Settings): after trying an Enhanced or Premium English voice on
+   the iPad, is it good enough, or is a voice picker (a new saved setting) wanted, or pre-recorded phase words
+   (which need a recorder and the literacy review, gate G7)?
+10. **Native review**: who reads the seven non-English translations, the Yiddish and Hebrew especially, and the six
+    non-English lines of Pip's "Pip found the last one with you!"?
+11. **The owner's own steps** are listed in section 2.
+
+Older questions, still open and asked in October:
+
+1. The MVP assumptions in PRD questions 58 to 69, above all the dictionary scope, and who the literacy reviewer is
+   (the scanner is in, since 2026-10).
+2. D5: who records the phonemes and words?
+3. Who reads `data/lexicon/` before a child sees it, and is the category set (animals, colours, shapes, food,
+   body, family, nature, home, clothes, transport) the one you want for the hints?
 
 ### Open items from the design questions
 
