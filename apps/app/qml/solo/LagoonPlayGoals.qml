@@ -50,7 +50,7 @@ Item {
     // chooses the size from it, so it cannot be read from the panel's own height. The bonus words
     // are a cell of the grid, or a row under a single column.
     function heightFor(small, columns) {
-        const gap = small ? 5 : 8;
+        const gap = small ? 6 : 8;
         const end = small ? 8 : 14;
         const cell = Math.max(small ? LagoonTheme.slotHeightCompact : LagoonTheme.slotHeight,
                               LagoonTheme.textSize("word", small) * 1.1 + (small ? 6 : 12));
