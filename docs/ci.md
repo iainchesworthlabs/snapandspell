@@ -1164,6 +1164,17 @@ isolation check leaves the overlay ports out of its OS-test rule, since they are
 vendored third-party build files. When the fork's port passes the option itself, the
 overlay, the check and the `.gitattributes` line go ([Profiling](profiling.md)).
 
+The same directory holds a second overlay, `libmount`, for a reason of a different kind. The
+Linux legs build libmount (util-linux) as a dependency of Tracy's host tools, and the port in
+the pinned baseline downloads util-linux only from `mirrors.edge.kernel.org`, which now
+answers 404 for the release; vcpkg does not retry a 404, so any Linux leg that missed the
+binary cache failed at Configure without a change of ours to blame. The overlay is the
+baseline's port, byte for byte (`vcpkg.json`, the patch, the SHA-512), with `cdn.kernel.org`
+and `www.kernel.org` tried before the edge mirror. `toolchain.libmount_source` holds the
+overlay, its first source and the `-text` line. An overlay is a port the baseline cannot
+move: when a baseline's `libmount` has working hosts, delete `cmake/vcpkg-ports/libmount`,
+its REUSE annotation and the check, or the overlay keeps libmount at 2.41.3.
+
 vcpkg is not a submodule: the vcpkg-using jobs run the composite action
 `.github/actions/vcpkg-setup`, which clones the fork into `$RUNNER_TEMP/vcpkg`
 at the commit in `cmake/vcpkg-commit.txt` and exports `VCPKG_ROOT`, which the
@@ -1212,7 +1223,7 @@ an entry was saved.
 | GCC (the Linux GCC jobs) | The major version in `.github/toolchain-versions.json` (`gcc`), installed by `setup-gcc` from `icl-common-infra`; the exact version is printed at the start of each leg | By hand |
 | CMake and Ninja (`lukka/get-cmake`) | `cmakeVersion` / `ninjaVersion`, exact, and one the pinned action's catalog lists | By hand, with the action |
 | Qt (`jurplel/install-qt-action`) | The action's commit SHA, the Qt version, the kit per host (`win64_msvc2022_64`, `linux_gcc_64`, `clang_64`, the iOS kit), the module list (`qtshadertools qtmultimedia qtsensors qtspeech`) and the `aqtsource` commit, in `.github/toolchain-versions.json` | By hand: run `aqt list-qt windows desktop --modules <version> <arch>` **and** a real install before bumping, as the action's README says |
-| vcpkg and the ports | `cmake/vcpkg-commit.txt` and `builtin-baseline`; `tracy` is overridden to one version, and built from the overlay port in `cmake/vcpkg-ports` | Dependabot moves `builtin-baseline` (`vcpkg`, monthly); the commit file is by hand, and the two move together; the overlay moves with the override, by hand |
+| vcpkg and the ports | `cmake/vcpkg-commit.txt` and `builtin-baseline`; `tracy` is overridden to one version, and built from the overlay port in `cmake/vcpkg-ports`, which also holds a `libmount` port that downloads from kernel.org's own hosts | Dependabot moves `builtin-baseline` (`vcpkg`, monthly); the commit file is by hand, and the two move together; the overlay moves with the override, by hand |
 | linuxdeploy and its Qt plugin (the AppImage tools) | A release tag and a SHA-256 each, in `libs/platforms/linux/packaging/linuxdeploy.pins` | By hand, with `pin_linuxdeploy.sh` |
 | actionlint, ShellCheck, the SBOM schema validator | `==` in `.github/requirements/workflows.txt` and `sbom.txt`; the CycloneDX schema at the commit of its `1.6` tag, in `release-tooling.yml` | Dependabot (`pip`), weekly; the schema commit by hand |
 | NSIS (the Windows installer tool) | `choco install nsis --version 3.13.0`, in `release.yml`, when the image does not carry it | By hand |
