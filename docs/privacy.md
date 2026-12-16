@@ -25,6 +25,7 @@ The game saves two small files, so that a child's progress is there next time. T
 
 - the words found, the stars and jewels earned, and the days they were found (not the time of day);
 - how many boards were finished, and how often help was used;
+- the letters of the last few boards that had a word found on them, and what kind of word each find was (a word to find in a family, or a bonus word), so that "Earlier boards" is still there next time;
 - the settings a grown-up chose.
 
 The game never asks for a name, an age or an email address. The files hold no picture, no sound and no location.

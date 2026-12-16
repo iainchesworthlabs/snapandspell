@@ -369,12 +369,14 @@ ApplicationWindow {
             LagoonHistorySheet {
                 id: boardsSheet
                 anchors.fill: parent
-                // The boards of this run, made and real, the last one left first.
-                goal: goalGame.available ? ({
-                          "earlierBoards": Array.from(goalGame.earlierBoards)
-                                           .concat(Array.from(realGame.earlierBoards))
-                                           .sort((a, b) => b.order - a.order)
-                      }) : null
+                // The last boards, made and real, the last one left first. Both models read the one
+                // goal progress file, so either has them all; both are read so that this is worked out
+                // again when either says it has a new one.
+                function earlierBoards() {
+                    const lists = [goalGame.earlierBoards, realGame.earlierBoards];
+                    return Array.from(lists[0].length >= lists[1].length ? lists[0] : lists[1]);
+                }
+                goal: goalGame.available ? ({"earlierBoards": earlierBoards()}) : null
                 onOpenChanged: {
                     if (!open && screens.item) {
                         (screens.item as Item).forceActiveFocus();

@@ -106,12 +106,13 @@ class GoalModel : public QObject {
     Q_PROPERTY(int totalJewels READ totalJewels NOTIFY collectionChanged)
     Q_PROPERTY(int totalStars READ totalStars NOTIFY collectionChanged)
 
-    // The boards left behind since the program started, newest first, for the
-    // earlier-boards sheet: `rows`, `columns`, `tiles`, `words` (how many were
-    // found), `found` (each find's family, "" for a goal word in none and
-    // "bonus" for a bonus word) and `order`, which is larger for a board left
-    // later, across every GoalModel of the run. Held in memory only; nothing of
-    // it is saved. A board with nothing found on it is not listed.
+    // The last boards left behind, newest first, for the earlier-boards sheet:
+    // `rows`, `columns`, `tiles`, `words` (how many were found), `found` (each
+    // find's family, "" for a goal word in none and "bonus" for a bonus word) and
+    // `order`, which is larger for a board left later. They are kept in the goal
+    // progress file (sns/goal_store.hpp) and so are the same for every GoalModel
+    // that shares it, made boards and real ones, and survive a restart. A board
+    // with nothing found on it is not listed.
     Q_PROPERTY(QVariantList earlierBoards READ earlierBoards NOTIFY earlierBoardsChanged)
 
     // The progress could not be written to its file.
@@ -157,7 +158,7 @@ public:
     [[nodiscard]] QStringList collectionBonus() const;
     [[nodiscard]] int totalJewels() const;
     [[nodiscard]] int totalStars() const;
-    [[nodiscard]] QVariantList earlierBoards() const { return earlier_boards_; }
+    [[nodiscard]] QVariantList earlierBoards() const;
     [[nodiscard]] bool saveFailed() const noexcept { return save_failed_; }
 
     // --- the box
@@ -291,7 +292,6 @@ private:
     PathTracer tracer_;
     std::size_t last_path_size_ = 0;
     bool save_failed_ = false;
-    QVariantList earlier_boards_;
 };
 
 }  // namespace sns::app

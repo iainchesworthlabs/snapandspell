@@ -241,12 +241,13 @@ never opens `goals.sns`, so it cannot misread it or write over it; someone comin
 from such a build has no file and starts at Starter with nothing collected.
 
 ```
-sns-goals 1
+sns-goals 2
 level explorer
 total jewels=2 stars=1 boards=1
 day 20739 1 2 1 1
 word cat 20739 20739 1 1 0
 word tin 20739 20739 0 0 1
+board 3 3 C,A,T,S,E,T,D,O,G animals,bonus
 end <checksum>
 ```
 
@@ -256,14 +257,24 @@ end <checksum>
 | `total` | jewels (goal words found), stars (bonus words found), boards cleared |
 | `day`, one per day, oldest first | the day, boards cleared, jewels, stars, goal words found with help shown |
 | `word`, one per word, alphabetical | the word, first day, last day, times found as a goal, of those with help, times found as a bonus |
+| `board`, newest first, at most 12 (**version 2**) | rows, columns, the tiles row by row (1 to 3 letters each, comma-separated), and what each find was, comma-separated: a family's key, `_` for a goal word in none, `bonus` |
 
 A word's family is not stored; it is looked up in the lists. At most 1,500 words
 (the one met longest ago goes) and 35 days; a file over 128 KiB is refused. The
 checksum, the temporary file and rename, the damaged file set aside as
 `goals.sns.unreadable` and the newer version left alone are the store's rules.
-Reset's first step clears the boards and day lines; its second the words, jewels
-and stars. The level stays. A goal board in progress is not saved: leaving the
-program loses the board, not what was found on it.
+Reset's first step clears the boards cleared and day lines; its second the words,
+jewels and stars and the earlier boards. The level stays. A goal board in
+progress is not saved: leaving the program loses the board, not what was found on it.
+
+**The earlier boards (version 2, owner's decision of 2026-12-16).** The boards a child left with something found
+on them, made and real alike, feed the Earlier boards sheet, and they are kept
+between runs: before, the sheet held only the boards of the run, so every real board was gone when the app
+closed. A board's tiles and the kind of each find are kept, never the words found (those are in the `word`
+lines already) and never a time. A file with no board is still written as `sns-goals 1`, so it stays readable by
+a build from before version 2, which leaves a version 2 file alone as it does any later one (no data is lost: it
+is not written over). A version 1 file is read as one with no boards, and a `board` line in a version 1 file is
+refused as damage. Nothing is migrated and no file is rewritten until a board is first kept.
 
 ### What the game session hands over
 
