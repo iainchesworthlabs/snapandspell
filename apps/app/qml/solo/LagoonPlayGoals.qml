@@ -26,7 +26,10 @@ Item {
 
     readonly property real sidePadding: root.compact ? 10 : 16
     readonly property real endPadding: root.compact ? 8 : 14
-    readonly property real gap: root.compact ? 5 : 8
+    // A compact slot is drawn 38 high and takes a 48 high touch (LagoonPlaySlot's `hit`), which reaches 5
+    // into the gap each side; at 6 the touches of two rows meet in 4, which the audit allows, and
+    // the finger that lands there has the lower row.
+    readonly property real gap: root.compact ? 6 : 8
     readonly property real corner: root.compact ? LagoonTheme.radiusM : LagoonTheme.radiusL
     readonly property real lip: LagoonTheme.elevations[2].lip
     readonly property int columnCount: Math.max(1, root.columns)
