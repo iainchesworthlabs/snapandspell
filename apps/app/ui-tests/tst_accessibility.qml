@@ -293,6 +293,9 @@ TestCase {
         press(round.screen, "Button", "Shake")
         tryCompare(round.game, "state", "playing", 15000)
         tryVerify(() => named(round.screen, "Button", "Done") !== undefined)
+        // The board arriving is said, with how many words there are to find.
+        verify(fixture.announcements().some(line => line.indexOf("Can you find my") === 0),
+               "the board is announced: " + JSON.stringify(fixture.announcements()))
         const answers = goals.answers(round.game)
         verify(answers.length >= 1)
         for (let i = 0; i < answers.length; ++i) {
