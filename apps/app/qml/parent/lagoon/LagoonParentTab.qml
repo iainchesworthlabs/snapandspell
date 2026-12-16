@@ -21,6 +21,9 @@ T.AbstractButton {
     Accessible.name: root.label
     Accessible.selectable: true
     Accessible.selected: root.chosen
+    // A tab is a button to a screen reader that presses (TalkBack's double tap): without this action
+    // Qt offers it only a selection.
+    Accessible.onPressAction: root.clicked()
 
     Keys.onReturnPressed: root.clicked()
     Keys.onEnterPressed: root.clicked()

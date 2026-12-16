@@ -167,6 +167,7 @@ jewel for each hidden word found, a star for each bonus word); the options of
 | | |
 | --- | --- |
 | [Building](building.md) | Requirements, presets, options, vcpkg and Qt, platform notes |
+| [Accessibility](accessibility.md) | What the App Store's accessibility questionnaire can be told, with the evidence and the device passes still to do |
 | [Testing](testing.md) | The suites and checks, sanitizers, coverage, the performance tests |
 | [Profiling](profiling.md) | Profiling with Tracy: building, capturing, reading a trace |
 | [Fuzzing](fuzzing.md) | The libFuzzer harnesses of the readers: running them, the corpus, what CI does |

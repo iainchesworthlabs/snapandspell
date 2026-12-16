@@ -654,24 +654,31 @@ Android package, an iOS property list and a web page wait for those targets.
 What the October 2026 review found and the build has not yet closed. Tick one off
 only when a test or a recorded check shows it.
 
-- [ ] **Live announcements.** Announce a found word politely and the board's
-  summary when it opens (WCAG 4.1.3). Confirm with NVDA, VoiceOver and TalkBack.
-- [ ] **Accessible names and roles are asserted nowhere.** A Quick Test that
-  walks each screen and fails on an interactive item with an empty
-  `Accessible.name` or no role, and one that checks the tiles are named "A, row 2,
-  column 3".
+See [Accessibility](../accessibility.md) for what the App Store's questionnaire can be told and the
+passes still to do on a device.
+
+- [ ] **Live announcements.** A find is announced ("You found it!") and so is the traced word and the board's
+  arrival (`tst_accessibility.qml`), but the found word itself is not, and the board's summary when it opens is
+  not. Confirm with NVDA, VoiceOver and TalkBack.
+- [x] **Accessible names and roles are asserted nowhere.** `tst_accessibility.qml` walks the main screens in Qt's
+  accessibility tree and fails on a pressable control with no name, one whose name lacks its printed words, a Tab
+  stop the reader cannot reach, or a button with no press. The tiles are named by letter and place in the word, not
+  "A, row 2, column 3".
 - [ ] **A spoken label on press for every child control** (the spoken part is not asserted).
 - [ ] **The parent gate by keyboard and screen reader.** Space and Enter hold the
-  button (`LagoonParentGate.qml`); no test drives it with a key, and no screen reader
-  has been tried on it.
+  button (`LagoonParentGate.qml`; `tst_parent_lagoon.qml::test_theKeyboardHoldsTheGate`), and the reader's press
+  opens it with no hold (`tst_accessibility.qml::test_theGateOpensWithTheReadersPressAndNoHold`); no screen
+  reader has been tried on it.
 - [ ] **The letter picker and the sheets as dialogs.** the Lagoon sheets are held by `quick.lagoon_kit`; confirm the Mode A letter picker does the same
   with a keyboard.
 - [ ] **200 % text and a 320 px width.** The size matrix covers 150 % at two
-  window sizes and a 900 px minimum window; the app claims nothing narrower.
+  window sizes and a 900 px minimum window; the app claims nothing narrower. A trial at 200 % found four
+  layouts to fix ([Accessibility](../accessibility.md#larger-text)).
 - [ ] **Targets.** Anything the matrix does not reach: the "Show me a start"
   button is 64 dp and not 96, and word rows in the tray are shorter than 64 dp.
 - [ ] **Keyboard play of the board** (arrows, Space, Enter, Escape, Backspace),
-  including under right-to-left, has no test.
+  including under right-to-left: `tst_lagoon_play.qml::test_the_keyboard_makes_a_word` holds arrows, Space and
+  Return; Backspace, Escape and right to left have no test.
 - [ ] **Screens never run on a device.** TalkBack and VoiceOver reading the
   flat board over the scene; the camera screens by a screen reader; reduced motion
   on a screen that is open when the system setting changes.

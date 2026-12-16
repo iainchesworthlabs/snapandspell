@@ -184,6 +184,16 @@ saved at all). A device backup such as iCloud Backup may include the saved file;
 collection by the developer. The privacy manifest (`PrivacyInfo.xcprivacy`) in the build says the same: no tracking,
 no tracking domains, no collected data.
 
+## App Accessibility
+
+App Store Connect's "App Accessibility" section (the accessibility nutrition labels) is voluntary today. What can be
+declared is worked out, with the evidence and the checks still to be done on a device, in
+[Accessibility](../accessibility.md#what-to-answer-in-app-store-connect). In short: **Sufficient Contrast, Dark
+Interface and Differentiate Without Color Alone: yes. Reduced Motion: yes after a two-minute device check. VoiceOver and
+Voice Control: after the device passes. Larger Text: no (150% at most; the owner decides on 200%). Captions and Audio
+Descriptions: leave unchecked (no video).** Do not tick a box the page does not say yes to. Apple asks for each device
+type the app runs on (iPhone and iPad).
+
 ## Export compliance
 
 The app uses no encryption of its own. `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, so App Store

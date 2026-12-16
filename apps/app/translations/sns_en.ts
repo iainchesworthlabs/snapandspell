@@ -1785,7 +1785,12 @@
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>Empty, row %1, column %2</source>
+        <translation>Empty, row %1, column %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>%1, row %2, column %3</source>
         <translation>%1, row %2, column %3</translation>
     </message>

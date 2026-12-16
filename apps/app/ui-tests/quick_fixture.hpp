@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QString>
+#include <QVariantList>
+#include <QVariantMap>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -104,6 +106,27 @@ public:
     // fake's frames are made up or absent. A suite that does not call this gets
     // the no-camera screen, as the program on a desktop with no webcam does.
     Q_INVOKABLE void useCamera();
+
+    // What a screen reader is told of `item`: {available, role, name, description, focusable,
+    // pressable, disabled, hidden, checked, checkable} (the Qt accessibility tree's own answer, so
+    // what QML sets with Accessible.* and what a Qt Quick Controls item gives for itself are both
+    // here). `available` is false for an item with no accessible interface.
+    Q_INVOKABLE QVariantMap accessibleOf(QObject* item) const;
+
+    // What the reader can reach of `root` (an item) and under it, depth first, each with `depth`
+    // and `object` (the item, so a suite can compare it with what is on screen): the window's own
+    // accessibility tree, as the platform's bridge walks it, cut to `root`. An item marked
+    // Accessible.ignored is not in it and its children are the ignored item's parent's.
+    Q_INVOKABLE QVariantList accessibleTree(QObject* root) const;
+
+    // What a screen reader's "activate" does to `item`: the press action of its accessible
+    // interface. False if it has none or it did not take.
+    Q_INVOKABLE bool accessiblePress(QObject* item) const;
+
+    // The sentences announced to a screen reader (Accessible.announce) since the last
+    // clearAnnouncements(), oldest first.
+    Q_INVOKABLE QStringList announcements() const;
+    Q_INVOKABLE void clearAnnouncements();
 
     // The directory capture_screens.qml writes its pictures into: SNS_SHOTS_DIR, else `screenshots`
     // in the working directory. Made if it is not there.
