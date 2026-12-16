@@ -46,6 +46,7 @@ TestCase {
         cues.clear()
     }
     function cleanup() {
+        LagoonTheme.systemDark = Qt.binding(() => Qt.styleHints.colorScheme === Qt.ColorScheme.Dark)
         init()
     }
 
@@ -85,6 +86,50 @@ TestCase {
                             [t.tileInk, t.tile], [t.primaryInk, t.primary], [t.successInk, t.success],
                             [t.selectedInk, t.selected], [t.disabledInk, t.disabledFill]])
             verify(ratio(pair[0], pair[1]) >= 4.5, pair[0] + " on " + pair[1] + " is " + ratio(pair[0], pair[1]))
+    }
+
+    // What a control's edge, the focus ring and the colours that tell a state are held to against what they
+    // stand on (WCAG 1.4.11, 3:1), and the alert text to 4.5.
+    function test_nonTextPassesContrast(data) {
+        LagoonTheme.colourScheme = data.scheme
+        const t = LagoonTheme
+        for (const pair of [[t.edge, t.panel], [t.edge, t.paper], [t.tile, t.tray], [t.primary, t.tray],
+                            [t.focus, t.panel], [t.focus, t.paper], [t.focusOnGround, t.groundTop],
+                            [t.focusOnGround, t.groundBottom], [t.success, t.tray], [t.selected, t.panel]])
+            verify(ratio(pair[0], pair[1]) >= 3, pair[0] + " on " + pair[1] + " is " + ratio(pair[0], pair[1]))
+        verify(ratio(t.alert, t.panel) >= 4.5, "alert on panel is " + ratio(t.alert, t.panel))
+    }
+    function test_nonTextPassesContrast_data() {
+        return [{tag: "day", scheme: "light"}, {tag: "night", scheme: "dark"}]
+    }
+
+    // Reduce Motion: the system's wish is followed unless the parent set Reduced, which only ever reduces more.
+    function test_motionFollowsTheSystemAndTheParentOnlyReducesMore_data() {
+        return [{tag: "system asks, parent says system", setting: "system", system: true, reduced: true},
+                {tag: "system does not ask, parent says system", setting: "system", system: false, reduced: false},
+                {tag: "system asks, parent says reduced", setting: "reduced", system: true, reduced: true},
+                {tag: "system does not ask, parent says reduced", setting: "reduced", system: false, reduced: true}]
+    }
+    function test_motionFollowsTheSystemAndTheParentOnlyReducesMore(data) {
+        compare(LagoonTheme.reducedFor(data.setting, data.system), data.reduced)
+    }
+
+    // Dark Interface: with the colour scheme left on System the whole kit follows the system's, and a parent's
+    // Day or Night wins over it.
+    function test_nightFollowsTheSystemUnlessTheParentChoosesADay() {
+        LagoonTheme.colourScheme = "system"
+        LagoonTheme.systemDark = true
+        compare(LagoonTheme.dark, true)
+        compare(LagoonTheme.panel.toString(), "#143f4e")
+        LagoonTheme.systemDark = false
+        compare(LagoonTheme.dark, false)
+        compare(LagoonTheme.panel.toString(), "#ddf6f3")
+        LagoonTheme.systemDark = true
+        LagoonTheme.colourScheme = "light"
+        compare(LagoonTheme.dark, false)
+        LagoonTheme.colourScheme = "dark"
+        LagoonTheme.systemDark = false
+        compare(LagoonTheme.dark, true)
     }
 
     // A colour written as a string is mixed as that colour, not as black.

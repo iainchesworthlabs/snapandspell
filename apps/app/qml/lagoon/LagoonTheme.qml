@@ -20,8 +20,18 @@ QtObject {
     // The interface's language code: it picks the faces (DESIGN.md, "Scripts").
     property string language: "en"
 
-    readonly property bool dark: colourScheme === "dark"
-                                 || (colourScheme !== "light" && Qt.styleHints.colorScheme === Qt.ColorScheme.Dark)
+    // What the operating system says (iOS and Android Dark Mode, the desktop's dark theme). A property so
+    // that a test can say it is dark: the offscreen platform has no way to change it.
+    property bool systemDark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    readonly property bool dark: colourScheme === "dark" || (colourScheme !== "light" && systemDark)
+
+    // Whether motion is reduced, from the parent's Motion setting ("system" or "reduced") and whether the
+    // operating system asks for reduced motion (iOS Reduce Motion, Android's animation scale, the desktop's
+    // own switch). The system's wish is followed unless the parent set something else, and a parent can
+    // always reduce it further; nothing a parent sets turns it back on against the system's wish.
+    function reducedFor(setting, systemReduced) {
+        return setting === "reduced" || (setting === "system" && systemReduced);
+    }
 
     // The sound and touch hook. A component that has a cue to give calls cue(); the sound work
     // connects `cued` to Feedback.cue(). Nothing here plays anything.

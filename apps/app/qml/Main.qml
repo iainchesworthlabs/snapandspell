@@ -192,8 +192,7 @@ ApplicationWindow {
     Binding {
         target: LagoonTheme
         property: "reducedMotion"
-        value: window.parentController.reducedMotion
-               || (window.parentController.motion === "system" && SystemMotion.reduced)
+        value: LagoonTheme.reducedFor(window.parentController.motion, SystemMotion.reduced)
     }
     Binding {
         target: LagoonTheme
