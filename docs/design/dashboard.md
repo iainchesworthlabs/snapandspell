@@ -111,7 +111,7 @@ Observations, not assessments, and never about a gap:
 ## Focus sounds
 
 *Not shown since 2026-12-12: the Lagoon settings no longer have Focus sounds, because only free play, the one game that
-seeded a phonics board, used them. The store keeps the saved choice untouched. The dashboard's Sounds card is unchanged.*
+seeded a phonics board, used them. The store keeps the saved choice untouched. The dashboard's Sounds card is hidden whenever goal progress is shown (owner, 2026-12-16): a goal board never changes a sound, so the card would say "not met yet" for ever. It appears only on a dashboard without goal progress.*
 
 The parent ticks the sounds the school is on this week (7.4). They steer
 seeding (see [Phonics](phonics.md#seeding)): targets prefer words with a ticked

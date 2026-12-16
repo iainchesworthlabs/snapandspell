@@ -287,7 +287,7 @@ TestCase {
     }
 
     // --- the dashboard -------------------------------------------------------
-    function test_theDashboardShowsTheWeekTheLevelTheFamiliesAndTheSounds() {
+    function test_theDashboardShowsTheWeekTheLevelAndTheFamiliesNotTheSounds() {
         fixture.useParentGoals(true)
         const view = area()
         openGate(view)
@@ -318,14 +318,27 @@ TestCase {
         // The goal word that is in no family has a cell of its own.
         compare(named(view, "family_none").Accessible.name, LagoonParentWording.familyName("") + ": 1. zig")
 
-        verify(says(view, ParentWording.soundsHeading))
-        const ai = parentController.dashboard.sounds.find(sound => sound.letters === "ai")
-        verify(says(view, ParentWording.soundSentence(ai.letters, ai.boardsMet, ai.boardsFound)))
+        // The sounds are a phonics board's and a goal board never changes them: with the families to show,
+        // the dashboard has no card of sounds "not met yet" for ever, though the library still has them.
+        verify(parentController.dashboard.sounds.length > 0)
+        verify(!says(view, ParentWording.soundsHeading))
+        verify(!named(view, "soundsCard").visible)
         verify(says(view, ParentWording.privacyLine))
 
         // The families replace the vault and the best.
         verify(!says(view, ParentWording.vaultHeading))
         verify(!says(view, ParentWording.bestHeading))
+    }
+
+    // Without goal progress (no children's lists) the dashboard is the older one, and its sounds are shown.
+    function test_theSoundsAreShownWhenThereIsNoGoalProgress() {
+        const view = area()
+        openGate(view)
+        compare(parentController.goalsAvailable, false)
+        verify(says(view, ParentWording.soundsHeading))
+        const ai = parentController.dashboard.sounds.find(sound => sound.letters === "ai")
+        verify(says(view, ParentWording.soundSentence(ai.letters, ai.boardsMet, ai.boardsFound)))
+        verify(named(view, "soundsCard").visible)
     }
 
     function test_aWeekOfGoalBoardsAloneIsThisWeek() {
