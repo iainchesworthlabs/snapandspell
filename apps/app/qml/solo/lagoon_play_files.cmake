@@ -7,6 +7,8 @@ set(SNS_LAGOON_PLAY_QML_FILES
     LagoonEntrance.qml
     LagoonHistorySheet.qml
     LagoonLevelChip.qml
+    LagoonLevelChoice.qml
+    LagoonLevelPebbles.qml
     LagoonNoListsScreen.qml
     LagoonPage.qml
     LagoonPlayBar.qml

@@ -4,14 +4,16 @@ import QtQuick
 import SnapAndSpell
 import SnapAndSpell.Lagoon
 
-// The level a grown-up set: a dark pill with three pebbles, one, two or three lit, and the level's
-// name. The child can read it and cannot change it.
+// The level of the board: a dark pill with three pebbles, one, two or three lit, and the level's
+// name. It only says; the child picks the level in the box, before the next board.
 Rectangle {
     id: root
 
     // "starter", "explorer" or "open".
     property string level: "starter"
     property bool compact: false
+    // The size of the board the level is for, which sets how long its words are.
+    property int boardSize: 3
 
     // False where the bar has no room for the name; the pebbles and the spoken name stay.
     property bool nameShown: true
@@ -27,6 +29,7 @@ Rectangle {
 
     Accessible.role: Accessible.StaticText
     Accessible.name: LagoonPlayWording.levelDescription(root.level)
+    Accessible.description: LagoonPlayWording.levelWords(root.level, root.boardSize)
 
     Row {
         id: row
@@ -34,29 +37,9 @@ Rectangle {
         spacing: root.compact ? 6 : 10
         LayoutMirroring.enabled: LagoonTheme.rightToLeft
 
-        // The pebbles run left to right in every language.
-        Row {
+        LagoonLevelPebbles {
             anchors.verticalCenter: parent.verticalCenter
-            height: 17
-            spacing: 3
-            LayoutMirroring.enabled: false
-
-            Repeater {
-                model: 3
-
-                Rectangle {
-                    required property int index
-                    readonly property bool on: index < root.lit
-
-                    anchors.bottom: parent.bottom
-                    width: 9
-                    height: 9 + 4 * index
-                    radius: width / 2
-                    color: on ? LagoonTheme.primary : "transparent"
-                    border.width: 2
-                    border.color: on ? LagoonTheme.primary : LagoonTheme.groundInk
-                }
-            }
+            lit: root.lit
         }
         LagoonLabel {
             id: name

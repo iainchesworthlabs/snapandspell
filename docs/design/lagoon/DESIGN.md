@@ -49,8 +49,8 @@ two letters. A grown-up picks the **level**; the child sees it and cannot change
 
 | Level | Chip | Goal words | Playing screen |
 | --- | --- | --- | --- |
-| Starter | one pebble | three letters | slots |
-| Explorer | two pebbles | four and five letters | slots |
+| Starter | one pebble | three letters (three or four from 5x5) | slots |
+| Explorer | two pebbles | four and five letters (four to six from 5x5) | slots |
 | Open | three pebbles | none: any dictionary word | a list of the words found ([mockup](screenshots/play-open--tp.png)) |
 
 Slots lay out by count: up to five in one column beside the board (tablet landscape) with the bonus row under them;
@@ -193,7 +193,8 @@ blur.
 | Choice | A row of 48 or 64 options. Chosen: `selected` fill, 4 px outline **and a check mark** |
 | Level picker (parent) | Three radio cards, at least 64 high: pebbles, name, one line of explanation |
 | Tabs (parent) | 48 pills; chosen is filled and underlined |
-| Level chip | A dark pill with three pebbles (one, two or three lit) and the level's name |
+| Level chip | A dark pill with three pebbles (one, two or three lit) and the level's name. It only says; it is no button |
+| Level choice (child) | In the box, under the board size: three cards, pebbles over the name, the chosen one with the selected fill and a check, and under them a line saying what it asks for on the board picked |
 | Panel, card, sheet | `panel` radius 24; `paper` radius 18; sheets radius 32 over a 68 % scrim, 560 wide at most |
 | Goal slot | 52 high (phone 38). Empty: dashed edge, the jewel's dashed socket, a dot a letter. Found: solid edge, jewel, word, check. Just found: mint fill |
 | Bonus cell | A gold star and the bonus words as chips; on a phone, a count after two |

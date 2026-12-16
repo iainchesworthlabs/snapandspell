@@ -1,0 +1,1 @@
+**Your child can pick the words from the box, and bigger boards ask for longer ones.** Under the board size the box now has Starter, Explorer and Open, with a line saying what the chosen one asks for; the grown-up's level is where it starts. From a 5 by 5 board Starter adds four-letter words and Explorer adds six-letter ones.

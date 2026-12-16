@@ -19,6 +19,17 @@ QtObject {
     function levelDescription(level) {
         return qsTr("Level: %1").arg(levelName(level));
     }
+    // What a level asks for on a board of `size`: the bigger boards ask for longer words (sns::target_length).
+    function levelWords(level, size) {
+        const bigger = size >= 5;
+        if (level === "explorer")
+            return bigger ? qsTr("Words of 4 to 6 letters") : qsTr("Words of 4 or 5 letters");
+        if (level === "open")
+            return qsTr("Any word. No list to find.");
+        return bigger ? qsTr("Words of 3 or 4 letters") : qsTr("Words of 3 letters");
+    }
+    readonly property string chooseWords: qsTr("Choose your words")
+    readonly property string levelGroup: qsTr("Words")
 
     // --- the box ------------------------------------------------------------
     readonly property string pickOne: qsTr("Pick one. Then shake!")
