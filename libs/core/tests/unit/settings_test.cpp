@@ -105,12 +105,14 @@ TEST_CASE("a board size is the mode's sizes and nothing else", "[settings]") {
     }
 }
 
-TEST_CASE("a text size is 100, 125 or 150 and nothing else", "[settings]") {
-    for (const int percent : {0, 99, 100, 101, 124, 125, 126, 149, 150, 151, 200}) {
+TEST_CASE("a text size is 100, 125, 150 or 200 and nothing else", "[settings]") {
+    for (const int percent : {0, 99, 100, 101, 124, 125, 126, 149, 150, 151, 199, 200, 201, 300}) {
         sns::Settings s;
         s.text_size_percent = percent;
         const int got = s.normalized().text_size_percent;
-        CHECK(((percent == 100 || percent == 125 || percent == 150) ? got == percent : got == 100));
+        CHECK(((percent == 100 || percent == 125 || percent == 150 || percent == 200)
+                   ? got == percent
+                   : got == 100));
     }
 }
 

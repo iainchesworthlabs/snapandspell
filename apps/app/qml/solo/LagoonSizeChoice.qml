@@ -21,8 +21,11 @@ Grid {
     readonly property real cardWidth: (root.width - (root.columns - 1) * root.spacing) / Math.max(1, root.columns)
     readonly property int lines: Math.ceil(root.sizes.length / Math.max(1, root.columns))
     readonly property bool stacked: root.cardWidth < (root.compact ? 130 : 170)
+    // Stacked, a card holds the picture and the numbers one over the other; the numbers' line is about
+    // 1.2 times their size, so the card grows with large text by that and not by more.
     readonly property real cardHeight: Math.max(root.compact ? (root.stacked ? 80 : 72) : (root.stacked ? 104 : 96),
-        LagoonTheme.textSize("word", root.compact) * (root.stacked ? 2.8 : 1.6))
+        root.stacked ? LagoonTheme.textSize("word", root.compact) * 1.2 + (root.compact ? 30 : 44) + 22
+                     : LagoonTheme.textSize("word", root.compact) * 1.6)
 
     columns: root.sizes.length
     spacing: root.sizes.length > 2 ? 12 : 14

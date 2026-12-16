@@ -132,6 +132,10 @@ FocusScope {
                     // Shrinks rather than runs into the button.
                     width: Math.min(implicitWidth,
                                     bar.width - mark.width - wordmark.spacing - grownUps.width - LagoonTheme.space3)
+                    // No taller than the bar: at the largest text on a phone on its side the name is
+                    // drawn smaller rather than out of the window.
+                    height: bar.height
+                    verticalAlignment: Text.AlignVCenter
                     role: "title"
                     compact: root.small
                     text: LagoonHomeWording.gameName
@@ -139,7 +143,7 @@ FocusScope {
                     // The name is English in every language, and keeps its own face.
                     font.family: "Fredoka"
                     font.weight: 700
-                    fontSizeMode: Text.HorizontalFit
+                    fontSizeMode: Text.Fit
                     minimumPixelSize: LagoonTheme.minTextSize
                     style: Text.Raised
                     styleColor: LagoonTheme.alpha(LagoonTheme.shadow, LagoonTheme.buttonLipOpacity)

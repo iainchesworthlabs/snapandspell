@@ -1,0 +1,1 @@
+**Text size can be set to 200%.** The grown-ups' Settings offer a fourth size, twice the usual, for children and grown-ups who need larger writing. Home, the box, the board, My jewels, the grown-ups' area and the board scanner were checked at it on a desktop window and on a phone held either way up.

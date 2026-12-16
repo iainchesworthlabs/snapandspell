@@ -239,11 +239,11 @@ FocusScope {
                          : finderStage.height - height - finderStage.bottomGap - 6
             spacing: root.compact || root.shortWindow ? LagoonTheme.space3 : LagoonTheme.space4
 
-            // How to hold the board for the best reading; the window that is short of room goes without.
+            // How to hold the board for the best reading; the window that is short of room, or has large text, goes without.
             LagoonLabel {
                 objectName: "framingHint"
                 Layout.fillWidth: true
-                visible: root.scanState === "ready" && !root.shortWindow
+                visible: root.scanState === "ready" && !root.shortWindow && !root.bigText
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 role: "caption"
@@ -278,7 +278,7 @@ FocusScope {
                 enabled: root.capturing
                 kind: "primary"
                 target: "main"
-                compact: root.compact || root.shortWindow
+                compact: root.compact || root.shortWindow || root.bigText
                 glyph: "camera"
                 text: ScanWording.capture
                 onClicked: root.scan.capture()
@@ -290,7 +290,7 @@ FocusScope {
                 visible: root.scanState !== "check"
                 kind: root.capturing || root.scanState === "reading" ? "secondary" : "primary"
                 target: root.capturing || root.scanState === "reading" ? "child" : "main"
-                compact: root.compact || root.shortWindow
+                compact: root.compact || root.shortWindow || root.bigText
                 glyph: "keyboard"
                 text: ScanWording.typeBoard
                 onClicked: root.scan.typeBoard()

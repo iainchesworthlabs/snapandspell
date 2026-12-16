@@ -396,7 +396,7 @@ the system is made of and which rules the tests hold it to.
   rounded corners or the home indicator. The matrix holds each screen to 900x620,
   900x1200, 1024x768 and 2400x1200 (desktop), 820x1180 and 1180x820 (an iPad both ways),
   390x844, 375x667 and 360x640 (phones upright), 844x390 and 667x375 (phones on their
-  side), and 150 % text at 900x620, 1024x768, 390x844 and 844x390. A suite whose screen
+  side), 150 % text at 900x620, 1024x768, 390x844 and 844x390, and 200 % text at 900x620, 390x844 and 844x390. A suite whose screen
   is not yet laid out for the phones and the tablets names `SizeMatrix.desktopSizes`
   instead, and says which stage fixes it. On a narrow bar the boards and the jewels are
   pictures alone (they keep their names for a screen reader); the grown-ups' entry keeps
@@ -506,7 +506,7 @@ or falls, and the board appears and plays as it does otherwise.
 | --- | --- |
 | 1.1.1 Non-text content | Tiles, jewels, the start tile and stickers have names; the 3D scene's alternative is the 2D tile layer |
 | 1.4.1 Use of colour, 1.4.11 Non-text contrast | The gates above, measured by `quick.contrast` |
-| 1.4.4 Resize text | The parent's Text size is 100, 125 or 150 % **of the design size** (the app does not read the system's text size: Qt 6.12 does not expose it, [parent area](parent-area.md#integration)); tokens have a floor of 12 and the size matrix checks 150 % at two window sizes. 200 % is not tested |
+| 1.4.4 Resize text | The parent's Text size is 100, 125, 150 or 200 % **of the design size** (the app does not read the system's text size: Qt 6.12 does not expose it, [parent area](parent-area.md#integration)); tokens have a floor of 12 and the size matrix checks 150 % at two window sizes and 200 % at the smallest desktop window and both phone shapes |
 | 2.2.1 Timing, 2.2.2 Pause, stop, hide | **No timer unless a grown-up chooses one** (off by default; D8); nothing loops over 5 seconds. A count-down ends the board and keeps everything found, which is a time limit a parent set deliberately |
 | 2.3.3 Animation from interactions | Reduced motion (above) |
 | 2.5.1 Pointer gestures | Tap in order is always on |
