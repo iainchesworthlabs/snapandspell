@@ -153,6 +153,9 @@ If App Store Connect offers "Made for Kids" here, that is the Kids Category choi
 
 ## App Privacy ("nutrition label")
 
+*Answers to type into App Store Connect, from what the build does (2026-12-16):* "Do you or your third-party partners
+collect data from this app?" **No**; the result is "Data Not Collected"; tracking **No**.
+
 **Data Not Collected.** Tracking: **No**.
 
 Apple counts data as collected only when it is sent off the device. The app has no network code, and its tests and
@@ -186,11 +189,11 @@ a trader; this is a legal statement, not an engineering one.
 ```text
 Snap and Spell needs no account and makes no network requests.
 
-To play: tap Play on my own, shake the box, then slide a finger across touching letters to spell a word.
+To play: tap Play, choose a board size and a level if you like, shake the box (the Shake button does it on a simulator), then slide a finger across touching letters to spell a word and tap Done.
 
-Parent area: tap For grown-ups, then press and hold the button for two seconds. Settings, the progress dashboard, About and the licences are there.
+Grown-ups area: tap For grown-ups, press and hold the button for two seconds, then answer the times-table question (for example 7 x 8 = 56). Settings, the progress dashboard, About and the licences are there.
 
-Camera: only on the "Set up a real board" screen in the parent area, to read the letters of a physical letter-dice game. The picture is processed on the device and not saved. If the camera does not read the board, the letters can be typed in instead, so no physical game is needed to review the app.
+Camera: only on the real-board set-up in the grown-ups area, to read the letters of a physical letter-dice game. The picture is processed on the device and not saved or sent. If the camera does not read the board, the letters can be typed in instead, so no physical game is needed to review the app.
 
 The app is open source: https://github.com/iainchesworthlabs/snapandspell
 ```
