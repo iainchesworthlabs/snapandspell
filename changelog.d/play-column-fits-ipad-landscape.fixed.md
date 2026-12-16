@@ -1,0 +1,1 @@
+**The playing screen fits an iPad held on its side.** With a board of many words, or large text, Pip, the words to find, Help me, Clear and Done were taller than the board, so the buttons hung below it and off the bottom of the screen. The column beside the board now takes smaller words, a smaller Done and, if it must, a smaller Pip until it fits.

@@ -38,6 +38,12 @@ public:
     Q_INVOKABLE QVariantList answers(sns::app::GoalModel* game) const;
     Q_INVOKABLE QVariantList bonusAnswers(sns::app::GoalModel* game) const;
 
+    // The first seed from 1 to `last` whose board of that level and size has at least `goalWords`
+    // goal words and `bonusWords` other words, or -1: a search over the library alone, for a test
+    // that needs a board that is not every board's.
+    Q_INVOKABLE int seedWith(const QString& level, int size, int goalWords, int bonusWords,
+                             int last = 400) const;
+
     // The goal words of the real board on the table (GoalModel::playBoard), as
     // `answers` gives them.
     Q_INVOKABLE QVariantList answersOn(sns::app::GoalModel* game) const;
