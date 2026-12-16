@@ -20,8 +20,11 @@ Every step to the first TestFlight build and the first Google Play internal test
 | Listing text and questionnaire answers | `docs/store/` |
 | Screenshots | [Store screenshots](screenshots.md) |
 
-None of the signed builds has run with real secrets, and nobody has opened the app on an iPhone, iPad or Android
-device.
+The signed iOS job has run with real secrets: three runs of `release.yml` on 2026-12-11 and 12 (from
+`feature/lagoon-finish`) uploaded TestFlight builds 20 to 32 of version 0.1.0, and the owner's testers have installed
+them. The signed Android job has not run (so far as this page knows), and what was seen on a device is not recorded
+here. The App Store record for 1.0 needs a build whose marketing version is 1.0.x; `CMakeLists.txt` and `vcpkg.json`
+say 0.1.0 until the release pull request ([Releasing](../releasing.md)) is merged.
 
 ## The owner does: first TestFlight build
 

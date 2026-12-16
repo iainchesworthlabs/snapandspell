@@ -7,11 +7,11 @@ what a public repository needs: an ad-hoc IPA carries the identifiers of the dev
 nor a workflow artifact is private here, so this repository does not make one. How the build is made is in
 [CI](ci.md#ios), and how the signing pieces come from Apple is in `docs/ios-signing.md` of `icl-common-infra`.
 
-!!! warning "This has not been tried on a device"
+!!! note "What has been tried on a device"
     The unsigned compile of the iOS application has passed on a hosted runner (`ios-build.yml`), and so has the earlier
-    ad-hoc signing and export of this repository (a rehearsal on 2026-10-26). The App Store signing, Apple's validation, the
-    upload to TestFlight and running the app on an iPhone or an iPad have not been done here until the first TestFlight build
-    is made, and nobody has opened the app on a device. The build's checks (`verify_ipa.sh --signed --store`) look inside
+    ad-hoc signing and export of this repository (a rehearsal on 2026-10-26). The App Store signing, Apple's validation and
+    the upload to TestFlight have run: builds 20 to 32 of version 0.1.0 were uploaded on 2026-12-11 and 12 and the owner's
+    testers have installed them; what they saw on a device is not recorded in this repository. The build's checks (`verify_ipa.sh --signed --store`) look inside
     the IPA; they do not install it. [What is unverified](ci.md#what-ios-has-and-has-not-shown).
 
 ## For a tester
