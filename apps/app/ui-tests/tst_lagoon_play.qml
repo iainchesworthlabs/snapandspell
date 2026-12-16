@@ -7,110 +7,16 @@ import SnapAndSpell.Lagoon
 // Solo Play in Lagoon: a goal-word board driven through the screens, from the box to cleared, over
 // the real GoalModel and the shipped children's lists (the `goals` fixture). The cases assert end
 // states, not frames (docs/design/lagoon/motion.md, "For the implementation"): most run with reduced
-// motion, and the ones that are about motion wait for where it ends.
-TestCase {
+// motion, and the ones that are about motion wait for where it ends. The helpers are in
+// LagoonPlayCase.qml.
+LagoonPlayCase {
     id: testCase
     name: "LagoonPlay"
-    when: windowShown
-    visible: true
-    width: 834
-    height: 1112
 
-    Component { id: screenComponent; LagoonSoloScreen { } }
     Component { id: historyComponent; LagoonHistorySheet { } }
-    SignalSpy { id: cues; target: LagoonTheme; signalName: "cued" }
     SignalSpy { id: homes; signalName: "homeRequested" }
     // What the game itself asks to be heard.
     SignalSpy { id: gameCues; signalName: "cue" }
-
-    function init() {
-        fixture.reset()
-        LagoonTheme.reducedMotion = true
-        LagoonTheme.textScale = 1.0
-        LagoonTheme.colourScheme = "light"
-        LagoonTheme.rightToLeft = false
-        LagoonTheme.language = "en"
-        cues.clear()
-        testCase.width = 834
-        testCase.height = 1112
-    }
-
-    function cleanupTestCase() {
-        LagoonTheme.reducedMotion = false
-        LagoonTheme.colourScheme = "system"
-    }
-
-    function allItems(root, found) {
-        found = found || []
-        found.push(root)
-        const kids = root.children
-        for (let i = 0; i < kids.length; ++i)
-            allItems(kids[i], found)
-        return found
-    }
-    // The visible item of that name: each page has its own bar.
-    function item(root, name) {
-        for (const each of allItems(root))
-            if (each.objectName === name && each.visible)
-                return each
-        return null
-    }
-    function page(screen, name) {
-        for (const each of allItems(screen))
-            if (each.objectName === name)
-                return each
-        return null
-    }
-    function cued(kind) {
-        for (let i = 0; i < cues.count; ++i)
-            if (cues.signalArguments[i][0] === kind)
-                return true
-        return false
-    }
-
-    function make(seed, level, size, w, h) {
-        testCase.width = w || 834
-        testCase.height = h || 1112
-        const game = goals.make(seed || 7, level || "starter", size || 3)
-        const screen = createTemporaryObject(screenComponent, testCase,
-                                             { goal: game, width: testCase.width, height: testCase.height })
-        verify(screen !== null)
-        waitForRendering(screen)
-        return { game: game, screen: screen }
-    }
-    function press(screen, name) {
-        const control = item(screen, name)
-        verify(control !== null, name + " is on the screen")
-        tryVerify(() => control.enabled, 2000, name + " can be pressed")
-        mouseClick(control)
-    }
-    // From the box to the playing screen, by the Shake button.
-    function shake(round) {
-        press(round.screen, "shakeButton")
-        tryCompare(round.game, "state", "playing", 15000)
-        const playView = page(round.screen, "playView")
-        tryVerify(() => item(playView, "playBoard") !== null && item(playView, "playBoard").width > 100)
-    }
-    function boardOf(round) {
-        return item(page(round.screen, "playView"), "playBoard")
-    }
-    function tap(round, index) {
-        const die = boardOf(round).tileAt(index)
-        mouseClick(die, die.width / 2, die.height / 2)
-    }
-    // A word, a tap a letter, then Done.
-    function hand(round, path) {
-        for (const index of path)
-            tap(round, index)
-        compare(round.game.path.length, path.length)
-        press(round.screen, "doneButton")
-    }
-    function bubbleText(round) {
-        return item(page(round.screen, "playView"), "playBubble").text
-    }
-    function panel(round) {
-        return item(page(round.screen, "playView"), "playGoals")
-    }
 
     function test_a_board_from_the_box_to_cleared() {
         const round = make()
@@ -254,16 +160,12 @@ TestCase {
     }
 
     function test_another_real_word_earns_a_star() {
-        // Not every board has one: the first seed that does.
-        let round = null
-        let bonus = []
-        for (let seed = 1; seed < 40 && bonus.length === 0; ++seed) {
-            if (round !== null)
-                round.screen.destroy()
-            round = make(seed, "starter", 4)
-            shake(round)
-            bonus = goals.bonusAnswers(round.game)
-        }
+        // Not every board has one: the first seed that does, found without a screen (a seed's board is the
+        // same however it is made).
+        const seed = seedWhere(0, 1)
+        const round = make(seed, "starter", 4)
+        shake(round)
+        const bonus = goals.bonusAnswers(round.game)
         verify(bonus.length > 0)
         gameCues.target = round.game
         gameCues.clear()
@@ -447,125 +349,88 @@ TestCase {
         compare(sheet.open, false)
     }
 
-    // Beside the board the words, then Help me, Clear and Done stand one over another: the words are
-    // over the buttons, and the buttons end inside the window.
-    function verifyColumn(view, words, what) {
-        const wordsAt = words.mapToItem(view, 0, 0)
-        const bottomOfWords = wordsAt.y + words.height
-        for (const name of ["helpButton", "clearButton", "doneButton"]) {
-            const button = item(view, name)
-            if (button === null)
-                continue
-            const at = button.mapToItem(view, 0, 0)
-            verify(at.y + button.height <= view.height + 1, what + ": " + name + " ends at " + (at.y + button.height)
-                   + " in a window " + view.height + " high")
-            // Help me is over Clear and Done, which stand side by side.
-            verify(at.y >= bottomOfWords - 1, what + ": " + name + " starts at " + at.y + ", the words end at "
-                   + bottomOfWords)
-        }
+    // --- never stuck (docs/design/game.md, "Never stuck") ----------------------
+    // The first seed whose 4x4 starter board has that many goal words and bonus words, found over the library
+    // alone: a seed's board is the same however it is made.
+    function seedWhere(goalWords, bonusWords) {
+        const seed = goals.seedWith("starter", 4, goalWords, bonusWords)
+        verify(seed > 0, "no 4x4 starter board in the first 400 seeds has " + goalWords + " goal words and "
+               + bonusWords + " bonus words")
+        return seed
+    }
+    function motionOf(round) {
+        return item(round.screen, "motionLayer")
+    }
+    // The flights that end in the slot's jewel.
+    function flightsTo(round, slot) {
+        const target = panel(round).slotAt(slot).jewelItem
+        return motionOf(round).flyers.filter(flyer => flyer.toItem === target)
     }
 
-    // An iPad on its side with a board of any number of words, and at larger text: Pip, the words,
-    // Help me, Clear and Done fit the height beside the board, which does not cover any of them.
-    function test_the_column_beside_the_board_fits_data() {
-        const rows = []
-        for (const shape of [{ w: 1180, h: 776 }, { w: 1024, h: 748 }])
-            for (const scale of [1.0, 1.3])
-                for (const seed of [11, 23, 31])
-                    rows.push({ tag: shape.w + "x" + shape.h + "-" + scale + "-seed" + seed,
-                                w: shape.w, h: shape.h, scale: scale, seed: seed })
-        return rows
-    }
-    function test_the_column_beside_the_board_fits(data) {
-        LagoonTheme.textScale = data.scale
-        const round = make(data.seed, "explorer", 4, data.w, data.h)
+    // With one goal word left, six bonus words make Pip fill its slot: he flies the jewel in, says so, and
+    // the board is cleared with no jewel for it in the child's count.
+    function test_pip_flies_into_the_last_slot_after_six_bonus_words() {
+        LagoonTheme.reducedMotion = false
+        const seed = seedWhere(2, 6)
+        const round = make(seed, "starter", 4)
         shake(round)
-        wait(50)
-        const view = page(round.screen, "playView")
-        const board = boardOf(round)
-        const boardAt = board.mapToItem(view, 0, 0)
-        const words = panel(round)
-        const wordsAt = words.mapToItem(view, 0, 0)
-        verify(wordsAt.x >= boardAt.x + board.width - 1, "the words are beside the board, not over it: "
-               + wordsAt.x + " against " + (boardAt.x + board.width))
-        verify(wordsAt.x + words.width <= view.width + 1, "the words end inside the window")
-        for (const name of ["helpButton", "clearButton", "doneButton"]) {
-            const button = item(view, name)
-            if (button === null)
-                continue
-            const at = button.mapToItem(view, 0, 0)
-            verify(at.x >= boardAt.x + board.width - 1, name + " is beside the board: " + at.x)
-            verify(at.x + button.width <= view.width + 1, name + " ends inside the window")
+        const answers = goals.answers(round.game)
+        const bonus = goals.bonusAnswers(round.game)
+        // Every goal word but the first.
+        for (let i = 1; i < answers.length; ++i)
+            hand(round, answers[i].path)
+        tryCompare(panel(round), "shownCount", answers.length - 1, 5000)
+        compare(round.game.state, "playing")
+        for (let i = 0; i < 5; ++i) {
+            hand(round, bonus[i].path)
+            compare(round.game.state, "playing")
         }
-        testCase.verifyColumn(view, words, data.tag + " (" + round.game.targetCount + " words)")
+        compare(flightsTo(round, 0).length, 0, "nothing flies into the slot before the sixth")
+        hand(round, bonus[5].path)
+
+        // The word is Pip's: a flight from him to the slot, and what he says about it.
+        const flights = flightsTo(round, 0)
+        compare(flights.length, 1, "Pip's jewel is in the air")
+        verify(flights[0].fromItem.looking !== undefined, "it leaves Pip, not a tile")
+        compare(bubbleText(round), LagoonPlayWording.pipHelped)
+        compare(round.game.state, "cleared")
+        // It lands, the slot shows the word, and the board goes on to its summary.
+        tryCompare(panel(round).slotAt(0), "word", answers[0].word, 5000)
+        compare(round.game.jewels, answers.length - 1, "Pip's word is not the child's jewel")
+        tryCompare(round.game, "state", "resting", 10000)
     }
 
-    // The screens at each shape: nothing a child presses leaves the window, the board stays
-    // clear of the words and the buttons, and no tile is smaller than a finger.
-    function test_everything_fits_data() {
-        const rows = []
-        // The iPads on their side are shorter than their screens: the status bar and the home indicator
-        // are not the screen's.
-        const shapes = [{ key: "tablet-portrait", w: 834, h: 1112 }, { key: "tablet-landscape", w: 1112, h: 834 },
-                        { key: "ipad-landscape", w: 1180, h: 776 }, { key: "ipad-landscape-small", w: 1024, h: 748 },
-                        { key: "phone", w: 393, h: 852 }, { key: "desktop", w: 1160, h: 740 },
-                        { key: "desktop-min", w: 900, h: 620 },
-                        { key: "phone-side-small", w: 667, h: 375 }, { key: "phone-side", w: 844, h: 390 },
-                        { key: "phone-side-large", w: 932, h: 430 }]
-        for (const shape of shapes)
-            for (const scale of [1.0, 1.5])
-                for (const rtl of [false, true])
-                    rows.push({ tag: shape.key + (scale > 1 ? "-150" : "") + (rtl ? "-rtl" : ""),
-                                w: shape.w, h: shape.h, scale: scale, rtl: rtl })
-        return rows
-    }
-    function test_everything_fits(data) {
-        LagoonTheme.textScale = data.scale
-        LagoonTheme.rightToLeft = data.rtl
-        const round = make(7, "starter", 4, data.w, data.h)
-        function inside(each, what) {
-            const at = each.mapToItem(round.screen, 0, 0)
-            verify(at.x >= -1 && at.x + each.width <= data.w + 1, what + " across: " + at.x + " + " + each.width)
-            verify(at.y >= -1 && at.y + each.height <= data.h + 1, what + " down: " + at.y + " + " + each.height)
-            return at
-        }
-        inside(item(round.screen, "shakeButton"), "Shake")
-        inside(item(round.screen, "size3"), "the 3 x 3 card")
-        inside(item(round.screen, "size6"), "the 6 x 6 card")
+    // With one goal word left, the help's last rung lights the whole word, each tile with its place in it.
+    function test_the_last_help_step_numbers_the_tiles_of_the_word() {
+        const round = make(7, "starter", 4)
         shake(round)
-        wait(50)
-        const view = page(round.screen, "playView")
+        const answers = goals.answers(round.game)
+        verify(answers.length >= 1)
+        for (let i = 1; i < answers.length; ++i)
+            hand(round, answers[i].path)
+        tryCompare(panel(round), "shownCount", answers.length - 1, 5000)
+        const last = answers[0]
         const board = boardOf(round)
-        const boardAt = inside(board, "the board")
-        for (const name of ["helpButton", "clearButton", "doneButton"]) {
-            const button = item(view, name)
-            const at = inside(button, name)
-            verify(at.y >= boardAt.y + board.height - 1 || at.x >= boardAt.x + board.width - 1
-                   || at.x + button.width <= boardAt.x + 1, name + " is clear of the board")
-        }
-        const words = panel(round)
-        const wordsAt = inside(words, "the words")
-        // And of the buttons under them.
-        const helpAt = item(view, "helpButton").mapToItem(round.screen, 0, 0)
-        verify(helpAt.y >= wordsAt.y + words.height - 1, "the words are clear of the buttons: they end at "
-               + (wordsAt.y + words.height) + ", the buttons begin at " + helpAt.y)
-        verify(wordsAt.y + words.height <= boardAt.y + 1 || wordsAt.x >= boardAt.x + board.width - 1
-               || wordsAt.x + words.width <= boardAt.x + 1, "the words are clear of the board")
-        verify(board.tileSide >= 44, "a tile is " + board.tileSide)
-        // The board never mirrors: its first tile is at its left.
-        verify(board.tileAt(0).x < board.tileAt(1).x)
-        // Beside the words, the board is on the leading side.
-        if (data.w > data.h) {
-            compare(boardAt.x + board.width / 2 < wordsAt.x + words.width / 2, !data.rtl)
-            testCase.verifyColumn(view, words, data.w + "x" + data.h)
-        }
 
-        press(round.screen, "finishButton")
-        const summary = page(round.screen, "summaryView")
-        tryVerify(() => item(summary, "playAgainButton") !== null)
-        wait(50)
-        inside(item(summary, "playAgainButton"), "Play again")
-        inside(item(summary, "changeSizeButton"), "Change board size")
-        inside(item(summary, "homeButton"), "Home")
+        press(round.screen, "helpButton")
+        compare(board.tileAt(last.path[0]).status, "startHint")
+        press(round.screen, "helpButton")
+        compare(board.tileAt(last.path[1]).status, "secondHint")
+        // Before the last rung only the start and the second tile are lit.
+        compare(round.game.hintLevel, 2)
+        compare(round.game.hintTiles.length, 2)
+        if (last.path.length > 2)
+            verify(board.tileAt(last.path[2]).status !== "secondHint", "the third tile waits for the last rung")
+        press(round.screen, "helpButton")
+        compare(round.game.hintLevel, 3)
+        compare(round.game.hintTiles.length, last.path.length)
+        for (let i = 1; i < last.path.length; ++i) {
+            const tile = board.tileAt(last.path[i])
+            compare(tile.status, "secondHint", "tile " + (i + 1) + " is lit")
+            compare(tile.order, i + 1, "tile " + (i + 1) + " says its place")
+        }
+        // And still the child's to trace.
+        hand(round, last.path)
+        tryCompare(round.game, "state", "resting", 10000)
     }
 }

@@ -240,6 +240,11 @@ foreach(SNS_QUICK_TEST_FILE IN LISTS SNS_QUICK_TEST_FILES)
     if(SNS_QUICK_TEST_SUITE MATCHES "^sizematrix")
         set(SNS_QUICK_TEST_TIMEOUT 900)
     endif()
+    # Solo Play drives whole boards, and held to every shape it makes one for each row: on a loaded machine
+    # either takes minutes (tst_lagoon_play.qml, tst_lagoon_play_fit.qml).
+    if(SNS_QUICK_TEST_SUITE MATCHES "^lagoon_play")
+        set(SNS_QUICK_TEST_TIMEOUT 900)
+    endif()
     set_tests_properties("quick.${SNS_QUICK_TEST_SUITE}" PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;${SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT}"
         TIMEOUT ${SNS_QUICK_TEST_TIMEOUT}
