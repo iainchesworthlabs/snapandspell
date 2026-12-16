@@ -55,3 +55,12 @@ The words in `5-my-jewels.png` and `7-grown-ups.png` are made-up play from the t
 The screens are `apps/app/ui-tests/store_screens.qml`. They are plain: no caption band and no device frame.
 The pictures have no status bar, and they are drawn on a computer, not on a device, so compare them with the
 app on an iPhone and an iPad before the first submission.
+
+## The product page header
+
+App Store Connect takes one header picture for the product page and the search results, 3840 x 1646 or
+5244 x 2950 pixels. `sns_store_screenshots` makes both, `header-3840x1646/header.png` and
+`header-5244x2950/header.png` (RGB, no alpha), from `apps/app/ui-tests/store_header.qml`: Pip, the box and a few loose
+dice on the water, no device and no text (so nothing to translate). The page crops it differently for each place it
+is shown, so Pip and the box stand in the middle half of the width and the dice are only company at the sides. The
+camera is not in it. Drawn on a computer like the screenshots, and not looked at on a device.
