@@ -372,8 +372,12 @@ Constraints to decide before a camera ships, not a policy:
 
 ## 9. Questions for you
 
-Asked on 2026-12-16. The recommended answer is in brackets where there is one; the work carries on with it until
-the owner says otherwise.
+Asked on 2026-12-16. **The owner answered the same day: use the recommended default for every question, with these
+changes:** Q2 is approved (legal advice before external testing or release); Q7 the dead Sounds card is gone (#158);
+Q8 earlier boards are now kept between runs (goals.sns version 2, [format](design/parent-area.md#goal-word-progress));
+Q11 the owner fills in the App Store Connect forms, from the answers in [App Store listing](store/app-store.md).
+Q10 stays open: nobody has read the translations yet, so they remain mechanical and unreviewed. The questions are kept
+as asked.
 
 1. **Kids Category** [yes, "Ages 5 and Under": decided 2026-12-12; hard to undo]. The copyright name and the EU
    trader status are legal statements only the owner makes.
