@@ -54,7 +54,7 @@ else()
     list(GET _urls 0 _first)
     if(NOT _first MATCHES "https://(cdn|www)[.]kernel[.]org/")
         _fail("${_overlay}/libmount/portfile.cmake tries '${_first}' before cdn.kernel.org: "
-              "mirrors.edge.kernel.org returns 404 for the util-linux releases")
+              "mirrors.edge.kernel.org returns 404 for the archive")
     endif()
     file(STRINGS "${_portfile}" _hash REGEX "^[ \t]*SHA512 [0-9a-f]+$")
     if(NOT _hash)
