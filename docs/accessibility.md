@@ -119,10 +119,12 @@ fix: the box's size and level buttons and Shake are clipped at 900 x 620, and th
 overflow a phone on its side. Everything else, including the board, held.
 
 **To get to Yes** (a change to a saved setting, so the owner's call, [AGENTS.md](https://github.com/iainchesworthlabs/snapandspell/blob/develop/AGENTS.md)):
-add 200 to `text_size_percents`, fix the four layouts, add 200% rows to the size matrix, and take the screens in the
-trial to the other suites. A stored 200 would not be read by an older build, which falls back to 100%. Then Apple's
-text-heavy-game allowance covers an in-app setting; the system's own size is still ignored, and a parent has to find the
-setting behind the gate. If that is not acceptable, the alternative is to leave Larger Text unchecked.
+the draft pull request iainchesworthlabs/snapandspell#166 adds 200 to `text_size_percents`, fixes the four layouts
+(the box, the scanner, and the titles of Home and My jewels) and adds 200% rows to the size matrix; it also ran the
+parent area's pages, the gate and the scan screens at 200% by hand and found them clean. A stored 200 would not be read
+by an older build, which falls back to 100%. Once it is merged, Apple's text-heavy-game allowance covers an in-app
+setting; the system's own size is still ignored, and a parent has to find the setting behind the gate. If that is not
+acceptable, the alternative is to leave Larger Text unchecked.
 
 ### Dark Interface
 
