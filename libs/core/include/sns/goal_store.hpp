@@ -16,8 +16,9 @@
 #include "sns/store.hpp"
 
 // What goal-word play keeps between runs: the level chosen, the words found as
-// goals and as bonus words, the jewels and stars they earned, and a tally for
-// each of the last days (docs/design/parent-area.md, "Goal-word progress").
+// goals and as bonus words, the jewels and stars they earned, a tally for each
+// of the last days, and the last boards left behind (docs/design/parent-area.md,
+// "Goal-word progress").
 //
 // It is a file of its own, goals.sns, beside the store (sns/store.hpp), whose
 // file and format it does not touch. A program from before it never opens it,
@@ -29,17 +30,23 @@
 // damaged file set aside and never deleted; a file of a later version left
 // alone and not written. It holds no duration, time of day or identity.
 //
+// Version 2 adds the earlier boards. A file with none is still written as
+// version 1, so it stays readable by a program from before them; a version 1
+// file is read as one with none. A program from before version 2 leaves a
+// version 2 file alone, as it does any later one.
+//
 // A word's family (its category) is not kept: it is the lexicon's to say, and
 // is looked up when asked (goal_shelves).
 
 namespace sns {
 
-inline constexpr int goal_store_format_version = 1;
+inline constexpr int goal_store_format_version = 2;
 inline constexpr std::string_view goal_store_file_name = "goals.sns";
 
 // The bounds. Past the bound the word met longest ago goes, or the oldest day.
 inline constexpr std::size_t max_goal_words = 1500;
 inline constexpr std::size_t max_goal_days = max_stored_days;
+inline constexpr std::size_t max_goal_boards = 12;
 inline constexpr std::size_t max_goal_store_bytes = std::size_t{128} * 1024;
 
 // A word found at least once on a goal-word board.
@@ -64,13 +71,27 @@ struct GoalDay {
     friend bool operator==(const GoalDay&, const GoalDay&) = default;
 };
 
+// A board left behind with something found on it, for the earlier-boards
+// sheet: its size, its tiles row by row, and what each find was.
+struct EarlierBoard {
+    std::size_t rows = 0;
+    std::size_t columns = 0;
+    std::vector<std::string> tiles;  // rows * columns, each 1 to 3 letters
+    // One entry for each word found, in the order of the slots and then the bonus
+    // words: a family's key ("animals"), "_" for a goal word in none and "bonus".
+    std::vector<std::string> found;
+
+    friend bool operator==(const EarlierBoard&, const EarlierBoard&) = default;
+};
+
 struct GoalData {
     Level level = Level::starter;
     std::uint64_t jewels = 0;
     std::uint64_t stars = 0;
     std::uint64_t boards_cleared = 0;
-    std::vector<GoalDay> days;    // by day
-    std::vector<GoalWord> words;  // by word
+    std::vector<GoalDay> days;         // by day
+    std::vector<GoalWord> words;       // by word
+    std::vector<EarlierBoard> boards;  // the last boards left, the newest first
 
     friend bool operator==(const GoalData&, const GoalData&) = default;
 };
@@ -117,10 +138,13 @@ public:
     // A bonus word found: a star.
     void record_bonus(std::string_view word, Day today);
     void record_cleared(Day today);
+    // A board left behind: put at the head of the earlier boards, the oldest going
+    // past `max_goal_boards`. A board the file cannot hold (see EarlierBoard) is not kept.
+    void record_board(EarlierBoard board);
 
     // The two steps of Reset, as the store's: the boards cleared and the day
-    // tallies; then, apart, the words, jewels and stars. Neither changes the
-    // level.
+    // tallies; then, apart, the words, jewels and stars and the earlier boards.
+    // Neither changes the level.
     void reset_boards();
     void reset_collection();
 
