@@ -629,19 +629,9 @@ measurement behind the 10 ms row of the [budgets](#budgets).
 ### The scene's work
 
 *History: the pixel scene, `SceneScript.js` and `scene_script_test.cpp` were deleted on 2026-12-12 (the test target is now
-`sns_profiler_tests`, with `profiler_test.cpp` alone). The constant below is left in `libs/core/bench/budgets.hpp`, and
-nothing measures it now.*
-
-**Built (2026-10-26; the 3D scene's step and atlas budgets are gone with it).** The pixel scene's
-work is not a simulation, so what can be counted without a window is the **length of a play**: the
-shake's least time, the lid, the drop and the settle that `SceneScript.js` computes from the board's
-size. It is held the same way as the solver's: a number, exact, in `libs/core/bench/budgets.hpp`,
-measured by `apps/app/tests/unit/scene_script_test.cpp` over the scene's own script. The case
-carries the `perf` tag and runs with the scene's script tests, in every build.
-
-| Metric | Computed | Budget |
-| --- | --- | --- |
-| The longest play (6x6): shake 600, lid 250, drop 1,060 (35 starts 19.4 ms apart and a die's 380), settle 150 | 2,061 ms | 2,200 ms |
+`sns_profiler_tests`, with `profiler_test.cpp` alone), and the constant that held the longest play (2.2 s for a 6x6 board)
+was deleted from `libs/core/bench/budgets.hpp` on 2026-12-16. Nothing counts a play's length now; the Lagoon motion is
+held by the screens' own tests.*
 
 The scene's frame cost is a few dozen items moved by whole pixels: no shaders, no textures drawn
 ahead, nothing to measure in a window that a count would miss. (The 3D scene's simulation cost 62 µs
