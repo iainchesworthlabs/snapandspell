@@ -45,7 +45,7 @@ if(SNS_ENABLE_TRACY)
 endif()
 
 project(SnapAndSpell
-    VERSION 0.1.0
+    VERSION 1.0.0
     DESCRIPTION "Finds every word on a Boggle board"
     HOMEPAGE_URL "https://github.com/iainchesworthlabs/snapandspell"
     LANGUAGES CXX)
