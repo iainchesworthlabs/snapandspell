@@ -179,7 +179,7 @@ This repository adds:
   `tools/release/new_android_keystore.sh` ([Android](ci.md#android)). With none set the release has no
   Android file; with some set and not all, the job fails. The job does not upload to Google Play:
   the `.aab` is on the release, and the owner adds it in Play Console
-  ([Submitting to the stores](store/submission.md)). It has never run with real secrets.
+  ([Submitting to the stores](store/submission.md)). It has not been run with real keystore secrets (the iOS job has: TestFlight builds 20 to 32).
 - **macOS signing** (optional): `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `MACOS_SIGN_IDENTITY`,
   `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID`, `NOTARY_PASSWORD`. Without them the disk image is unsigned and
   Gatekeeper warns.
@@ -254,7 +254,7 @@ documents of the Qt kit describe. The output is deterministic for a given tag an
 
 ## Not verified until it runs on GitHub
 
-`release.yml` has never run on GitHub. The Release build, the whole ctest suite, the ZIP package check
+`release.yml` has run on GitHub only as rehearsals (a manual run, and the weekly schedule), never as a tag: three manual runs on 2026-12-11 and 12 passed and uploaded TestFlight builds; the weekly runs on `develop` on 6 and 13 December and a manual run on 16 December failed in the application's tests (the size-matrix suites in the Release builds). The Release build, the whole ctest suite, the ZIP package check
 and the SBOM against its schema have run (locally and in `Package (Windows, Release)` on every push).
 Written, linted and reasoned, and not yet run: the Linux and macOS desktop Qt builds, the AppImage,
 the macOS bundle checks and signing, the NSIS installer's branding and silent install, the iOS signing,

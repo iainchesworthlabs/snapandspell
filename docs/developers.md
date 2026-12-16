@@ -16,8 +16,7 @@ a board from the camera, though the reader has only been tested on drawn frames.
     ([Scanner design](design/scanner.md)). CI builds and tests the library and
     `sns-cli` on Windows, Linux and macOS and the application on Windows; the
     release workflow builds packages for all three desktops and an iOS build for TestFlight
-    for the author's own devices, and has never run on GitHub. Android is in
-    progress and does not exist yet. The English word list is ENABLE. It has not been
+    for the author's own devices, and has so far run on GitHub only as rehearsals. Android builds in CI as a debug-signed APK. The English word list is ENABLE. It has not been
     tried with children. [Architecture](architecture.md) says what is built,
     [Requirements and traceability](requirements.md) lists each requirement with the
     test that shows it, and the [roadmap](roadmap.md) says what comes next.

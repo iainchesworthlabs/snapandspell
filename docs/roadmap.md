@@ -26,9 +26,10 @@ riskiest part, so it comes after there is a game worth scanning for.**
 ## 2. Where it stands
 
 As of **2026-12-16** (`develop` at `e34d9fb`), checked from the repository and from the last runs of its
-workflows on GitHub. **Nothing below has been run on a phone or a tablet**: the app has never been opened on an
-iPad, an iPhone or an Android device, and every picture of it (including the store screenshots) was drawn on
-Windows. The goal for **1.0** is iPad, iPhone, Android, the web and the desktops, free on the App Store
+workflows on GitHub. **Almost nothing below has been checked on a phone or a tablet**: TestFlight builds 20 to 32 of
+version 0.1.0 (made on 2026-12-11 and 12, before most of what is described here) have been installed by the
+owner's testers, but what they saw is not recorded here and no Android device has run the app; every picture of
+it (including the store screenshots) was drawn on Windows. The goal for **1.0** is iPad, iPhone, Android, the web and the desktops, free on the App Store
 ([D14](#4-decisions-that-gate-the-plan)).
 
 | Area | State | How it was checked |
@@ -42,7 +43,7 @@ Windows. The goal for **1.0** is iPad, iPhone, Android, the web and the desktops
 | Sound: 35 cues and a music bed, and the device's voice for words | Built; the sounds were **synthesised and measured by `tools/design/make_sounds.py`, and nobody has listened to them**. The voice is the device's own English voice, named in Settings (#151); whether it is good enough has not been judged on an iPad | Library and app tests; the web build's looping code ran only in Node against a fake audio system |
 | Windows build (MSVC 19.51, Qt 6.12.0, `/W4 /WX`, ASan) | Verified | CI, Debug: the whole ctest, the application's smoke, a Release package job that checks the ZIP |
 | Linux (GCC 15.2/16) and macOS (Apple clang 21) | The library, `sns-cli` and their tests are verified on every change. The Qt application is **not built on either in `ci.yml`**; `release.yml` builds it (an AppImage and a macOS bundle) and runs its tests | `release.yml` rehearsals on `feature/lagoon-finish` (11 and 12 December) passed; the **weekly scheduled runs on `develop` on 6 and 13 December failed in the Test step of all three desktop builds** (the `quick.sizematrix*` suites on 13 December). Not yet re-run on the current `develop` here |
-| iOS | The preset, the unsigned compile (`ios-build.yml`, passing on a hosted runner on 2026-12-16), the privacy manifest and the signed App Store job (`SIGN_IOS_UPLOAD`) are written | The signed build, the upload, the privacy report and **any install have never run** ([CI](ci.md#ios), [Submitting](store/submission.md)) |
+| iOS | The preset, the unsigned compile (`ios-build.yml`, passing on a hosted runner on 2026-12-16), the privacy manifest and the signed App Store job (`SIGN_IOS_UPLOAD`) are written | The signed build and the upload **have run**: three `release.yml` runs on 2026-12-11 and 12 uploaded TestFlight builds 20 to 32 of 0.1.0, which testers installed. **Not recorded or not done:** what was seen on a device, Apple's privacy report, and a build of the 1.0 marketing version ([CI](ci.md#ios), [Submitting](store/submission.md)) |
 | Android | The platform fragment, the preset and a debug-signed APK build in `android-build.yml`; a signed APK and AAB job in `release.yml` | The debug APK builds and is looked inside in CI (it passed on 2026-12-13 and on a pull request on 2026-12-16; one push run to `develop` on 2026-12-16 failed in Install Qt on a 403 from `packages.microsoft.com`, a runner network failure and not the code). The signed job needs four secrets and **has never run**; nothing has run on a device |
 | Web (WebAssembly, one thread) | Built; `web-build.yml` builds, looks inside and starts it in a headless Chrome. The page is served from the website, which has not been published | CI. **Not tried in a browser by a person**; the bundle size (about 32 MB estimated against a 40 MB budget) is unmeasured |
 | The website (`/snap-and-spell/`, `/play/`, privacy and support pages) and its release workflow | Pages written; `site-release.yml` (by hand only) written | `docs.yml` builds and checks the pages on a pull request; **`site-release.yml` has never run**, and the one-time site steps in [Releasing](releasing.md) are not done |

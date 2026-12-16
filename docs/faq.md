@@ -61,8 +61,7 @@ The code is written for Windows, Linux and macOS, with the differences between
 them kept in `libs/platforms`. CI builds and tests the library and `sns-cli` on
 Windows (MSVC), Linux (GCC) and macOS (AppleClang); the Qt application is built and
 tested in CI on Windows, and built for Linux and macOS by the release workflow,
-which has never run. An iOS build for TestFlight is written and has never been uploaded or run on a device. Android is being worked on separately and is not
-built. There is a web build ([Playing in a browser](web.md)). See [Building](building.md).
+which has so far run only as rehearsals. An iOS build for TestFlight has been uploaded (builds 20 to 32 of 0.1.0, December 2026). Android builds in CI as a debug-signed APK; the signed package has not been made. There is a web build ([Playing in a browser](web.md)). See [Building](building.md).
 
 **Is this the 2013 program?**
 It is the same project, rebuilt. The original was a Windows-only program using
