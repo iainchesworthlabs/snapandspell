@@ -282,7 +282,7 @@ repository wants it.
   a Release-only warning on macOS (`-Wnull-dereference`, for one) would first
   show up in a release rehearsal or locally.
 - **Qt on the Windows leg.** The Windows leg installs the prebuilt Qt 6.12.0
-  kit with `jurplel/install-qt-action` (pinned to v4.4.1 by commit SHA) and
+  kit with `jurplel/install-qt-action` (pinned to v4.5.0 by commit SHA) and
 configures with `-DSNS_BUILD_APP=ON`, so the
   Qt Quick application, the app tests, the `quick.*`
   suites, `i18n.catalogues`, `app.qml_lint` and `quick.lint` all run on
