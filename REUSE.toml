@@ -63,9 +63,9 @@ precedence = "override"
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "LicenseRef-ENABLE-Public-Domain"
 
-# The Tracy port is the vcpkg port with local patches.
+# The Tracy and libmount ports are vcpkg ports with local changes.
 [[annotations]]
-path = ["cmake/vcpkg-ports/tracy/**"]
+path = ["cmake/vcpkg-ports/tracy/**", "cmake/vcpkg-ports/libmount/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "Microsoft Corporation and vcpkg contributors"
 SPDX-License-Identifier = "MIT"
