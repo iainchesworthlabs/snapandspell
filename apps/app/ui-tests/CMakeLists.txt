@@ -93,6 +93,7 @@ target_link_libraries(sns_quick_tests_support
         Qt6::Core
         Qt6::Gui
         Qt6::Qml
+        Qt6::Quick
     PRIVATE
         sns::warnings
         sns::sanitizers
@@ -235,9 +236,10 @@ foreach(SNS_QUICK_TEST_FILE IN LISTS SNS_QUICK_TEST_FILES)
     string(REGEX REPLACE "^tst_" "" SNS_QUICK_TEST_SUITE "${SNS_QUICK_TEST_NAME}")
     add_test(NAME "quick.${SNS_QUICK_TEST_SUITE}"
         COMMAND sns_quick_tests -input "${SNS_QUICK_TEST_FILE}" -platform offscreen)
-    # A size matrix makes every screen at every shape: on a hosted Windows runner that is minutes, not seconds.
+    # A size matrix makes every screen at every shape, and the accessibility sweep walks the reader's whole tree
+    # of each: on a hosted Windows runner that is minutes, not seconds.
     set(SNS_QUICK_TEST_TIMEOUT 300)
-    if(SNS_QUICK_TEST_SUITE MATCHES "^sizematrix")
+    if(SNS_QUICK_TEST_SUITE MATCHES "^(sizematrix|accessibility$)")
         set(SNS_QUICK_TEST_TIMEOUT 900)
     endif()
     set_tests_properties("quick.${SNS_QUICK_TEST_SUITE}" PROPERTIES

@@ -135,6 +135,9 @@ QtObject {
     readonly property string done: qsTr("Done")
 
     function tileName(letters, row, column) {
+        if (letters === "") {
+            return qsTr("Empty, row %1, column %2").arg(row).arg(column);
+        }
         return qsTr("%1, row %2, column %3").arg(letters).arg(row).arg(column);
     }
 
