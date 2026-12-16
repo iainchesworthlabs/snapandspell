@@ -23,12 +23,12 @@ page without one.
 | [Phonics and the word library](requirements/phonics.md) | 59 | 32 | 12 | 6 | 3 | 3 | 3 |
 | [Scanner and Mode A](requirements/scanner.md) | 64 | 35 | 18 | 7 | 2 | 2 | 0 |
 | [Parent area, dashboard and privacy](requirements/parent.md) | 89 | 56 | 14 | 13 | 1 | 3 | 2 |
-| [Application, audio, languages and platforms](requirements/application.md) | 87 | 35 | 40 | 7 | 1 | 4 | 0 |
+| [Application, audio, languages and platforms](requirements/application.md) | 87 | 36 | 40 | 7 | 1 | 3 | 0 |
 | [Performance, constraints and licensing](requirements/performance.md) | 68 | 29 | 26 | 5 | 5 | 1 | 2 |
 | [The collection](requirements/collection.md) | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
-| **All** | **516** | **245** | **151** | **80** | **15** | **16** | **9** |
+| **All** | **516** | **246** | **151** | **80** | **15** | **15** | **9** |
 
-Rows with no test: **25** (Implemented or Partial rows whose "Demonstrated by"
+Rows with no test: **24** (Implemented or Partial rows whose "Demonstrated by"
 cell is empty). The check holds this number to the pages: it may fall only by a
 test being cited, and rise never.
 
@@ -128,9 +128,9 @@ trust:
 - **The release pipeline has not run on GitHub**, and `main` is behind `develop`, so
   scheduled and dispatched workflows cannot start
   ([Performance](requirements/performance.md), the gates).
-- **Accessibility is by convention**: no test reads an accessible name or role, the
-  found-word announcement is not built, and nothing has been tried with a screen
-  reader ([Application](requirements/application.md)).
+- **Accessibility is read from Qt's tree, not heard**: a suite reads the accessibility tree of the
+  main screens and plays a board by the reader's press alone, but nothing has been tried with VoiceOver
+  or TalkBack on a device ([Application](requirements/application.md)).
 - **The Main.qml shell and the route into Mode A are tested only through stubs**
   ([Application](requirements/application.md), [Scanner](requirements/scanner.md)).
 - **Android does not exist, the web has run in one desktop browser engine only, and iOS has never run** (R-PLT-04 to R-PLT-06).
