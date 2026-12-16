@@ -6,6 +6,7 @@
 #include <cctype>
 #include <random>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -17,14 +18,9 @@
 namespace sns::app {
 namespace {
 
-// How many boards the earlier-boards sheet is given.
-constexpr qsizetype most_earlier_boards = 12;
-
-// Counts the boards left behind, so that two models' lists can be put in order.
-[[nodiscard]] int next_left_board() {
-    static int left = 0;
-    return ++left;
-}
+// A goal word in no family is "_" in the file, which cannot hold an empty word.
+constexpr std::string_view no_family_in_file = "_";
+constexpr std::string_view bonus_in_file = "bonus";
 
 [[nodiscard]] QStringList tiles_of(const sns::Board& board) {
     QStringList tiles;
@@ -125,11 +121,8 @@ void GoalModel::storeEdited() {
         return;
     }
     readStores();
-    // The parent reset what is kept: the boards of this run go with it.
-    if (!earlier_boards_.isEmpty() && totalJewels() == 0 && totalStars() == 0) {
-        earlier_boards_.clear();
-        emit earlierBoardsChanged();
-    }
+    // The parent may have reset what is kept, and the earlier boards go with the collection.
+    emit earlierBoardsChanged();
     emit collectionChanged();
     refreshSaveStatus();
 }
@@ -538,34 +531,62 @@ void GoalModel::refreshSaveStatus() {
 }
 
 void GoalModel::rememberBoard() {
-    if (!session_) {
+    if (!session_ || context_.progress == nullptr) {
         return;
     }
-    QStringList found;
+    sns::EarlierBoard board;
+    board.rows = static_cast<std::size_t>(rows());
+    board.columns = static_cast<std::size_t>(columns());
+    for (const QString& tile : tiles_) {
+        board.tiles.push_back(to_utf8(tile));
+    }
     for (int row = 0; row < slot_model_.count(); ++row) {
         const QModelIndex at = slot_model_.index(row);
         if (slot_model_.data(at, GoalSlotModel::foundRole).toBool()) {
-            found.append(slot_model_.data(at, GoalSlotModel::familyRole).toString());
+            const QString family = slot_model_.data(at, GoalSlotModel::familyRole).toString();
+            board.found.push_back(family.isEmpty() ? std::string{no_family_in_file}
+                                                   : to_utf8(family));
         }
     }
     for (std::size_t i = 0; i < session_->bonus_words().size(); ++i) {
-        found.append(QStringLiteral("bonus"));
+        board.found.push_back(std::string{bonus_in_file});
     }
-    if (found.isEmpty()) {
+    // A board with nothing found on it is not listed.
+    if (board.found.empty()) {
         return;
     }
-    QVariantMap board;
-    board.insert(QStringLiteral("rows"), rows());
-    board.insert(QStringLiteral("columns"), columns());
-    board.insert(QStringLiteral("tiles"), tiles_);
-    board.insert(QStringLiteral("words"), static_cast<int>(found.size()));
-    board.insert(QStringLiteral("found"), found);
-    board.insert(QStringLiteral("order"), next_left_board());
-    earlier_boards_.prepend(board);
-    if (earlier_boards_.size() > most_earlier_boards) {
-        earlier_boards_.removeLast();
-    }
+    context_.progress->record_board(std::move(board));
+    refreshSaveStatus();
     emit earlierBoardsChanged();
+}
+
+QVariantList GoalModel::earlierBoards() const {
+    QVariantList boards;
+    if (context_.progress == nullptr) {
+        return boards;
+    }
+    const std::vector<sns::EarlierBoard>& kept = context_.progress->data().boards;
+    for (std::size_t i = 0; i < kept.size(); ++i) {
+        const sns::EarlierBoard& each = kept[i];
+        QStringList tiles;
+        for (const std::string& tile : each.tiles) {
+            tiles.append(to_qstring(tile));
+        }
+        QStringList found;
+        for (const std::string& find : each.found) {
+            found.append(find == no_family_in_file ? QString{} : to_qstring(find));
+        }
+        QVariantMap board;
+        board.insert(QStringLiteral("rows"), static_cast<int>(each.rows));
+        board.insert(QStringLiteral("columns"), static_cast<int>(each.columns));
+        board.insert(QStringLiteral("tiles"), tiles);
+        board.insert(QStringLiteral("words"), static_cast<int>(found.size()));
+        board.insert(QStringLiteral("found"), found);
+        // The newest has the largest.
+        board.insert(QStringLiteral("order"), static_cast<int>(kept.size() - i));
+        boards.append(board);
+    }
+    return boards;
 }
 
 // --- help ---------------------------------------------------------------------
