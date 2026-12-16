@@ -364,16 +364,39 @@ Item {
         }
     }
 
-    component Dot: Rectangle {
+    // A round dot, drawn as a curve: a Rectangle with a radius is a staircase of pixels when Pip is drawn
+    // large (a retina iPad, the store header), and everything of Pip is drawn in 100 units and scaled.
+    component Dot: Shape {
+        id: dot
+
         property real cx
         property real cy
         property real r
+        property color color: "transparent"
+        // An edge inside the dot, as a Rectangle's border is.
+        property real borderWidth: 0
+        property color borderColor: "transparent"
 
         x: cx - r
         y: cy - r
         width: 2 * r
         height: 2 * r
-        radius: r
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: dot.color
+            strokeColor: dot.borderWidth > 0 ? dot.borderColor : "transparent"
+            strokeWidth: dot.borderWidth > 0 ? dot.borderWidth : -1
+
+            PathAngleArc {
+                centerX: dot.r
+                centerY: dot.r
+                radiusX: dot.r - dot.borderWidth / 2
+                radiusY: dot.r - dot.borderWidth / 2
+                startAngle: 0
+                sweepAngle: 360
+            }
+        }
     }
 
     component Eye: Item {
@@ -405,8 +428,8 @@ Item {
             cy: 51
             r: 13
             color: LagoonTheme.pipEyeWhite
-            border.width: 2
-            border.color: LagoonTheme.pipEdge
+            borderWidth: 2
+            borderColor: LagoonTheme.pipEdge
         }
         Item {
             visible: !eye.shut && !eye.drowsy
