@@ -63,9 +63,10 @@ pull`. CI clones the fork at exactly that commit
 vcpkg is never vendored: there is no submodule and no `deps/vcpkg`, so a fresh
 clone, or a `git worktree`, needs only `VCPKG_ROOT`, and every tree on the machine
 shares the one clone and its binary cache. Nothing in a working tree needs to
-point at it. The repository adds one overlay port of its own for Tracy
+point at it. The repository adds two overlay ports of its own: Tracy
 (`cmake/vcpkg-ports/tracy`, named in `vcpkg-configuration.json`; see
-[Profiling](profiling.md)).
+[Profiling](profiling.md)) and libmount (`cmake/vcpkg-ports/libmount`, the
+baseline's port with working download hosts; see [CI](ci.md#the-vcpkg-binary-cache)).
 
 ## First build
 
