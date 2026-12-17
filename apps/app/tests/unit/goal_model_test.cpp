@@ -216,7 +216,8 @@ TEST_CASE("a goal board is played from the box to cleared through the model", "[
     CHECK(reopened.store.data().boards_cleared == 1);
 }
 
-TEST_CASE("the boards left behind are listed, newest first, and not saved", "[app][goal]") {
+TEST_CASE("the boards left behind are listed, newest first, and kept for the next run",
+          "[app][goal]") {
     Fixture fixture;
     const std::uint32_t seed = 11;
     const auto expected = sns::make_goal_board(sources(), 3, sns::Level::starter, seed);
@@ -255,9 +256,17 @@ TEST_CASE("the boards left behind are listed, newest first, and not saved", "[ap
     second.back();
     CHECK(second.earlierBoards().size() == 1);
 
-    // Nothing of the list is kept for the next run.
-    GoalModel next(fixture.context(seed));
-    CHECK(next.earlierBoards().isEmpty());
+    // Both models share the progress, so the first sees the board the second left too.
+    CHECK(model.earlierBoards().size() == 1);
+
+    // And the list is kept for the next run: the file is read again.
+    sns::GoalOpenResult reopened = sns::GoalStore::open(fixture.directory.path() / "goals.sns");
+    REQUIRE(reopened.status == sns::LoadStatus::loaded);
+    sns::app::GoalContext context = fixture.context(seed);
+    context.progress = &reopened.store;
+    GoalModel next(context);
+    REQUIRE(next.earlierBoards().size() == 1);
+    CHECK(next.earlierBoards().first().toMap() == board);
 }
 
 TEST_CASE("the level chosen is the next run's", "[app][goal]") {

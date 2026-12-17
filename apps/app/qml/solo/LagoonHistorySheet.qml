@@ -8,7 +8,7 @@ import SnapAndSpell.Lagoon
 // picture, the jewels it gave and how many words were found. It is there to look at. Close, Escape,
 // the system's back and a press on the scrim put it away.
 //
-// `goal` gives the goal boards of this run (GoalModel.earlierBoards, not saved). Give it the whole
+// `goal` gives the goal boards of this run (GoalModel.earlierBoards, kept between runs). Give it the whole
 // window to dim.
 FocusScope {
     id: root

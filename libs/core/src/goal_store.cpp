@@ -94,13 +94,78 @@ using detail::to_integer;
     return true;
 }
 
+// The tokens of a board's tiles and finds, as the file keeps them.
+[[nodiscard]] bool kept_tile(std::string_view tile) {
+    return !tile.empty() && tile.size() <= 3 && std::ranges::all_of(tile, [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+    });
+}
+
+[[nodiscard]] bool kept_find(std::string_view find) {
+    return !find.empty() && find.size() <= 16 &&
+           std::ranges::all_of(find, [](char c) { return (c >= 'a' && c <= 'z') || c == '_'; });
+}
+
+constexpr std::size_t max_board_side = 8;
+constexpr std::size_t max_board_finds = 200;
+
+[[nodiscard]] bool holdable(const EarlierBoard& board) {
+    return board.rows >= 1 && board.rows <= max_board_side && board.columns >= 1 &&
+           board.columns <= max_board_side && board.tiles.size() == board.rows * board.columns &&
+           std::ranges::all_of(board.tiles, kept_tile) && !board.found.empty() &&
+           board.found.size() <= max_board_finds && std::ranges::all_of(board.found, kept_find);
+}
+
+[[nodiscard]] std::string joined(const std::vector<std::string>& parts) {
+    std::string text;
+    for (const std::string& part : parts) {
+        if (!text.empty()) {
+            text += ',';
+        }
+        text += part;
+    }
+    return text;
+}
+
+[[nodiscard]] std::vector<std::string> comma_parts(std::string_view text) {
+    std::vector<std::string> parts;
+    std::size_t start = 0;
+    for (;;) {
+        const std::size_t end = text.find(',', start);
+        if (end == std::string_view::npos) {
+            parts.emplace_back(text.substr(start));
+            return parts;
+        }
+        parts.emplace_back(text.substr(start, end - start));
+        start = end + 1;
+    }
+}
+
+[[nodiscard]] bool read_board(const std::vector<std::string_view>& f, GoalData& data) {
+    if (f.size() != 5) {
+        return false;
+    }
+    const auto rows = to_integer<std::size_t>(f[1]);
+    const auto columns = to_integer<std::size_t>(f[2]);
+    if (!rows || !columns) {
+        return false;
+    }
+    EarlierBoard board{*rows, *columns, comma_parts(f[3]), comma_parts(f[4])};
+    if (!holdable(board) || data.boards.size() >= max_goal_boards) {
+        return false;
+    }
+    data.boards.push_back(std::move(board));
+    return true;
+}
+
 }  // namespace
 
 std::string serialize_goals(const GoalData& data) {
     std::string out;
     out.reserve(1024);
     out += header_tag;
-    out += ' ' + std::to_string(goal_store_format_version) + '\n';
+    // Version 2 only when there is something only it can hold.
+    out += ' ' + std::to_string(data.boards.empty() ? 1 : goal_store_format_version) + '\n';
     out += "level ";
     out += to_string(data.level);
     out += '\n';
@@ -115,6 +180,10 @@ std::string serialize_goals(const GoalData& data) {
         out += "word " + word.word + ' ' + std::to_string(word.first_day) + ' ' +
                std::to_string(word.last_day) + ' ' + std::to_string(word.as_goal) + ' ' +
                std::to_string(word.helped) + ' ' + std::to_string(word.as_bonus) + '\n';
+    }
+    for (const EarlierBoard& board : data.boards) {
+        out += "board " + std::to_string(board.rows) + ' ' + std::to_string(board.columns) + ' ' +
+               joined(board.tiles) + ' ' + joined(board.found) + '\n';
     }
     const std::string sum = detail::hex16(detail::checksum(out));
     out += end_tag;
@@ -192,6 +261,8 @@ std::expected<GoalData, StoreError> parse_goals(std::string_view text) {
             good = read_day(f, data);
         } else if (f[0] == "word") {
             good = read_word(f, data);
+        } else if (f[0] == "board" && *version >= 2) {
+            good = read_board(f, data);
         }
         if (!good) {
             return std::unexpected(StoreError::corrupt);
@@ -372,7 +443,19 @@ void GoalStore::reset_boards() {
     persist();
 }
 
+void GoalStore::record_board(EarlierBoard board) {
+    if (!holdable(board)) {
+        return;
+    }
+    data_.boards.insert(data_.boards.begin(), std::move(board));
+    if (data_.boards.size() > max_goal_boards) {
+        data_.boards.resize(max_goal_boards);
+    }
+    persist();
+}
+
 void GoalStore::reset_collection() {
+    data_.boards.clear();
     data_.words.clear();
     data_.jewels = 0;
     data_.stars = 0;
