@@ -290,7 +290,9 @@ Item {
                     objectName: "soundsCard"
                     Layout.fillWidth: true
                     compact: root.compact
-                    visible: root.report.sounds.length > 0
+                    // The sounds are a phonics board's, which a goal board never changes: with goal progress
+                    // to show the card would say "not met yet" for ever.
+                    visible: !root.goals && root.report.sounds.length > 0
                     title: ParentWording.soundsHeading
 
                     ColumnLayout {
