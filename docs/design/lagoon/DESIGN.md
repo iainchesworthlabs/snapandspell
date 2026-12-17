@@ -315,6 +315,10 @@ The inventory was the 31 captures of the Toybox app of the time ([Testing, Scree
   tablet, 361 on the phone) and the actions are under the thumbs.
 * **Landscape and desktop:** the board takes the full height on the leading side; Pip, goal words and actions in a
   column beside it. Right to left swaps the sides; the board's contents do not mirror.
+* **The column beside the board fits the board's height** (an iPad on its side is 776 high once the status bar and
+  the home indicator are taken, with eight goal words and large text to hold). When Pip, the words, Help me and
+  Clear and Done are taller than that, the words and Done take the compact sizes, and then Pip is 48; the column
+  never runs below the board or off the screen.
 * **Short windows** (a phone on its side) follow landscape with Pip at 48 and the compact slots. Not mocked.
 * Safe areas pad the top bar and the bottom row.
 * The main action never scrolls out of view.

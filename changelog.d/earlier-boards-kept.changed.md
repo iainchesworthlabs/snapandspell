@@ -1,1 +1,0 @@
-**The earlier boards are still there after the app is closed.** The last twelve boards that had a word found on them, made ones and real ones, are kept on the device, so "Earlier boards" no longer starts empty each time. Only the letters of each board and the kind of each find are kept, never a time; Reset clears them with the collection.
