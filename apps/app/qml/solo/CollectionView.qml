@@ -262,12 +262,16 @@ FocusScope {
             anchors.right: parent.right
             anchors.rightMargin: root.edge
             anchors.verticalCenter: parent.verticalCenter
+            // No taller than the bar: at the largest text on a phone on its side the title is drawn
+            // smaller rather than out of the window.
+            height: bar.height
+            verticalAlignment: Text.AlignVCenter
             role: "title"
             compact: root.compact
             color: LagoonTheme.groundInk
             text: CollectionWording.title
             horizontalAlignment: Text.AlignLeft
-            fontSizeMode: Text.HorizontalFit
+            fontSizeMode: Text.Fit
             minimumPixelSize: LagoonTheme.minTextSize
         }
     }

@@ -31,6 +31,8 @@ detail of how and why is in the git history and the pull requests.
 
 - **Snap and Spell has a website.** From the first release that publishes it, <https://iainchesworthlabs.com/snap-and-spell/> says what the game is, has its privacy and support pages, and runs the web version of the game.
 
+- **Text size can be set to 200%.** The grown-ups' Settings offer a fourth size, twice the usual, for children and grown-ups who need larger writing. Home, the box, the board, My jewels, the grown-ups' area and the board scanner were checked at it on a desktop window and on a phone held either way up.
+
 ### Changed
 
 - **Back from a board goes to the box, and the summary can change the board size.** Back on a board in play now goes to the box, where the size is chosen, rather than to Home with the board waiting behind the Play button; Back from the box goes Home. After a board, "Change board size" sits between Play again and Home.

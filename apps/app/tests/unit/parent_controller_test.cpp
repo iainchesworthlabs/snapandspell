@@ -586,6 +586,12 @@ TEST_CASE("the screens read the text size and the motion from the settings",
 
     CHECK(controller.textScale() == 1.25);
     CHECK(controller.reducedMotion());
+
+    // Twice the design's size is the largest, the one a Larger Text label rests on.
+    CHECK(controller.setSetting("textSizePercent", 200));
+    CHECK(controller.textScale() == 2.0);
+    CHECK_FALSE(controller.setSetting("textSizePercent", 175));
+    CHECK(controller.textScale() == 2.0);
 }
 
 // The window decides what System comes to (it alone knows what the system asks

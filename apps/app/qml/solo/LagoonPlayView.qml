@@ -32,6 +32,10 @@ Item {
     readonly property bool portrait: root.height > root.width
     // A phone on its side. Not "not portrait": an item with no size yet is neither.
     readonly property bool low: root.width > root.height && root.height < 500
+    // A short window beside the board with the largest text: Pip's sentence, the words, and the three
+    // buttons stacked together are taller than it is, so the sentence keeps to Pip's height.
+    readonly property bool squeezed: root.width > root.height && root.height >= 500 && root.height < 700
+                                     && LagoonTheme.textScale > 1.5
     readonly property real edge: root.compact ? LagoonTheme.screenEdgeCompact : LagoonTheme.screenEdge
     readonly property real gap: root.compact ? LagoonTheme.space2 : 14
     // A real board that holds no goal word is laid out and played as an Open one.
@@ -391,7 +395,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             compact: root.compact || !root.portrait
             // In the bar it keeps to the bar's height, whatever the text size.
-            maximumHeight: root.low ? bar.height - lip : 0
+            maximumHeight: root.low ? bar.height - lip : root.squeezed ? root.pipFull : 0
             // From Pip's full size, so squeezing the column does not reflow what he says (the squeeze is
             // counted from how tall this is).
             maximumWidth: (root.low ? pipRow.barRoom : root.besideWidth) - root.pipFull - pipRow.spacing

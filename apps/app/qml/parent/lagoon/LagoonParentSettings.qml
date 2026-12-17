@@ -305,7 +305,7 @@ Item {
                     Setting {
                         objectName: "setting_textSizePercent"
                         title: ParentWording.settingsTextSize
-                        options: [100, 125, 150].map(
+                        options: [100, 125, 150, 200].map(
                             percent => ({value: percent, label: ParentWording.textSizeLabel(percent)}))
                         current: root.s.textSizePercent
                         onChosen: value => root.controller.setSetting("textSizePercent", value)
