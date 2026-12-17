@@ -1786,7 +1786,7 @@
     <message>
         <location line="+4"/>
         <source>Empty, row %1, column %2</source>
-        <translation>からっぽ、%1ぎょうめ、%2れつめ</translation>
+        <translation>から、%1ぎょうめ、%2れつめ</translation>
     </message>
     <message>
         <location line="+2"/>
