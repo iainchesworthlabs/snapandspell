@@ -1784,7 +1784,12 @@
         <translation>できた</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>Empty, row %1, column %2</source>
+        <translation>から、%1ぎょうめ、%2れつめ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>%1, row %2, column %3</source>
         <translation>%1、%2ぎょうめ、%3れつめ</translation>
     </message>

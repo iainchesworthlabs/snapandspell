@@ -13,6 +13,7 @@ docs_dir: docs
 # page goes in this list. A new page of the product site goes in tools/docs/site_paths.json and the paths of
 # .github/workflows/publish-site.yml.
 exclude_docs: |
+  accessibility.md
   architecture.md
   branch-protection.md
   building.md

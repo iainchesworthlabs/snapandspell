@@ -1784,7 +1784,12 @@
         <translation>完成</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>Empty, row %1, column %2</source>
+        <translation>空，第 %1 行，第 %2 列</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>%1, row %2, column %3</source>
         <translation>%1，第 %2 行，第 %3 列</translation>
     </message>

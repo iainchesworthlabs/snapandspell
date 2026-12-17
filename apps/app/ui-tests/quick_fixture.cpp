@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "quick_fixture.hpp"
 
+#include <QAccessible>
+#include <QAccessibleActionInterface>
 #include <QDir>
+#include <QMetaEnum>
 #include <QQmlContext>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <array>
 #include <filesystem>
 #include <string_view>
@@ -26,6 +31,72 @@ void fill_test_dictionary(sns::Dictionary& dictionary) {
     }
 }
 
+// What was announced, recorded by the handler the accessibility layer calls for each event.
+QStringList& announced() {
+    static QStringList list;
+    return list;
+}
+
+void record_announcement(QAccessibleEvent* event) {
+    if (event->type() == QAccessible::Announcement) {
+        announced().append(static_cast<QAccessibleAnnouncementEvent*>(event)->message());
+    }
+}
+
+QVariantMap describe(QAccessibleInterface* interface) {
+    QVariantMap map;
+    if (interface == nullptr || !interface->isValid()) {
+        map.insert(QStringLiteral("available"), false);
+        return map;
+    }
+    const QAccessible::State state = interface->state();
+    bool pressable = false;
+    if (auto* actions = interface->actionInterface()) {
+        pressable = actions->actionNames().contains(QAccessibleActionInterface::pressAction());
+    }
+    map.insert(QStringLiteral("available"), true);
+    map.insert(QStringLiteral("role"),
+               QString::fromLatin1(QMetaEnum::fromType<QAccessible::Role>().valueToKey(
+                   static_cast<int>(interface->role()))));
+    map.insert(QStringLiteral("name"), interface->text(QAccessible::Name));
+    map.insert(QStringLiteral("description"), interface->text(QAccessible::Description));
+    map.insert(QStringLiteral("focusable"), state.focusable);
+    map.insert(QStringLiteral("pressable"), pressable);
+    map.insert(QStringLiteral("disabled"), state.disabled);
+    map.insert(QStringLiteral("hidden"), state.invisible);
+    map.insert(QStringLiteral("checked"), state.checked);
+    map.insert(QStringLiteral("checkable"), state.checkable);
+    return map;
+}
+
+bool is_under(const QObject* object, const QQuickItem* root) {
+    for (const auto* item = qobject_cast<const QQuickItem*>(object); item != nullptr;
+         item = item->parentItem()) {
+        if (item == root) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The reader's own tree of the window, as the platform bridges walk it, keeping what is under
+// `root`.
+void collect(QAccessibleInterface* interface, const QQuickItem* root, int depth,
+             QVariantList& into) {
+    const bool wanted = is_under(interface->object(), root);
+    if (wanted) {
+        QVariantMap map = describe(interface);
+        map.insert(QStringLiteral("depth"), depth);
+        map.insert(QStringLiteral("object"), QVariant::fromValue(interface->object()));
+        into.append(map);
+    }
+    for (int i = 0; i < interface->childCount(); ++i) {
+        if (QAccessibleInterface* child = interface->child(i)) {
+            collect(child, root, wanted ? depth + 1 : depth, into);
+        }
+    }
+}
+
 }  // namespace
 
 QuickFixture::QuickFixture(QObject* parent) : QObject(parent) {}
@@ -35,6 +106,10 @@ QuickFixture::~QuickFixture() = default;
 void QuickFixture::applicationAvailable() {
     // The faces the screens name, as the application registers them before its engine loads.
     static_cast<void>(sns::app::test::load_house_fonts());
+    // As if a screen reader were running: Qt builds a QML item's accessible interface, and Qt Quick
+    // Controls connect their press actions, only once accessibility is active.
+    QAccessible::setActive(true);
+    QAccessible::installUpdateHandler(&record_announcement);
     // One manager for the run: apply() swaps the installed catalogue, and a
     // manager destroyed with a translator still installed would leave it behind
     // for every later suite. reset() applies English again.
@@ -200,6 +275,42 @@ QString QuickFixture::shotsDirectory() const {
     QDir directory(qEnvironmentVariable("SNS_SHOTS_DIR", QStringLiteral("screenshots")));
     directory.mkpath(QStringLiteral("."));
     return directory.absolutePath() + QLatin1Char('/');
+}
+
+QVariantMap QuickFixture::accessibleOf(QObject* item) const {
+    return describe(QAccessible::queryAccessibleInterface(item));
+}
+
+bool QuickFixture::accessiblePress(QObject* item) const {
+    QAccessibleInterface* interface = QAccessible::queryAccessibleInterface(item);
+    auto* actions = interface != nullptr ? interface->actionInterface() : nullptr;
+    if (actions == nullptr ||
+        !actions->actionNames().contains(QAccessibleActionInterface::pressAction())) {
+        return false;
+    }
+    actions->doAction(QAccessibleActionInterface::pressAction());
+    return true;
+}
+
+QStringList QuickFixture::announcements() const {
+    return announced();
+}
+
+void QuickFixture::clearAnnouncements() {
+    announced().clear();
+}
+
+QVariantList QuickFixture::accessibleTree(QObject* root) const {
+    QVariantList list;
+    const auto* item = qobject_cast<const QQuickItem*>(root);
+    QQuickWindow* window = item != nullptr ? item->window() : nullptr;
+    if (window == nullptr) {
+        return list;
+    }
+    if (QAccessibleInterface* interface = QAccessible::queryAccessibleInterface(window)) {
+        collect(interface, item, 0, list);
+    }
+    return list;
 }
 
 bool QuickFixture::mediaBackendAvailable() const {
