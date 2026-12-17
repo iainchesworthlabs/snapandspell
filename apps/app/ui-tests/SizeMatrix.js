@@ -12,7 +12,7 @@
 // (1180 x 820). The phones: an iPhone upright (390 x 844), a small one (375 x
 // 667), the smallest Android we hold to (360 x 640) and the iPhone on its side
 // (844 x 390, and 667 x 375 for the small one). And 150% text on the smallest
-// of each kind. A phone at the normal text size (`onePage`) is also held to the rule of its play
+// of each kind, and 200% on the smallest desktop window and the two phone shapes. A phone at the normal text size (`onePage`) is also held to the rule of its play
 // screens: all of the screen is in view, nothing is left to scroll down to (`scrollingPages`).
 
 var desktopSizes = [
@@ -36,7 +36,12 @@ var sizes = desktopSizes.concat([
     {w: 844, h: 390, scale: 1.0, onePage: true},
     {w: 667, h: 375, scale: 1.0, onePage: true},
     {w: 390, h: 844, scale: 1.5},
-    {w: 844, h: 390, scale: 1.5}
+    {w: 844, h: 390, scale: 1.5},
+    // The largest text size, 200% (what Apple asks of a Larger Text label), on the smallest desktop window
+    // and the two phone shapes.
+    {w: 900, h: 620, scale: 2.0},
+    {w: 390, h: 844, scale: 2.0},
+    {w: 844, h: 390, scale: 2.0}
 ]);
 
 var epsilon = 0.6;

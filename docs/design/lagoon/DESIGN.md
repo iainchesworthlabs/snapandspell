@@ -390,7 +390,7 @@ from them. What was planned for it:
 * Contrast as section 4; state never colour alone (sections 7 and 8).
 * Targets: 48, 64, 96 (72 for the main action on a phone, full width). The smallest board tile stays 48.
 * Reduced motion has a form for every effect ([motion.md](motion.md)).
-* Text size 100, 125 and 150 % ([Home at 150 %](screenshots/home-text150--pp.png)).
+* Text size 100, 125, 150 and 200 % ([Home at 150 %](screenshots/home-text150--pp.png)).
 * Nothing loops past 5 seconds; nothing flashes more than three times a second.
 * Pip's bubble is the live region.
 

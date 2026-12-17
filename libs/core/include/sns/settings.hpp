@@ -112,7 +112,7 @@ inline constexpr int largest_default_board_size = 4;
 inline constexpr int largest_standard_board_size = 6;
 
 // The text sizes on offer, as a percentage of the system's: 1, 1.25, 1.5.
-inline constexpr std::array<int, 3> text_size_percents = {100, 125, 150};
+inline constexpr std::array<int, 4> text_size_percents = {100, 125, 150, 200};
 
 // How long a count-down board has, in whole minutes, and which of them the
 // parent can choose.
@@ -164,7 +164,8 @@ struct Settings {
     // The light/dark chrome: the system's setting, or the parent's choice.
     ColourScheme colour_scheme = ColourScheme::system;
 
-    // 100, 125 or 150: a percentage of the system's text size.
+    // 100, 125, 150 or 200: a percentage of the design's text size (200 is what Apple asks of a
+    // Larger Text label).
     int text_size_percent = 100;
 
     // A school font's name, or empty for none. Only a font whose licence

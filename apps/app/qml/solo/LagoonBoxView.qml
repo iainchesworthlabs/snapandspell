@@ -36,6 +36,11 @@ Item {
     // A short window, the shorter for large text: the heading goes and Shake is lower.
     readonly property bool tight: root.height < (root.portrait ? 620 : 640) * (0.4 + 0.6 * LagoonTheme.textScale)
 
+    // The tallest Pip's sentence may be, 0 for no limit. Not while the screen has no size yet: the limit
+    // would come and go as it is laid out, and the sentence's height would chase its own tail.
+    readonly property real sentenceLimit: root.width > 0 && root.height > 0 && root.tight && !root.portrait
+                                          ? root.pipSize : 0
+
     function shake() {
         if (!root.busy && root.goal.available)
             root.goal.start();
@@ -144,7 +149,9 @@ Item {
         SpeechBubble {
             anchors.verticalCenter: parent.verticalCenter
             compact: root.compact
-            maximumHeight: root.low ? bar.height - lip : 0
+            // Beside the box in a short window the sentence may not be taller than Pip, or it pushes the
+            // choices off the screen at large text: it is drawn smaller until it fits.
+            maximumHeight: root.low ? bar.height - lip : root.sentenceLimit
             maximumWidth: root.low ? root.width - bar.leadingRoom - bar.trailingRoom - root.pipSize - pipRow.spacing
                 : (root.portrait ? root.width : root.columnWidth) - root.pipSize - 3 * root.edge
             text: root.stage === "shaking" ? LagoonPlayWording.shakeShake
