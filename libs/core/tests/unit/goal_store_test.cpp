@@ -9,6 +9,7 @@
 #include <iterator>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "sns/goal_store.hpp"
 #include "support/test_support.hpp"
@@ -144,7 +145,7 @@ TEST_CASE("a damaged goal-word file is set aside, not read and not lost", "[goal
 TEST_CASE("a goal-word file of a later version is left alone", "[goal][store]") {
     const sns::test::TempDirectory directory;
     const std::filesystem::path file = directory.path() / "goals.sns";
-    const std::string later = sealed("sns-goals 2\nsomething new\n");
+    const std::string later = sealed("sns-goals 3\nsomething new\n");
     put(file, later);
 
     sns::GoalOpenResult opened = sns::GoalStore::open(file);
@@ -237,4 +238,108 @@ TEST_CASE("the collection's shelves are the goal words by family, and the bonus 
     CHECK_FALSE(shelves.back().category.has_value());
     CHECK(shelves.back().words == std::vector<std::string>{"and"});
     CHECK(sns::goal_bonus_words(store.data()) == std::vector<std::string>{"tin"});
+}
+
+// --- the earlier boards (version 2) --------------------------------------------
+
+namespace {
+
+sns::EarlierBoard board_of(std::size_t side, std::string tile, std::vector<std::string> found) {
+    sns::EarlierBoard board;
+    board.rows = side;
+    board.columns = side;
+    board.tiles.assign(side * side, std::move(tile));
+    board.found = std::move(found);
+    return board;
+}
+
+const std::string boards_golden = sealed(
+    "sns-goals 2\n"
+    "level starter\n"
+    "total jewels=1 stars=1 boards=1\n"
+    "board 3 3 A,B,C,D,E,F,G,H,Qu animals,bonus\n"
+    "board 3 3 S,A,T,P,I,N,S,A,T _\n");
+
+}  // namespace
+
+TEST_CASE("the earlier boards are read from a version 2 file and written as they were",
+          "[goal][store]") {
+    const auto data = sns::parse_goals(boards_golden);
+    REQUIRE(data.has_value());
+    REQUIRE(data->boards.size() == 2);
+    CHECK(data->boards[0].rows == 3);
+    CHECK(data->boards[0].tiles.back() == "Qu");
+    CHECK(data->boards[0].found == std::vector<std::string>{"animals", "bonus"});
+    CHECK(data->boards[1].found == std::vector<std::string>{"_"});
+    CHECK(sns::serialize_goals(*data) == boards_golden);
+}
+
+TEST_CASE("a file without earlier boards is still written as version 1", "[goal][store]") {
+    const auto data = sns::parse_goals(goals_golden);
+    REQUIRE(data.has_value());
+    CHECK(data->boards.empty());
+    CHECK(sns::serialize_goals(*data) == goals_golden);
+
+    // And a version 1 file may not carry what only version 2 holds.
+    CHECK(sns::parse_goals(sealed("sns-goals 1\nlevel starter\ntotal jewels=0 stars=0 boards=0\n"
+                                  "board 3 3 A,B,C,D,E,F,G,H,I x\n"))
+              .error() == sns::StoreError::corrupt);
+}
+
+TEST_CASE("an earlier board that is not a board is refused", "[goal][store]") {
+    const std::string head = "sns-goals 2\nlevel starter\ntotal jewels=0 stars=0 boards=0\n";
+    for (const std::string_view line : {
+             "board 3 3 A,B,C x",    // too few tiles
+             "board 0 0  x",         // no size
+             "board 9 9 A x",        // too large
+             "board 1 1 A1 x",       // not letters
+             "board 1 1 ABCD x",     // too long a tile
+             "board 1 1 A",          // no finds
+             "board 1 1 A Animals",  // not a key
+             "board 1 1 A ",         // an empty find
+             "board 1 1 A x extra",  // a field too many
+         }) {
+        CHECK(sns::parse_goals(sealed(head + std::string{line} + "\n")).error() ==
+              sns::StoreError::corrupt);
+    }
+}
+
+TEST_CASE("the earlier boards are kept newest first, within a bound, and saved", "[goal][store]") {
+    const sns::test::TempDirectory directory;
+    const std::filesystem::path file = directory.path() / "goals.sns";
+    sns::GoalOpenResult opened = sns::GoalStore::open(file);
+
+    for (std::size_t i = 0; i < sns::max_goal_boards + 3; ++i) {
+        opened.store.record_board(
+            board_of(3, std::string(1, static_cast<char>('A' + i)), {"bonus"}));
+    }
+    const auto& boards = opened.store.data().boards;
+    REQUIRE(boards.size() == sns::max_goal_boards);
+    CHECK(boards.front().tiles.front() ==
+          std::string(1, static_cast<char>('A' + sns::max_goal_boards + 2)));
+    CHECK(boards.back().tiles.front() == "D");
+
+    // A board the file cannot hold is not kept, and nothing about it is saved.
+    opened.store.record_board(board_of(3, "A", {}));
+    opened.store.record_board(board_of(3, "A9", {"bonus"}));
+    CHECK(opened.store.data().boards.size() == sns::max_goal_boards);
+
+    sns::GoalOpenResult reopened = sns::GoalStore::open(file);
+    CHECK(reopened.status == sns::LoadStatus::loaded);
+    CHECK(reopened.store.data().boards == boards);
+}
+
+TEST_CASE("the boards go with the collection and not with the boards cleared", "[goal][store]") {
+    const sns::test::TempDirectory directory;
+    const std::filesystem::path file = directory.path() / "goals.sns";
+    sns::GoalOpenResult opened = sns::GoalStore::open(file);
+    opened.store.record_goal("cat", false, 20739);
+    opened.store.record_board(board_of(3, "A", {"animals"}));
+
+    opened.store.reset_boards();
+    CHECK(opened.store.data().boards.size() == 1);
+    opened.store.reset_collection();
+    CHECK(opened.store.data().boards.empty());
+    // With nothing to hold it is a version 1 file again.
+    CHECK(contents(file).starts_with("sns-goals 1\n"));
 }

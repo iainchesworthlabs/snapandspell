@@ -185,6 +185,14 @@ add_test(NAME toolchain.versions
         "-DREPO_ROOT=${PROJECT_SOURCE_DIR}"
         -P "${SNS_TESTS_DIR}/toolchain/check_versions.cmake")
 
+# libmount (util-linux) is downloaded from kernel.org's own hosts, through the repository's
+# overlay of the baseline's port, because the edge mirror it names answers 404.
+# Runs on every host: it only reads the files.
+add_test(NAME toolchain.libmount_source
+    COMMAND "${CMAKE_COMMAND}"
+        "-DREPO_ROOT=${PROJECT_SOURCE_DIR}"
+        -P "${SNS_TESTS_DIR}/toolchain/check_libmount_port.cmake")
+
 # The version is one number: project(VERSION), vcpkg.json and the newest
 # CHANGELOG.md release agree (and the release job runs the same script with the
 # tag, tests/toolchain/check_version.cmake). The check held to a table of cases
@@ -259,6 +267,7 @@ set(SNS_QUALITY_TESTS
     profiling.tracy_portable
     profiling.zone_names
     toolchain.versions
+    toolchain.libmount_source
     toolchain.version
     toolchain.version.selftest
     analysis.config
