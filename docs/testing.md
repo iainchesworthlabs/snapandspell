@@ -447,8 +447,9 @@ in every ctest of a build with the window (`SNS_BUILD_APP=ON`, the Windows CI le
 today). `apps/app/ui-tests/CMakeLists.txt` registers one ctest entry for each
 `tst_<suite>.qml` file it finds, named `quick.<suite>` and labelled `system;ui;gui`
 (count them with `ctest -N -R "^quick[.]"`), so a new suite file is a new test with
-no edit to the CMake file. A suite whose name starts with `sizematrix` has a 900 s
-limit and the others 300 s. Four more entries read sources only and need no display:
+no edit to the CMake file. A suite whose name starts with `sizematrix`, and `accessibility`,
+`lagoon_play` and `lagoon_real_board` (140-220 s on an ordinary hosted run, twice that on a busy
+one), have a 900 s limit and the others 300 s. Four more entries read sources only and need no display:
 `quick.lint` and `quick.lint.selftest`, `quick.lagoon.tokens` and `screens.arrive_whole`
 (labelled `quality;ui`, below).
 
