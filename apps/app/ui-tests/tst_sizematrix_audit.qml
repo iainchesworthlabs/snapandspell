@@ -172,7 +172,7 @@ TestCase {
         const names = SizeMatrix.sizes.map(s => s.w + "x" + s.h + "@" + s.scale)
         // An iPhone upright and on its side, the smallest phones, an iPad both ways, and big text on a phone.
         for (const wanted of ["390x844@1", "844x390@1", "375x667@1", "360x640@1", "667x375@1", "820x1180@1",
-                              "1180x820@1", "390x844@1.5", "844x390@1.5"]) {
+                              "1180x820@1", "390x844@1.5", "844x390@1.5", "900x620@2", "390x844@2", "844x390@2"]) {
             verify(names.indexOf(wanted) >= 0, wanted)
         }
         // The desktop list is the one a screen not yet laid out for them is held to, and is the first part of the whole.
