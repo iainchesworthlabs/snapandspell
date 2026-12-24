@@ -3,6 +3,7 @@
 
 #include <QByteArray>
 #include <cstddef>
+#include <string>
 #include <string_view>
 
 #include "sns/platform/speech_output.hpp"
@@ -22,17 +23,29 @@ bool SpeechBackend::available() const {
     return sns::platform::speech_output_available();
 }
 
-QString SpeechBackend::voice_name() const {
-    return QString::fromStdString(sns::platform::speech_voice_name());
+std::string SpeechBackend::language(SpeechVoice voice) const {
+    return voice == SpeechVoice::line ? language_ : std::string("en");
 }
 
-void SpeechBackend::say(const QString& text, double volume) {
+void SpeechBackend::set_language(const QString& language) {
+    language_ = language.toStdString();
+}
+
+QString SpeechBackend::voice_name(SpeechVoice voice) const {
+    return QString::fromStdString(sns::platform::speech_voice_name(language(voice)));
+}
+
+bool SpeechBackend::speaking() const {
+    return sns::platform::speaking();
+}
+
+void SpeechBackend::say(const QString& text, double volume, SpeechVoice voice) {
     if (text.isEmpty()) {
         return;
     }
     const QByteArray utf8 = text.toUtf8();
     sns::platform::speak(std::string_view(utf8.constData(), static_cast<std::size_t>(utf8.size())),
-                         volume);
+                         language(voice), volume);
 }
 
 void SpeechBackend::stop() {

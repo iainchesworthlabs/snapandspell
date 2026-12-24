@@ -62,9 +62,9 @@ finish every common task without sight.
 | Screen | What the reader finds | Evidence |
 | --- | --- | --- |
 | Home | The greeting, the game's heading, the four board sizes as radio buttons ("3 by 3 board"), Play on my own, My jewels, Earlier boards, Play with a real board, For grown-ups. The level is a plain line of text. | `tst_accessibility.qml::test_home` (day, night, right to left); `tst_lagoon_home.qml::test_theControlsAreNamedByWhatTheySay` |
-| The box | Back, For grown-ups, the sizes and the levels as radio groups, Shake. Pip and the chest are decoration and are not read. | `test_theBox` |
+| The box | Back, For grown-ups, the sizes and the levels as radio groups, Shake. Pip is a button, "Hear Pip again"; the chest is decoration and is not read. | `test_theBox` |
 | A board in play | The board is a table of nine to thirty-six buttons named by letter ("D") and, once in the word, by place ("D, letter 2 of your word"); Pip's sentence is announced; the words to find are slots ("Animals, 3 letters, not found yet", then "Found: dig"); Help me, Clear, Done. | `test_theBoardInPlay` |
-| Finding words | Each tile pressed adds to the word and the word so far is announced letter by letter ("d i g"); Done hands it in; "You found it!" or the bonus word's own sentence is announced; a miss says "Hmm, not that one." and nothing scolds. | `test_aWholeBoardCanBePlayedByTheReadersActionsAlone`, `test_aTileThatIsNotAWordIsToldAndNobodyIsScolded` |
+| Finding words | Each tile pressed adds to the word and the word so far is announced letter by letter ("d i g"); Done hands it in; the family of the find ("You found an animal!") or the bonus word's own sentence is announced; a miss says "Hmm, not that one." and nothing scolds. | `test_aWholeBoardCanBePlayedByTheReadersActionsAlone`, `test_aTileThatIsNotAWordIsToldAndNobodyIsScolded` |
 | The summary | The words found, and Play again. | the last steps of the whole-board case |
 | My jewels | Each shelf is a group with its count; each jewel is a button that reads the word aloud; Back. | `test_myJewels`; `tst_collection.qml` |
 | The grown-ups' gate | One button, "Hold to enter". A touch needs a two-second hold; the reader's press opens it with no hold (the design's accessibility action). A plain tap does not. | `test_theGateOpensWithTheReadersPressAndNoHold`; `parent_gate_test.cpp` |
@@ -190,7 +190,7 @@ platform's setting, and the app's unit test feeds it a fake. That is the device 
 ### Captions and Audio Descriptions
 
 The app has **no video, no cut scene and no spoken story**. Its sounds are short cues (a tile, a find, a cleared board),
-a music bed on Home that is off by default, and the word read aloud by the device's voice (when one is set to speak). Every cue has a picture beside it (a tile pops, a slot fills, Pip says a sentence, the summary shows),
+a music bed on Home that is off by default, and the found word and Pip's sentences read aloud by the device's voice. Every cue has a picture beside it (a tile pops, a slot fills, Pip says a sentence, the summary shows),
 and the spoken word is also written. The game can be played with the sound off, which a parent can set, and with
 Sound off nothing is lost. There is therefore nothing to caption and nothing to describe, and the honest label is
 neither. R-AUD-13 ("everything announced by sound is also shown") is held by the play cases that assert Pip's sentence
@@ -239,9 +239,11 @@ hops, flies or rocks. Turn it off and see that it does.
 ## What is not covered or not decided
 
 - **A device check at 200%** (above) and, behind it, whether the app should one day follow the system's own text size.
-- **A found goal word is not in the announcement**, only "You found it!"; the word is in the slot (the next thing a reader
+- **A found goal word is not in the announcement**, only its family ("You found an animal!"); the word is in the slot (the next thing a reader
   reaches) and is also spoken by the voice. Announcing it would need a new sentence in eight languages.
 - **The real-board play screen** is not in the sweep (it is the same board and slots as the ordinary one).
 - **No test lists every name in a language but English.**
+- **Pip's voice and a screen reader both speak** when Sound is on: the sentence is announced, as before, and is now also
+  said by the device's voice. The VoiceOver pass has to say whether that is too much; Sound off leaves the reader alone.
 - **Pip's art, the chest and the jewels are read as nothing**; if a person wants to be told what Pip is doing, that is a
   design choice, not an omission.

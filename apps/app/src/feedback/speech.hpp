@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
+#include <QTimer>
 #include <functional>
 #include <memory>
+
+#include "speech_queue.hpp"
 
 namespace sns::app {
 
@@ -14,6 +18,11 @@ namespace sns::app {
 // owns (docs/design/phonics.md), which SoundSequencePlayer plays; the voice
 // never stands in for one, because letter names are not the sounds a child is
 // learning. It never captures audio: speech is output only.
+//
+// There are two voices. The words of the board are said by an English one; Pip's
+// sentences by one of the interface's language (setLanguage), and by none where the
+// device has no voice for it: a sentence read by the rules of another language helps
+// nobody, and it is on the screen. SpeechQueue says whose turn it is.
 //
 // A build or a device with no voice engine answers available() false and every
 // say() is a harmless request. The application's policy decides whether a word
@@ -39,6 +48,12 @@ public:
     [[nodiscard]] bool available() const;
     [[nodiscard]] int utterances() const;
     [[nodiscard]] QString voiceName() const;
+    // The name of the voice of Pip's sentences, or empty where the device has none for
+    // the language.
+    [[nodiscard]] QString lineVoiceName() const;
+
+    // The interface's language, one of the codes of sns::languages ("en" at first).
+    void setLanguage(const QString& language);
 
     // The whole word, through the platform's voice. `volume` is 0 to 1. False,
     // and nothing said, for an empty word.
@@ -54,14 +69,22 @@ public:
     // nothing said, for an empty text.
     bool say_text(const QString& text, double volume = 1.0);
 
-    // Stops whatever is being said. Safe when nothing is.
+    // A sentence of Pip's, through the voice of the interface's language. It waits for
+    // what is being said to end, and takes the place of a sentence already waiting;
+    // `now` says it at once instead. False, and nothing said, for an empty text.
+    bool say_line(const QString& text, double volume = 1.0, bool now = false);
+
+    // Stops whatever is being said, and forgets what waits. Safe when nothing is.
     void stop();
 
 signals:
     void spoken(const QString& text);
 
 private:
-    bool say(const QString& text, double volume);
+    bool say(Utterance utterance, bool now);
+    void start(const Utterance& utterance);
+    [[nodiscard]] bool speaking() const;
+    void sayWaiting();
 
     class Impl;
     std::unique_ptr<Impl> impl_;

@@ -130,6 +130,7 @@ Item {
             tail: "down"
             compact: root.compact || !root.portrait
             maximumWidth: root.halfWidth
+            voiced: true
             text: root.cleared && !root.pipHelped ? LagoonPlayWording.allFound(root.words.length)
                                                   : LagoonPlayWording.someFound(root.words.length)
         }
@@ -138,6 +139,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             size: headline.pipSize
+            speaks: true
+            onPressed: bubble.again()
             pose: root.cleared ? "cheer" : "happy"
         }
     }

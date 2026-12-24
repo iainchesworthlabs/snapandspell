@@ -42,12 +42,16 @@ Item {
         spacing: LagoonTheme.space4
 
         Pip {
+            speaks: true
+            onPressed: message.again()
             Layout.alignment: Qt.AlignHCenter
             pose: "thinking"
             size: root.compact ? 96 : LagoonTheme.pipSize
         }
 
         SpeechBubble {
+            id: message
+            voiced: true
             objectName: "noListsMessage"
             Layout.alignment: Qt.AlignHCenter
             compact: root.compact

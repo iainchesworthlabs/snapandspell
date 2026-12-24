@@ -45,7 +45,7 @@ The game starts on Starter. To change the first level, open **For grown-ups**. Y
 
 ### There is no sound in the browser
 
-The browser controls the sound and the spoken words. It permits sound only after the first touch or click. It reads words aloud only if your device has an English voice.
+The browser controls the sound and the spoken words. It permits sound only after the first touch or click. It reads words aloud only if your device has an English voice. Pip speaks the language of the menus, and needs a voice for that language.
 
 ### The page is too big for my screen
 

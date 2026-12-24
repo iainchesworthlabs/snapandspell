@@ -39,7 +39,7 @@ The web version does not use the camera.
 
 ## Spoken words
 
-The game can read a word aloud. The apps use the text-to-speech voice of your device. The voice comes from the maker of your device or from the speech software that you chose. The settings and the privacy policy of that voice apply. The web version uses only a voice that runs on your device.
+The game can read words and Pip's sentences aloud. The apps use the text-to-speech voice of your device. The voice comes from the maker of your device or from the speech software that you chose. The settings and the privacy policy of that voice apply. The web version uses only a voice that runs on your device.
 
 ## Backups
 

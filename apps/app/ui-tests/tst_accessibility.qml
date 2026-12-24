@@ -310,7 +310,7 @@ TestCase {
             press(round.screen, "Button", "Done")
             compare(round.game.foundCount, i + 1)
             // And the find is said and the word is in the list the reader reads.
-            tryVerify(() => fixture.announcements().some(line => line.indexOf("You found it") === 0
+            tryVerify(() => fixture.announcements().some(line => line.indexOf("You found ") === 0
                                                                   || line.indexOf("bonus") >= 0), 3000,
                       "the find is announced: " + JSON.stringify(fixture.announcements()))
             tryVerify(() => reachable(round.screen).some(node => node.role === "StaticText" && node.name.indexOf(answers[i].word) >= 0),

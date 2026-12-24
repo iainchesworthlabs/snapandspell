@@ -265,7 +265,11 @@ differ. Below 48 Pip is a picture, not a speaker.
 * Never pressure: nothing about time, streaks, coming back, buying, or Pip being sad.
 * Never a claim to be a person, and never a question that needs an answer other than playing.
 * Every line is translated, spoken aloud when Sound is on, and a polite live announcement for a screen reader
-  (which closes today's gap for WCAG 4.1.3).
+  (which closes today's gap for WCAG 4.1.3). The voice is one of the interface's language. Where the device has none,
+  the line is only written: another language's voice would read it by the wrong rules.
+* A line is said once, when it is shown. A press on Pip or on the bubble says it again. A line waits for the found word
+  to be said, and only the latest line waits.
+* The letters of a trace are written and not spoken: a voice gives their names, not their sounds.
 * A clue never contains the word it is a clue for.
 
 | Moment | Pip's face | Line |
@@ -275,8 +279,10 @@ differ. Below 48 Pip is a picture, not a speaker.
 | Shaking, lid, drop | happy, look | Shake, shake, shake! / Ooh, look inside! / Here come the letters! |
 | New board | idle | Can you find my 5 words? |
 | Tracing | look | the letters so far |
-| Goal word | cheer | You found it! |
-| Bonus word | happy | Tin! A bonus word! |
+| First game | happy | Slide your finger over the glowing letters! / Now tap the big tick! |
+| First game, no word to light | happy | Slide over letters to make a word! |
+| Goal word | cheer | You found an animal! (its family; "You found it!" for a word in none) |
+| Bonus word | happy | Tin! A bonus word! (the word is said by the English voice, the rest by Pip's) |
 | Not a word | thinking | Hmm, not that one. |
 | Help | thinking | the category clue |
 | Open level | happy | How many can you find? |

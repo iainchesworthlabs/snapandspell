@@ -28,12 +28,12 @@ using sns::SoundItOut;
 
 TEST_CASE("every cue kind has its name, and a name it does not know is nothing", "[feedback]") {
     const FeedbackCue cues[] = {
-        FeedbackCue::speak, FeedbackCue::tap,         FeedbackCue::rattle,
-        FeedbackCue::tile,  FeedbackCue::tile_landed, FeedbackCue::word,
-        FeedbackCue::tick,  FeedbackCue::chime,       FeedbackCue::cleared,
-        FeedbackCue::jewel, FeedbackCue::bonus,       FeedbackCue::hint,
-        FeedbackCue::pip,   FeedbackCue::already,     FeedbackCue::not_a_word,
-        FeedbackCue::screen};
+        FeedbackCue::speak,  FeedbackCue::tap,         FeedbackCue::rattle,
+        FeedbackCue::tile,   FeedbackCue::tile_landed, FeedbackCue::word,
+        FeedbackCue::tick,   FeedbackCue::chime,       FeedbackCue::cleared,
+        FeedbackCue::jewel,  FeedbackCue::bonus,       FeedbackCue::hint,
+        FeedbackCue::pip,    FeedbackCue::already,     FeedbackCue::not_a_word,
+        FeedbackCue::screen, FeedbackCue::line,        FeedbackCue::line_now};
     for (const FeedbackCue cue : cues) {
         const auto parsed = sns::feedback_cue_from_string(sns::to_string(cue));
         REQUIRE(parsed.has_value());
@@ -126,6 +126,27 @@ TEST_CASE("a speak cue says its detail as text, and nothing else", "[feedback]")
     CHECK_FALSE(box.speak_word);
     CHECK_FALSE(plan(FeedbackCue::speak, "").speak_text);
     CHECK_FALSE(plan(FeedbackCue::tick, "sat").speak_text);
+}
+
+TEST_CASE("a sentence of Pip's is said while Sound is on, and nothing else silences it",
+          "[feedback]") {
+    for (const FeedbackCue cue : {FeedbackCue::line, FeedbackCue::line_now}) {
+        FeedbackSettings off;
+        off.celebration_sounds = CelebrationSounds::off;
+        off.sound_it_out = SoundItOut::off;
+        const CuePlan line = plan(cue, "You found an animal!", off);
+        CHECK(line.speak_line);
+        CHECK(line.volume == 1.0);
+        CHECK_FALSE(line.sound);
+        CHECK_FALSE(line.speak_word);
+        CHECK_FALSE(line.speak_text);
+        CHECK(line.haptic == HapticCue::none);
+        CHECK_FALSE(plan(cue, "").speak_line);
+
+        FeedbackSettings silent;
+        silent.sound = false;
+        CHECK_FALSE(plan(cue, "You found an animal!", silent).speak_line);
+    }
 }
 
 TEST_CASE("a real word that is not today's is a soft tick and nothing else", "[feedback]") {

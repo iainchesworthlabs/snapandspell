@@ -50,6 +50,8 @@ Item {
             Pip {
                 id: pip
                 size: root.pipSide
+                speaks: true
+                onPressed: bubble.again()
                 x: !hello.beside ? (hello.width - width) / 2 : LagoonTheme.rightToLeft ? hello.width - width : 0
                 y: hello.height - height
                 pose: "idle"
@@ -63,6 +65,7 @@ Item {
                 compact: root.compact || root.short_
                 maximumWidth: hello.beside ? root.columnWidth - pip.width - LagoonTheme.space5 : root.columnWidth
                 text: CollectionWording.hello
+                voiced: true
             }
         }
 

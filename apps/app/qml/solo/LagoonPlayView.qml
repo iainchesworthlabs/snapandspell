@@ -23,6 +23,10 @@ Item {
     // A real board a grown-up set up: Pip says what it hides, and the bar offers the earlier
     // boards rather than the grown-ups' area, which is where the person came from.
     property bool realBoard: false
+    // Show a child who has found nothing yet how to make a first word.
+    property bool guidesFirstGame: false
+    // How long the board is looked at before that.
+    property int guideAfter: 2600
 
     signal backRequested
     signal parentRequested
@@ -138,6 +142,14 @@ Item {
     property bool clueWaits: false
     property bool celebrating: false
     property int hintSeen: 0
+    property int hintSlotSeen: -1
+    // The first game's guide is on the screen. It ends with the first word, or when the child asks for
+    // help and so has found the way on.
+    property bool guiding: false
+    // The guide's letters are all chosen and wait for Done: they were tapped, not slid over.
+    readonly property bool guideChosen: root.guiding && !root.goal.pointerDown && root.goal.hintLevel === 3
+                                        && root.goal.path.length === root.goal.hintTiles.length
+                                        && root.goal.path.every((tile, at) => tile === root.goal.hintTiles[at])
 
     readonly property string tracedWord: {
         const letters = [];
@@ -148,13 +160,11 @@ Item {
     readonly property bool tracing: root.goal.path.length > 0
     readonly property string clue: root.goal.hintLevel > 0
         ? LagoonPlayWording.clue(root.goal.hintFamily, root.goal.hintLetters) : ""
-    readonly property string says: {
-        if (root.celebrating)
-            return LagoonPlayWording.allFound(root.goal.targetCount > 0 ? root.goal.targetCount : root.goal.stars);
-        if (root.tracing)
-            return root.tracedWord.split("").join(" ");
-        if (root.news !== "")
-            return root.news;
+    // What Pip asks when nothing has just happened: the guide, the clue or the board's own question.
+    readonly property string asks: {
+        if (root.guiding)
+            return root.guideChosen ? LagoonPlayWording.guideDone
+                 : root.goal.hintLevel === 3 ? LagoonPlayWording.guideSlide : LagoonPlayWording.guideAnyWord;
         if (root.clue !== "")
             return root.clue;
         if (root.noGoals)
@@ -164,13 +174,27 @@ Item {
         return root.realBoard ? LagoonPlayWording.boardHides(root.goal.targetCount)
                               : LagoonPlayWording.canYouFind(root.goal.targetCount);
     }
+    readonly property string says: {
+        if (root.celebrating)
+            return LagoonPlayWording.allFound(root.goal.targetCount > 0 ? root.goal.targetCount : root.goal.stars);
+        if (root.guideChosen)
+            return root.asks;
+        if (root.tracing)
+            return root.tracedWord.split("").join(" ");
+        if (root.news !== "")
+            return root.news;
+        return root.asks;
+    }
     readonly property string pose: root.celebrating ? "cheer"
         : root.tracing ? "look"
         : root.news !== "" ? root.newsPose
+        : root.guiding ? "happy"
         : root.clue !== "" ? "thinking"
         : root.openLevel ? "happy" : "idle"
 
-    function tell(line, pose, time) {
+    // `aloud` is what is heard of it, where that is not the whole line.
+    function tell(line, pose, time, aloud) {
+        bubble.say(aloud === undefined ? line : aloud);
         root.news = line;
         root.newsPose = pose;
         root.bonusSaid = false;
@@ -188,7 +212,46 @@ Item {
     function sayClue() {
         root.clueWaits = false;
         LagoonTheme.cue("hint");
-        LagoonTheme.cue("speak", root.clue);
+        bubble.say(root.clue);
+    }
+
+    // The board's question is said when the board is shown, and not each time the bubble comes back to it.
+    function ask() {
+        if (root.visible && root.playing && !root.tracing)
+            bubble.say(root.asks);
+    }
+
+    // --- the first game ------------------------------------------------------
+    // Pip lights the first word, letter by letter, and says to slide over it. Where the parent allows less
+    // help, or the board has no list of words, Pip says how a word is made and lights nothing.
+    function guide() {
+        if (!root.guidesFirstGame || !root.visible || !root.playing || root.guiding || root.goal.hintLevel > 0
+                || root.goal.totalJewels + root.goal.totalStars > 0)
+            return;
+        if (root.tracing) {
+            // The child has begun without being told.
+            guideTimer.restart();
+            return;
+        }
+        root.guiding = true;
+        root.goal.showFirstWord();
+        bubble.say(root.asks);
+    }
+    onGuideChosenChanged: {
+        if (root.guideChosen)
+            bubble.say(LagoonPlayWording.guideDone);
+    }
+    onVisibleChanged: {
+        root.ask();
+        if (root.visible && root.playing)
+            guideTimer.restart();
+    }
+    Component.onCompleted: root.ask()
+
+    Timer {
+        id: guideTimer
+        interval: root.guideAfter
+        onTriggered: root.guide()
     }
 
     // --- what flies ----------------------------------------------------------
@@ -251,6 +314,8 @@ Item {
         clearedAnyway.stop();
         summaryAfter.stop();
         root.celebrating = false;
+        root.guiding = false;
+        guideTimer.stop();
         root.hintSeen = 0;
         root.hush();
     }
@@ -288,6 +353,12 @@ Item {
         function onStateChanged() {
             if (root.goal.state === "cleared")
                 clearedAnyway.restart();
+            if (root.playing) {
+                root.ask();
+                guideTimer.restart();
+            } else {
+                guideTimer.stop();
+            }
         }
         function onPathChanged() {
             // So the next tile's note is the one for its place, also after a step back.
@@ -299,7 +370,8 @@ Item {
         }
         function onGoalFound(slot, word, family, path, cleared) {
             board.mark(path, "found");
-            root.tell(LagoonPlayWording.youFoundIt, "cheer", 1800);
+            root.guiding = false;
+            root.tell(LagoonPlayWording.foundFamily(family), "cheer", 2200);
             pip.cheer();
             const target = goals.slotAt(slot);
             root.fly(family, board.tileAt(path[path.length - 1]), target ? target.jewelItem : null, {
@@ -328,7 +400,8 @@ Item {
         }
         function onBonusFound(word, path, cleared) {
             board.mark(path, "found");
-            root.tell(LagoonPlayWording.bonusFound(word), "happy", 1800);
+            root.guiding = false;
+            root.tell(LagoonPlayWording.bonusFound(word), "happy", 1800, LagoonPlayWording.bonusAloud);
             root.bonusSaid = true;
             root.fly("bonus", board.tileAt(path[path.length - 1]), goals.bonusTarget(), {
                 "duration": LagoonTheme.bonus.flight,
@@ -353,22 +426,25 @@ Item {
         }
         function onHelpChanged() {
             const level = root.goal.hintLevel;
+            if (root.guiding && level < root.hintSeen)
+                root.guiding = false;
             if (level === 0) {
                 root.clueWaits = false;
-            } else if (level > root.hintSeen) {
+            } else if (level > root.hintSeen || root.goal.hintSlot !== root.hintSlotSeen) {
                 if (level === 1 && root.bonusSaid && newsTimer.running) {
-                    // Help that came by itself with a bonus word: the word is said first, as
-                    // the voice says one thing at a time and the last thing asked of it.
+                    // Help that came by itself with a bonus word: its sentence stays until it has
+                    // been said, as only the latest of Pip's sentences waits for the voice.
                     root.clueWaits = true;
                 } else {
                     root.hush();
-                    if (level === 1)
+                    if (level === 1 && !root.guiding)
                         root.sayClue();
                     else
                         LagoonTheme.cue("hint");
                 }
             }
             root.hintSeen = level;
+            root.hintSlotSeen = root.goal.hintSlot;
         }
     }
 
@@ -406,9 +482,12 @@ Item {
 
         Pip {
             id: pip
+            objectName: "playPip"
             anchors.verticalCenter: parent.verticalCenter
             size: root.pipSize
             pose: root.pose
+            speaks: true
+            onPressed: bubble.again()
             looking: board.fingerDown
             lookAt: {
                 const at = board.fingerDown ? board.mapToItem(pip, board.finger.x, board.finger.y) : Qt.point(0, 0);
@@ -426,6 +505,8 @@ Item {
             // counted from how tall this is).
             maximumWidth: (root.low ? pipRow.barRoom : root.besideWidth) - root.pipFull - pipRow.spacing
             text: root.says
+            // The letters of a trace are shown and not said: a press on Pip repeats the question.
+            aloud: root.tracing && !root.celebrating ? root.asks : root.says
         }
     }
 

@@ -115,6 +115,15 @@ void FeedbackEngine::setSettings(const QVariantMap& settings) {
     emit settingsChanged();
 }
 
+void FeedbackEngine::setLanguage(const QString& language) {
+    if (language == language_) {
+        return;
+    }
+    language_ = language;
+    speech_.setLanguage(language);
+    emit languageChanged();
+}
+
 void FeedbackEngine::setMusicEnabled(bool enabled) {
     if (enabled == music_enabled_) {
         return;
@@ -168,6 +177,8 @@ void FeedbackEngine::follow(sns::FeedbackCue cue) {
         case sns::FeedbackCue::hint:
         case sns::FeedbackCue::pip:
         case sns::FeedbackCue::screen:
+        case sns::FeedbackCue::line:
+        case sns::FeedbackCue::line_now:
             return;
     }
 }
@@ -222,8 +233,14 @@ void FeedbackEngine::cue(const QString& kind, const QString& detail) {
     }
 
     if (*parsed == sns::FeedbackCue::tap || *parsed == sns::FeedbackCue::tile ||
-        *parsed == sns::FeedbackCue::hint || *parsed == sns::FeedbackCue::speak) {
+        *parsed == sns::FeedbackCue::hint || *parsed == sns::FeedbackCue::speak ||
+        *parsed == sns::FeedbackCue::line_now) {
         music_.touched();
+    }
+
+    if (*parsed == sns::FeedbackCue::screen) {
+        sequence_.cancel();
+        speech_.stop();
     }
 
     const sns::CuePlan plan = sns::plan_cue(*parsed, to_utf8(detail), settings_);
@@ -238,6 +255,9 @@ void FeedbackEngine::cue(const QString& kind, const QString& detail) {
         asked = sayFoundWord(detail, plan.volume) || asked;
     } else if (plan.speak_text) {
         asked = speech_.say_text(detail, plan.volume) || asked;
+    } else if (plan.speak_line) {
+        const bool now = *parsed == sns::FeedbackCue::line_now;
+        asked = speech_.say_line(detail, plan.volume, now) || asked;
     }
     if (*parsed == sns::FeedbackCue::rattle) {
         // The box rocks for a while, and taps for as long.

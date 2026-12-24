@@ -19,6 +19,8 @@ FocusScope {
     property var motionSource: null
     // False where the window draws the water itself, behind the safe area too.
     property bool showBackground: true
+    // Whether a child who has found nothing yet is shown how to make a first word.
+    property bool guidesFirstGame: false
 
     signal homeRequested
     signal parentRequested
@@ -145,6 +147,7 @@ FocusScope {
             anchors.fill: parent
             goal: root.goal
             motion: flights
+            guidesFirstGame: root.guidesFirstGame
             focus: true
             onBackRequested: root.back()
             onParentRequested: root.parentRequested()

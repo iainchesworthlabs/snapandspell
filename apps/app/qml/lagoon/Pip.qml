@@ -6,7 +6,7 @@ import SnapAndSpell.Lagoon
 // Pip, the small pink jewel who talks to the child (docs/design/lagoon/DESIGN.md, section 9), drawn on
 // a 100 x 100 grid (source/art.py) and moved as motion.md says. The owner asks for a `pose`; `face` is
 // what is drawn now, which a cheer, a finger, a blink or sleep can change for a while.
-// A picture: what Pip says is in the SpeechBubble beside it.
+// What Pip says is in the SpeechBubble beside it.
 Item {
     id: root
 
@@ -19,6 +19,11 @@ Item {
     // The finger, in px from Pip's centre, and whether it is down.
     property point lookAt: Qt.point(0, 0)
     property bool looking: false
+    // Beside a bubble Pip is a button: a press, or the reader's or the keyboard's, asks to hear the
+    // sentence again. Elsewhere Pip is a picture.
+    property bool speaks: false
+
+    signal pressed
 
     // The idle times, which a test shortens.
     property int sleepAfter: LagoonTheme.pip.sleepAfter
@@ -94,6 +99,11 @@ Item {
         state_.asleep = false;
     }
 
+    function ask() {
+        root.touched();
+        root.pressed();
+    }
+
     function startBreath() {
         restAnimation.stop();
         breathAnimation.restart();
@@ -129,7 +139,15 @@ Item {
     implicitWidth: size
     implicitHeight: size
 
-    Accessible.ignored: true
+    activeFocusOnTab: root.speaks
+    Accessible.ignored: !root.speaks
+    Accessible.role: Accessible.Button
+    Accessible.name: qsTr("Hear Pip again")
+    Accessible.onPressAction: root.ask()
+    Keys.enabled: root.speaks
+    Keys.onSpacePressed: root.ask()
+    Keys.onReturnPressed: root.ask()
+    Keys.onEnterPressed: root.ask()
 
     onCanBreatheChanged: {
         if (root.canBreathe && !breathDelay.running)
@@ -172,6 +190,23 @@ Item {
         }
         if (root.canBreathe)
             root.startBreath();
+    }
+
+    TapHandler {
+        enabled: root.speaks
+        onTapped: root.ask()
+    }
+    Rectangle {
+        readonly property real out: LagoonTheme.focusWidth + LagoonTheme.focusGap
+        x: -out
+        y: -out
+        width: root.width + 2 * out
+        height: root.height + 2 * out
+        radius: LagoonTheme.radiusM
+        color: "transparent"
+        border.width: LagoonTheme.focusWidth
+        border.color: LagoonTheme.focusOnGround
+        visible: root.speaks && root.activeFocus
     }
 
     QtObject {

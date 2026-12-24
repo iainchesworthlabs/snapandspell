@@ -556,6 +556,16 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Voice for Pip</source>
+        <translation>Pipの声</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pip speaks the language of the menus. To hear Pip, add a voice for that language in the settings of the device. Then open the game again.</source>
+        <translation>Pipはメニューの言語で話します。Pipの声を聞くには、デバイスの設定でその言語の声を追加し、ゲームを開き直してください。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>No voice on this device</source>
         <translation>この端末には、こえがありません</translation>
     </message>
@@ -563,7 +573,7 @@
 <context>
     <name>LagoonPlayWording</name>
     <message>
-        <location filename="../qml/solo/LagoonPlayWording.qml" line="+11"/>
+        <location filename="../qml/solo/LagoonPlayWording.qml" line="+13"/>
         <source>Back</source>
         <translation>もどる</translation>
     </message>
@@ -728,6 +738,26 @@
         <translation>みつけたね！</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>A bonus word!</source>
+        <translation>ボーナスのことば！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Slide your finger over the glowing letters!</source>
+        <translation>ひかっているもじをゆびでなぞってね！</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Now tap the big tick!</source>
+        <translation>おおきなチェックをおしてね！</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Slide over letters to make a word!</source>
+        <translation>もじをなぞって、ことばをつくってね！</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Hmm, not that one.</source>
         <translation>うーん、それじゃないね。</translation>
@@ -833,7 +863,57 @@
         <translation>%1文字のことば。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
+        <source>You found an animal!</source>
+        <translation>どうぶつをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found part of your body!</source>
+        <translation>からだのぶぶんをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to wear!</source>
+        <translation>きるものをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a colour!</source>
+        <translation>いろをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a family word!</source>
+        <translation>かぞくのことばをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to eat!</source>
+        <translation>たべものをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something at home!</source>
+        <translation>いえにあるものをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something outside!</source>
+        <translation>そとにあるものをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a shape!</source>
+        <translation>かたちをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something that goes!</source>
+        <translation>のりものをみつけたね！</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Animals</source>
         <translation>どうぶつ</translation>
     </message>
@@ -1623,6 +1703,14 @@
         <location line="+1"/>
         <source>Nothing moves between devices. A new device starts with no progress.</source>
         <translation>端末のあいだで何もうつりません。あたらしい端末では、さいしょからはじまります。</translation>
+    </message>
+</context>
+<context>
+    <name>Pip</name>
+    <message>
+        <location filename="../qml/lagoon/Pip.qml" line="+145"/>
+        <source>Hear Pip again</source>
+        <translation>Pipの声をもう一度聞く</translation>
     </message>
 </context>
 <context>

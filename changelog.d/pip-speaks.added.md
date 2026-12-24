@@ -1,0 +1,1 @@
+**Pip speaks every sentence aloud.** A child who cannot read yet hears what to do, each clue and what was found, in the language of the menus. A press on Pip says the sentence again. The parent's Sound setting turns Pip's voice off. Settings names the voice, and says when the device has none for the language.

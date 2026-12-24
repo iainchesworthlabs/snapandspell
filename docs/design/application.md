@@ -570,7 +570,9 @@ spoken and which tap of the hand is asked for.
 | `pip` | `pip` | - | none |
 | `already` | `already` | - | none |
 | `not-a-word` | `not-a-word` (no screen sends it) | - | none |
-| `screen` | `screen` | - | none |
+| `screen` | `screen` | - (what is being said stops) | none |
+| `line` | - | a sentence of Pip's, when the voice is free | none |
+| `line-now` | - | the same sentence, at once: the child pressed Pip | none |
 
 Several cues have more than one take (`assets/sounds/README.md`), which the
 engine plays in turn; the finds of a new board start from the first again. For
@@ -598,7 +600,11 @@ played for "not a word".
   played in turn.
 - **The voice** is the device's own Qt TextToSpeech engine, whole words and
   sentences only. It is output only: there is no audio input in the engine or
-  anywhere else in the application (section 12.2). **The sound-it-out sequence
+  anywhere else in the application (section 12.2). Words are said by an English
+  voice and Pip's sentences by a voice of the interface's language
+  (`choose_voice` in `voice_choice.hpp` makes both choices); with no voice for
+  the language a sentence is not said, and Settings says so. `SpeechQueue`
+  decides the turns: a word is said at once, a sentence waits. **The sound-it-out sequence
   is built and has no sounds to play.** The library makes the steps for a word
   of the phonics board (`sns::sound_it_out_sequence`: a sound for each block, a
   blend, the word, a cheer; a tricky word is said whole), and the application's
@@ -665,7 +671,7 @@ only when a test or a recorded check shows it.
 See [Accessibility](../accessibility.md) for what the App Store's questionnaire can be told and the
 passes still to do on a device.
 
-- [ ] **Live announcements.** A find is announced ("You found it!") and so is the traced word and the board's
+- [ ] **Live announcements.** A find is announced ("You found an animal!") and so is the traced word and the board's
   arrival (`tst_accessibility.qml`), but the found word itself is not, and the board's summary when it opens is
   not. Confirm with NVDA, VoiceOver and TalkBack.
 - [x] **Accessible names and roles are asserted nowhere.** `tst_accessibility.qml` walks the main screens in Qt's

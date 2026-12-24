@@ -13,11 +13,16 @@ bool speech_output_available() {
 
 // The interface returns a string: the browser's build makes the name while it runs.
 // NOLINTNEXTLINE(modernize-use-string-view)
-std::string speech_voice_name() {
+std::string speech_voice_name([[maybe_unused]] std::string_view language) {
     return {};
 }
 
-void speak([[maybe_unused]] std::string_view utf8, [[maybe_unused]] double volume) {}
+void speak([[maybe_unused]] std::string_view utf8, [[maybe_unused]] std::string_view language,
+           [[maybe_unused]] double volume) {}
+
+bool speaking() {
+    return false;
+}
 
 void stop_speaking() {}
 

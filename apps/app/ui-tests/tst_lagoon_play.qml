@@ -226,8 +226,12 @@ LagoonPlayCase {
             hand(round, bonus[i].path)
         compare(round.game.hintLevel, 1)
         verify(bubbleText(round).indexOf("A bonus word!") > 0, bubbleText(round))
-        verify(!cued("speak"))
-        tryVerify(() => cued("speak"), 5000)
+        const clue = page(round.screen, "playView").clue
+        verify(clue !== "")
+        verify(said().indexOf(clue) < 0)
+        tryVerify(() => said().indexOf(clue) >= 0, 5000)
+        // The bonus word's own sentence was said before it.
+        verify(said().indexOf("A bonus word!") >= 0 && said().indexOf("A bonus word!") < said().indexOf(clue))
         verify(cued("hint"))
         verify(bubbleText(round).indexOf("A bonus word!") < 0, bubbleText(round))
     }
@@ -276,7 +280,7 @@ LagoonPlayCase {
         const board = boardOf(round)
         compare(board.tileAt(hinted.path[0]).status, "startHint")
         verify(cued("hint"))
-        verify(cued("speak"))
+        tryVerify(() => said().indexOf(clue) >= 0, 2000, "the clue is said")
         press(round.screen, "helpButton")
         compare(board.tileAt(hinted.path[1]).status, "secondHint")
     }
@@ -511,5 +515,118 @@ LagoonPlayCase {
         // And still the child's to trace.
         hand(round, last.path)
         tryCompare(round.game, "state", "resting", 10000)
+    }
+
+    // --- Pip aloud (docs/design/lagoon/DESIGN.md, section 9) ---------------------
+    // Pip's sentences as they were asked to be heard: when shown, or by a press.
+    function said(kind) {
+        const lines = []
+        for (let i = 0; i < cues.count; ++i)
+            if (cues.signalArguments[i][0] === (kind || "line"))
+                lines.push(cues.signalArguments[i][1])
+        return lines
+    }
+
+    function test_pip_says_the_board_s_question_once_and_each_find() {
+        const round = make()
+        tryVerify(() => said().indexOf("Choose one. Then shake!") >= 0, 2000, "the box speaks")
+        shake(round)
+        const question = bubbleText(round)
+        tryVerify(() => said().indexOf(question) >= 0, 2000, "the board's question is said")
+        const answer = goals.answers(round.game)[0]
+        hand(round, answer.path)
+        const found = LagoonPlayWording.foundFamily(answer.family)
+        compare(bubbleText(round), found)
+        tryVerify(() => said().indexOf(found) >= 0, 2000, "the find is said")
+        // The bubble goes back to the question, which is not said again.
+        tryCompare(page(round.screen, "playView"), "news", "", 4000)
+        compare(bubbleText(round), question)
+        wait(500)
+        compare(said().filter(line => line === question).length, 1)
+        // The letters of a trace are on the screen and never said.
+        for (const line of said())
+            verify(!/^[a-z]( [a-z])*$/.test(line), line)
+    }
+
+    function test_a_press_on_pip_says_it_again() {
+        const round = make()
+        shake(round)
+        const playView = page(round.screen, "playView")
+        const question = bubbleText(round)
+        const pip = item(playView, "playPip")
+        mouseClick(pip)
+        compare(said("line-now"), [question])
+        mouseClick(item(playView, "playBubble"))
+        compare(said("line-now").length, 2)
+        pip.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(said("line-now").length, 3)
+        // While letters are chosen it is still the question that is repeated.
+        tap(round, 0)
+        mouseClick(pip)
+        compare(said("line-now")[3], question)
+    }
+
+    function test_every_family_has_its_sentence() {
+        const lines = ["animals", "body", "clothes", "colors", "family", "food", "home", "nature",
+                       "shapes", "transport", ""].map(family => LagoonPlayWording.foundFamily(family))
+        compare(new Set(lines).size, lines.length)
+        for (const line of lines)
+            verify(line.split(" ").length <= 8, line)
+    }
+
+    // --- the first game ---------------------------------------------------------
+    function guided(level) {
+        const round = make(7, level)
+        round.screen.guidesFirstGame = true
+        page(round.screen, "playView").guideAfter = 300
+        shake(round)
+        return round
+    }
+
+    function test_the_first_game_shows_how_a_word_is_made() {
+        const round = guided()
+        tryCompare(round.game, "hintLevel", 3, 3000)
+        compare(bubbleText(round), "Slide your finger over the glowing letters!")
+        tryVerify(() => said().indexOf("Slide your finger over the glowing letters!") >= 0, 2000)
+        const word = goals.answers(round.game)[round.game.hintSlot]
+        for (let i = 0; i < word.path.length; ++i)
+            compare(round.game.hintTiles[i], word.path[i])
+        // A child who taps the letters is shown the way on.
+        for (const index of word.path)
+            tap(round, index)
+        compare(bubbleText(round), "Now tap the big tick!")
+        tryVerify(() => said().indexOf("Now tap the big tick!") >= 0, 2000)
+        press(round.screen, "doneButton")
+        compare(round.game.foundCount, 1)
+        // The guide has done its work.
+        compare(page(round.screen, "playView").guiding, false)
+        compare(round.game.hintLevel, 0)
+    }
+
+    function test_the_guide_is_for_a_child_who_has_found_nothing() {
+        const round = guided()
+        hand(round, goals.answers(round.game)[0].path)
+        wait(700)
+        compare(page(round.screen, "playView").guiding, false)
+        compare(round.game.hintLevel, 0)
+    }
+
+    function test_the_guide_gives_no_more_help_than_the_parent_allows() {
+        const round = make()
+        round.game.helpLevel = "off"
+        round.screen.guidesFirstGame = true
+        page(round.screen, "playView").guideAfter = 300
+        shake(round)
+        tryCompare(page(round.screen, "playView"), "guiding", true, 3000)
+        compare(round.game.hintLevel, 0)
+        compare(bubbleText(round), "Slide over letters to make a word!")
+    }
+
+    function test_an_open_board_is_guided_without_a_word() {
+        const round = guided("open")
+        tryCompare(page(round.screen, "playView"), "guiding", true, 3000)
+        compare(round.game.hintLevel, 0)
+        compare(bubbleText(round), "Slide over letters to make a word!")
     }
 }

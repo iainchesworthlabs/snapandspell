@@ -950,7 +950,7 @@ An OS service the program needs is declared in a header under
 | `board_reader.hpp`: `read(frame, options)` | Read a board from a frame | the portable reader (`detail/`) | the same | the same |
 | `haptics.hpp`: `can_vibrate()`, `vibrate(pattern)` | Whether the device can vibrate, and a pattern of taps of the hand (`ios/haptics_ios.mm`, `android/haptics_android.cpp`, `web/haptics_web.cpp`) | answers `false` (`detail/haptics_none.cpp`) | the same | the same |
 | `audio_output.hpp`: `play_wav(name, wav, volume)` | A short sound where Qt has no Multimedia: the browser's own, Web Audio (`web/audio_output_web.cpp`) | answers no output (`detail/audio_output_none.cpp`) | the same | the same |
-| `speech_output.hpp`: `speak(text, volume)`, `speech_voice_name()` | A voice where Qt has no TextToSpeech: the browser's speech synthesis, a local voice only (`web/speech_output_web.cpp`) | answers no voice (`detail/speech_output_none.cpp`) | the same | the same |
+| `speech_output.hpp`: `speak(text, language, volume)`, `speaking()`, `speech_voice_name(language)` | A voice where Qt has no TextToSpeech: the browser's speech synthesis, a local voice only (`web/speech_output_web.cpp`) | answers no voice (`detail/speech_output_none.cpp`) | the same | the same |
 | `fatal_error.hpp`: `show_fatal_error(...)` | Say that the program cannot start | a dialog as well as standard error (`fatal_error_windows.cpp`) | standard error (`detail/`) | standard error (`detail/`) |
 | `window_chrome.hpp`: `set_window_chrome(...)` | Paint the native title bar to match the page | `window_chrome_win.cpp` | nothing (`detail/`) | nothing (`detail/`) |
 

@@ -556,6 +556,16 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Voice for Pip</source>
+        <translation>די שטים פֿון Pip</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pip speaks the language of the menus. To hear Pip, add a voice for that language in the settings of the device. Then open the game again.</source>
+        <translation>Pip רעדט די שפּראַך פֿון די מעניוען. כּדי צו הערן Pip, גיט צו אַ שטים פֿאַר דער שפּראַך אין די אײַנשטעלונגען. דערנאָך עפֿנט די שפּיל נאָך אַ מאָל.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>No voice on this device</source>
         <translation>קיין שטימע אויף דעם מכשיר</translation>
     </message>
@@ -563,7 +573,7 @@
 <context>
     <name>LagoonPlayWording</name>
     <message>
-        <location filename="../qml/solo/LagoonPlayWording.qml" line="+11"/>
+        <location filename="../qml/solo/LagoonPlayWording.qml" line="+13"/>
         <source>Back</source>
         <translation>צוריק</translation>
     </message>
@@ -728,6 +738,26 @@
         <translation>דו האָסט עס געפֿונען!</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>A bonus word!</source>
+        <translation>אַ באָנוס־וואָרט!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Slide your finger over the glowing letters!</source>
+        <translation>פֿאָר מיטן פֿינגער איבער די לײַכטיקע אותיות!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Now tap the big tick!</source>
+        <translation>איצט דריק אויפֿן גרויסן צייכן!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Slide over letters to make a word!</source>
+        <translation>פֿאָר איבער אותיות און מאַך אַ וואָרט!</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Hmm, not that one.</source>
         <translation>המ, ניט דאָס.</translation>
@@ -833,7 +863,57 @@
         <translation>אַ וואָרט מיט %1 אותיות.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
+        <source>You found an animal!</source>
+        <translation>דו האָסט געפֿונען אַ חיה!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found part of your body!</source>
+        <translation>דו האָסט געפֿונען אַ טייל פֿון גוף!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to wear!</source>
+        <translation>דו האָסט געפֿונען עפּעס אָנצוטאָן!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a colour!</source>
+        <translation>דו האָסט געפֿונען אַ קאָליר!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a family word!</source>
+        <translation>דו האָסט געפֿונען אַ משפּחה־וואָרט!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to eat!</source>
+        <translation>דו האָסט געפֿונען עפּעס צו עסן!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something at home!</source>
+        <translation>דו האָסט געפֿונען עפּעס פֿון דער היים!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something outside!</source>
+        <translation>דו האָסט געפֿונען עפּעס פֿון דרויסן!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a shape!</source>
+        <translation>דו האָסט געפֿונען אַ פֿאָרעם!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something that goes!</source>
+        <translation>דו האָסט געפֿונען עפּעס וואָס פֿאָרט!</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Animals</source>
         <translation>חיות</translation>
     </message>
@@ -1624,6 +1704,14 @@
         <location line="+1"/>
         <source>Nothing moves between devices. A new device starts with no progress.</source>
         <translation>גאָרנישט באַוועגט זיך נישט צווישן אַפּאַראַטן. אַ נײַער אַפּאַראַט הײבט אָן פֿון פֿאָרש.</translation>
+    </message>
+</context>
+<context>
+    <name>Pip</name>
+    <message>
+        <location filename="../qml/lagoon/Pip.qml" line="+145"/>
+        <source>Hear Pip again</source>
+        <translation>הער Pip נאָך אַ מאָל</translation>
     </message>
 </context>
 <context>

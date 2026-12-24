@@ -193,5 +193,7 @@ QtObject {
 
     readonly property string settingsVoice: qsTr("Voice for words")
     readonly property string settingsVoiceHint: qsTr("For a clearer voice, add an Enhanced or Premium English voice in the accessibility settings of the device. Then open the game again.")
+    readonly property string settingsPipVoice: qsTr("Voice for Pip")
+    readonly property string settingsPipVoiceHint: qsTr("Pip speaks the language of the menus. To hear Pip, add a voice for that language in the settings of the device. Then open the game again.")
     readonly property string settingsVoiceNone: qsTr("No voice on this device")
 }

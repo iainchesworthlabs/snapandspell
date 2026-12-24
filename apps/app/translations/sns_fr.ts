@@ -556,6 +556,16 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Voice for Pip</source>
+        <translation>Voix de Pip</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pip speaks the language of the menus. To hear Pip, add a voice for that language in the settings of the device. Then open the game again.</source>
+        <translation>Pip parle la langue des menus. Pour entendre Pip, ajoute une voix pour cette langue dans les réglages de l’appareil. Ouvre ensuite le jeu à nouveau.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>No voice on this device</source>
         <translation>Aucune voix sur cet appareil</translation>
     </message>
@@ -563,7 +573,7 @@
 <context>
     <name>LagoonPlayWording</name>
     <message>
-        <location filename="../qml/solo/LagoonPlayWording.qml" line="+11"/>
+        <location filename="../qml/solo/LagoonPlayWording.qml" line="+13"/>
         <source>Back</source>
         <translation>Retour</translation>
     </message>
@@ -728,6 +738,26 @@
         <translation>Tu l’as trouvé !</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>A bonus word!</source>
+        <translation>Un mot bonus !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Slide your finger over the glowing letters!</source>
+        <translation>Glisse ton doigt sur les lettres qui brillent !</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Now tap the big tick!</source>
+        <translation>Maintenant, touche la grande coche !</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Slide over letters to make a word!</source>
+        <translation>Glisse sur des lettres pour faire un mot !</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Hmm, not that one.</source>
         <translation>Hum, pas celui-là.</translation>
@@ -833,7 +863,57 @@
         <translation>Un mot de %1 lettres.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
+        <source>You found an animal!</source>
+        <translation>Tu as trouvé un animal !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found part of your body!</source>
+        <translation>Tu as trouvé une partie du corps !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to wear!</source>
+        <translation>Tu as trouvé quelque chose à porter !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a colour!</source>
+        <translation>Tu as trouvé une couleur !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a family word!</source>
+        <translation>Tu as trouvé un mot de la famille !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to eat!</source>
+        <translation>Tu as trouvé quelque chose à manger !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something at home!</source>
+        <translation>Tu as trouvé quelque chose de la maison !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something outside!</source>
+        <translation>Tu as trouvé quelque chose dehors !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a shape!</source>
+        <translation>Tu as trouvé une forme !</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something that goes!</source>
+        <translation>Tu as trouvé quelque chose qui roule !</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Animals</source>
         <translation>Animaux</translation>
     </message>
@@ -1624,6 +1704,14 @@
         <location line="+1"/>
         <source>Nothing moves between devices. A new device starts with no progress.</source>
         <translation>Rien ne circule entre appareils. Un nouvel appareil repart de zéro.</translation>
+    </message>
+</context>
+<context>
+    <name>Pip</name>
+    <message>
+        <location filename="../qml/lagoon/Pip.qml" line="+145"/>
+        <source>Hear Pip again</source>
+        <translation>Réécouter Pip</translation>
     </message>
 </context>
 <context>
