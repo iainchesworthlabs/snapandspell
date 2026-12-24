@@ -426,15 +426,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>这会清除以前的棋盘和玩过几个棋盘的记录。珠宝、星星和我的珠宝会保留。</translation>
+        <translation>这会清除玩过几个棋盘的记录和本周的记录。珠宝、星星、我的珠宝和以前的棋盘会保留。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>这会清除珠宝、星星、贴纸以及我的珠宝里的所有词语。玩过几个棋盘的记录会保留。</translation>
+        <translation>这会清除珠宝、星星、贴纸、以前的棋盘以及我的珠宝里的所有词语。玩过几个棋盘的记录会保留。</translation>
     </message>
     <message>
         <location line="+2"/>

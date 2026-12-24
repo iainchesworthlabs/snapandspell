@@ -348,6 +348,7 @@ std::uint32_t seed_with_many_bonus_words() {
         }
     }
     FAIL("no 4x4 starter board in the first 400 seeds has six bonus words");
+    return 0;  // not reached: FAIL throws
 }
 
 // The paths of the words on the board that are not goals.
@@ -446,6 +447,12 @@ TEST_CASE("with one goal word left, Pip finishes the board after six bonus words
         CHECK_FALSE(shelf.toMap().value("words").toStringList().contains(
             QString::fromStdString(expected->targets[0].word)));
     }
+    // The slot says who filled it, and the earlier boards count the child's finds alone.
+    CHECK(slot_value(model, 0, GoalSlotModel::rescuedRole).toBool());
+    CHECK_FALSE(slot_value(model, 1, GoalSlotModel::rescuedRole).toBool());
+    REQUIRE(model.earlierBoards().size() == 1);
+    CHECK(model.earlierBoards().first().toMap().value("words").toInt() ==
+          static_cast<int>(targets - 1 + sns::rescue_after_bonus));
     // And nothing more is counted once the board is cleared.
     trace(model, expected->targets[0].path);
     CHECK(model.totalJewels() == static_cast<int>(targets) - 1);

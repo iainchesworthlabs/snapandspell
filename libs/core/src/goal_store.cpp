@@ -363,6 +363,11 @@ void GoalStore::persist() {
     last_save_error_ = saved ? std::nullopt : std::optional<SaveError>{saved.error()};
 }
 
+bool GoalStore::retry_save() {
+    persist();
+    return persistent_ && !last_save_error_.has_value();
+}
+
 void GoalStore::set_level(Level level) {
     if (level != data_.level) {
         data_.level = level;

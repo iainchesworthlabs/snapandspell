@@ -36,6 +36,10 @@ TestCase {
     function init() {
         failOnWarning(/.?/)
         fixture.reset()
+        // A test that made the window low must not leave it so for the next one.
+        testCase.width = 700
+        testCase.height = 2800
+        LagoonTheme.textScale = parentController.textScale
         LagoonTheme.rightToLeft = false
         LagoonTheme.reducedMotion = false
         LagoonTheme.colourScheme = "light"
@@ -228,6 +232,33 @@ TestCase {
         press(named(view, "gateChoice" + at))
         compare(parentController.unlocked, true)
         tryVerify(() => control(view, ParentWording.tabDashboard) !== null, 5000)
+    }
+
+    // A window too low for the four answers scrolls to them: with none in reach the parent area would
+    // stay shut for good.
+    function test_everyAnswerCanBeReachedInALowWindow_data() {
+        return [{tag: "phone on its side", w: 667, h: 375, scale: 1.0},
+                {tag: "phone on its side, large text", w: 667, h: 375, scale: 2.0},
+                {tag: "small phone, large text", w: 360, h: 640, scale: 2.0}]
+    }
+    function test_everyAnswerCanBeReachedInALowWindow(data) {
+        LagoonTheme.textScale = data.scale
+        parentController.useGateQuestion(true, 3)
+        testCase.width = data.w
+        testCase.height = data.h
+        const view = area(data.w, data.h)
+        parentController.unlockForAssistiveTechnology()
+        tryVerify(() => named(view, "gateChoice3") !== null && named(view, "gateChoice3").visible, 5000)
+        wait(150)
+        const last = named(view, "gateChoice3")
+        const scroller = named(view, "gateQuestion")
+        scroller.contentY = Math.max(0, scroller.contentHeight - scroller.height)
+        const foot = last.mapToItem(view, 0, last.height).y
+        verify(foot <= data.h, "the last answer ends at " + foot + " of " + data.h)
+        // And the question is still where it starts.
+        scroller.contentY = 0
+        const head = named(view, "gateQuestionText")
+        verify(head.mapToItem(view, 0, 0).y >= 0)
     }
 
     function test_aPhoneOnItsSideShowsTheWholeGate() {
@@ -639,6 +670,24 @@ TestCase {
         compare(closedSpy.count, 0)
         compare(parentController.unlocked, true)
         compare(parentController.dashboard.week.finds, finds)
+    }
+
+    // The system back comes in as the area's back().
+    function test_backLeavesTheSheetAndNotTheParentArea() {
+        const view = openSettings()
+        closedSpy.target = view
+        closedSpy.clear()
+        const finds = parentController.dashboard.week.finds
+        press(named(view, "resetBoards"))
+        tryVerify(() => sheetOf(view) !== null)
+        view.back()
+        tryVerify(() => sheetOf(view) === null)
+        compare(closedSpy.count, 0)
+        compare(parentController.unlocked, true)
+        compare(parentController.dashboard.week.finds, finds)
+        view.back()
+        compare(closedSpy.count, 1)
+        compare(parentController.unlocked, false)
     }
 
     function test_theSheetCoversWhatIsUnderIt() {

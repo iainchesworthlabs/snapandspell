@@ -1216,7 +1216,9 @@ standard board, for comparison.
 - Starter boards hold 38% to 70% fewer unlisted words than Open boards. Explorer
   boards hold 5% to 20% more on average.
 - Every eligible Starter word (123) was a target at some seed, and 390 of the 393
-  Explorer words: "grape", "grass" and "much" each spell a blocked word. On 3x3
+  Explorer words: "grape", "grass" and "much" each spell a blocked word. (The
+  longer list of 2026-12-24 adds "about", "pretzel" and "yogurt", and the table was
+  not measured again.) On 3x3
   Starter the most frequent target came up 96 times in 9000 and the least 48.
 - 58% of Starter targets have a category for the clue; 65% to 67% of Explorer's.
 - A little over a third of the tiles are vowels (36% to 40% on Open boards).

@@ -426,15 +426,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>まえのボードと、あそんだボードのかずをけします。宝石、ほし、わたしの宝石はそのままです。</translation>
+        <translation>あそんだボードのかずと、こんしゅうのきろくをけします。宝石、ほし、わたしの宝石、まえのボードはそのままです。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>宝石、ほし、シール、それにわたしの宝石のことばをぜんぶけします。あそんだボードのかずはそのままです。</translation>
+        <translation>宝石、ほし、シール、まえのボード、それにわたしの宝石のことばをぜんぶけします。あそんだボードのかずはそのままです。</translation>
     </message>
     <message>
         <location line="+2"/>

@@ -119,10 +119,8 @@ Why this is the answer to questions 3, 16 and 61:
 - On the **phonics board** the neutral cue never shows or reads the word and
   only reviewed words are spoken, so no block list is needed there. On the
   **standard board** every dictionary word of three letters or more counts and
-  is shown and spoken, whatever it is: there is no block list in 0.1 (the
-  accepted risk, above). A word a parent would not choose can therefore appear
-  in the tray. Adding a block list, or an allow-list for the standard board, is
-  open (PRD 12.7).
+  is shown and spoken, unless it is on [the block list](#goal-word-boards). A
+  word a parent would not choose can still appear.
 - The cue for "real, not today's" should differ from "not a word" so a child
   can learn the difference by touch alone. Whether they can is a test with
   children.
@@ -166,18 +164,18 @@ words of `data/lexicon/starter-excluded.txt`, 32 words such as "any", "but" and
 | A target not found before | Its slot fills |
 | Another dictionary word of three letters or more | A **bonus**: the word is shown and read aloud and earns **one star, no jewel** |
 | A word already found | A reminder, nothing lost |
-| A blocked word (Starter and Explorer) | As anything else: it is never shown, read or rewarded |
+| A blocked word | As anything else: it is never shown, read or rewarded |
 | Anything else | As on the standard board: the path fades |
 
-**The block list.** No Starter or Explorer board holds a word of
-`data/lexicon/blocked.txt`, a short list written for the project: the board is
-made without one. Should such a word be traced anyway it is not a bonus. A word
+**The block list.** No board of any level holds a word of
+`data/lexicon/blocked.txt`, a list written for the project: the board is
+made without one. A real board can hold one, and there it is not a bonus. A word
 of the children's lists with a blocked word inside it, forwards or backwards,
-cannot be a target (today "grape", "grass" and "much"). **Open is unchanged**:
-the block list does not touch it, and the
-[accepted risk](mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown)
-stands there. The list is short on purpose and is not a promise that no word a
-parent would dislike can appear.
+cannot be a target (today "about", "grape", "grass", "much", "pretzel" and
+"yogurt"). Open was outside the list until 2026-12-12. On 2026-12-24 the owner
+added 478 words to the 140 that were there: more slurs, swearing and sexual
+words, and the names of two drugs and of suicide. The list is not a promise that
+no word a parent would dislike can appear.
 
 **Never stuck.** Decided by the author on 2026-12-12, after a six-year-old found
 eight real words on a 3x3 board and could not find the one asked for. A child who

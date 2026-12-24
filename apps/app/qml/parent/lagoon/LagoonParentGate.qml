@@ -248,23 +248,32 @@ FocusScope {
     }
 
     // The question after the hold: a times table a child of five or six cannot answer (Apple asks the
-    // gate to be an adult-level task). Four answers to press; a wrong one asks another question.
-    Item {
+    // gate to be an adult-level task). Four answers to press; a wrong one asks another question. It
+    // scrolls where the window is too low for all of them.
+    Flickable {
         id: question
         objectName: "gateQuestion"
         anchors.fill: parent
         visible: root.asking
+        contentWidth: width
+        contentHeight: Math.max(height, qcard.height + 2 * root.edge)
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.VerticalFlick
+        interactive: contentHeight > height
+        // Each question is read from its start.
+        onVisibleChanged: contentY = 0
 
         readonly property var asked: root.controller.gateQuestion
         readonly property string text: question.asked.left === undefined ? "" : LagoonParentWording.gateQuestion(question.asked.left, question.asked.right)
 
         Item {
             id: qcard
-            readonly property real pad: root.compact ? 22 : 44
-            width: Math.min(parent.width - 2 * root.edge, 580)
+            readonly property real pad: root.short ? LagoonTheme.space3 : root.compact ? 22 : 44
+            width: Math.min(question.width - 2 * root.edge, 580)
             height: qparts.implicitHeight + 2 * pad
-            x: (parent.width - width) / 2
-            y: Math.max(root.edge, (parent.height - height) / 2)
+            x: (question.width - width) / 2
+            y: Math.max(root.edge, (question.contentHeight - height) / 2)
 
             LagoonPanel {
                 anchors.fill: parent

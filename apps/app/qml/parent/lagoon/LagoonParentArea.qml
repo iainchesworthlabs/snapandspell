@@ -40,7 +40,13 @@ FocusScope {
     LayoutMirroring.enabled: root.rightToLeft
     LayoutMirroring.childrenInherit: true
 
+    // The visible way back, Escape and the system back. A reset that is asking closes first, as
+    // Keep does.
     function back() {
+        if (sheet.active) {
+            sheet.keep();
+            return;
+        }
         root.controller.lock();
         root.page = "dashboard";
         root.closed();
@@ -151,6 +157,12 @@ FocusScope {
         z: 10
         readonly property var settingsPage: screen.item as LagoonParentSettings
         active: settingsPage !== null && settingsPage.asking !== ""
+
+        function keep() {
+            (screen.item as Item).forceActiveFocus();
+            sheet.settingsPage.keep();
+        }
+
         sourceComponent: LagoonParentResetSheet {
             label: sheet.settingsPage && sheet.settingsPage.asking === "stars" ? ParentWording.resetStars
                                                                                : ParentWording.resetBoards
@@ -161,10 +173,7 @@ FocusScope {
                 }
                 return stars ? ParentWording.resetStarsSays : ParentWording.resetBoardsSays;
             }
-            onKept: {
-                (screen.item as Item).forceActiveFocus();
-                sheet.settingsPage.keep();
-            }
+            onKept: sheet.keep()
             onCleared: {
                 (screen.item as Item).forceActiveFocus();
                 sheet.settingsPage.confirm();

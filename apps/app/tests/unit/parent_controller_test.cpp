@@ -16,6 +16,8 @@
 #include "demo_data.hpp"
 #include "parent_controller.hpp"
 #include "sns/calendar.hpp"
+#include "sns/goal_store.hpp"
+#include "sns/lexicon.hpp"
 #include "sns/scoring.hpp"
 #include "sns/settings.hpp"
 #include "sns/store.hpp"
@@ -1047,6 +1049,53 @@ TEST_CASE("a save that fails is said, and trying again says when it works",
     CHECK(controller.retrySave());
     CHECK(controller.storeNote().isEmpty());
     CHECK(notes == 2);
+}
+
+TEST_CASE("goal-word progress that cannot be kept is said too", "[app][parent][store][goal]") {
+    const TempDirectory dir;
+    const sns::Lexicon lexicon;
+    ParentController controller;
+    controller.openStore(dir.path() / "store.sns");
+    REQUIRE(controller.storeNote().isEmpty());
+
+    SECTION("a save that fails, and trying again") {
+        const auto folder = dir.path() / "goals";
+        sns::GoalOpenResult goals = sns::GoalStore::open(folder / "goals.sns");
+        controller.useGoalProgress(&goals.store, &lexicon, goals.status);
+        CHECK(controller.storeNote().isEmpty());
+
+        // A file where the folder should be: the word is counted and not written.
+        {
+            std::ofstream out(folder, std::ios::binary);
+            out << "in the way";
+        }
+        goals.store.record_goal("cat", false, 20739);
+        controller.refresh();
+        CHECK(controller.storeNote() == "unsaved");
+        CHECK_FALSE(controller.retrySave());
+        CHECK(controller.storeNote() == "unsaved");
+
+        std::filesystem::remove(folder);
+        CHECK(controller.retrySave());
+        CHECK(controller.storeNote().isEmpty());
+        CHECK(sns::GoalStore::open(folder / "goals.sns").store.data().jewels == 1);
+    }
+    SECTION("a file that could not be read") {
+        const auto file = dir.path() / "goals.sns";
+        {
+            std::ofstream out(file, std::ios::binary);
+            out << "not progress";
+        }
+        sns::GoalOpenResult goals = sns::GoalStore::open(file);
+        controller.useGoalProgress(&goals.store, &lexicon, goals.status);
+        CHECK(controller.storeNote() == "unreadable");
+    }
+    SECTION("progress held in memory only says nothing of its own") {
+        sns::GoalStore goals = sns::GoalStore::in_memory();
+        controller.useGoalProgress(&goals, &lexicon);
+        CHECK(controller.storeNote().isEmpty());
+        CHECK(controller.retrySave());
+    }
 }
 
 TEST_CASE("a setting that is already what it is does not touch the file", "[app][parent][store]") {

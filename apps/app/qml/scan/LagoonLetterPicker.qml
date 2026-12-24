@@ -36,13 +36,14 @@ ScanLagoonSheet {
     open: root.picked >= 0
     title: ScanWording.pickerTitle
     onClose: root.dismissed()
+    // Letters typed for one tile and not used are not offered to the next.
+    onPickedChanged: otherLetters.text = ""
 
     function choose(letters) {
         if (root.picked < 0) {
             return;
         }
         if (root.scan.setTile(root.picked, letters)) {
-            otherLetters.text = "";
             root.chosen();
         }
     }
@@ -213,6 +214,10 @@ ScanLagoonSheet {
                 font.capitalization: Font.AllUppercase
                 color: LagoonTheme.text
                 maximumLength: 3
+                // The letters as they are typed: no keyboard's own idea of the word, and nothing
+                // that a tile cannot hold.
+                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhUppercaseOnly | Qt.ImhLatinOnly
+                validator: RegularExpressionValidator { regularExpression: /[A-Za-z]{1,3}/ }
                 selectByMouse: true
                 clip: true
                 activeFocusOnTab: true

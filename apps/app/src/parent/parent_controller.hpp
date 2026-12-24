@@ -150,8 +150,10 @@ public:
     void useStore(sns::Store* store, sns::LoadStatus status = sns::LoadStatus::loaded);
 
     // The goal-word progress and the lists that name its families, not owned:
-    // both must outlive this. The resets then clear it too.
-    void useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon);
+    // both must outlive this. The resets then clear it too. `status` is how its
+    // file was opened, which the note says as it does the store's.
+    void useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon,
+                         sns::LoadStatus status = sns::LoadStatus::loaded);
 
     // Phase data, not owned; null for none.
     void usePhases(const sns::PhaseSet* phases);
@@ -298,6 +300,7 @@ private:
     sns::LoadStatus status_ = sns::LoadStatus::loaded;
     const sns::PhaseSet* phases_ = nullptr;
     sns::GoalStore* goals_ = nullptr;
+    sns::LoadStatus goals_status_ = sns::LoadStatus::loaded;
     const sns::Lexicon* lexicon_ = nullptr;
 
     std::function<sns::Day()> today_;

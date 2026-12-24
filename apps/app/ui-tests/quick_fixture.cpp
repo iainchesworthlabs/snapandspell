@@ -3,7 +3,9 @@
 
 #include <QAccessible>
 #include <QAccessibleActionInterface>
+#include <QCoreApplication>
 #include <QDir>
+#include <QKeyEvent>
 #include <QMetaEnum>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -57,7 +59,7 @@ QVariantMap describe(QAccessibleInterface* interface) {
     map.insert(QStringLiteral("available"), true);
     map.insert(QStringLiteral("role"),
                QString::fromLatin1(QMetaEnum::fromType<QAccessible::Role>().valueToKey(
-                   static_cast<int>(interface->role()))));
+                   static_cast<quint64>(interface->role()))));
     map.insert(QStringLiteral("name"), interface->text(QAccessible::Name));
     map.insert(QStringLiteral("description"), interface->text(QAccessible::Description));
     map.insert(QStringLiteral("focusable"), state.focusable);
@@ -327,6 +329,11 @@ void QuickFixture::useCamera() {
     if (scan_ != nullptr) {
         scan_->setCameraSource(cameras_.back().get());
     }
+}
+
+void QuickFixture::repeatKey(QObject* item, int key) const {
+    QKeyEvent event(QEvent::KeyPress, key, Qt::NoModifier, QString{}, true);
+    QCoreApplication::sendEvent(item, &event);
 }
 
 void QuickFixture::setContextProperty(const char* name, QObject* object) {

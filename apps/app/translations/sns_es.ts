@@ -426,15 +426,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>Esto borra los tableros anteriores y la cuenta de tableros jugados. Las joyas, las estrellas y Mis joyas se quedan.</translation>
+        <translation>Esto borra la cuenta de tableros jugados y las cifras de esta semana. Las joyas, las estrellas, Mis joyas y los tableros anteriores se quedan.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>Esto borra las joyas, las estrellas, los adhesivos y todas las palabras de Mis joyas. La cuenta de tableros jugados se queda.</translation>
+        <translation>Esto borra las joyas, las estrellas, los adhesivos, los tableros anteriores y todas las palabras de Mis joyas. La cuenta de tableros jugados se queda.</translation>
     </message>
     <message>
         <location line="+2"/>

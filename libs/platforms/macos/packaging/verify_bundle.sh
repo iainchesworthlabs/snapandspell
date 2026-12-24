@@ -76,6 +76,9 @@ for required in \
     "$macos/SnapAndSpell" \
     "$macos/dictionaries/en.txt" \
     "$macos/dice/3x3.txt" \
+    "$macos/lexicon/core-words.txt" \
+    "$macos/lexicon/blocked.txt" \
+    "$macos/lexicon/categories" \
     "$macos/NOTICES.txt"; do
   [ -e "$required" ] || fail "missing ${required#"$app"/}"
 done
