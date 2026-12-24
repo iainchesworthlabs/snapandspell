@@ -70,7 +70,7 @@ The game has no account and no network code. What your child does stays on your 
 
 ### Before you hand it over
 
-The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A block list applies at every level. It contains swear words, slurs, sexual words and crude words. The list matches whole words only, so it cannot catch every word that you do not want.
+The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A block list applies at every level. It contains rude words, slurs, sexual words, and words about drugs and suicide. The list matches whole words only, so it cannot catch every word that you do not want.
 
 ## Where to play
 
@@ -116,9 +116,13 @@ The words your child finds are English. The menus and buttons can also be in Fre
 
 Yes. Starter has short words and Explorer has longer words. Open has no list of words to find. In Open, each real word counts if it is not on the block list. You choose the first level, and your child can change it before each board.
 
+### Can my child play before they can read?
+
+Yes. Pip, the pink jewel, speaks each sentence aloud. On the first board, Pip shows how to make a word. Your device needs a voice for the language of the menus.
+
 ### Is progress saved?
 
-Yes. Your browser keeps it on your device. You lose the progress if you clear the site's data or play in a private window. The progress does not move to a different device.
+Yes. Your browser keeps it on your device, and your child can finish a board later. You lose the progress if you clear the site's data or play in a private window. The progress does not move to a different device.
 
 ## Last call
 
