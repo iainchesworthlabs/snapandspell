@@ -530,9 +530,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars, the board in play and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>此应用仅在此设备上保存：找到的词语和找到它们的日期、珠宝和星星、之前的棋盘、玩过多少个棋盘、使用帮助的次数以及您的设置。</translation>
+        <translation>此应用仅在此设备上保存：找到的词语和找到它们的日期、珠宝和星星、正在玩的棋盘、之前的棋盘、玩过多少个棋盘、使用帮助的次数以及您的设置。</translation>
     </message>
     <message>
         <location line="+2"/>

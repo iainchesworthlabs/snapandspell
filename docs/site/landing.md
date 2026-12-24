@@ -58,7 +58,7 @@ The board hides a few words. Each hidden word that your child finds becomes a je
 
 ### Nothing to lose
 
-The game never tells your child that they lost. The score never goes down, and there is no clock.
+The game never tells your child that they lost. There is no score and no clock.
 
 ### You set it up
 

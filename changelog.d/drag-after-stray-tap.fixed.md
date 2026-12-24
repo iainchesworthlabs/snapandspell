@@ -1,1 +1,0 @@
-**A tap by accident no longer blocks the next word.** When only one letter is chosen, a drag that starts at a letter that does not touch it starts a new word. Before, the board ignored the whole drag.

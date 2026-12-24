@@ -1,1 +1,0 @@
-**The two resets say correctly what they clear.** The first clears the board in play, the count of boards and the figures for the week. The second clears the jewels, the stars, the stickers, the earlier boards and My jewels.

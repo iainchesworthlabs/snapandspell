@@ -1,1 +1,0 @@
-**The dashboard shows what is new this week and ideas to try together.** Grown-ups see firsts, such as the first word with 5 letters or the first word in a family. They also see simple things to do with their child, chosen from the words found that week.
