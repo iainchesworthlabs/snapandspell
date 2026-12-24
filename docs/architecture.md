@@ -16,7 +16,7 @@ libs/
                          grapheme_binder.hpp  shake.hpp  game_rules.hpp
                          game_session.hpp  sound_it_out.hpp
                          calendar.hpp  settings.hpp  store.hpp  session_store.hpp
-                         parent_gate.hpp  dashboard.hpp
+                         parent_gate.hpp  dashboard.hpp  goal_report.hpp
                          feedback.hpp  motion.hpp
                          solver_work.hpp  binder_work.hpp  profiling_types.hpp
                          version.hpp.in (configured into a generated header)
@@ -27,7 +27,7 @@ libs/
                          grapheme_binder.cpp  shake.cpp  game_rules.cpp
                          game_session.cpp  sound_it_out.cpp
                          settings.cpp  store.cpp  store_format.cpp  session_store.cpp
-                         parent_gate.cpp  dashboard.cpp
+                         parent_gate.cpp  dashboard.cpp  goal_report.cpp
                          feedback.cpp  motion.cpp  version.cpp
                          ascii.hpp  draw.hpp  planter.hpp (internal)
     variants/            profiling-enabled/sns/profiling.hpp   (Tracy behind it)
