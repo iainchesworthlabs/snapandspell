@@ -317,18 +317,6 @@ bool QuickFixture::mediaBackendAvailable() const {
     return sns::app::test::mediaBackendAvailable();
 }
 
-void QuickFixture::useCamera() {
-    auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
-    backend->setAvailable(true);
-    backend->setProblem(QString());
-    // The source is kept for the fixture's lifetime: a model points at it, and
-    // a destroyed screen's destruction still calls close() on the model.
-    cameras_.push_back(std::make_unique<sns::app::CameraSource>(std::move(backend)));
-    if (scan_ != nullptr) {
-        scan_->setCameraSource(cameras_.back().get());
-    }
-}
-
 void QuickFixture::useRefusedCamera() {
     auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
     backend->setAvailable(true);
@@ -349,6 +337,18 @@ void QuickFixture::returnFromSettings(bool allowed) {
     if (scan_ != nullptr) {
         scan_->applicationStateChanged(Qt::ApplicationInactive);
         scan_->applicationStateChanged(Qt::ApplicationActive);
+    }
+}
+
+void QuickFixture::useCamera() {
+    auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
+    backend->setAvailable(true);
+    backend->setProblem(QString());
+    // The source is kept for the fixture's lifetime: a model points at it, and
+    // a destroyed screen's destruction still calls close() on the model.
+    cameras_.push_back(std::make_unique<sns::app::CameraSource>(std::move(backend)));
+    if (scan_ != nullptr) {
+        scan_->setCameraSource(cameras_.back().get());
     }
 }
 
