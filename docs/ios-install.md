@@ -19,8 +19,7 @@ nor a workflow artifact is private here, so this repository does not make one. H
 1. Install **TestFlight** from the App Store on the iPhone or iPad.
 2. Be invited as an internal tester by the owner (App Store Connect, the app, TestFlight, Internal Testing). The Apple ID you
    sign in to TestFlight with must be the one that was invited.
-3. Open TestFlight, choose **ICL Snap and Spell** and tap Install (or Update). The app is called Snap and Spell on
-   the Home Screen.
+3. Open TestFlight, choose **Snap and Spell** and tap Install (or Update).
 
 It needs **iOS 18 or later**, which is the minimum Qt 6.12 supports and the build's deployment target (`CMakePresets.json`,
 `ios-base`). The app asks for the camera only on the real-board screens, and says why; it keeps everything on the device.
@@ -29,7 +28,7 @@ It needs **iOS 18 or later**, which is the minimum Qt 6.12 supports and the buil
 
 Set up once, in the Apple developer portal and App Store Connect: the identifier `com.iainchesworthlabs.snapandspell`
 (Explicit, no capabilities), an **App Store Connect** distribution profile for it named `Snap and Spell App Store`
-(certificate `Apple Distribution`, no devices), the app record (the store name `ICL Snap and Spell` (the ICL only makes it unique across the App Store; the name under the icon is Snap and Spell), any SKU)
+(certificate `Apple Distribution`, no devices), the app record (the store name `Snap and Spell`, the same as the name under the icon, any SKU)
 and an Internal Testing group in its TestFlight tab. `docs/ios-signing.md` in `icl-common-infra` says where each comes from.
 
 In this repository the pieces are:
