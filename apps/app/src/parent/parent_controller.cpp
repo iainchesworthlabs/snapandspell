@@ -92,10 +92,10 @@ const QString unsaved_note = QStringLiteral("unsaved");
     return !persistent || save_error.has_value() ? unsaved_note : QString{};
 }
 
-// Goal-word progress that was never meant for a file says nothing of its own: the store
-// beside it is in memory too, and its note says so.
-[[nodiscard]] bool kept_in_file(const sns::GoalStore& goals) {
-    return !goals.file().empty();
+// Goal-word progress, or boards in play, never meant for a file say nothing of their own:
+// the store beside them is in memory too, and its note says so.
+[[nodiscard]] bool kept_in_file(const auto& store) {
+    return !store.file().empty();
 }
 
 [[nodiscard]] QString tier_name(std::size_t letters) {
@@ -238,6 +238,11 @@ void ParentController::useGoalProgress(sns::GoalStore* progress, const sns::Lexi
     goals_status_ = status;
     lexicon_ = lexicon;
     emit goalsChanged();
+    updateNote();
+}
+
+void ParentController::usePlaying(sns::PlayStore* playing) {
+    playing_ = playing;
     updateNote();
 }
 
@@ -560,8 +565,13 @@ bool ParentController::retrySave() {
     // save() alone does not: a save that works must also take "unsaved" away.
     store_->update_settings(store_->settings());
     const bool goals_saved = goals_ == nullptr || !kept_in_file(*goals_) || goals_->retry_save();
+    const bool playing_saved =
+        playing_ == nullptr || !kept_in_file(*playing_) || playing_->retry_save();
     updateNote();
-    return store_->persistent() && !store_->last_save_error().has_value() && goals_saved;
+    // The game says on its own screens when it is not saved.
+    emit storeEdited();
+    return store_->persistent() && !store_->last_save_error().has_value() && goals_saved &&
+           playing_saved;
 }
 
 void ParentController::refresh() {
@@ -587,7 +597,12 @@ void ParentController::updateNote() {
         goals_ != nullptr && kept_in_file(*goals_)
             ? note_for(goals_status_, goals_->persistent(), goals_->last_save_error())
             : QString{};
-    const QString note = kept.isEmpty() || goals == unsaved_note ? goals : kept;
+    QString note = kept.isEmpty() || goals == unsaved_note ? goals : kept;
+    // A board in play that could not be read is only a board: nothing is said of it.
+    if (playing_ != nullptr && kept_in_file(*playing_) &&
+        (!playing_->persistent() || playing_->last_save_error().has_value())) {
+        note = unsaved_note;
+    }
     if (note != note_) {
         note_ = note;
         emit storeNoteChanged();
@@ -889,6 +904,9 @@ void ParentController::resetBoardsAndFinds() {
     store_->reset_boards_and_finds();
     if (goals_ != nullptr) {
         goals_->reset_boards();
+    }
+    if (playing_ != nullptr) {
+        playing_->clear();
     }
     refresh();
     emit storeEdited();

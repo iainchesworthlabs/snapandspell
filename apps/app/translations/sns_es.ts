@@ -518,9 +518,9 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
+        <source>This clears the board in play, the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>Esto borra la cuenta de tableros jugados y las cifras de esta semana. Las joyas, las estrellas, Mis joyas y los tableros anteriores se quedan.</translation>
+        <translation>Esto borra el tablero en juego, la cuenta de tableros jugados y las cifras de esta semana. Las joyas, las estrellas, Mis joyas y los tableros anteriores se quedan.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -771,6 +771,11 @@
         <location line="+2"/>
         <source>Pip found the last one with you!</source>
         <translation>¡Pip encontró la última contigo!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>I cannot save your words. Tell a grown-up!</source>
+        <translation>No puedo guardar tus palabras. ¡Díselo a un adulto!</translation>
     </message>
     <message>
         <location line="+3"/>

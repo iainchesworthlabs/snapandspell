@@ -19,6 +19,7 @@
 #include "sns/lexicon.hpp"
 #include "sns/parent_gate.hpp"
 #include "sns/phase_data.hpp"
+#include "sns/play_store.hpp"
 #include "sns/store.hpp"
 
 namespace sns::app {
@@ -162,6 +163,10 @@ public:
     // file was opened, which the note says as it does the store's.
     void useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon,
                          sns::LoadStatus status = sns::LoadStatus::loaded);
+
+    // The boards in play, not owned: it must outlive this. The first reset clears
+    // it, and the note and Retry cover its file too.
+    void usePlaying(sns::PlayStore* playing);
 
     // Phase data, not owned; null for none.
     void usePhases(const sns::PhaseSet* phases);
@@ -313,6 +318,7 @@ private:
     const sns::PhaseSet* phases_ = nullptr;
     sns::GoalStore* goals_ = nullptr;
     sns::LoadStatus goals_status_ = sns::LoadStatus::loaded;
+    sns::PlayStore* playing_ = nullptr;
     const sns::Lexicon* lexicon_ = nullptr;
 
     std::function<sns::Day()> today_;

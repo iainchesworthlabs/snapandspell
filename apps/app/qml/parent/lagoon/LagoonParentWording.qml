@@ -182,7 +182,7 @@ QtObject {
     // What ParentWording says of the two resets and of what is kept was written before the game had
     // jewels. These are said instead where goal words are played.
     //: Under the question that asks before "Clear boards and finds".
-    readonly property string resetBoardsSaysGoals: qsTr("This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.")
+    readonly property string resetBoardsSaysGoals: qsTr("This clears the board in play, the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.")
     //: Under the question that asks before "Clear stars and stickers".
     readonly property string resetStarsSaysGoals: qsTr("This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.")
     //: In About, under Privacy.

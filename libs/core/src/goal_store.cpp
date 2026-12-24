@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <limits>
-#include <system_error>
 #include <utility>
 
 #include "store_files.hpp"
@@ -13,42 +12,12 @@ namespace sns {
 namespace {
 
 constexpr std::string_view header_tag = "sns-goals";
-constexpr std::string_view end_tag = "end";
 
+using detail::comma_parts;
+using detail::joined;
+using detail::kept_tile;
+using detail::kept_word;
 using detail::to_integer;
-
-// The word as the file keeps it, or nullopt for one it cannot hold.
-[[nodiscard]] std::optional<std::string> kept_word(std::string_view word) {
-    if (word.size() < store_min_word_letters || word.size() > store_max_word_letters) {
-        return std::nullopt;
-    }
-    std::string lower;
-    lower.reserve(word.size());
-    for (const char c : word) {
-        if (c >= 'A' && c <= 'Z') {
-            lower += static_cast<char>(c - 'A' + 'a');
-        } else if (c >= 'a' && c <= 'z') {
-            lower += c;
-        } else {
-            return std::nullopt;
-        }
-    }
-    return lower;
-}
-
-[[nodiscard]] std::vector<std::string_view> split_words(std::string_view line) {
-    std::vector<std::string_view> words;
-    std::size_t start = 0;
-    for (;;) {
-        const std::size_t end = line.find(' ', start);
-        if (end == std::string_view::npos) {
-            words.push_back(line.substr(start));
-            return words;
-        }
-        words.push_back(line.substr(start, end - start));
-        start = end + 1;
-    }
-}
 
 // The number after `key` ("jewels=12").
 [[nodiscard]] std::optional<std::uint64_t> keyed(std::string_view text, std::string_view key) {
@@ -94,13 +63,7 @@ using detail::to_integer;
     return true;
 }
 
-// The tokens of a board's tiles and finds, as the file keeps them.
-[[nodiscard]] bool kept_tile(std::string_view tile) {
-    return !tile.empty() && tile.size() <= 3 && std::ranges::all_of(tile, [](char c) {
-        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
-    });
-}
-
+// A find of an earlier board, as the file keeps it.
 [[nodiscard]] bool kept_find(std::string_view find) {
     return !find.empty() && find.size() <= 16 &&
            std::ranges::all_of(find, [](char c) { return (c >= 'a' && c <= 'z') || c == '_'; });
@@ -114,31 +77,6 @@ constexpr std::size_t max_board_finds = 200;
            board.columns <= max_board_side && board.tiles.size() == board.rows * board.columns &&
            std::ranges::all_of(board.tiles, kept_tile) && !board.found.empty() &&
            board.found.size() <= max_board_finds && std::ranges::all_of(board.found, kept_find);
-}
-
-[[nodiscard]] std::string joined(const std::vector<std::string>& parts) {
-    std::string text;
-    for (const std::string& part : parts) {
-        if (!text.empty()) {
-            text += ',';
-        }
-        text += part;
-    }
-    return text;
-}
-
-[[nodiscard]] std::vector<std::string> comma_parts(std::string_view text) {
-    std::vector<std::string> parts;
-    std::size_t start = 0;
-    for (;;) {
-        const std::size_t end = text.find(',', start);
-        if (end == std::string_view::npos) {
-            parts.emplace_back(text.substr(start));
-            return parts;
-        }
-        parts.emplace_back(text.substr(start, end - start));
-        start = end + 1;
-    }
 }
 
 [[nodiscard]] bool read_board(const std::vector<std::string_view>& f, GoalData& data) {
@@ -185,9 +123,7 @@ std::string serialize_goals(const GoalData& data) {
         out += "board " + std::to_string(board.rows) + ' ' + std::to_string(board.columns) + ' ' +
                joined(board.tiles) + ' ' + joined(board.found) + '\n';
     }
-    const std::string sum = detail::hex16(detail::checksum(out));
-    out += end_tag;
-    out += ' ' + sum + '\n';
+    detail::seal(out);
     return out;
 }
 
@@ -195,51 +131,15 @@ std::expected<GoalData, StoreError> parse_goals(std::string_view text) {
     if (text.size() > max_goal_store_bytes) {
         return std::unexpected(StoreError::too_large);
     }
-    // The lines, with a CR before the LF taken off: the checksum is over the
-    // lines, not over the bytes of the line endings.
-    std::vector<std::string_view> lines;
-    for (std::size_t start = 0; start < text.size();) {
-        const std::size_t end = std::min(text.find('\n', start), text.size());
-        std::string_view line = text.substr(start, end - start);
-        if (line.ends_with('\r')) {
-            line.remove_suffix(1);
-        }
-        lines.push_back(line);
-        start = end + 1;
-    }
-    while (!lines.empty() && lines.back().empty()) {
-        lines.pop_back();
-    }
-    if (lines.size() < 2) {
-        return std::unexpected(StoreError::corrupt);
-    }
-
-    const auto header = split_words(lines.front());
-    const auto version =
-        header.size() == 2 && header[0] == header_tag ? to_integer<int>(header[1]) : std::nullopt;
-    if (!version || *version < 1) {
-        return std::unexpected(StoreError::corrupt);
-    }
-    if (*version > goal_store_format_version) {
-        return std::unexpected(StoreError::newer_version);
-    }
-
-    std::string body;
-    for (std::size_t i = 0; i + 1 < lines.size(); ++i) {
-        body += lines[i];
-        body += '\n';
-    }
-    const auto last = split_words(lines.back());
-    if (last.size() != 2 || last[0] != end_tag ||
-        last[1] != detail::hex16(detail::checksum(body))) {
-        return std::unexpected(StoreError::corrupt);
+    const auto sealed = detail::unseal(text, header_tag, goal_store_format_version);
+    if (!sealed) {
+        return std::unexpected(sealed.error());
     }
 
     GoalData data;
     bool saw_level = false;
     bool saw_total = false;
-    for (std::size_t i = 1; i + 1 < lines.size(); ++i) {
-        const auto f = split_words(lines[i]);
+    for (const auto& f : sealed->lines) {
         bool good = false;
         if (f[0] == "level" && f.size() == 2 && !saw_level) {
             const auto level = level_from_string(f[1]);
@@ -261,7 +161,7 @@ std::expected<GoalData, StoreError> parse_goals(std::string_view text) {
             good = read_day(f, data);
         } else if (f[0] == "word") {
             good = read_word(f, data);
-        } else if (f[0] == "board" && *version >= 2) {
+        } else if (f[0] == "board" && sealed->version >= 2) {
             good = read_board(f, data);
         }
         if (!good) {
@@ -307,51 +207,13 @@ GoalStore GoalStore::in_memory() {
 }
 
 GoalOpenResult GoalStore::open(const std::filesystem::path& file) {
+    auto opened = detail::open_whole<GoalData>(file, max_goal_store_bytes, parse_goals);
     GoalOpenResult result;
     result.store.file_ = file;
-
-    std::error_code error;
-    const bool exists = std::filesystem::exists(file, error);
-    if (error) {
-        result.status = LoadStatus::cannot_read;
-        return result;
-    }
-    if (!exists) {
-        result.store.persistent_ = true;
-        return result;
-    }
-    const std::uintmax_t size = std::filesystem::file_size(file, error);
-    std::optional<std::string> text;
-    if (!error && size <= max_goal_store_bytes) {
-        text = detail::read_file(file);
-    }
-    if (error || (size <= max_goal_store_bytes && !text)) {
-        result.status = LoadStatus::cannot_read;
-        return result;
-    }
-
-    std::expected<GoalData, StoreError> parsed = std::unexpected(StoreError::too_large);
-    if (text) {
-        parsed = parse_goals(*text);
-    }
-    if (parsed) {
-        result.store.data_ = *std::move(parsed);
-        result.store.persistent_ = true;
-        result.status = LoadStatus::loaded;
-        return result;
-    }
-    if (parsed.error() == StoreError::newer_version) {
-        result.status = LoadStatus::newer_version;
-        return result;
-    }
-    // Damaged: set aside under another name, and a new one begun. If it cannot
-    // be moved, it is left where it is and nothing is saved over it.
-    result.status = LoadStatus::unreadable;
-    const std::filesystem::path aside = detail::unused_sibling(file, ".unreadable");
-    if (!aside.empty() && detail::set_aside(file, aside)) {
-        result.kept = aside;
-        result.store.persistent_ = true;
-    }
+    result.store.data_ = std::move(opened.data);
+    result.store.persistent_ = opened.persistent;
+    result.status = opened.status;
+    result.kept = std::move(opened.kept);
     return result;
 }
 

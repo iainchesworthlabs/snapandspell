@@ -265,7 +265,7 @@ checksum, the temporary file and rename, the damaged file set aside as
 `goals.sns.unreadable` and the newer version left alone are the store's rules.
 Reset's first step clears the boards cleared and day lines; its second the words,
 jewels and stars and the earlier boards. The level stays. A goal board in
-progress is not saved: leaving the program loses the board, not what was found on it.
+play is kept in a file of its own ([below](#the-board-in-play)).
 
 **The earlier boards (version 2, owner's decision of 2026-12-16).** The boards a child left with something found
 on them, made and real alike, feed the Earlier boards sheet, and they are kept
@@ -275,6 +275,36 @@ lines already) and never a time. A file with no board is still written as `sns-g
 a build from before version 2, which leaves a version 2 file alone as it does any later one (no data is lost: it
 is not written over). A version 1 file is read as one with no boards, and a `board` line in a version 1 file is
 refused as damage. Nothing is migrated and no file is rewritten until a board is first kept.
+
+### The board in play
+
+Added on 2026-12-24 as a **third file, `playing.sns`, in the store's directory** (`sns/play_store.hpp`), so
+that a board is not lost when the program closes. The formats and versions of `store.sns` and `goals.sns` are
+unchanged: a file from any earlier version loads as before, a build from before this never opens
+`playing.sns`, and someone with no such file has no board to go on with.
+
+```
+sns-playing 1
+solo starter 3 3 C,A,T,D,O,G,S,U,N dog,sun cat,sun,cot dog
+real open 3 3 C,A,T,D,O,G,S,U,N - - -
+end <checksum>
+```
+
+There is at most one line for the board Solo Play made (`solo`) and one for a real board (`real`). The fields are
+the level, rows, columns, the tiles row by row, the goal words in the order of the slots, the words found in the
+order found, and the words the help was shown for. `-` is an empty list. No day or time is kept, and what a find
+earned is in `goals.sns` already.
+
+- **Written** when the board is made, after each find and when help is shown. **Taken away** when the board is
+  cleared, finished or left with Back, and by the first reset, which also ends the board on the screen.
+- **Taken up** at start-up for Solo Play, so Play opens the board. A real board is taken up when a grown-up sets up
+  the same letters at the same level; with other letters it goes to the earlier boards.
+- **Not taken up** when a goal word is no longer in the word lists. A bonus word that is no longer in them is left out.
+- The checksum, the temporary file and rename, the damaged file set aside and the newer version left alone are the
+  store's rules.
+
+When any of the program's files cannot be written, Pip says so on the play screen and the summary, and the
+dashboard's note and its Retry cover all three files.
 
 ### What the game session hands over
 

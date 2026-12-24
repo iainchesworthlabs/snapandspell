@@ -70,6 +70,7 @@ QVariantList goal_answers(const std::vector<sns::GoalTarget>& targets, int colum
 struct QuickGoals::Game {
     sns::Store store = sns::Store::in_memory();
     sns::GoalStore progress = sns::GoalStore::in_memory();
+    sns::PlayStore playing = sns::PlayStore::in_memory();
     std::unique_ptr<sns::app::GoalModel> model;
 };
 
@@ -80,17 +81,43 @@ QuickGoals::~QuickGoals() = default;
 void QuickGoals::reset() {}
 
 sns::app::GoalModel* QuickGoals::make(int seed, const QString& level, int size) {
+    sns::app::GoalModel* model = add(std::make_unique<Game>(), seed);
+    model->setLevel(level);
+    model->chooseSize(size);
+    return model;
+}
+
+sns::app::GoalModel* QuickGoals::reopened(sns::app::GoalModel* game) {
+    const auto from =
+        std::ranges::find(games_, game, [](const auto& each) { return each->model.get(); });
+    if (from == games_.end()) {
+        return nullptr;
+    }
+    auto next = std::make_unique<Game>();
+    next->store = (*from)->store;
+    next->progress = (*from)->progress;
+    next->playing = (*from)->playing;
+    return add(std::move(next), 1);
+}
+
+sns::app::GoalModel* QuickGoals::makeUnsaved(int seed) {
     auto game = std::make_unique<Game>();
+    // A directory is no file to write, wherever the suite runs.
+    game->progress =
+        sns::GoalStore::open(std::filesystem::path{SNS_QUICK_DATA_DIRECTORY} / "lexicon").store;
+    return add(std::move(game), seed);
+}
+
+sns::app::GoalModel* QuickGoals::add(std::unique_ptr<Game> game, int seed) {
     const sns::app::GoalContext context{.dictionary = &data().dictionary,
                                         .lexicon = &data().lexicon,
                                         .dice = &data().dice,
                                         .progress = &game->progress,
                                         .store = &game->store,
+                                        .playing = &game->playing,
                                         .today = [] { return sns::day_from_civil(2026, 10, 16); },
                                         .seed = static_cast<std::uint32_t>(seed)};
     game->model = std::make_unique<sns::app::GoalModel>(context);
-    game->model->setLevel(level);
-    game->model->chooseSize(size);
     sns::app::GoalModel* model = game->model.get();
     QQmlEngine::setObjectOwnership(model, QQmlEngine::CppOwnership);
     games_.push_back(std::move(game));

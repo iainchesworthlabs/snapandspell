@@ -69,7 +69,10 @@ TestCase {
     function make(seed, level, size, w, h) {
         testCase.width = w || 834
         testCase.height = h || 1112
-        const game = goals.make(seed || 7, level || "starter", size || 3)
+        return show(goals.make(seed || 7, level || "starter", size || 3))
+    }
+    // A screen over that game.
+    function show(game) {
         const screen = createTemporaryObject(screenComponent, testCase,
                                              { goal: game, width: testCase.width, height: testCase.height })
         verify(screen !== null)

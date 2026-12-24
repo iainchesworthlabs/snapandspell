@@ -518,9 +518,9 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
+        <source>This clears the board in play, the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>这会清除玩过几个棋盘的记录和本周的记录。珠宝、星星、我的珠宝和以前的棋盘会保留。</translation>
+        <translation>这会清除正在玩的棋盘、玩过几个棋盘的记录和本周的记录。珠宝、星星、我的珠宝和以前的棋盘会保留。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -771,6 +771,11 @@
         <location line="+2"/>
         <source>Pip found the last one with you!</source>
         <translation>Pip 和你一起找到了最后一个！</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>I cannot save your words. Tell a grown-up!</source>
+        <translation>我不能保存你的词。请找大人来！</translation>
     </message>
     <message>
         <location line="+3"/>

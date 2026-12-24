@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <optional>
 #include <string>
@@ -73,6 +74,13 @@ struct Fixture {
     TempDirectory directory;
     sns::Store store = sns::Store::in_memory();
     sns::GoalOpenResult goals = sns::GoalStore::open(directory.path() / "goals.sns");
+    sns::PlayOpenResult playing = sns::PlayStore::open(directory.path() / "playing.sns");
+
+    // The program closed and opened again: what is not in the files is gone.
+    void restart() {
+        goals = sns::GoalStore::open(directory.path() / "goals.sns");
+        playing = sns::PlayStore::open(directory.path() / "playing.sns");
+    }
 
     [[nodiscard]] sns::app::GoalContext context(std::uint32_t seed) {
         return {.dictionary = &data().dictionary,
@@ -80,6 +88,7 @@ struct Fixture {
                 .dice = &data().dice,
                 .progress = &goals.store,
                 .store = &store,
+                .playing = &playing.store,
                 .today = [] { return sns::Day{20800}; },
                 .seed = seed};
     }
@@ -720,4 +729,171 @@ TEST_CASE("letters that are not a square board are not played", "[app][goal]") {
 
     GoalModel without{sns::app::GoalContext{}};
     CHECK_FALSE(without.playBoard(3, 3, real_tiles));
+}
+
+// ---------------------------------------------------------------------------
+// The board in play, from one run to the next (sns::PlayStore).
+
+TEST_CASE("a board in play is there when the program opens again", "[app][goal]") {
+    Fixture fixture;
+    const std::uint32_t seed = seed_with_a_bonus();
+    const auto expected = sns::make_goal_board(sources(), 4, sns::Level::starter, seed);
+    REQUIRE(expected.has_value());
+    const auto bonus = std::ranges::find_if(expected->words, [&](const sns::FoundWord& word) {
+        return !std::ranges::contains(expected->targets, word.word, &sns::GoalTarget::word);
+    });
+    REQUIRE(bonus != expected->words.end());
+    QStringList tiles;
+    {
+        GoalModel model(fixture.context(seed));
+        CHECK_FALSE(model.resume());
+        model.chooseSize(4);
+        deal(model);
+        tiles = model.tiles();
+        trace(model, expected->targets[0].path);
+        trace(model, bonus->path);
+        model.askHelp();
+        REQUIRE(model.foundCount() == 1);
+    }
+
+    fixture.restart();
+    GoalModel model(fixture.context(1));
+    CHECK(model.state() == "box");
+    REQUIRE(model.resume());
+    CHECK(model.state() == "playing");
+    CHECK(model.tiles() == tiles);
+    CHECK(model.boardLevel() == "starter");
+    CHECK(model.targetCount() == static_cast<int>(expected->targets.size()));
+    CHECK(model.foundCount() == 1);
+    CHECK(model.stars() == 1);
+    CHECK(model.hintLevel() == 0);
+    CHECK(slot_value(model, 0, GoalSlotModel::foundRole).toBool());
+    CHECK_FALSE(slot_value(model, 1, GoalSlotModel::foundRole).toBool());
+    CHECK_FALSE(model.resume());  // it is on the table already
+
+    // What is found again earns nothing, and the rest clears the board.
+    trace(model, expected->targets[0].path);
+    CHECK(model.totalJewels() == 1);
+    for (std::size_t i = 1; i < expected->targets.size(); ++i) {
+        trace(model, expected->targets[i].path);
+    }
+    CHECK(model.state() == "cleared");
+    CHECK(model.totalJewels() == static_cast<int>(expected->targets.size()));
+    // The help shown before the program closed still counts.
+    CHECK(fixture.goals.store.data().days.back().helped == 1);
+
+    fixture.restart();
+    GoalModel after(fixture.context(1));
+    CHECK_FALSE(after.resume());
+}
+
+TEST_CASE("a board that was put away does not come back", "[app][goal]") {
+    Fixture fixture;
+    GoalModel model(fixture.context(7));
+    deal(model);
+    CHECK(fixture.playing.store.data().solo.has_value());
+    SECTION("by Back") {
+        model.back();
+    }
+    SECTION("by Finish") {
+        model.finish();
+    }
+    SECTION("while it was shaken") {
+        model.back();
+        model.start();
+        REQUIRE(spin_until([&model] { return model.state() == "shaking"; }));
+        CHECK(fixture.playing.store.data().solo.has_value());
+        model.back();
+    }
+    CHECK_FALSE(fixture.playing.store.data().solo.has_value());
+    fixture.restart();
+    GoalModel after(fixture.context(7));
+    CHECK_FALSE(after.resume());
+    CHECK(after.state() == "box");
+}
+
+TEST_CASE("a real board of the last run is taken up when it is set up again", "[app][goal]") {
+    Fixture fixture;
+    const sns::GoalBoard expected = on_real_tiles(sns::Level::starter);
+    {
+        GoalModel solo(fixture.context(7));
+        deal(solo);
+        GoalModel real(fixture.context(1));
+        REQUIRE(real.playBoard(3, 3, real_tiles));
+        trace(real, expected.targets[0].path);
+        REQUIRE(real.foundCount() == 1);
+    }
+    fixture.restart();
+    // Each of the two is kept apart from the other.
+    CHECK(fixture.playing.store.data().solo.has_value());
+
+    SECTION("the same letters") {
+        GoalModel real(fixture.context(1));
+        REQUIRE(real.playBoard(3, 3, real_tiles));
+        CHECK(real.state() == "playing");
+        CHECK(real.foundCount() == 1);
+        CHECK(real.earlierBoards().isEmpty());
+    }
+    SECTION("other letters: the one left is among the earlier boards") {
+        QStringList other = real_tiles;
+        other[0] = "B";
+        GoalModel real(fixture.context(1));
+        REQUIRE(real.playBoard(3, 3, other));
+        CHECK(real.tiles() == other);
+        CHECK(real.foundCount() == 0);
+        REQUIRE(real.earlierBoards().size() == 1);
+        CHECK(real.earlierBoards().first().toMap().value("tiles").toStringList() == real_tiles);
+    }
+    CHECK(fixture.playing.store.data().solo.has_value());
+}
+
+TEST_CASE("clearing the boards takes away the one in play", "[app][goal][parent]") {
+    Fixture fixture;
+    GoalModel model(fixture.context(7));
+    sns::app::ParentController parent;
+    parent.useGoalProgress(&fixture.goals.store, &data().lexicon);
+    parent.usePlaying(&fixture.playing.store);
+    QObject::connect(&parent, &sns::app::ParentController::storeEdited, &model,
+                     &GoalModel::storeEdited);
+    deal(model);
+    REQUIRE(parent.setGoalLevel("explorer"));
+    CHECK(model.state() == "playing");  // only a reset ends it
+
+    parent.resetStarsAndStickers();
+    CHECK(model.state() == "playing");
+    parent.resetBoardsAndFinds();
+    CHECK(model.state() == "box");
+    CHECK(model.earlierBoards().isEmpty());
+    CHECK(fixture.playing.store.data() == sns::PlayData{});
+}
+
+TEST_CASE("the game and the parent area say when nothing is saved", "[app][goal][parent]") {
+    Fixture fixture;
+    const std::filesystem::path folder = fixture.directory.path() / "later";
+    fixture.goals = sns::GoalStore::open(folder / "goals.sns");
+    fixture.playing = sns::PlayStore::open(folder / "playing.sns");
+    std::ofstream(folder) << "a file, where the directory should be";
+
+    sns::OpenResult settings = sns::Store::open(fixture.directory.path() / "store.sns");
+    sns::app::ParentController parent;
+    parent.useStore(&settings.store, settings.status);
+    parent.useGoalProgress(&fixture.goals.store, &data().lexicon);
+    parent.usePlaying(&fixture.playing.store);
+    CHECK(parent.storeNote().isEmpty());
+
+    GoalModel model(fixture.context(7));
+    QObject::connect(&parent, &sns::app::ParentController::storeEdited, &model,
+                     &GoalModel::storeEdited);
+    CHECK_FALSE(model.saveFailed());
+    deal(model);
+    CHECK(model.saveFailed());
+    CHECK_FALSE(parent.retrySave());
+    CHECK(parent.storeNote() == "unsaved");
+
+    REQUIRE(std::filesystem::remove(folder));
+    CHECK(parent.retrySave());
+    CHECK(parent.storeNote().isEmpty());
+    CHECK_FALSE(model.saveFailed());
+    CHECK(model.state() == "playing");
+    CHECK(sns::PlayStore::open(folder / "playing.sns").store.data().solo.has_value());
 }
