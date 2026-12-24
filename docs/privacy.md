@@ -9,7 +9,7 @@ layout: prose
 
 Snap and Spell is a word game for children aged 5 to 6. Iain Chesworth Labs makes it. This policy covers the app and the web version.
 
-This policy applies from 11 December 2026.
+This policy applies from 25 December 2026.
 
 ## Summary
 
@@ -27,7 +27,7 @@ The game saves three small files to keep a child's progress. They contain:
 - the number of boards finished, and how often the game gave help
 - the letters of the last boards on which a child found a word, for "Earlier boards"
 - the type of each word found on those boards (a word to find in a family, or a bonus word)
-- a board that is not finished: its letters, the words found, the words still to find and the words that had help
+- each board that is not finished: its letters, the words found, the words still to find and the words that had help
 - the settings that a grown-up chose
 
 The game never asks for a name, an age or an email address. The files hold no picture, no sound and no location.

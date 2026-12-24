@@ -34,7 +34,7 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <li><h3>Nothing to lose</h3><p>The game never tells your child that they lost. There is no score and no clock.</p></li>
 <li><h3>You set it up</h3><p>Open For grown-ups, hold the button for two seconds and answer a times-table question. Then choose the level, the size of the board and the quantity of help for your child.</p></li>
 <li><h3>Private by design</h3><p>The game has no account and no network code. What your child does stays on your device.</p></li>
-<li><h3>Before you hand it over</h3><p>The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A block list applies at every level. It contains swear words, slurs, sexual words and crude words. The list matches whole words only, so it cannot catch every word that you do not want.</p></li>
+<li><h3>Before you hand it over</h3><p>The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A block list applies at every level. It contains rude words, slurs, sexual words, and words about drugs and suicide. The list matches whole words only, so it cannot catch every word that you do not want.</p></li>
 </ul>
 </div></section>
 
@@ -72,7 +72,8 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <details open><summary>Is it really free?</summary><p>Yes. There is nothing to buy and there are no adverts. The game is also open source.</p></details>
 <details><summary>What language are the words?</summary><p>The words your child finds are English. The menus and buttons can also be in French, Spanish, German, Yiddish, Hebrew, Chinese or Japanese.</p></details>
 <details><summary>Can I change how hard the words are?</summary><p>Yes. Starter has short words and Explorer has longer words. Open has no list of words to find. In Open, each real word counts if it is not on the block list. You choose the first level, and your child can change it before each board.</p></details>
-<details><summary>Is progress saved?</summary><p>Yes. Your browser keeps it on your device. You lose the progress if you clear the site's data or play in a private window. The progress does not move to a different device.</p></details>
+<details><summary>Can my child play before they can read?</summary><p>Yes. Pip, the pink jewel, speaks each sentence aloud. On the first board, Pip shows how to make a word. Your device needs a voice for the language of the menus.</p></details>
+<details><summary>Is progress saved?</summary><p>Yes. Your browser keeps it on your device, and your child can finish a board later. You lose the progress if you clear the site's data or play in a private window. The progress does not move to a different device.</p></details>
 <p class="sns-faq-links"><a href="support/">Get help</a> &middot; <a href="privacy/">Read the privacy policy</a></p>
 </div>
 </div></section>
