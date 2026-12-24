@@ -22,19 +22,19 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <section class="icl-section" id="play"><div class="icl-wrap">
 <h2>How a game goes</h2>
 <ol class="sns-steps">
-<li><h3>Shake the box</h3><p>The letters tumble and land as a new board.</p></li>
-<li><h3>Find a word</h3><p>Pick letters that touch, one after another, to spell a word.</p></li>
-<li><h3>Collect a jewel</h3><p>The board hides a few words to find, and each one becomes a jewel. Any other real word earns a bonus star. My jewels keeps the collection.</p></li>
+<li><h3>Shake the box</h3><p>The letters fall and make a new board.</p></li>
+<li><h3>Find a word</h3><p>Choose letters that touch, one after the other, to spell a word.</p></li>
+<li><h3>Collect a jewel</h3><p>The board hides a few words. Each hidden word that your child finds becomes a jewel. Each other real word gives a bonus star. My jewels shows the collection.</p></li>
 </ol>
 </div></section>
 
 <section class="icl-section icl-section--tint" id="parents"><div class="icl-wrap">
 <h2>For grown-ups</h2>
 <ul class="sns-cards">
-<li><h3>Nothing to lose</h3><p>There is no game over, no buzzer and no score that goes down. There is no clock.</p></li>
-<li><h3>You set it up</h3><p>Open For grown-ups, hold the button for two seconds and answer a times-table question. There you choose the level, the size of the board and how much help your child can ask for.</p></li>
+<li><h3>Nothing to lose</h3><p>The game never tells your child that they lost. The score never goes down, and there is no clock.</p></li>
+<li><h3>You set it up</h3><p>Open For grown-ups, hold the button for two seconds and answer a times-table question. Then choose the level, the size of the board and the quantity of help for your child.</p></li>
 <li><h3>Private by design</h3><p>The game has no account and no network code. What your child does stays on your device.</p></li>
-<li><h3>Before you hand it over</h3><p>The words to find come from lists written for young children. Other words count as bonus words if they are in a large English dictionary. A short block list of swear words, slurs, sexual words and crude words applies at every level, but it matches whole words only and cannot promise to catch every word you might object to.</p></li>
+<li><h3>Before you hand it over</h3><p>The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A short block list applies at every level. It contains swear words, slurs, sexual words and crude words. The list matches whole words only, so it cannot catch every word that you do not want.</p></li>
 </ul>
 </div></section>
 
@@ -44,7 +44,7 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <!-- held-until 1.0.0 --><li>
 <p class="sns-state">Available now</p>
 <h3>In a web browser</h3>
-<p>Nothing to install. It is best on a computer or a tablet. The first visit downloads about 12 MB.</p>
+<p>You do not install anything. The game is best on a computer or a tablet. The first visit downloads about 12 MB.</p>
 <a class="icl-button" href="play/">Play in your browser</a>
 </li>
 <li>
@@ -61,7 +61,7 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <li>
 <p class="sns-state">Not available yet</p>
 <h3>Apps for phones and tablets</h3>
-<p>Apps for iPad, iPhone and Android are being made. They will be free too.</p>
+<p>We are making apps for iPad, iPhone and Android. They will also be free.</p>
 </li>
 </ul>
 </div></section>
@@ -71,8 +71,8 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <div class="icl-faq">
 <details open><summary>Is it really free?</summary><p>Yes. There is nothing to buy and there are no adverts. The game is also open source.</p></details>
 <details><summary>What language are the words?</summary><p>The words your child finds are English. The menus and buttons can also be in French, Spanish, German, Yiddish, Hebrew, Chinese or Japanese.</p></details>
-<details><summary>Can I change how hard the words are?</summary><p>Yes. Starter asks for short words and Explorer asks for longer words. Open has no list of words to find, and any real word that is not on the block list counts. You choose the first level, and your child can change it before each board.</p></details>
-<details><summary>Is progress saved?</summary><p>Your browser keeps it on your device. It is lost if you clear the site's data or play in a private window, and it does not move to another device.</p></details>
+<details><summary>Can I change how hard the words are?</summary><p>Yes. Starter has short words and Explorer has longer words. Open has no list of words to find. In Open, each real word counts if it is not on the block list. You choose the first level, and your child can change it before each board.</p></details>
+<details><summary>Is progress saved?</summary><p>Yes. Your browser keeps it on your device. You lose the progress if you clear the site's data or play in a private window. The progress does not move to a different device.</p></details>
 <p class="sns-faq-links"><a href="support/">Get help</a> &middot; <a href="privacy/">Read the privacy policy</a></p>
 </div>
 </div></section>

@@ -42,15 +42,15 @@ Free, with no adverts, no accounts and nothing to buy. Nothing your child does i
 
 ### Shake the box
 
-The letters tumble and land as a new board.
+The letters fall and make a new board.
 
 ### Find a word
 
-Pick letters that touch, one after another, to spell a word.
+Choose letters that touch, one after the other, to spell a word.
 
 ### Collect a jewel
 
-The board hides a few words to find, and each one becomes a jewel. Any other real word earns a bonus star. My jewels keeps the collection.
+The board hides a few words. Each hidden word that your child finds becomes a jewel. Each other real word gives a bonus star. My jewels shows the collection.
 
 ## For grown-ups
 
@@ -58,11 +58,11 @@ The board hides a few words to find, and each one becomes a jewel. Any other rea
 
 ### Nothing to lose
 
-There is no game over, no buzzer and no score that goes down. There is no clock.
+The game never tells your child that they lost. The score never goes down, and there is no clock.
 
 ### You set it up
 
-Open For grown-ups, hold the button for two seconds and answer a times-table question. There you choose the level, the size of the board and how much help your child can ask for.
+Open For grown-ups, hold the button for two seconds and answer a times-table question. Then choose the level, the size of the board and the quantity of help for your child.
 
 ### Private by design
 
@@ -70,7 +70,7 @@ The game has no account and no network code. What your child does stays on your 
 
 ### Before you hand it over
 
-The words to find come from lists written for young children. Other words count as bonus words if they are in a large English dictionary. A short block list of swear words, slurs, sexual words and crude words applies at every level, but it matches whole words only and cannot promise to catch every word you might object to.
+The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A short block list applies at every level. It contains swear words, slurs, sexual words and crude words. The list matches whole words only, so it cannot catch every word that you do not want.
 
 ## Where to play
 
@@ -80,7 +80,7 @@ The words to find come from lists written for young children. Other words count 
 
 Available now
 
-Nothing to install. It is best on a computer or a tablet. The first visit downloads about 12 MB.
+You do not install anything. The game is best on a computer or a tablet. The first visit downloads about 12 MB.
 
 ### On a computer
 
@@ -98,7 +98,7 @@ The first release will have a web version and downloads for Windows, macOS and L
 
 Not available yet
 
-Apps for iPad, iPhone and Android are being made. They will be free too.
+We are making apps for iPad, iPhone and Android. They will also be free.
 
 ## Questions
 
@@ -114,11 +114,11 @@ The words your child finds are English. The menus and buttons can also be in Fre
 
 ### Can I change how hard the words are?
 
-Yes. Starter asks for short words and Explorer asks for longer words. Open has no list of words to find, and any real word that is not on the block list counts. You choose the first level, and your child can change it before each board.
+Yes. Starter has short words and Explorer has longer words. Open has no list of words to find. In Open, each real word counts if it is not on the block list. You choose the first level, and your child can change it before each board.
 
 ### Is progress saved?
 
-Your browser keeps it on your device. It is lost if you clear the site's data or play in a private window, and it does not move to another device.
+Yes. Your browser keeps it on your device. You lose the progress if you clear the site's data or play in a private window. The progress does not move to a different device.
 
 ## Last call
 
