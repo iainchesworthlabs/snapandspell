@@ -143,10 +143,15 @@ Item {
             id: pip
             anchors.verticalCenter: parent.verticalCenter
             size: root.pipSize
+            speaks: true
+            onPressed: bubble.again()
             pose: root.stage === "shaking" ? "cheer" : root.stage === "lid" ? "look"
                   : root.stage === "drop" ? "happy" : "idle"
         }
         SpeechBubble {
+            id: bubble
+            objectName: "boxBubble"
+            voiced: true
             anchors.verticalCenter: parent.verticalCenter
             compact: root.compact
             // Beside the box in a short window the sentence may not be taller than Pip, or it pushes the

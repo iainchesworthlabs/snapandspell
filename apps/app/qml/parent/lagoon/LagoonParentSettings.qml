@@ -14,6 +14,8 @@ Item {
     required property var controller
     // The name of the voice that says the words, or "" where there is none.
     property string voiceName: ""
+    // The voice of Pip's sentences, which are in the language of the menus.
+    property string pipVoiceName: ""
 
     readonly property var s: controller.settings
     readonly property bool wide: width > height && width >= 900
@@ -269,6 +271,23 @@ Item {
                             Layout.fillWidth: true
                             role: "caption"
                             text: root.voiceName.length > 0 ? root.voiceName : LagoonParentWording.settingsVoiceNone
+                            color: LagoonTheme.textSoft
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                    // In English it is the voice above.
+                    LagoonParentSettingRow {
+                        objectName: "setting_pip_voice"
+                        Layout.fillWidth: true
+                        visible: LagoonTheme.language !== "en"
+                        compact: root.compact
+                        title: LagoonParentWording.settingsPipVoice
+                        hint: root.pipVoiceName.length > 0 ? "" : LagoonParentWording.settingsPipVoiceHint
+                        LagoonLabel {
+                            objectName: "setting_pip_voice_name"
+                            Layout.fillWidth: true
+                            role: "caption"
+                            text: root.pipVoiceName.length > 0 ? root.pipVoiceName : LagoonParentWording.settingsVoiceNone
                             color: LagoonTheme.textSoft
                             wrapMode: Text.WordWrap
                         }

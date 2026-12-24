@@ -49,6 +49,10 @@ class FeedbackEngine : public QObject {
 
     // The name of the voice that says the words (Speech::voiceName), for the parent area.
     Q_PROPERTY(QString voiceName READ voiceName CONSTANT)
+    // The interface's language (LanguageManager::code), which Pip's sentences are said in,
+    // and the name of the voice that says them (empty where the device has none for it).
+    Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
+    Q_PROPERTY(QString lineVoiceName READ lineVoiceName NOTIFY languageChanged)
 
     // The music bed (docs/design/lagoon/sound.md): heard while the parent has
     // Music on, the master Sound switch is on and the screen showing wants it.
@@ -69,12 +73,18 @@ public:
     [[nodiscard]] int utterances() const noexcept;
     [[nodiscard]] int hapticsRequested() const noexcept { return haptics_requested_; }
     [[nodiscard]] QString voiceName() const { return speech_.voiceName(); }
+    [[nodiscard]] QString language() const { return language_; }
+    void setLanguage(const QString& language);
+    [[nodiscard]] QString lineVoiceName() const { return speech_.lineVoiceName(); }
 
     // One cue from the screens or a model: "rattle", "tile", "tile-landed",
     // "word", "tick", "chime", "cleared", "speak", "tap", "jewel", "bonus",
-    // "hint", "pip", "already", "not-a-word" or "screen". A kind that is not one
-    // of those is ignored: the seam is not a place to be strict with a child's
-    // game.
+    // "hint", "pip", "already", "not-a-word", "screen", "line" or "line-now". A kind that is not
+    // one of those is ignored: the seam is not a place to be strict with a child's game.
+    //
+    // "line" is a sentence of Pip's, said when the voice is free; "line-now" is the
+    // same sentence asked for again by a press on Pip, said at once. "screen" also ends
+    // what is being said: it was about the screen that has gone.
     //
     // "trace" plays nothing: its detail is how many tiles the trace now holds,
     // so that the next "tile" plays the note for its place. A screen sends it
@@ -108,6 +118,7 @@ public:
 
 signals:
     void settingsChanged();
+    void languageChanged();
     void requestsChanged();
     void musicEnabledChanged();
     void musicWantedChanged();
@@ -130,6 +141,7 @@ private:
     bool music_wanted_ = false;
     const sns::PhaseIndex* phase_ = nullptr;
     bool phonics_board_ = false;
+    QString language_ = QStringLiteral("en");
     QVariantMap settings_map_;
     sns::FeedbackSettings settings_;
     int haptics_requested_ = 0;

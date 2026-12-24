@@ -416,7 +416,7 @@
         <location line="+4"/>
         <source>The privacy policy is at:</source>
         <extracomment>In About, before the web address of the privacy policy.</extracomment>
-        <translation>מדיניות הפרטיות נמצאת בכתובת:</translation>
+        <translation>מדיניות הפרטיות נמצאתם בכתובת:</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -464,6 +464,16 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Voice for Pip</source>
+        <translation>הקול של Pip</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pip speaks the language of the menus. To hear Pip, add a voice for that language in the settings of the device. Then open the game again.</source>
+        <translation>Pip מדבר בשפה של התפריטים. כדי לשמוע את Pip, מוסיפים קול לשפה הזאת בהגדרות המכשיר. אחר כך פותחים את המשחק שוב.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>No voice on this device</source>
         <translation>אין קול במכשיר הזה</translation>
     </message>
@@ -471,7 +481,7 @@
 <context>
     <name>LagoonPlayWording</name>
     <message>
-        <location filename="../qml/solo/LagoonPlayWording.qml" line="+11"/>
+        <location filename="../qml/solo/LagoonPlayWording.qml" line="+13"/>
         <source>Back</source>
         <translation>חזרה</translation>
     </message>
@@ -636,6 +646,26 @@
         <translation>מצאתם!</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>A bonus word!</source>
+        <translation>מילת בונוס!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Slide your finger over the glowing letters!</source>
+        <translation>מחליקים אצבע על האותיות הזוהרות!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Now tap the big tick!</source>
+        <translation>עכשיו לוחצים על הסימן הגדול!</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Slide over letters to make a word!</source>
+        <translation>מחליקים על אותיות כדי ליצור מילה!</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Hmm, not that one.</source>
         <translation>הממ, לא זו.</translation>
@@ -741,7 +771,57 @@
         <translation>מילה עם %1 אותיות.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
+        <source>You found an animal!</source>
+        <translation>מצאתם חיה!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found part of your body!</source>
+        <translation>מצאתם חלק של הגוף!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to wear!</source>
+        <translation>מצאתם משהו ללבוש!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a colour!</source>
+        <translation>מצאתם צבע!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a family word!</source>
+        <translation>מצאתם מילה של משפחה!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to eat!</source>
+        <translation>מצאתם משהו לאכול!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something at home!</source>
+        <translation>מצאתם משהו מהבית!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something outside!</source>
+        <translation>מצאתם משהו מבחוץ!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a shape!</source>
+        <translation>מצאתם צורה!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something that goes!</source>
+        <translation>מצאתם משהו שנוסע!</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Animals</source>
         <translation>בעלי חיים</translation>
     </message>
@@ -868,7 +948,7 @@
     <message>
         <location line="+0"/>
         <source>You found all %1 words!</source>
-        <translation>מצאת את כל %1 המילים!</translation>
+        <translation>מצאתם את כל %1 המילים!</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1526,6 +1606,14 @@
         <location line="+1"/>
         <source>Nothing moves between devices. A new device starts fresh.</source>
         <translation>שום דבר לא עובר בין מכשירים. מכשיר חדש מתחיל מאפס.</translation>
+    </message>
+</context>
+<context>
+    <name>Pip</name>
+    <message>
+        <location filename="../qml/lagoon/Pip.qml" line="+145"/>
+        <source>Hear Pip again</source>
+        <translation>לשמוע את Pip שוב</translation>
     </message>
 </context>
 <context>

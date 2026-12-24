@@ -13,6 +13,8 @@
 // QTextToSpeech::availableEngines() first) answers false here and the caller's
 // say() is a harmless no-op.
 
+#include "speech_queue.hpp"
+
 namespace sns::app {
 
 class SpeechBackend {
@@ -24,9 +26,15 @@ public:
     SpeechBackend& operator=(const SpeechBackend&) = delete;
 
     [[nodiscard]] bool available() const;
-    // The name of the voice that says the words, or empty with no engine. Makes the engine.
-    [[nodiscard]] QString voice_name() const;
-    void say(const QString& text, double volume);
+    // The language of SpeechVoice::line, one of the interface's codes ("en" at first).
+    void set_language(const QString& language);
+    // The name of the voice, or empty where there is none for its language; makes the engine.
+    [[nodiscard]] QString voice_name(SpeechVoice voice) const;
+    // In place of whatever is being said. Says nothing without a voice, except that an
+    // English word is then left to the device's default one.
+    void say(const QString& text, double volume, SpeechVoice voice);
+    // Whether something is being said at this moment.
+    [[nodiscard]] bool speaking() const;
     void stop();
 
 private:

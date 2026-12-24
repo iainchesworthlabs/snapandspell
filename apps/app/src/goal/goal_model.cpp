@@ -677,6 +677,16 @@ void GoalModel::askHelp() {
     clearHelp();
 }
 
+void GoalModel::showFirstWord() {
+    if (state_ != State::playing || !session_ || !helpAllowed() || targetCount() == 0 ||
+        hint_level_ != 0) {
+        return;
+    }
+    if (session_->help()) {
+        showHint(help_level_ == sns::HelpLevel::two_letters ? 3 : 1);
+    }
+}
+
 void GoalModel::bringHelp() {
     if (!helpAllowed() || !session_ || session_->cleared()) {
         return;

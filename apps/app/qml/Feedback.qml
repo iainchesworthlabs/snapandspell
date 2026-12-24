@@ -11,7 +11,8 @@ import QtQuick
 //
 // kinds: "speak" (detail: the picture's or word's name), "tap" (a UI press),
 // "rattle", "tile" (the tile's letters), "tile-landed" (the pitch), "word"
-// (the word), "tick", "chime", "cleared".
+// (the word), "tick", "chime", "cleared", "line" (a sentence of Pip's, in the
+// interface's language) and "line-now" (the same, asked for again).
 //
 // `engine` is null in a stub shell or a test suite, where only the signal is
 // recorded: the cue is still emitted, and nothing is played.

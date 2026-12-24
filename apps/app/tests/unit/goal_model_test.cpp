@@ -488,6 +488,30 @@ TEST_CASE("with one goal word left, the help has a last rung that shows every ti
     CHECK(model.hintLevel() == 0);
 }
 
+TEST_CASE("the first game's guide lights a whole word, and no more than the parent allows",
+          "[app][goal]") {
+    Fixture fixture;
+    GoalModel model(fixture.context(7));
+    model.showFirstWord();
+    CHECK(model.hintLevel() == 0);  // no board yet
+    deal(model);
+    model.showFirstWord();
+    CHECK(model.hintLevel() == 3);
+    REQUIRE(model.hintSlot() >= 0);
+    CHECK(model.hintTiles().size() == model.hintLetters());
+    // Help me puts it away, as it does the last rung.
+    model.askHelp();
+    CHECK(model.hintLevel() == 0);
+
+    model.setHelpLevel("start");
+    model.showFirstWord();
+    CHECK(model.hintLevel() == 1);
+    CHECK(model.hintTiles().size() == 1);
+    model.setHelpLevel("off");
+    model.showFirstWord();
+    CHECK(model.hintLevel() == 0);
+}
+
 TEST_CASE("leaving while a board is being made gives it up", "[app][goal]") {
     Fixture fixture;
     GoalModel model(fixture.context(1));

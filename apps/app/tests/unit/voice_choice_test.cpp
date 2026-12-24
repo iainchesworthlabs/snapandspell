@@ -10,12 +10,13 @@
 
 namespace {
 
-using sns::app::choose_english_voice;
+using sns::app::choose_voice;
 using sns::app::VoiceCandidate;
 
 // The index chosen, or -1 for no voice.
-int pick(const std::vector<VoiceCandidate>& voices, std::string_view device) {
-    const auto chosen = choose_english_voice(voices, device);
+int pick(const std::vector<VoiceCandidate>& voices, std::string_view device,
+         std::string_view language = "en") {
+    const auto chosen = choose_voice(voices, language, device);
     return chosen ? static_cast<int>(*chosen) : -1;
 }
 
@@ -24,8 +25,8 @@ int pick(const std::vector<VoiceCandidate>& voices, std::string_view device) {
 TEST_CASE("a voice for another language is never chosen to say an English word",
           "[app][feedback][voice]") {
     const std::vector<VoiceCandidate> voices{{"Hedda", "de-DE"}, {"Hortense", "fr-FR"}};
-    CHECK_FALSE(choose_english_voice(voices, "de-DE").has_value());
-    CHECK_FALSE(choose_english_voice({}, "en-GB").has_value());
+    CHECK_FALSE(choose_voice(voices, "en", "de-DE").has_value());
+    CHECK_FALSE(choose_voice({}, "en", "en-GB").has_value());
 
     // The device's own language does not matter when it is not English: the words are.
     const std::vector<VoiceCandidate> mixed{{"Hedda", "de-DE"}, {"Hazel", "en-GB"}};
@@ -91,4 +92,49 @@ TEST_CASE("a name that only begins like a novelty voice is not one", "[app][feed
     const std::vector<VoiceCandidate> located{{"Fred (English (US))", "en-US"},
                                               {"Winifred", "en-US"}};
     CHECK(pick(located, "en-US") == 1);
+}
+
+TEST_CASE("Pip's sentences get a voice of the interface's language, and no other",
+          "[app][feedback][voice]") {
+    const std::vector<VoiceCandidate> voices{
+        {"Daniel", "en-GB"}, {"Thomas", "fr-FR"},   {"Monica", "es-ES"}, {"Anna", "de-DE"},
+        {"Carmit", "he-IL"}, {"Tingting", "zh-CN"}, {"Kyoko", "ja-JP"}};
+    // Whatever the device's own language is.
+    CHECK(pick(voices, "en-GB", "fr") == 1);
+    CHECK(pick(voices, "en-GB", "es") == 2);
+    CHECK(pick(voices, "ja-JP", "de") == 3);
+    CHECK(pick(voices, "en-GB", "he") == 4);
+    CHECK(pick(voices, "", "zh_CN") == 5);
+    CHECK(pick(voices, "en-GB", "ja") == 6);
+    // Yiddish is written as Hebrew is, and a Hebrew voice cannot read it.
+    CHECK(pick(voices, "en-GB", "yi") == -1);
+}
+
+TEST_CASE("the interface language's own region comes before the device's",
+          "[app][feedback][voice]") {
+    const std::vector<VoiceCandidate> chinese{
+        {"Meijia", "zh-TW"}, {"Sinji", "zh-HK"}, {"Tingting", "zh-CN"}};
+    CHECK(pick(chinese, "zh-TW", "zh_CN") == 2);
+    const std::vector<VoiceCandidate> spanish{{"Monica", "es-ES"}, {"Paulina", "es-MX"}};
+    CHECK(pick(spanish, "es-MX", "es") == 1);
+    CHECK(pick(spanish, "en-US", "es") == 0);
+}
+
+TEST_CASE("a script is not a region, and an old code for a language is the language",
+          "[app][feedback][voice]") {
+    const std::vector<VoiceCandidate> chinese{{"Meijia", "zh-Hant-TW"}, {"Tingting", "zh-Hans-CN"}};
+    CHECK(pick(chinese, "", "zh_CN") == 1);
+    CHECK(pick({{"Mandarin", "cmn-CN"}}, "", "zh_CN") == 0);
+    CHECK(pick({{"Cantonese", "yue-HK"}}, "", "zh_CN") == -1);
+    CHECK(pick({{"Carmit", "iw-IL"}}, "", "he") == 0);
+    CHECK(pick({{"Yiddish", "ji"}}, "", "yi") == 0);
+}
+
+TEST_CASE("Apple's Eloquence voices are robots in every language", "[app][feedback][voice]") {
+    const std::vector<VoiceCandidate> german{{"Eddy (German (Germany))", "de-DE"},
+                                             {"Grandma (German (Germany))", "de-DE"},
+                                             {"Anna", "de-DE"}};
+    CHECK(pick(german, "de-DE", "de") == 2);
+    // "Flo" must not catch "Florence".
+    CHECK(pick({{"Flo", "fr-FR"}, {"Florence", "fr-FR"}}, "", "fr") == 1);
 }

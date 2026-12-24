@@ -464,6 +464,16 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Voice for Pip</source>
+        <translation>Pip 的语音</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pip speaks the language of the menus. To hear Pip, add a voice for that language in the settings of the device. Then open the game again.</source>
+        <translation>Pip 说的是菜单的语言。要听到 Pip 说话，请在设备的设置中添加该语言的语音，然后重新打开游戏。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>No voice on this device</source>
         <translation>此设备上没有语音</translation>
     </message>
@@ -471,7 +481,7 @@
 <context>
     <name>LagoonPlayWording</name>
     <message>
-        <location filename="../qml/solo/LagoonPlayWording.qml" line="+11"/>
+        <location filename="../qml/solo/LagoonPlayWording.qml" line="+13"/>
         <source>Back</source>
         <translation>返回</translation>
     </message>
@@ -636,6 +646,26 @@
         <translation>你找到了！</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>A bonus word!</source>
+        <translation>一个奖励词！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Slide your finger over the glowing letters!</source>
+        <translation>用手指滑过发光的字母！</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Now tap the big tick!</source>
+        <translation>现在点一下大对勾！</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Slide over letters to make a word!</source>
+        <translation>滑过字母，拼出一个单词！</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Hmm, not that one.</source>
         <translation>嗯，不是这个。</translation>
@@ -741,7 +771,57 @@
         <translation>一个词，%1 个字母。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
+        <source>You found an animal!</source>
+        <translation>你找到了一个动物！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found part of your body!</source>
+        <translation>你找到了身体的一部分！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to wear!</source>
+        <translation>你找到了可以穿的东西！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a colour!</source>
+        <translation>你找到了一种颜色！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a family word!</source>
+        <translation>你找到了一个家人单词！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something to eat!</source>
+        <translation>你找到了可以吃的东西！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something at home!</source>
+        <translation>你找到了家里的东西！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something outside!</source>
+        <translation>你找到了户外的东西！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found a shape!</source>
+        <translation>你找到了一个形状！</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You found something that goes!</source>
+        <translation>你找到了会跑的东西！</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Animals</source>
         <translation>动物</translation>
     </message>
@@ -1525,6 +1605,14 @@
         <location line="+1"/>
         <source>Nothing moves between devices. A new device starts fresh.</source>
         <translation>任何内容都不会在设备之间移动。新设备从头开始。</translation>
+    </message>
+</context>
+<context>
+    <name>Pip</name>
+    <message>
+        <location filename="../qml/lagoon/Pip.qml" line="+145"/>
+        <source>Hear Pip again</source>
+        <translation>再听一次 Pip 说话</translation>
     </message>
 </context>
 <context>

@@ -566,6 +566,17 @@ TestCase {
         verify(!says(view, LagoonParentWording.settingsVoiceHint))
     }
 
+    // Pip speaks the language of the menus, by a voice that may not be there.
+    function test_thePageNamesPipsVoiceInAnotherLanguage() {
+        const view = openSettings()
+        compare(named(view, "setting_pip_voice").visible, false)
+        LagoonTheme.language = "de"
+        compare(named(view, "setting_pip_voice").visible, true)
+        compare(named(view, "setting_pip_voice_name").text, LagoonParentWording.settingsVoiceNone)
+        verify(says(view, LagoonParentWording.settingsPipVoiceHint))
+        LagoonTheme.language = "en"
+    }
+
     // --- the resets ----------------------------------------------------------
     function sheetOf(view) {
         return named(view, "resetSheet")

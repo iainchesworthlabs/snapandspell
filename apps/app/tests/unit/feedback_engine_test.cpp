@@ -672,3 +672,63 @@ TEST_CASE("the music bed steps back under speech and fades away without a touch"
     engine.musicBed().advance(2s);
     CHECK(volume == 1.0);
 }
+
+// --- Pip's sentences --------------------------------------------------------------
+
+TEST_CASE("a sentence of Pip's is said while Sound is on, whatever the other rows say",
+          "[app][feedback][line]") {
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+    engine.setSettings(parent_settings(true, false, QStringLiteral("off"), QStringLiteral("off")));
+
+    engine.cue(QStringLiteral("line"), QStringLiteral("You found an animal!"));
+    engine.cue(QStringLiteral("line-now"), QStringLiteral("Pick one. Then shake!"));
+    REQUIRE(heard.speech.size() == 2);
+    CHECK(heard.speech[0].first == QStringLiteral("You found an animal!"));
+    CHECK(heard.speech[1].first == QStringLiteral("Pick one. Then shake!"));
+    CHECK(heard.sounds.empty());
+
+    engine.setSettings(
+        parent_settings(false, false, QStringLiteral("full"), QStringLiteral("full")));
+    engine.cue(QStringLiteral("line"), QStringLiteral("You found an animal!"));
+    engine.cue(QStringLiteral("line-now"), QStringLiteral("You found an animal!"));
+    CHECK(heard.speech.size() == 2);
+}
+
+TEST_CASE("the engine tells of a change of the language Pip speaks", "[app][feedback][line]") {
+    FeedbackEngine engine;
+    int changes = 0;
+    QObject::connect(&engine, &FeedbackEngine::languageChanged, &engine, [&changes] { ++changes; });
+    CHECK(engine.language() == QStringLiteral("en"));
+    engine.setLanguage(QStringLiteral("fr"));
+    engine.setLanguage(QStringLiteral("fr"));
+    CHECK(engine.language() == QStringLiteral("fr"));
+    CHECK(changes == 1);
+}
+
+TEST_CASE("a word is said at once and a sentence waits its turn", "[app][feedback][line]") {
+    using sns::app::SpeechQueue;
+    using sns::app::SpeechVoice;
+    const sns::app::Utterance word{QStringLiteral("cat"), 1.0, SpeechVoice::word};
+    const auto line = [](const char* text) {
+        return sns::app::Utterance{QString::fromLatin1(text), 1.0, SpeechVoice::line};
+    };
+
+    SpeechQueue queue;
+    // Nothing is being said: both start.
+    CHECK(queue.ask(word, false));
+    CHECK(queue.ask(line("Hello!"), false));
+    // The word is being said: the sentence waits, and only the latest of them.
+    CHECK_FALSE(queue.ask(line("You found an animal!"), true));
+    CHECK_FALSE(queue.ask(line("You found all 3 words!"), true));
+    CHECK(queue.waiting());
+    const auto next = queue.take();
+    REQUIRE(next);
+    CHECK(next->text == QStringLiteral("You found all 3 words!"));
+    CHECK_FALSE(queue.take());
+    // The next word is said over anything, and what waited is out of date.
+    CHECK_FALSE(queue.ask(line("Hmm, not that one."), true));
+    CHECK(queue.ask(word, true));
+    CHECK_FALSE(queue.waiting());
+}

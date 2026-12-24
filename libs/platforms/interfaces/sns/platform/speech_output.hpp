@@ -18,17 +18,23 @@
 
 namespace sns::platform {
 
-// Whether there is a voice to say a word with, at this moment.
+// `language` is one of the interface's codes ("en", "zh_CN"): what is said is in it, and only a
+// voice of that language says it.
+
+// Whether there is an English voice, which is what the words of the board need, at this moment.
 [[nodiscard]] bool speech_output_available();
 
-// The name of the voice a word would be said with, as the platform gives it ("Daniel (Enhanced)"),
-// or an empty string where there is none. Shown to a parent so that a voice that sounds wrong can
-// be named; nothing reads it back.
-[[nodiscard]] std::string speech_voice_name();
+// The name of the voice of a language, as the platform gives it ("Daniel (Enhanced)"), or an empty
+// string where there is none. Shown to a parent so that a voice that sounds wrong can be named;
+// nothing reads it back.
+[[nodiscard]] std::string speech_voice_name(std::string_view language);
 
 // Says `utf8` (a word or a sentence) at `volume` (0 to 1), in place of whatever is being said.
 // Never blocks, says nothing where there is no voice, and is safe to call at any time.
-void speak(std::string_view utf8, double volume);
+void speak(std::string_view utf8, std::string_view language, double volume);
+
+// Whether something is being said, or is about to be, at this moment.
+[[nodiscard]] bool speaking();
 
 // Stops whatever is being said. Safe when nothing is.
 void stop_speaking();

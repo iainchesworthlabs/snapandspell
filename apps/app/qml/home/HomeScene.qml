@@ -82,6 +82,7 @@ Item {
         compact: root.compact || root.low
         tail: root.low ? "start" : "down"
         text: LagoonHomeWording.greeting
+        voiced: true
         maximumWidth: Math.max(80, root.width - 2 * root.pad - (root.low ? root.pipSize + LagoonTheme.space4 : 0))
         width: implicitWidth
         height: implicitHeight
@@ -96,6 +97,8 @@ Item {
         id: buddy
         objectName: "homePip"
         size: root.pipSize
+        speaks: true
+        onPressed: speech.again()
         // Happy while saying hello, then idle: breathing, blinking and in the end asleep. With reduced
         // motion there is no idle movement, and Pip keeps the happy face.
         pose: root.greeting || LagoonTheme.reducedMotion ? "happy" : "idle"

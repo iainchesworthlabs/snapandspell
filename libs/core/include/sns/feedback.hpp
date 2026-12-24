@@ -43,6 +43,9 @@ enum class FeedbackCue {
     already,     // a word that is already found
     not_a_word,  // "not-a-word": the brief has this silent, so no screen need emit it
     screen,      // one screen gives way to another
+    // Pip's sentences, in the interface's language; `detail` is the sentence.
+    line,      // said when it is shown, in its turn
+    line_now,  // "line-now": the child pressed Pip to hear it again
 };
 
 [[nodiscard]] std::string_view to_string(FeedbackCue cue) noexcept;
@@ -93,11 +96,15 @@ struct CuePlan {
     bool speak_sequence = false;
     // The cue's detail said as a whole word or sentence (a picture's name).
     bool speak_text = false;
+    // The cue's detail is a sentence of Pip's: said by a voice of the interface's
+    // language, where everything else is said by an English one.
+    bool speak_line = false;
     HapticCue haptic = HapticCue::none;
 };
 
 // The plan for a cue. `detail` is the word for "word" and "bonus", the letters for "tile",
-// the pitch for "tile-landed" and the name for "speak"; the others ignore it.
+// the pitch for "tile-landed", the name for "speak" and the sentence for "line" and
+// "line-now"; the others ignore it.
 //
 // The rules, all from the design's table:
 //   - the master Sound switch silences every asset and every spoken word;
@@ -107,6 +114,8 @@ struct CuePlan {
 //   - a bonus word is said as a goal word is;
 //   - quiet lowers both the celebration asset and the spoken word;
 //   - Sound it out full and word both say the word; off says nothing;
+//   - Pip's sentences are instructions, not celebrations: the master switch
+//     alone silences them;
 //   - Vibration off drops every haptic and changes no sound;
 //   - a real word that is not today's is a soft tick and nothing else;
 //   - not a word makes no sound today: the models emit no cue for it. The

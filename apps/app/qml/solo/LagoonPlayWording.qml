@@ -7,6 +7,8 @@ import QtQuick
 // (docs/design/lagoon/DESIGN.md, section 9). A clue never has the word it is a clue for: it says the
 // word's family and how long it is.
 QtObject {
+    id: root
+
     // --- the bar ------------------------------------------------------------
     readonly property string back: qsTr("Back")
     readonly property string close: qsTr("Close")
@@ -56,6 +58,12 @@ QtObject {
 
     readonly property string howMany: qsTr("How many can you find?")
     readonly property string youFoundIt: qsTr("You found it!")
+    // What is said of a bonus word, which has just been said itself.
+    readonly property string bonusAloud: qsTr("A bonus word!")
+    // The first game: how a word is made.
+    readonly property string guideSlide: qsTr("Slide your finger over the glowing letters!")
+    readonly property string guideDone: qsTr("Now tap the big tick!")
+    readonly property string guideAnyWord: qsTr("Slide over letters to make a word!")
     readonly property string notThatOne: qsTr("Hmm, not that one.")
     readonly property string foundBefore: qsTr("You found that one already!")
     // Pip fills the last slot when the child has found many words and not that one.
@@ -101,6 +109,34 @@ QtObject {
             return qsTr("Something that goes. %1 letters.").arg(letters);
         default:
             return qsTr("A word with %1 letters.").arg(letters);
+        }
+    }
+
+    // A goal word found: its family.
+    function foundFamily(family) {
+        switch (family) {
+        case "animals":
+            return qsTr("You found an animal!");
+        case "body":
+            return qsTr("You found part of your body!");
+        case "clothes":
+            return qsTr("You found something to wear!");
+        case "colors":
+            return qsTr("You found a colour!");
+        case "family":
+            return qsTr("You found a family word!");
+        case "food":
+            return qsTr("You found something to eat!");
+        case "home":
+            return qsTr("You found something at home!");
+        case "nature":
+            return qsTr("You found something outside!");
+        case "shapes":
+            return qsTr("You found a shape!");
+        case "transport":
+            return qsTr("You found something that goes!");
+        default:
+            return root.youFoundIt;
         }
     }
 

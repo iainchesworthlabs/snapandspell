@@ -242,6 +242,13 @@ ApplicationWindow {
         }
     }
 
+    // Pip's sentences are said in the language they are written in.
+    Binding {
+        target: window.feedback
+        property: "language"
+        value: window.languageManager.code
+    }
+
     // The music bed plays on Home, the box and My jewels, and not on a board or in
     // the grown-ups' screens (docs/design/lagoon/sound.md). Whether it plays at all
     // is the parent's Music setting, which the engine reads with the others.
@@ -435,6 +442,7 @@ ApplicationWindow {
             // desktops, where the drag stands in), and the parent's switch for it.
             motionSource: window.motion
             shakeEnabled: window.parentController.settings.shake === true
+            guidesFirstGame: !window.smoke
             // The window draws the water, behind the safe area too.
             showBackground: false
             onHomeRequested: Navigation.home()

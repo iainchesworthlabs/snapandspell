@@ -34,7 +34,7 @@ struct CueName {
     std::string_view name;
 };
 
-constexpr std::array<CueName, 16> cue_names = {{
+constexpr std::array<CueName, 18> cue_names = {{
     {FeedbackCue::speak, "speak"},
     {FeedbackCue::tap, "tap"},
     {FeedbackCue::rattle, "rattle"},
@@ -51,6 +51,8 @@ constexpr std::array<CueName, 16> cue_names = {{
     {FeedbackCue::already, "already"},
     {FeedbackCue::not_a_word, "not-a-word"},
     {FeedbackCue::screen, "screen"},
+    {FeedbackCue::line, "line"},
+    {FeedbackCue::line_now, "line-now"},
 }};
 
 // A celebration asset's share of the master volume.
@@ -113,6 +115,11 @@ CuePlan plan_cue(FeedbackCue cue, std::string_view detail, const FeedbackSetting
             // A picture's or a found word's name: the platform's voice, never a
             // short asset (there is no recording of every word).
             plan.speak_text = audible && !detail.empty();
+            return plan;
+
+        case FeedbackCue::line:
+        case FeedbackCue::line_now:
+            plan.speak_line = audible && !detail.empty();
             return plan;
 
         case FeedbackCue::tap:

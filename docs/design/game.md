@@ -179,6 +179,15 @@ the block list does not touch it, and the
 stands there. The list is short on purpose and is not a promise that no word a
 parent would dislike can appear.
 
+**The first game.** A child who has found nothing yet is shown how a word is made.
+A moment after the first board arrives, every tile of the next word lights with its
+place in it, and Pip says to slide a finger over the letters. If she taps them
+instead, Pip points to the tick. The guide ends with her first find, or when she
+presses Help me. It keeps to the parent's help setting: with **start tile only** or
+**off**, and on an Open board, Pip says how a word is made and the word is not lit.
+Nothing is saved for it: "nothing found yet" is read from the collection, so the
+reset that clears the collection brings the guide back.
+
 **Never stuck.** Decided by the author on 2026-12-12, after a six-year-old found
 eight real words on a 3x3 board and could not find the one asked for. A child who
 is finding words is not left with a board she cannot clear. The session counts the

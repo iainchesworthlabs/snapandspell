@@ -39,7 +39,7 @@ A new game starts on Starter. A grown-up chooses the level in **For grown-ups**.
 
 ### There is no sound in the browser
 
-Sound and spoken words depend on the browser. A browser allows sound only after the first touch or click, and it reads words aloud only if it has an English voice on your device.
+Sound and spoken words depend on the browser. A browser allows sound only after the first touch or click, and it reads words aloud only if it has an English voice on your device. Pip speaks the language of the menus, and needs a voice for that language.
 
 ### The page is too big for my screen
 

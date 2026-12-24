@@ -129,6 +129,7 @@ FocusScope {
             controller: root.controller
             // Asked when the page is made, not before: naming the voice makes the engine.
             voiceName: root.feedback ? root.feedback.voiceName : ""
+            pipVoiceName: root.feedback ? root.feedback.lineVoiceName ?? "" : ""
         }
     }
     Component {

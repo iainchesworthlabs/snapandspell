@@ -85,7 +85,7 @@ class GoalModel : public QObject {
 
     // The help. `helpLevel` is the parent's "off", "start" or "two". `hintLevel`
     // is the rung showing: 0 none, 1 the start tile and the clue, 2 the first
-    // two tiles, 3 every tile of the word (only with one word left). The help
+    // two tiles, 3 every tile of the word (only with one word left, or in showFirstWord). The help
     // also comes by itself after a few bonus words, and a board with one word
     // left is finished with the child after a few more (askHelp, bringHelp);
     // neither happens when the parent has help off. The clue is `hintFamily` ("" is "a word") and
@@ -192,6 +192,9 @@ public:
     // The next rung: the start tile and clue of the next word, then (when the
     // parent allows two letters) the second tile, then put away.
     Q_INVOKABLE void askHelp();
+    // The first game's guide: the whole of the next word lit at once (rung 3), with the start
+    // tile alone where the parent allows no more. Nothing with help off or no word to find.
+    Q_INVOKABLE void showFirstWord();
     // The clue for one empty slot, which the child has tapped.
     Q_INVOKABLE void askAbout(int slot);
 
