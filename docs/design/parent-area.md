@@ -411,9 +411,10 @@ The notes on rows below that are shown are as built; those for the rows no longe
   (dashboard.md, roadmap). The setting is stored and validated; the screen's row shows
   only when `ParentController.schoolFonts` has a font, and that list is an
   always-empty stub.
-- **Vibration** is stored and applied to nothing on the desktops (no haptic
-  backend); **Sound it out** changes only whether the word is said, because no
-  phoneme clip exists; **Phase** (no longer shown) was read once at the start of the run.
+- **Vibration** shows only on a device that can vibrate, so not on an iPad or a
+  desktop; **Sound it out** changes only whether the word is said, because no
+  phoneme clip exists, so it offers "The word only" and Off (a saved `full` is kept
+  and shows as "The word only"); **Phase** (no longer shown) was read once at the start of the run.
 - **Language** is one of the eight codes or System (the device's own when it is one
   of the eight, English otherwise). It is applied at once by `LanguageManager`
   (`apps/app/src/language_manager.*`), which installs the catalogue, calls

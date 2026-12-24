@@ -26,6 +26,7 @@ void PathTracer::setBoard(std::size_t rows, std::size_t columns, std::vector<boo
     ignored_ = false;
     moved_ = false;
     press_on_last_ = false;
+    restart_.reset();
 }
 
 void PathTracer::setGeometry(double tile, double gap) {
@@ -80,6 +81,7 @@ PathTracer::Event PathTracer::press(Point at) {
     ignored_ = false;
     moved_ = false;
     press_on_last_ = false;
+    restart_.reset();
     last_point_ = at;
 
     const auto hit = nearest(at, tolerance_.press);
@@ -106,6 +108,9 @@ PathTracer::Event PathTracer::press(Point at) {
     }
     // A non-neighbour, or a tile already used: ignored, not an error.
     ignored_ = true;
+    if (path_.size() == 1) {
+        restart_ = *hit;
+    }
     return Event::none;
 }
 
@@ -158,13 +163,30 @@ bool PathTracer::step(Point at) {
 }
 
 PathTracer::Event PathTracer::move(Point at) {
-    if (!active_ || ignored_) {
+    if (!active_ || (ignored_ && !restart_)) {
         return Event::none;
     }
     // One zone per pointer event, not per walked step: a move is the input
     // path's per-event work (the hit tests below, and the path display the
     // change triggers in QML). It nests inside the QML seam's `ui.trace`.
     auto zone = sns::profiling::zone<"input.trace">();
+    if (!restart_) {
+        return walk(at) ? Event::changed : Event::none;
+    }
+    // Is this a new word? It is once the finger reaches a second tile; until then
+    // the waiting tile stays.
+    auto waiting = std::exchange(path_, {*restart_});
+    if (!walk(at)) {
+        path_ = std::move(waiting);
+        return Event::none;
+    }
+    ignored_ = false;
+    restart_.reset();
+    return Event::changed;
+}
+
+// Follows the finger to `at` in small steps. Whether the path changed.
+bool PathTracer::walk(Point at) {
     bool changed = false;
     const double length = distance(last_point_, at);
     const double step_length = std::max(tolerance_.step * tile_, 1e-6);
@@ -176,7 +198,7 @@ PathTracer::Event PathTracer::move(Point at) {
         changed = step(sample) || changed;
     }
     last_point_ = at;
-    return changed ? Event::changed : Event::none;
+    return changed;
 }
 
 PathTracer::Event PathTracer::release(Point at, bool inside) {
@@ -239,6 +261,7 @@ PathTracer::Event PathTracer::clear() {
     active_ = false;
     moved_ = false;
     press_on_last_ = false;
+    restart_.reset();
     if (path_.empty()) {
         return Event::none;
     }

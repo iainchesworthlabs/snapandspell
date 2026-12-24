@@ -17,4 +17,23 @@ NamespaceIndentation: None
 FixNamespaceComments: true
 IncludeBlocks: Preserve
 SortIncludes: CaseSensitive
+---
+# The same for Objective-C++ (libs/platforms/ios).
+Language: ObjC
+BasedOnStyle: Google
+ColumnLimit: 100
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+PointerAlignment: Left
+DerivePointerAlignment: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+BreakBeforeBraces: Attach
+NamespaceIndentation: None
+FixNamespaceComments: true
+IncludeBlocks: Preserve
+SortIncludes: CaseSensitive
 ...

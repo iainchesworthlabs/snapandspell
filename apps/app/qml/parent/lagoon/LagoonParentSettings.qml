@@ -14,6 +14,8 @@ Item {
     required property var controller
     // The name of the voice that says the words, or "" where there is none.
     property string voiceName: ""
+    // Whether the device can vibrate. Vibration is not offered where it would do nothing.
+    property bool canVibrate: false
 
     readonly property var s: controller.settings
     readonly property bool wide: width > height && width >= 900
@@ -201,16 +203,18 @@ Item {
                 Group {
                     title: ParentWording.groupSoundTouch
 
+                    // Only whether the word is said. The saved setting has a third value, "full", which
+                    // sounds the word out first; there are no recordings of the sounds yet, so it says the
+                    // word and no more, and is shown as that.
                     Setting {
                         objectName: "setting_soundItOut"
                         divider: false
                         title: ParentWording.settingsSoundItOut
                         options: [
-                            {value: "full", label: ParentWording.valueFull},
                             {value: "word", label: ParentWording.valueWordOnly},
                             {value: "off", label: ParentWording.valueOff}
                         ]
-                        current: root.s.soundItOut
+                        current: root.s.soundItOut === "full" ? "word" : root.s.soundItOut
                         onChosen: value => root.controller.setSetting("soundItOut", value)
                     }
                     Setting {
@@ -244,6 +248,7 @@ Item {
                     }
                     Setting {
                         objectName: "setting_vibration"
+                        visible: root.canVibrate
                         title: ParentWording.settingsVibration
                         options: root.onOff()
                         current: root.s.vibration

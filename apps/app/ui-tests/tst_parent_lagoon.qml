@@ -21,8 +21,15 @@ TestCase {
 
     Component { id: areaComponent; LagoonParentArea { } }
     Component { id: settingsComponent; LagoonParentSettings { } }
-    // What the application's feedback engine offers the settings page: the name of its voice.
-    Component { id: voiceComponent; QtObject { property string voiceName: "Daniel (Enhanced)" } }
+    // What the application's feedback engine offers the settings page: the name of its voice, and
+    // whether the device can vibrate.
+    Component {
+        id: voiceComponent
+        QtObject {
+            property string voiceName: "Daniel (Enhanced)"
+            property bool canVibrate: true
+        }
+    }
     SignalSpy { id: closedSpy; signalName: "closed" }
     SignalSpy { id: scanSpy; signalName: "scanRequested" }
 
@@ -547,7 +554,7 @@ TestCase {
     }
 
     function test_eachSettingChangesTheController() {
-        const view = openSettings()
+        const view = openSettings(createTemporaryObject(voiceComponent, testCase))
         const s = () => parentController.settings
 
         choose(view, "help", ParentWording.valueHelpStart)
@@ -567,6 +574,8 @@ TestCase {
         choose(view, "boardSize", ParentWording.boardSizeLabel(4))
         compare(s().boardSize, 4)
 
+        choose(view, "soundItOut", ParentWording.valueOff)
+        compare(s().soundItOut, "off")
         choose(view, "soundItOut", ParentWording.valueWordOnly)
         compare(s().soundItOut, "word")
         choose(view, "celebrationSounds", ParentWording.valueQuiet)
@@ -612,6 +621,32 @@ TestCase {
         compare(chosenIn(view, "music"), [ParentWording.valueOn])
         choose(view, "music", ParentWording.valueOff)
         compare(parentController.settings.music, false)
+    }
+
+    function test_vibrationIsOfferedOnlyWhereTheDeviceCan_data() {
+        return [{tag: "a phone", canVibrate: true}, {tag: "an iPad or a desktop", canVibrate: false}]
+    }
+
+    function test_vibrationIsOfferedOnlyWhereTheDeviceCan(data) {
+        const feedback = createTemporaryObject(voiceComponent, testCase, {canVibrate: data.canVibrate})
+        const view = openSettings(feedback)
+        compare(named(view, "setting_vibration").visible, data.canVibrate)
+        compare(says(view, ParentWording.settingsVibration), data.canVibrate)
+        // What was saved is kept either way.
+        compare(parentController.settings.vibration, true)
+    }
+
+    // There are no letter sounds to play, so the saved "full" is the word only, and is not offered.
+    function test_soundItOutOffersOnlyWhatItDoes() {
+        verify(parentController.setSetting("soundItOut", "full"))
+        const view = openSettings()
+        compare(chosenIn(view, "soundItOut"), [ParentWording.valueWordOnly])
+        const texts = textsShown(named(view, "setting_soundItOut"))
+        verify(texts.includes(ParentWording.valueWordOnly))
+        verify(texts.includes(ParentWording.valueOff))
+        verify(!texts.includes(ParentWording.valueFull))
+        // Looking at the page changes nothing.
+        compare(parentController.settings.soundItOut, "full")
     }
 
     function test_theVoiceThatSaysTheWordsIsNamed() {

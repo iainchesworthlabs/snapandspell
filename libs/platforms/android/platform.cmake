@@ -53,24 +53,22 @@ unset(_sns_android_build_app)
 
 # detail/ is what no platform differs in: no native camera backend (Mode A reads the
 # camera through Qt Multimedia, as the desktops and iOS do), the portable board reader
-# (docs/design/scanner.md), no haptics (below), and no window chrome. The paths and the
+# (docs/design/scanner.md), and no window chrome. The paths, the haptics and the
 # fatal error are Android's own; the console is the POSIX one (nothing to switch on).
 #
-# Haptics: the engine is the Vibrator service, which Qt has no API for; reaching it
-# means JNI through QJniObject and the VIBRATE permission, which this manifest does not
-# ask for (the camera is the only permission it holds, docs/product-requirements.md).
-# So vibrate() answers false, as it does on the desktops, and the game carries on with
-# its sound and its picture. The accelerometer shake is Qt Sensors, which the
-# application's motion variant already uses where the module is in the kit.
+# Haptics: the touch feedback of the window's view (haptics_android.cpp), through
+# QJniObject. It needs no VIBRATE permission, so the camera stays the only permission in
+# the manifest. The accelerometer shake is Qt Sensors, which the application's motion
+# variant already uses where the module is in the kit.
 set(SNS_PLATFORM_SOURCES
     android/camera_settings_android.cpp
     android/fatal_error_android.cpp
+    android/haptics_android.cpp
     android/paths_android.cpp
     detail/audio_output_none.cpp
     detail/board_reader_portable.cpp
     detail/camera_unavailable.cpp
     detail/speech_output_none.cpp
-    detail/haptics_none.cpp
     detail/window_chrome_none.cpp
     posix/console_posix.cpp)
 

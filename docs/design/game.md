@@ -367,7 +367,10 @@ Two ways to make a word, both always on, so no gesture is required:
   never crosses a letter (see [Application design](application.md#colour-and-contrast)).
 - Sliding back onto the previous tile takes the last tile off the path.
   Lifting outside the board cancels with no penalty. A tile cannot be used
-  twice and a non-neighbour is ignored, not an error. The library will check a
+  twice and a non-neighbour is ignored, not an error. One exception: when only
+  one tile is chosen, a trace that starts at a tile that does not touch it
+  drops the first tile and starts a new word, because the first may have been a
+  tap by accident. The library will check a
   path with `validate_path` (written; `sns::validate_path`).
 - The hit area is a circle smaller than the tile, and the path stays on a tile
   until the finger leaves a larger circle, so a diagonal slide does not skip a

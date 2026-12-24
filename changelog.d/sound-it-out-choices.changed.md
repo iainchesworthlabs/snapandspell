@@ -1,0 +1,1 @@
+**Sound it out offers only what it does.** The "Full" choice is gone from the grown-ups' Settings, because the app has no recordings of the letter sounds. A device that was set to "Full" now shows "The word only", and says each word as before.

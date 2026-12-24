@@ -105,7 +105,7 @@ These cannot be done from the repository. The ones for the stores are in order i
 | Filter by syllables, difficulty, themes | Nothing | A word list with metadata: length, frequency band, syllables, phonics pattern, categories (animal, colour, shape) | M2 |
 | 3x3 or 4x4 board | `Board` accepts 1x1 to 16x16; the standard board is dice, 3x3 to 6x6 | **Built:** the project's own dice (`data/dice`) and a roll that re-rolls to a board with a word | M1 |
 | Shake, with the accelerometer | **Built:** `detect_shakes` and a motion processor, and Qt Sensors feeding them while the box is on screen; the desktops have no accelerometer, so the Shake button, Space or a drag stand in | The thresholds still have to be tuned on a device | M1 |
-| Haptic feedback | The `haptics` interface and the desktops' no-op are built | Android and iOS implementations under `libs/platforms` | M1 |
+| Haptic feedback | The `haptics` interface, the desktops' no-op and the iPhone and Android implementations are built | A run on a device | M1 |
 | Drop animation, glowing path, jewels, confetti | The jewels and the path trail of the Lagoon design are built (the pixel drop of the deleted Toybox scene is gone). **Confetti, sparkle and the Mega burst are not** | None: the scene is 2D since 2026-10-24, so the licence has no Quick 3D consequence ([Licensing](licensing.md)) | M1 |
 | Trace a path with loose tolerance | **Built:** `validate_path` and a pointer tracer with a snap radius and a hysteresis band | A test with small fingers on a tablet | M1 |
 | Letters speak their *phonetic sounds* | The sound-it-out sequence and its player are built; **no clip exists**, so only the word is spoken | Recorded phoneme audio. Speech synthesis says letter *names* ("see"), not sounds ("k"), so this is a recording job (D5) | M1 |
@@ -183,7 +183,7 @@ it, and collect a jewel.
 - Touch tracing with generous tolerance, tested on a real tablet with small
   fingers (the one thing no unit test can settle).
 - Phoneme and word audio (the words are spoken by the device's voice, the phonemes
-  wait for recordings); haptics (the interface; no device backend); the typeface
+  wait for recordings); haptics (built; not felt on a device); the typeface
   (done); confetti (not built) and the jewel bank (done as My jewels).
   The state school-font setting (PRD 7.1) needs each font's redistribution terms
   checked first, and is **not** part of the exit above until they are.

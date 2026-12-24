@@ -18,8 +18,8 @@ FocusScope {
     required property var controller
     property var scanModel: null
     property var assistModel: null
-    // The application's feedback engine, which names the voice that says the words on the settings
-    // page. Null in a stub shell, where the page says there is no voice.
+    // The application's feedback engine, which tells the settings page the name of the voice that says
+    // the words and whether the device can vibrate. Null in a stub shell, where there is neither.
     property var feedback: null
 
     property string page: "dashboard"
@@ -135,6 +135,7 @@ FocusScope {
             controller: root.controller
             // Asked when the page is made, not before: naming the voice makes the engine.
             voiceName: root.feedback ? root.feedback.voiceName : ""
+            canVibrate: root.feedback ? root.feedback.canVibrate : false
         }
     }
     Component {
