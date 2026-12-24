@@ -58,8 +58,8 @@ QtObject {
         return qsTr("%1, new").arg(word);
     }
 
-    readonly property string hello: qsTr("Let’s find your first jewel!")
-    readonly property string emptyTitle: qsTr("Your jewel box is waiting")
-    readonly property string emptyBody: qsTr("Play a board and the words you find will fill this shelf.")
+    readonly property string hello: qsTr("Find your first jewel!")
+    readonly property string emptyTitle: qsTr("Your jewel box is ready")
+    readonly property string emptyBody: qsTr("Play a board. The words you find go on this shelf.")
     readonly property string play: qsTr("Play")
 }

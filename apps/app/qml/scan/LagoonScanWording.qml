@@ -38,7 +38,7 @@ QtObject {
     readonly property string pipAgain: qsTr("You have that one!")
     readonly property string pipMiss: qsTr("Hmm, not that one.")
     //: The help lit the tile a word starts on.
-    readonly property string pipStart: qsTr("Start at the shining tile.")
+    readonly property string pipStart: qsTr("Start at the tile that glows.")
 
     //: How many words are on the list, for a screen reader.
     function wordCount(count) {
