@@ -340,15 +340,18 @@ namespace {
 
 // A seed whose 4x4 starter board has at least six words that are no goal word.
 std::uint32_t seed_with_many_bonus_words() {
-    for (std::uint32_t seed = 1; seed < 400; ++seed) {
+    constexpr std::uint32_t seeds = 400;
+    std::uint32_t seed = 1;
+    for (; seed < seeds; ++seed) {
         const auto board = sns::make_goal_board(sources(), 4, sns::Level::starter, seed);
         REQUIRE(board.has_value());
         if (board->words.size() >= board->targets.size() + sns::rescue_after_bonus) {
-            return seed;
+            break;
         }
     }
-    FAIL("no 4x4 starter board in the first 400 seeds has six bonus words");
-    return 0;  // not reached: FAIL throws
+    INFO("a 4x4 starter board with six bonus words, in the first 400 seeds");
+    REQUIRE(seed < seeds);
+    return seed;
 }
 
 // The paths of the words on the board that are not goals.
