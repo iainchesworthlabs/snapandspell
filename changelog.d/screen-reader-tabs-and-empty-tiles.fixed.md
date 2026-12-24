@@ -1,1 +1,0 @@
-**A screen reader can press the parent area's tabs, and an empty square on the board check screen is called "Empty".** The tabs (Dashboard, Settings, About, Licences) now answer the press that TalkBack and VoiceOver send, and a square with no letter yet is read as "Empty, row 1, column 2" instead of a bare place.

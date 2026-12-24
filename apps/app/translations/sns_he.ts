@@ -123,17 +123,17 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Let’s find your first jewel!</source>
+        <source>Find your first jewel!</source>
         <translation>בואו נמצא תכשיט ראשון!</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Your jewel box is waiting</source>
+        <source>Your jewel box is ready</source>
         <translation>קופסת התכשיטים שלך מחכה</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Play a board and the words you find will fill this shelf.</source>
+        <source>Play a board. The words you find go on this shelf.</source>
         <translation>שחקו בלוח, והמילים שתמצאו ימלאו את המדף הזה.</translation>
     </message>
     <message>
@@ -205,7 +205,7 @@
     <name>LagoonHomeWording</name>
     <message>
         <location line="-19"/>
-        <source>Hello! Shall we play?</source>
+        <source>Hello! Do you want to play?</source>
         <translation>שלום! נשחק?</translation>
     </message>
     <message>
@@ -234,7 +234,7 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
-        <source>One more thing for grown-ups</source>
+        <source>A question for grown-ups</source>
         <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
         <translation>עוד דבר אחד למבוגרים</translation>
     </message>
@@ -246,7 +246,7 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Keep holding until the ring is full</source>
+        <source>Hold until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>להמשיך ללחוץ עד שהטבעת מתמלאת</translation>
     </message>
@@ -258,7 +258,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game starts with. Your child can change it before a board.</source>
+        <source>The game starts with these words. Your child can change the level before each board.</source>
         <translation>באילו מילים המשחק מתחיל. הילד יכול לשנות זאת לפני לוח.</translation>
     </message>
     <message>
@@ -287,12 +287,12 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
+        <source>Words of 3 letters (3 and 4 on big boards). Each word has a slot to fill.</source>
         <translation>מילים בנות 3 אותיות, או 3 ו־4 בלוחות גדולים, לכל אחת מקום למלא.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
+        <source>Words of 4 and 5 letters (4 to 6 on big boards). Each word has a slot to fill.</source>
         <translation>מילים בנות 4 ו־5 אותיות, או 4 עד 6 בלוחות גדולים, לכל אחת מקום למלא.</translation>
     </message>
     <message>
@@ -403,7 +403,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>Help was shown for %1 of %2 goal words.</source>
+        <source>The game gave help for %1 of %2 goal words.</source>
         <translation>עזרה הוצגה עבור %1 מתוך %2 מילות מטרה.</translation>
     </message>
     <message>
@@ -438,9 +438,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>האפליקציה שומרת רק במכשיר הזה: את המילים שנמצאו ואת הימים שבהם נמצאו, את התכשיטים והכוכבים, כמה לוחות שוחקו, כמה פעמים נעשה שימוש בעזרה ואת ההגדרות שלכם.</translation>
+        <translation>האפליקציה שומרת רק במכשיר הזה: את המילים שנמצאו ואת הימים שבהם נמצאו, את התכשיטים והכוכבים, את הלוחות הקודמים, כמה לוחות שוחקו, כמה פעמים נעשה שימוש בעזרה ואת ההגדרות שלכם.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -459,7 +459,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <source>For a clearer voice, add an Enhanced or Premium English voice in the accessibility settings of the device. Then open the game again.</source>
         <translation>הוסיפו בהגדרות הנגישות של המכשיר קול אנגלי ברור יותר, Enhanced או Premium, ואז פתחו את המשחק מחדש.</translation>
     </message>
     <message>
@@ -547,7 +547,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Pick one. Then shake!</source>
+        <source>Choose one. Then shake!</source>
         <translation>בוחרים אחד. ואז מנערים!</translation>
     </message>
     <message>
@@ -582,7 +582,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Let&apos;s shake again!</source>
+        <source>Shake the box again!</source>
         <translation>בואו ננער שוב!</translation>
     </message>
     <message>
@@ -872,7 +872,7 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Shall we try another one?</source>
+        <source>Do you want a new board?</source>
         <translation>ננסה עוד אחד?</translation>
     </message>
     <message>
@@ -892,7 +892,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Your boards will wait here.</source>
+        <source>Your boards will be here.</source>
         <translation>הלוחות שלך יחכו כאן.</translation>
     </message>
     <message>
@@ -952,7 +952,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Start at the shining tile.</source>
+        <source>Start at the tile that glows.</source>
         <extracomment>The help lit the tile a word starts on.</extracomment>
         <translation>מתחילים באריח הזוהר.</translation>
     </message>
@@ -983,7 +983,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A word-finding game for young readers, played with a grown-up.</source>
+        <source>A word game for young readers to play with a grown-up.</source>
         <translation>משחק חיפוש מילים לקוראים צעירים, משוחק עם מבוגר.</translation>
     </message>
     <message>
@@ -998,7 +998,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network.</source>
+        <source>Data stays on this device. No recording, no network.</source>
         <translation>נשמר במכשיר הזה. אין הקלטה, אין רשת.</translation>
     </message>
     <message>
@@ -1019,22 +1019,22 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Nothing to show yet.</source>
+        <source>There is nothing to show yet.</source>
         <translation>אין מה להציג עדיין.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>The saved progress could not be read, so a new one was started. The old file was kept on this device.</source>
+        <source>The app could not read the saved progress, so it started a new file. The old file is still on this device.</source>
         <translation>לא ניתן היה לקרוא את ההתקדמות השמורה, ולכן התחלנו התקדמות חדשה. הקובץ הישן נשמר במכשיר הזה.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The saved progress was made by a newer version of this app. It has been left as it is, and nothing will be saved this time.</source>
+        <source>A newer version of this app made the saved progress. This version did not change it, and will not save new progress.</source>
         <translation>ההתקדמות השמורה נוצרה על ידי גרסה חדשה יותר של האפליקציה. היא נשארה כפי שהיא, והפעם לא יישמר דבר.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Progress could not be saved on this device. Check that the app can write to your user folder, then choose Retry.</source>
+        <source>The app could not save the progress on this device. Make sure that the app can write to your user folder. Then choose Retry.</source>
         <translation>לא ניתן היה לשמור את ההתקדמות במכשיר הזה. בדקו שהאפליקציה יכולה לכתוב בתיקיית המשתמש שלכם, ואז בחרו ״נסו שוב״.</translation>
     </message>
     <message>
@@ -1049,7 +1049,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Still not saved. The board can still be played; progress may not last after the app closes.</source>
+        <source>The progress is still not saved. You can continue to play, but you can lose the progress when the app closes.</source>
         <translation>עדיין לא נשמר. אפשר להמשיך לשחק בלוח; ייתכן שההתקדמות לא תישמר אחרי סגירת האפליקציה.</translation>
     </message>
     <message>
@@ -1064,7 +1064,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>This keeps little fingers out of the settings and the progress.</source>
+        <source>This makes sure that only a grown-up can open the settings and the progress.</source>
         <translation>כך אצבעות קטנות לא מגיעות להגדרות ולהתקדמות.</translation>
     </message>
     <message>
@@ -1085,7 +1085,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Set the tablet beside the board. A grown-up checks the letters before the child plays.</source>
+        <source>Put the tablet beside the board. A grown-up checks the letters before the child plays.</source>
         <translation>יש להניח את הטאבלט ליד הלוח. מבוגר בודק את האותיות לפני שהילד משחק.</translation>
     </message>
     <message>
@@ -1116,7 +1116,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>How the play is going</source>
+        <source>Play records</source>
         <extracomment>The heading over the dashboard&apos;s records (the week, the sounds, the vault, the best), marking them off from the action above them.</extracomment>
         <translation>איך מתקדם המשחק</translation>
     </message>
@@ -1207,7 +1207,7 @@
     </message>
     <message>
         <location line="+6"/>
-        <source>The start tile was shown for %1 of %2 words.</source>
+        <source>The game showed the start tile for %1 of %2 words.</source>
         <translation>אריח ההתחלה הוצג ב־%1 מתוך %2 מילים.</translation>
     </message>
     <message>
@@ -1217,7 +1217,7 @@
     </message>
     <message>
         <location line="+20"/>
-        <source>How the game behaves for your child.</source>
+        <source>These settings change how the game works for your child.</source>
         <translation>איך המשחק מתנהג עבור הילד שלך.</translation>
     </message>
     <message>
@@ -1233,7 +1233,7 @@
     </message>
     <message>
         <location filename="../qml/parent/ParentWording.qml" line="+1"/>
-        <source>The size the box offers first.</source>
+        <source>The box shows this size first.</source>
         <translation>הגודל שהקופסה מציעה ראשון.</translation>
     </message>
     <message>
@@ -1269,7 +1269,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own setting.</source>
+        <source>System uses the setting of the device.</source>
         <translation>מערכת הולכת לפי הגדרת המכשיר.</translation>
     </message>
     <message>
@@ -1279,7 +1279,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own light or dark setting.</source>
+        <source>System uses the light or dark setting of the device.</source>
         <translation>מערכת הולכת לפי הגדרת הבהיר או הכהה של המכשיר.</translation>
     </message>
     <message>
@@ -1332,7 +1332,7 @@
     </message>
     <message>
         <location line="+24"/>
-        <source>The words on the screens. The board and its letters stay English.</source>
+        <source>This changes the words on the screens. The board and its letters stay in English.</source>
         <translation>המילים על המסכים. הלוח והאותיות שלו נשארים באנגלית.</translation>
     </message>
     <message>
@@ -1454,7 +1454,7 @@
     </message>
     <message>
         <location line="-69"/>
-        <source>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</source>
+        <source>The start tile glows to show where a word starts. The game shows two letters at most.</source>
         <translation>אריח ההתחלה זוהר כדי להראות איפה מילה מתחילה. המשחק אף פעם לא מראה יותר משתי אותיות.</translation>
     </message>
     <message>
@@ -1477,7 +1477,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>The source code is public. This version is the release and the commit shown above, at:</source>
+        <source>The source code is public. The release and the commit of this version are shown above. The code is at:</source>
         <extracomment>Under the licence notice. The release and the commit of this build are shown above it; the address is shown after it.</extracomment>
         <translation>קוד המקור פתוח לכול. הגרסה הזאת היא המהדורה וה-commit שמוצגים למעלה, בכתובת:</translation>
     </message>
@@ -1488,7 +1488,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network. Nothing moves between devices.</source>
+        <source>Data stays on this device. No recording, no network. Nothing moves between devices.</source>
         <translation>נשמר במכשיר הזה. אין הקלטה, אין רשת. שום דבר לא זז בין מכשירים.</translation>
     </message>
     <message>
@@ -1503,28 +1503,28 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>It is built with Qt. The English word list is ENABLE, a public-domain list. The licences of everything in a package are listed with the package.</source>
+        <source>The app uses Qt. The English word list is ENABLE, a public-domain list. Each package includes the licences of all its parts.</source>
         <translation>התוכנית בנויה עם Qt. רשימת המילים באנגלית היא ENABLE, רשימה בנחלת הכלל. הרישיונות של כל מה שבחבילה נמצאים עם החבילה.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Everything this build includes, and the licence of each part:</source>
+        <source>These are all the parts of this build and the licence of each part:</source>
         <extracomment>Above the full notices, in the Licences page&apos;s own scroll box.</extracomment>
         <translation>כל מה שהגרסה הזו כוללת, והרישיון של כל חלק:</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>This app keeps what this screen shows, on this device only: the words found, the size of each board, the day, whether a start tile was shown, the stars and stickers, the last twenty boards and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found, the size and the day of each board, and if it showed a start tile. It also keeps the stars, the stickers, the last twenty boards and your settings.</source>
         <translation>האפליקציה שומרת את מה שהמסך הזה מציג, רק במכשיר הזה: את המילים שנמצאו, את גודל כל לוח, את היום, אם הוצג אריח התחלה, את הכוכבים והמדבקות, את עשרים הלוחות האחרונים ואת ההגדרות שלכם.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>It does not record sound or pictures, does not use the network and sends nothing anywhere. It does not keep how long anyone plays.</source>
+        <source>It does not record sound or pictures. It does not use the network and sends nothing. It does not keep a record of play time.</source>
         <translation>היא לא מקליטה קול או תמונות, לא משתמשת ברשת ולא שולחת דבר לשום מקום. היא לא שומרת כמה זמן מישהו משחק.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Nothing moves between devices. A new device starts fresh.</source>
+        <source>Nothing moves between devices. A new device starts with no progress.</source>
         <translation>שום דבר לא עובר בין מכשירים. מכשיר חדש מתחיל מאפס.</translation>
     </message>
 </context>
@@ -1542,7 +1542,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <source>Hold the device above the board so that the picture shows all of it. Make sure that light does not reflect from the dice.</source>
         <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
         <translation>החזיקו את המכשיר מעל הלוח כך שכולו נראה בתמונה, ודאגו שהאור לא יוחזר מהקוביות.</translation>
     </message>
@@ -1563,7 +1563,7 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>I could not read the board. Try again, or type it in.</source>
+        <source>I could not read the board. Try again, or type the letters.</source>
         <translation>לא הצלחתי לקרוא את הלוח. נסו שוב, או הקלידו אותו.</translation>
     </message>
     <message>
@@ -1584,33 +1584,33 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A ringed tile may be wrong. Tap it to change the letter.</source>
+        <source>A tile with a ring can be wrong. Tap it to change the letter.</source>
         <translation>אריח עם טבעת עשוי להיות שגוי. הקישו עליו כדי לשנות את האות.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Every tile needs a letter before the board can play.</source>
+        <source>Each tile must have a letter before you can play.</source>
         <translation>לכל אריח צריך אות לפני שהלוח יכול לשחק.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>The board could not be started. Try again.</source>
+        <source>The app could not start the board. Try again.</source>
         <translation>לא ניתן היה להתחיל את הלוח. נסו שוב.</translation>
     </message>
     <message>
         <location line="-63"/>
-        <source>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</source>
+        <source>The app did not find a camera. If this device has one, make sure that it is not covered and that no other app uses it. You can also type in your board.</source>
         <extracomment>A camera that was not found may still be there: covered, busy or plugged in after the screen opened. The retry button is the way to look again.</extracomment>
         <translation>לא נמצאה מצלמה. אם יש למכשיר הזה אחת, ייתכן שהיא מכוסה או בשימוש באפליקציה אחרת. אפשר להקליד את הלוח.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <source>The app does not have permission to use the camera, so it cannot read the board. A grown-up can give permission in the device settings. Then try again. The app does not keep or send pictures. You can also type in your board.</source>
         <translation>המצלמה אינה מורשית, ולכן אי אפשר לקרוא את הלוח. מבוגר יכול לאשר אותה בהגדרות המכשיר, ואז אפשר לנסות שוב. תמונות לעולם לא נשמרות ולא נשלחות. אפשר גם להקליד את הלוח.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
+        <source>The camera did not start. Close other apps that use it. Then try again, or type in your board.</source>
         <translation>המצלמה לא הופעלה. סגרו אפליקציות אחרות שמשתמשות בה ונסו שוב, או הקלידו את הלוח.</translation>
     </message>
     <message>
@@ -1663,7 +1663,7 @@
     </message>
     <message>
         <location line="+39"/>
-        <source>The board has to be square. Choose its size, 3 to 6 each way.</source>
+        <source>The board must be square. Choose a size from 3 to 6 tiles for each side.</source>
         <translation>הלוח חייב להיות מרובע. בחרו את גודלו, מ-3 עד 6 בכל צד.</translation>
     </message>
     <message>
@@ -1686,24 +1686,24 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Tap a square to choose its letter. Start playing opens when every square has one.</source>
+        <source>Tap a square to choose its letter. You can choose Start playing when each square has a letter.</source>
         <extracomment>Shown over a blank typed board, so the empty grid says what to do.</extracomment>
         <translation>הקישו על אריח כדי לבחור את האות שלו. &quot;להתחיל לשחק&quot; נפתח כשלכל אריח יש אות.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Every square has a letter. Is it the board in front of you?</source>
+        <source>Each square has a letter. Is this the same as your board?</source>
         <extracomment>Under the typed board once every square has a letter.</extracomment>
         <translation>לכל אריח יש אות. האם זה הלוח שמולכם?</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Check the ringed tiles?</source>
+        <source>Check the tiles with a ring?</source>
         <translation>לבדוק את האריחים עם הטבעת?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader was not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
+        <source>The app is not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
         <translation>הקורא לא היה בטוח לגבי האריחים עם הטבעת. בדקו אותם קודם, או שחקו עם הלוח כפי שהוא.</translation>
     </message>
     <message>
@@ -1733,7 +1733,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader&apos;s other thoughts</source>
+        <source>Possible letters</source>
         <translation>האפשרויות האחרות של הקורא</translation>
     </message>
     <message>
@@ -1796,13 +1796,13 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>%1, row %2, column %3, may be wrong</source>
+        <source>%1, row %2, column %3, can be wrong</source>
         <extracomment>A tile the reader doubted, for a screen reader: the ring is a picture.</extracomment>
         <translation>%1, שורה %2, עמודה %3, ייתכן שגוי</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Trace a word on the board and it lands here.</source>
+        <source>Trace a word on the board. Then the word shows here.</source>
         <translation>עקבו אחרי מילה על הלוח והיא תנחת כאן.</translation>
     </message>
     <message>

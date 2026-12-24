@@ -44,7 +44,8 @@ Item {
     readonly property bool openLevel: root.goal.boardLevel === "open" || root.noGoals
     readonly property bool playing: root.goal.state === "playing"
 
-    readonly property real pipSize: {
+    // Pip as the screen would like him; the least a tight column gives him is 48.
+    readonly property real pipFull: {
         if (root.height < 500)
             return 48;
         if (root.compact)
@@ -52,6 +53,39 @@ Item {
         if (!root.portrait)
             return 92;
         return root.height < 900 ? 80 : 104;
+    }
+    readonly property real pipSize: root.squeeze >= 2 ? Math.min(root.pipFull, 48) : root.pipFull
+
+    // --- the column beside the board -----------------------------------------
+    // In landscape Pip, the words and the actions stand one over another in the height the board has.
+    // When they do not fit, the words and Done take the small sizes (1), and then Pip does too (2).
+    // Each size is counted from what is known before it is chosen, so the choice cannot move itself.
+    readonly property real columnRoom: root.height - bar.height - root.bottomGap
+    // Pip's row: his own height, or what he says if that is more: three lines at the least, so that what
+    // is said at first is not the whole of the count.
+    function pipRowFor(size) {
+        return Math.max(size, Math.max(3 * speechRuler.height + 2 * bubble.paddingY, bubble.implicitHeight) + 6);
+    }
+    // Help me over Clear and Done.
+    function actionsFor(small) {
+        return (small ? LagoonTheme.targetPrimaryCompact : LagoonTheme.targetPrimary)
+               + (root.goal.helpAllowed ? LagoonTheme.targetChild + 14 : 0);
+    }
+    // What the column takes at a level of squeeze (0 to 2); the words and Done are small in a short window.
+    function columnNeed(level) {
+        const small = root.compact || root.height < 700 || level >= 1;
+        const pip = root.pipRowFor(level >= 2 ? Math.min(root.pipFull, 48) : root.pipFull);
+        return pip + root.gap + goals.heightFor(small, root.goalColumns) + goals.lip + 8 + root.actionsFor(small);
+    }
+    readonly property int squeeze: {
+        // A phone on its side keeps Pip in the bar, so its column is the words and the buttons only.
+        if (root.portrait || root.low)
+            return 0;
+        for (let level = 0; level < 2; ++level) {
+            if (root.columnNeed(level) <= root.columnRoom)
+                return level;
+        }
+        return 2;
     }
 
     // --- the sizes -----------------------------------------------------------
@@ -87,8 +121,13 @@ Item {
         // Up to five in one column beside the board, where there is the height for it.
         const count = root.goal.targetCount;
         const need = (count + 2) * (LagoonTheme.slotHeight + 8) * Math.max(1, LagoonTheme.textScale * 0.9);
-        return !root.compact && count <= 5 && root.boardSide - pipRow.height - actions.height >= need ? 1 : 2;
+        return !root.compact && count <= 5
+               && root.boardSide - root.pipRowFor(root.pipFull)
+                  - root.actionsFor(root.height < 700) >= need ? 1 : 2;
     }
+
+    // Three lines of what Pip says, to count his row by: the words he says change, his row should not.
+    LagoonLabel { id: speechRuler; visible: false; decorative: true; role: "speech"; compact: bubble.compact; text: "Ag" }
 
     // --- what Pip says -------------------------------------------------------
     // What just happened, until it has been said.
@@ -382,8 +421,10 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             compact: root.compact || !root.portrait
             // In the bar it keeps to the bar's height, whatever the text size.
-            maximumHeight: root.low ? bar.height - lip : root.squeezed ? root.pipSize : 0
-            maximumWidth: (root.low ? pipRow.barRoom : root.besideWidth) - root.pipSize - pipRow.spacing
+            maximumHeight: root.low ? bar.height - lip : root.squeezed ? root.pipFull : 0
+            // From Pip's full size, so squeezing the column does not reflow what he says (the squeeze is
+            // counted from how tall this is).
+            maximumWidth: (root.low ? pipRow.barRoom : root.besideWidth) - root.pipFull - pipRow.spacing
             text: root.says
         }
     }
@@ -396,7 +437,7 @@ Item {
         y: root.low ? Math.max(bar.height, pipRow.y + pipRow.height + LagoonTheme.space1)
                     : pipRow.y + pipRow.height + root.gap
         width: root.besideWidth
-        compact: root.compact || (!root.portrait && root.height < 700)
+        compact: root.compact || (!root.portrait && (root.height < 700 || root.squeeze >= 1))
         columns: root.goalColumns
         open: root.openLevel
         openRows: root.portrait ? 2 : 3
@@ -497,7 +538,7 @@ Item {
             kind: "primary"
             target: "main"
             // Beside the board a short window has room for the lower button only.
-            compact: root.compact || (actions.stacked && root.height < 700)
+            compact: root.compact || (actions.stacked && (root.height < 700 || root.squeeze >= 1))
             iconName: "check"
             text: LagoonPlayWording.done
             enabled: root.tracing

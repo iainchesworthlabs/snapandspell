@@ -1,19 +1,18 @@
 name: Feature request
-description: Suggest an idea for SnapAndSpell
+description: Suggest an idea for Snap and Spell
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        For anything more than a small tweak, opening an issue first (like
-        this one) before sinking time into a pull request avoids duplicated
-        effort.
+        For a large change, open an issue before you start work on a pull
+        request. We can then agree on the solution first.
 
   - type: textarea
     id: problem
     attributes:
       label: What problem does this solve?
-      description: What are you trying to do that the solver does not support today?
+      description: Tell us what you want to do, and why you cannot do it today.
     validations:
       required: true
 
@@ -28,4 +27,4 @@ body:
     id: alternatives
     attributes:
       label: Alternatives considered
-      description: Any other ways to solve this, and why you would prefer this approach.
+      description: Tell us about other solutions, and why you prefer this one.

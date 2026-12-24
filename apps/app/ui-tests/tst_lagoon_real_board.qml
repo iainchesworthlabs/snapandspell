@@ -247,7 +247,7 @@ TestCase {
         const asks = allItems(play.screen).filter(each => each.objectName === "slotAsk" && each.visible)
         verify(asks.length >= 3)
         for (const ask of asks)
-            verify(ask.height >= 44, "a slot is " + ask.height + " to press")
+            verify(ask.height >= 48, "a slot is " + ask.height + " to press")
         // And nothing written beside the slots is cut short.
         const words = allItems(item(play.screen, "playGoals")).filter(
             each => each.visible && each.text === LagoonPlayWording.bonusWords)

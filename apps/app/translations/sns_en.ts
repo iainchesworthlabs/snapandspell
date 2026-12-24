@@ -123,18 +123,18 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Let’s find your first jewel!</source>
-        <translation>Let’s find your first jewel!</translation>
+        <source>Find your first jewel!</source>
+        <translation>Find your first jewel!</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Your jewel box is waiting</source>
-        <translation>Your jewel box is waiting</translation>
+        <source>Your jewel box is ready</source>
+        <translation>Your jewel box is ready</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Play a board and the words you find will fill this shelf.</source>
-        <translation>Play a board and the words you find will fill this shelf.</translation>
+        <source>Play a board. The words you find go on this shelf.</source>
+        <translation>Play a board. The words you find go on this shelf.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -205,8 +205,8 @@
     <name>LagoonHomeWording</name>
     <message>
         <location line="-19"/>
-        <source>Hello! Shall we play?</source>
-        <translation>Hello! Shall we play?</translation>
+        <source>Hello! Do you want to play?</source>
+        <translation>Hello! Do you want to play?</translation>
     </message>
     <message>
         <location line="+25"/>
@@ -234,9 +234,9 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
-        <source>One more thing for grown-ups</source>
+        <source>A question for grown-ups</source>
         <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
-        <translation>One more thing for grown-ups</translation>
+        <translation>A question for grown-ups</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -246,9 +246,9 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Keep holding until the ring is full</source>
+        <source>Hold until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
-        <translation>Keep holding until the ring is full</translation>
+        <translation>Hold until the ring is full</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -258,8 +258,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game starts with. Your child can change it before a board.</source>
-        <translation>Which words the game starts with. Your child can change it before a board.</translation>
+        <source>The game starts with these words. Your child can change the level before each board.</source>
+        <translation>The game starts with these words. Your child can change the level before each board.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -287,13 +287,13 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
-        <translation>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</translation>
+        <source>Words of 3 letters (3 and 4 on big boards). Each word has a slot to fill.</source>
+        <translation>Words of 3 letters (3 and 4 on big boards). Each word has a slot to fill.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
-        <translation>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</translation>
+        <source>Words of 4 and 5 letters (4 to 6 on big boards). Each word has a slot to fill.</source>
+        <translation>Words of 4 and 5 letters (4 to 6 on big boards). Each word has a slot to fill.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -403,8 +403,8 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>Help was shown for %1 of %2 goal words.</source>
-        <translation>Help was shown for %1 of %2 goal words.</translation>
+        <source>The game gave help for %1 of %2 goal words.</source>
+        <translation>The game gave help for %1 of %2 goal words.</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -438,9 +438,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</translation>
+        <translation>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -459,8 +459,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
-        <translation>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</translation>
+        <source>For a clearer voice, add an Enhanced or Premium English voice in the accessibility settings of the device. Then open the game again.</source>
+        <translation>For a clearer voice, add an Enhanced or Premium English voice in the accessibility settings of the device. Then open the game again.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -547,8 +547,8 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Pick one. Then shake!</source>
-        <translation>Pick one. Then shake!</translation>
+        <source>Choose one. Then shake!</source>
+        <translation>Choose one. Then shake!</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -582,8 +582,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Let&apos;s shake again!</source>
-        <translation>Let&apos;s shake again!</translation>
+        <source>Shake the box again!</source>
+        <translation>Shake the box again!</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -872,8 +872,8 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Shall we try another one?</source>
-        <translation>Shall we try another one?</translation>
+        <source>Do you want a new board?</source>
+        <translation>Do you want a new board?</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -892,8 +892,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Your boards will wait here.</source>
-        <translation>Your boards will wait here.</translation>
+        <source>Your boards will be here.</source>
+        <translation>Your boards will be here.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -952,9 +952,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Start at the shining tile.</source>
+        <source>Start at the tile that glows.</source>
         <extracomment>The help lit the tile a word starts on.</extracomment>
-        <translation>Start at the shining tile.</translation>
+        <translation>Start at the tile that glows.</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
@@ -983,8 +983,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A word-finding game for young readers, played with a grown-up.</source>
-        <translation>A word-finding game for young readers, played with a grown-up.</translation>
+        <source>A word game for young readers to play with a grown-up.</source>
+        <translation>A word game for young readers to play with a grown-up.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -998,8 +998,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network.</source>
-        <translation>Kept on this device. No recording, no network.</translation>
+        <source>Data stays on this device. No recording, no network.</source>
+        <translation>Data stays on this device. No recording, no network.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1019,23 +1019,23 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Nothing to show yet.</source>
-        <translation>Nothing to show yet.</translation>
+        <source>There is nothing to show yet.</source>
+        <translation>There is nothing to show yet.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>The saved progress could not be read, so a new one was started. The old file was kept on this device.</source>
-        <translation>The saved progress could not be read, so a new one was started. The old file was kept on this device.</translation>
+        <source>The app could not read the saved progress, so it started a new file. The old file is still on this device.</source>
+        <translation>The app could not read the saved progress, so it started a new file. The old file is still on this device.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The saved progress was made by a newer version of this app. It has been left as it is, and nothing will be saved this time.</source>
-        <translation>The saved progress was made by a newer version of this app. It has been left as it is, and nothing will be saved this time.</translation>
+        <source>A newer version of this app made the saved progress. This version did not change it, and will not save new progress.</source>
+        <translation>A newer version of this app made the saved progress. This version did not change it, and will not save new progress.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Progress could not be saved on this device. Check that the app can write to your user folder, then choose Retry.</source>
-        <translation>Progress could not be saved on this device. Check that the app can write to your user folder, then choose Retry.</translation>
+        <source>The app could not save the progress on this device. Make sure that the app can write to your user folder. Then choose Retry.</source>
+        <translation>The app could not save the progress on this device. Make sure that the app can write to your user folder. Then choose Retry.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1049,8 +1049,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Still not saved. The board can still be played; progress may not last after the app closes.</source>
-        <translation>Still not saved. The board can still be played; progress may not last after the app closes.</translation>
+        <source>The progress is still not saved. You can continue to play, but you can lose the progress when the app closes.</source>
+        <translation>The progress is still not saved. You can continue to play, but you can lose the progress when the app closes.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1064,8 +1064,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>This keeps little fingers out of the settings and the progress.</source>
-        <translation>This keeps little fingers out of the settings and the progress.</translation>
+        <source>This makes sure that only a grown-up can open the settings and the progress.</source>
+        <translation>This makes sure that only a grown-up can open the settings and the progress.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1085,8 +1085,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Set the tablet beside the board. A grown-up checks the letters before the child plays.</source>
-        <translation>Set the tablet beside the board. A grown-up checks the letters before the child plays.</translation>
+        <source>Put the tablet beside the board. A grown-up checks the letters before the child plays.</source>
+        <translation>Put the tablet beside the board. A grown-up checks the letters before the child plays.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1116,9 +1116,9 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>How the play is going</source>
+        <source>Play records</source>
         <extracomment>The heading over the dashboard&apos;s records (the week, the sounds, the vault, the best), marking them off from the action above them.</extracomment>
-        <translation>How the play is going</translation>
+        <translation>Play records</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1207,8 +1207,8 @@
     </message>
     <message>
         <location line="+6"/>
-        <source>The start tile was shown for %1 of %2 words.</source>
-        <translation>The start tile was shown for %1 of %2 words.</translation>
+        <source>The game showed the start tile for %1 of %2 words.</source>
+        <translation>The game showed the start tile for %1 of %2 words.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1217,8 +1217,8 @@
     </message>
     <message>
         <location line="+20"/>
-        <source>How the game behaves for your child.</source>
-        <translation>How the game behaves for your child.</translation>
+        <source>These settings change how the game works for your child.</source>
+        <translation>These settings change how the game works for your child.</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -1233,8 +1233,8 @@
     </message>
     <message>
         <location filename="../qml/parent/ParentWording.qml" line="+1"/>
-        <source>The size the box offers first.</source>
-        <translation>The size the box offers first.</translation>
+        <source>The box shows this size first.</source>
+        <translation>The box shows this size first.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1269,8 +1269,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own setting.</source>
-        <translation>System follows the device&apos;s own setting.</translation>
+        <source>System uses the setting of the device.</source>
+        <translation>System uses the setting of the device.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1279,8 +1279,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own light or dark setting.</source>
-        <translation>System follows the device&apos;s own light or dark setting.</translation>
+        <source>System uses the light or dark setting of the device.</source>
+        <translation>System uses the light or dark setting of the device.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1332,8 +1332,8 @@
     </message>
     <message>
         <location line="+24"/>
-        <source>The words on the screens. The board and its letters stay English.</source>
-        <translation>The words on the screens. The board and its letters stay English.</translation>
+        <source>This changes the words on the screens. The board and its letters stay in English.</source>
+        <translation>This changes the words on the screens. The board and its letters stay in English.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -1454,8 +1454,8 @@
     </message>
     <message>
         <location line="-69"/>
-        <source>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</source>
-        <translation>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</translation>
+        <source>The start tile glows to show where a word starts. The game shows two letters at most.</source>
+        <translation>The start tile glows to show where a word starts. The game shows two letters at most.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1477,9 +1477,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>The source code is public. This version is the release and the commit shown above, at:</source>
+        <source>The source code is public. The release and the commit of this version are shown above. The code is at:</source>
         <extracomment>Under the licence notice. The release and the commit of this build are shown above it; the address is shown after it.</extracomment>
-        <translation>The source code is public. This version is the release and the commit shown above, at:</translation>
+        <translation>The source code is public. The release and the commit of this version are shown above. The code is at:</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1488,8 +1488,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network. Nothing moves between devices.</source>
-        <translation>Kept on this device. No recording, no network. Nothing moves between devices.</translation>
+        <source>Data stays on this device. No recording, no network. Nothing moves between devices.</source>
+        <translation>Data stays on this device. No recording, no network. Nothing moves between devices.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1503,29 +1503,29 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>It is built with Qt. The English word list is ENABLE, a public-domain list. The licences of everything in a package are listed with the package.</source>
-        <translation>It is built with Qt. The English word list is ENABLE, a public-domain list. The licences of everything in a package are listed with the package.</translation>
+        <source>The app uses Qt. The English word list is ENABLE, a public-domain list. Each package includes the licences of all its parts.</source>
+        <translation>The app uses Qt. The English word list is ENABLE, a public-domain list. Each package includes the licences of all its parts.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Everything this build includes, and the licence of each part:</source>
+        <source>These are all the parts of this build and the licence of each part:</source>
         <extracomment>Above the full notices, in the Licences page&apos;s own scroll box.</extracomment>
-        <translation>Everything this build includes, and the licence of each part:</translation>
+        <translation>These are all the parts of this build and the licence of each part:</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>This app keeps what this screen shows, on this device only: the words found, the size of each board, the day, whether a start tile was shown, the stars and stickers, the last twenty boards and your settings.</source>
-        <translation>This app keeps what this screen shows, on this device only: the words found, the size of each board, the day, whether a start tile was shown, the stars and stickers, the last twenty boards and your settings.</translation>
+        <source>This app keeps data only on this device. It keeps the words found, the size and the day of each board, and if it showed a start tile. It also keeps the stars, the stickers, the last twenty boards and your settings.</source>
+        <translation>This app keeps data only on this device. It keeps the words found, the size and the day of each board, and if it showed a start tile. It also keeps the stars, the stickers, the last twenty boards and your settings.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>It does not record sound or pictures, does not use the network and sends nothing anywhere. It does not keep how long anyone plays.</source>
-        <translation>It does not record sound or pictures, does not use the network and sends nothing anywhere. It does not keep how long anyone plays.</translation>
+        <source>It does not record sound or pictures. It does not use the network and sends nothing. It does not keep a record of play time.</source>
+        <translation>It does not record sound or pictures. It does not use the network and sends nothing. It does not keep a record of play time.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Nothing moves between devices. A new device starts fresh.</source>
-        <translation>Nothing moves between devices. A new device starts fresh.</translation>
+        <source>Nothing moves between devices. A new device starts with no progress.</source>
+        <translation>Nothing moves between devices. A new device starts with no progress.</translation>
     </message>
 </context>
 <context>
@@ -1542,9 +1542,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <source>Hold the device above the board so that the picture shows all of it. Make sure that light does not reflect from the dice.</source>
         <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
-        <translation>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</translation>
+        <translation>Hold the device above the board so that the picture shows all of it. Make sure that light does not reflect from the dice.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1563,8 +1563,8 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>I could not read the board. Try again, or type it in.</source>
-        <translation>I could not read the board. Try again, or type it in.</translation>
+        <source>I could not read the board. Try again, or type the letters.</source>
+        <translation>I could not read the board. Try again, or type the letters.</translation>
     </message>
     <message>
         <location line="+51"/>
@@ -1584,34 +1584,34 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A ringed tile may be wrong. Tap it to change the letter.</source>
-        <translation>A ringed tile may be wrong. Tap it to change the letter.</translation>
+        <source>A tile with a ring can be wrong. Tap it to change the letter.</source>
+        <translation>A tile with a ring can be wrong. Tap it to change the letter.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Every tile needs a letter before the board can play.</source>
-        <translation>Every tile needs a letter before the board can play.</translation>
+        <source>Each tile must have a letter before you can play.</source>
+        <translation>Each tile must have a letter before you can play.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>The board could not be started. Try again.</source>
-        <translation>The board could not be started. Try again.</translation>
+        <source>The app could not start the board. Try again.</source>
+        <translation>The app could not start the board. Try again.</translation>
     </message>
     <message>
         <location line="-63"/>
-        <source>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</source>
+        <source>The app did not find a camera. If this device has one, make sure that it is not covered and that no other app uses it. You can also type in your board.</source>
         <extracomment>A camera that was not found may still be there: covered, busy or plugged in after the screen opened. The retry button is the way to look again.</extracomment>
-        <translation>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</translation>
+        <translation>The app did not find a camera. If this device has one, make sure that it is not covered and that no other app uses it. You can also type in your board.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
-        <translation>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</translation>
+        <source>The app does not have permission to use the camera, so it cannot read the board. A grown-up can give permission in the device settings. Then try again. The app does not keep or send pictures. You can also type in your board.</source>
+        <translation>The app does not have permission to use the camera, so it cannot read the board. A grown-up can give permission in the device settings. Then try again. The app does not keep or send pictures. You can also type in your board.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
-        <translation>The camera did not start. Close other apps that use it and try again, or type in your board.</translation>
+        <source>The camera did not start. Close other apps that use it. Then try again, or type in your board.</source>
+        <translation>The camera did not start. Close other apps that use it. Then try again, or type in your board.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1663,8 +1663,8 @@
     </message>
     <message>
         <location line="+39"/>
-        <source>The board has to be square. Choose its size, 3 to 6 each way.</source>
-        <translation>The board has to be square. Choose its size, 3 to 6 each way.</translation>
+        <source>The board must be square. Choose a size from 3 to 6 tiles for each side.</source>
+        <translation>The board must be square. Choose a size from 3 to 6 tiles for each side.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1686,25 +1686,25 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Tap a square to choose its letter. Start playing opens when every square has one.</source>
+        <source>Tap a square to choose its letter. You can choose Start playing when each square has a letter.</source>
         <extracomment>Shown over a blank typed board, so the empty grid says what to do.</extracomment>
-        <translation>Tap a square to choose its letter. Start playing opens when every square has one.</translation>
+        <translation>Tap a square to choose its letter. You can choose Start playing when each square has a letter.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Every square has a letter. Is it the board in front of you?</source>
+        <source>Each square has a letter. Is this the same as your board?</source>
         <extracomment>Under the typed board once every square has a letter.</extracomment>
-        <translation>Every square has a letter. Is it the board in front of you?</translation>
+        <translation>Each square has a letter. Is this the same as your board?</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Check the ringed tiles?</source>
-        <translation>Check the ringed tiles?</translation>
+        <source>Check the tiles with a ring?</source>
+        <translation>Check the tiles with a ring?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader was not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
-        <translation>The reader was not sure about the tiles with a ring. Check them first, or play with the board as it is.</translation>
+        <source>The app is not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
+        <translation>The app is not sure about the tiles with a ring. Check them first, or play with the board as it is.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1733,8 +1733,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader&apos;s other thoughts</source>
-        <translation>The reader&apos;s other thoughts</translation>
+        <source>Possible letters</source>
+        <translation>Possible letters</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1796,14 +1796,14 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>%1, row %2, column %3, may be wrong</source>
+        <source>%1, row %2, column %3, can be wrong</source>
         <extracomment>A tile the reader doubted, for a screen reader: the ring is a picture.</extracomment>
-        <translation>%1, row %2, column %3, may be wrong</translation>
+        <translation>%1, row %2, column %3, can be wrong</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Trace a word on the board and it lands here.</source>
-        <translation>Trace a word on the board and it lands here.</translation>
+        <source>Trace a word on the board. Then the word shows here.</source>
+        <translation>Trace a word on the board. Then the word shows here.</translation>
     </message>
     <message>
         <location line="+4"/>

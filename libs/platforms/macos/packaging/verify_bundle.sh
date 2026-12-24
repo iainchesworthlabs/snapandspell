@@ -99,7 +99,7 @@ echo "    Qt: frameworks, the cocoa platform plugin and the QML modules are in t
 bad=0
 bundle_root="$(cd "$app" && pwd -P)"
 while IFS= read -r file; do
-  if file "$file" | grep -q 'Mach-O'; then
+  if file "$file" | grep 'Mach-O' > /dev/null; then
     leaks="$(otool -L "$file" | tail -n +2 | awk '{print $1}' | grep -Ev '^(@rpath/|@executable_path/|@loader_path/|/System/|/usr/lib/)' | grep -Fv -e "$app/" -e "$bundle_root/" || true)"
     if [ -n "$leaks" ]; then
       echo "    $file links outside the system and the bundle:" >&2
@@ -113,7 +113,7 @@ echo "    otool -L: every Mach-O file links only the system and the bundle"
 
 if [ "$signed" = true ]; then
   codesign --verify --deep --strict --verbose=2 "$app" || fail "codesign --verify failed"
-  codesign -d --verbose=2 "$app" 2>&1 | grep -q 'flags=.*runtime' || fail "the bundle is not signed with the hardened runtime"
+  codesign -d --verbose=2 "$app" 2>&1 | grep 'flags=.*runtime' > /dev/null || fail "the bundle is not signed with the hardened runtime"
   echo "    codesign: verified, hardened runtime"
 fi
 

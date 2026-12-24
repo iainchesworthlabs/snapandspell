@@ -93,7 +93,8 @@ void fill_glyph(const OutlineFace& face, std::size_t glyph, const GlyphPlacement
                     const double a = std::clamp(from, 0.0, static_cast<double>(width));
                     const double b = std::clamp(crossing.x, 0.0, static_cast<double>(width));
                     for (int x = static_cast<int>(a); x < width && x < b; ++x) {
-                        const double covered = std::min(b, x + 1.0) - std::max(a, double(x));
+                        const double covered =
+                            std::min(b, x + 1.0) - std::max(a, static_cast<double>(x));
                         if (covered > 0.0) {
                             row[x] += weight * static_cast<float>(covered);
                         }

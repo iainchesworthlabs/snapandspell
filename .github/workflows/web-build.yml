@@ -105,7 +105,7 @@ jobs:
       # (emscripten.*; tests/platform/check_web.cmake holds this file to them). The action's own
       # default is a newer SDK that this kit refuses.
       - name: Install Emscripten
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-emscripten@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           emsdk-version: "5.0.5"
           emsdk-repo-commit: "c9ef2c9d6000341d667a32a807ba47ca489d1e1b"

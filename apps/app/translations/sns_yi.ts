@@ -123,17 +123,17 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Let’s find your first jewel!</source>
+        <source>Find your first jewel!</source>
         <translation>לאָמיר געפֿינען דײַן ערשטן בריליאַנט!</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Your jewel box is waiting</source>
+        <source>Your jewel box is ready</source>
         <translation>דײַן בריליאַנט־קעסטל וואַרט אויף דיר</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Play a board and the words you find will fill this shelf.</source>
+        <source>Play a board. The words you find go on this shelf.</source>
         <translation>שפּיל אַ ברעט און די ווערטער וואָס דו געפֿינסט וועלן פֿולן דעם פּאָליצע.</translation>
     </message>
     <message>
@@ -205,7 +205,7 @@
     <name>LagoonHomeWording</name>
     <message>
         <location line="-19"/>
-        <source>Hello! Shall we play?</source>
+        <source>Hello! Do you want to play?</source>
         <translation>שלום־עליכם! שפּילן מיר?</translation>
     </message>
     <message>
@@ -234,7 +234,7 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
-        <source>One more thing for grown-ups</source>
+        <source>A question for grown-ups</source>
         <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
         <translation>נאך איין זאך פֿאר דערוואַקסענע</translation>
     </message>
@@ -246,7 +246,7 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Keep holding until the ring is full</source>
+        <source>Hold until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>האַלט ביז דער רינג ווערט פֿול</translation>
     </message>
@@ -258,7 +258,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game starts with. Your child can change it before a board.</source>
+        <source>The game starts with these words. Your child can change the level before each board.</source>
         <translation>מיט וועלכע ווערטער דאָס שפּיל הייבט אָן. אײַער קינד קען עס טוישן פֿאַר אַ ברעט.</translation>
     </message>
     <message>
@@ -287,12 +287,12 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
+        <source>Words of 3 letters (3 and 4 on big boards). Each word has a slot to fill.</source>
         <translation>ווערטער פֿון 3 אותיות, אָדער 3 און 4 אויף גרויסע ברעטער, יעדעס מיט אַן אָרט אָנצופֿילן.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
+        <source>Words of 4 and 5 letters (4 to 6 on big boards). Each word has a slot to fill.</source>
         <translation>ווערטער פֿון 4 און 5 אותיות, אָדער 4 ביז 6 אויף גרויסע ברעטער, יעדעס מיט אַן אָרט אָנצופֿילן.</translation>
     </message>
     <message>
@@ -403,7 +403,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>Help was shown for %1 of %2 goal words.</source>
+        <source>The game gave help for %1 of %2 goal words.</source>
         <translation>הילף איז געוויזן געוואָרן בײַ %1 פֿון %2 ציל־ווערטער.</translation>
     </message>
     <message>
@@ -438,9 +438,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>דער אַפּ היט נאָר אויף דעם אַפּאַראַט: די געפֿונענע ווערטער און די טעג ווען מען האָט זיי געפֿונען, די בריליאַנטן און שטערנס, וויפֿל ברעטער מען האָט געשפּילט, ווי אָפֿט מען האָט גענוצט הילף, און אייערע סעטינגס.</translation>
+        <translation>דער אַפּ היט נאָר אויף דעם אַפּאַראַט: די געפֿונענע ווערטער און די טעג ווען מען האָט זיי געפֿונען, די בריליאַנטן און שטערנס, די פֿריִערדיקע ברעטער, וויפֿל ברעטער מען האָט געשפּילט, ווי אָפֿט מען האָט גענוצט הילף, און אייערע סעטינגס.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -459,7 +459,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <source>For a clearer voice, add an Enhanced or Premium English voice in the accessibility settings of the device. Then open the game again.</source>
         <translation>לייגט צו אין די צוטריטלעכקייט־סעטינגס פֿון דעם מכשיר א קלערערע ענגלישע שטימע, Enhanced אָדער Premium, און עפֿנט דאָס שפּיל נאָך אַמאָל.</translation>
     </message>
     <message>
@@ -547,7 +547,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Pick one. Then shake!</source>
+        <source>Choose one. Then shake!</source>
         <translation>קלײַב איינס. דערנאָך שאָקל!</translation>
     </message>
     <message>
@@ -582,7 +582,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Let&apos;s shake again!</source>
+        <source>Shake the box again!</source>
         <translation>לאָמיר נאָך אַ מאָל שאָקלען!</translation>
     </message>
     <message>
@@ -872,7 +872,7 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Shall we try another one?</source>
+        <source>Do you want a new board?</source>
         <translation>פּרוּוון מיר נאָך איינס?</translation>
     </message>
     <message>
@@ -892,7 +892,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Your boards will wait here.</source>
+        <source>Your boards will be here.</source>
         <translation>דײַנע ברעטער וועלן וואַרטן דאָ.</translation>
     </message>
     <message>
@@ -952,7 +952,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Start at the shining tile.</source>
+        <source>Start at the tile that glows.</source>
         <extracomment>The help lit the tile a word starts on.</extracomment>
         <translation>הייב אָן בײַ דעם שײַנענדיקן קעסטל.</translation>
     </message>
@@ -983,7 +983,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A word-finding game for young readers, played with a grown-up.</source>
+        <source>A word game for young readers to play with a grown-up.</source>
         <translation>א וואָרט-געפינען שפּיל פֿאַר יונגע לייענער, געשפילט מיט אַ דערוואַקסענער.</translation>
     </message>
     <message>
@@ -998,7 +998,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network.</source>
+        <source>Data stays on this device. No recording, no network.</source>
         <translation>געהאַלטן אויף דעם מיטל. קיין רעקאָרדינג, קיין נעץ.</translation>
     </message>
     <message>
@@ -1019,22 +1019,22 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Nothing to show yet.</source>
+        <source>There is nothing to show yet.</source>
         <translation>נאָך נישטאָ וואָס צו ווײַזן.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>The saved progress could not be read, so a new one was started. The old file was kept on this device.</source>
+        <source>The app could not read the saved progress, so it started a new file. The old file is still on this device.</source>
         <translation>דער געהיטער פֿאָרשריט האָט נישט געקענט געלייענט ווערן, דעריבער איז אַ נײַער אָנגעהויבן געוואָרן. די אַלטע טעקע איז אויף דעם אַפּאַראַט געבליבן.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The saved progress was made by a newer version of this app. It has been left as it is, and nothing will be saved this time.</source>
+        <source>A newer version of this app made the saved progress. This version did not change it, and will not save new progress.</source>
         <translation>דער געהיטער פֿאָרשריט איז געמאַכט געוואָרן דורך אַ נײַערער ווערסיע פֿון דעם אַפּ. ער איז געבליבן ווי ער איז, און דאָס מאָל וועט גאָרנישט געהיט ווערן.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Progress could not be saved on this device. Check that the app can write to your user folder, then choose Retry.</source>
+        <source>The app could not save the progress on this device. Make sure that the app can write to your user folder. Then choose Retry.</source>
         <translation>דער פֿאָרשריט האָט זיך ניט געלאָזט אָפּהיטן אויף דעם אַפּאַראַט. קוקט אַריבער צי דער אַפּ קען שרײַבן אין אײַער באַניצער־פּאַפּקע, און קלײַבט דעמאָלט פּרוּוו װידער.</translation>
     </message>
     <message>
@@ -1049,7 +1049,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Still not saved. The board can still be played; progress may not last after the app closes.</source>
+        <source>The progress is still not saved. You can continue to play, but you can lose the progress when the app closes.</source>
         <translation>נאָך אַלץ ניט אָפּגעהיט. מען קען נאָך שפּילן דאָס ברעט; דער פֿאָרשריט קען זיך ניט האַלטן נאָכן פֿאַרמאַכן דעם אַפּ.</translation>
     </message>
     <message>
@@ -1064,7 +1064,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>This keeps little fingers out of the settings and the progress.</source>
+        <source>This makes sure that only a grown-up can open the settings and the progress.</source>
         <translation>דאָס האַלט קליינע פֿינגער אַוועק פֿון די איינשטעלונגען און דעם פֿאָרשריט.</translation>
     </message>
     <message>
@@ -1085,7 +1085,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Set the tablet beside the board. A grown-up checks the letters before the child plays.</source>
+        <source>Put the tablet beside the board. A grown-up checks the letters before the child plays.</source>
         <translation>שטעלן די טאַבלעט בייַ די ברעט. א דערוואקסענער טשעק די אותיות איידער דער קינד שפּילט.</translation>
     </message>
     <message>
@@ -1116,7 +1116,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>How the play is going</source>
+        <source>Play records</source>
         <extracomment>The heading over the dashboard&apos;s records (the week, the sounds, the vault, the best), marking them off from the action above them.</extracomment>
         <translation>ווי אַזוי גייט דער שפּיל</translation>
     </message>
@@ -1207,7 +1207,7 @@
     </message>
     <message>
         <location line="+6"/>
-        <source>The start tile was shown for %1 of %2 words.</source>
+        <source>The game showed the start tile for %1 of %2 words.</source>
         <translation>דער סטאַרט־פֿעלד איז געווען געוויזן ביי %1 פֿון %2 ווערטער.</translation>
     </message>
     <message>
@@ -1217,7 +1217,7 @@
     </message>
     <message>
         <location line="+20"/>
-        <source>How the game behaves for your child.</source>
+        <source>These settings change how the game works for your child.</source>
         <translation>ווי די שפּיל ביכייווז פֿאַר דיין קינד.</translation>
     </message>
     <message>
@@ -1233,7 +1233,7 @@
     </message>
     <message>
         <location filename="../qml/parent/ParentWording.qml" line="+1"/>
-        <source>The size the box offers first.</source>
+        <source>The box shows this size first.</source>
         <translation>די גרייס וואָס די שיכטלאַ פֿאָרשטעלט ערשט.</translation>
     </message>
     <message>
@@ -1269,7 +1269,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own setting.</source>
+        <source>System uses the setting of the device.</source>
         <translation>סיסטעם פֿאָלגט דער איינשטעלונג פֿון אַפּאַראַט.</translation>
     </message>
     <message>
@@ -1279,7 +1279,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own light or dark setting.</source>
+        <source>System uses the light or dark setting of the device.</source>
         <translation>סיסטעם פֿאָלגט דער ליכטיקער אָדער טונקלער איינשטעלונג פֿון אַפּאַראַט.</translation>
     </message>
     <message>
@@ -1332,7 +1332,7 @@
     </message>
     <message>
         <location line="+24"/>
-        <source>The words on the screens. The board and its letters stay English.</source>
+        <source>This changes the words on the screens. The board and its letters stay in English.</source>
         <translation>די ווערטער אויף די עקראַנען. דאָס ברעט און זײַנע אותיות בלײַבן ענגליש.</translation>
     </message>
     <message>
@@ -1454,7 +1454,7 @@
     </message>
     <message>
         <location line="-69"/>
-        <source>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</source>
+        <source>The start tile glows to show where a word starts. The game shows two letters at most.</source>
         <translation>דאָס אָנהייב־פֿעלד לײַכט כדי צו ווײַזן וווּ אַ וואָרט הייבט זיך אָן. דער שפּיל ווײַזט קיין מאָל ניט מער ווי צוויי אותיות.</translation>
     </message>
     <message>
@@ -1477,7 +1477,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>The source code is public. This version is the release and the commit shown above, at:</source>
+        <source>The source code is public. The release and the commit of this version are shown above. The code is at:</source>
         <extracomment>Under the licence notice. The release and the commit of this build are shown above it; the address is shown after it.</extracomment>
         <translation>דער קוואל־קאד איז עפנטלעך. די ווערסיע איז דער ריליס און דער commit וואס שטייען אויבן, ביי:</translation>
     </message>
@@ -1488,7 +1488,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network. Nothing moves between devices.</source>
+        <source>Data stays on this device. No recording, no network. Nothing moves between devices.</source>
         <translation>געהאַלטן אויף דעם מיטל. קיין רעקאָרדינג, קיין נעץ. גאָרנישט באוועגט צווישן דעוויסעס.</translation>
     </message>
     <message>
@@ -1503,28 +1503,28 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>It is built with Qt. The English word list is ENABLE, a public-domain list. The licences of everything in a package are listed with the package.</source>
+        <source>The app uses Qt. The English word list is ENABLE, a public-domain list. Each package includes the licences of all its parts.</source>
         <translation>עס איז געבויט מיט Qt. די ענגלישע וואָרט־ליסטע איז ENABLE, אַ ליסטע אין דער פּובליקער דאָמען. די ליצענצן פֿון אַלץ אין אַ פּאַקעט זענען מיטן פּאַקעט.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Everything this build includes, and the licence of each part:</source>
+        <source>These are all the parts of this build and the licence of each part:</source>
         <extracomment>Above the full notices, in the Licences page&apos;s own scroll box.</extracomment>
         <translation>אַלץ וואָס די דאָזיקע ווערסיע האַלט, און די ליצענץ פֿון יעדער טייל:</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>This app keeps what this screen shows, on this device only: the words found, the size of each board, the day, whether a start tile was shown, the stars and stickers, the last twenty boards and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found, the size and the day of each board, and if it showed a start tile. It also keeps the stars, the stickers, the last twenty boards and your settings.</source>
         <translation>דער אַפּ היט וואָס דער עקראַן ווײַזט, נאָר אויף דעם אַפּאַראַט: די געפֿונענע ווערטער, די גרייס פֿון יעדער ברעט, דעם טאָג, צי אַ סטאַרט־פֿעלד איז געוויזן געוואָרן, די שטערנס און סטיקערס, די לעצטע צוואָנציק ברעטער און אייערע סעטינגס.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>It does not record sound or pictures, does not use the network and sends nothing anywhere. It does not keep how long anyone plays.</source>
+        <source>It does not record sound or pictures. It does not use the network and sends nothing. It does not keep a record of play time.</source>
         <translation>עס רעקאָרדירט נישט קיין קלאַנג אָדער בילדער, נוצט נישט דאָס נעץ און שיקט גאָרנישט אין ערגעץ. עס היט נישט ווי לאַנג אימעצער שפּילט.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Nothing moves between devices. A new device starts fresh.</source>
+        <source>Nothing moves between devices. A new device starts with no progress.</source>
         <translation>גאָרנישט באַוועגט זיך נישט צווישן אַפּאַראַטן. אַ נײַער אַפּאַראַט הײבט אָן פֿון פֿאָרש.</translation>
     </message>
 </context>
@@ -1542,7 +1542,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <source>Hold the device above the board so that the picture shows all of it. Make sure that light does not reflect from the dice.</source>
         <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
         <translation>האַלט דאָס מכשיר העכער דעם ברעט, אַזוי אַז אַלץ איז אין בילד, און פֿאַרמייד אַז ליכט שפיגלט זיך אָפּ פֿון די קוביות.</translation>
     </message>
@@ -1563,7 +1563,7 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>I could not read the board. Try again, or type it in.</source>
+        <source>I could not read the board. Try again, or type the letters.</source>
         <translation>איך האָב נישט געקענט לייענען דאָס ברעט. פּרוּווט נאָכאַמאָל, אָדער טיפּט עס אַרײַן.</translation>
     </message>
     <message>
@@ -1584,33 +1584,33 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A ringed tile may be wrong. Tap it to change the letter.</source>
+        <source>A tile with a ring can be wrong. Tap it to change the letter.</source>
         <translation>אַ באַרינגלט פֿעלד קען זײַן אומרעכט. קלאַפּט דאָס צו ענדערן דעם אות.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Every tile needs a letter before the board can play.</source>
+        <source>Each tile must have a letter before you can play.</source>
         <translation>יעדעס פֿעלד דאַרף אַן אות איידער דאָס ברעט קען שפּילן.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>The board could not be started. Try again.</source>
+        <source>The app could not start the board. Try again.</source>
         <translation>דאָס ברעט האָט נישט געקענט אָנגעהויבן ווערן. פּרוּווט נאָכאַמאָל.</translation>
     </message>
     <message>
         <location line="-63"/>
-        <source>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</source>
+        <source>The app did not find a camera. If this device has one, make sure that it is not covered and that no other app uses it. You can also type in your board.</source>
         <extracomment>A camera that was not found may still be there: covered, busy or plugged in after the screen opened. The retry button is the way to look again.</extracomment>
         <translation>מע האָט נישט געפֿונען קיין קאַמעראַ. אויב דער אַפּאַראַט האָט איינע, איז זי אפשר פֿאַרדעקט אָדער אין ניץ פֿון אַן אַנדער אַפּ. איר קענט אַרײַנטיפּן אייער ברעט.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <source>The app does not have permission to use the camera, so it cannot read the board. A grown-up can give permission in the device settings. Then try again. The app does not keep or send pictures. You can also type in your board.</source>
         <translation>די קאַמערע איז נישט דערלויבט, אַזוי מען קען נישט לייענען דאָס ברעט. אַן דערוואַקסענער קען עס דערלויבן אין די מכשיר־סעטינגס, דעמאָלט קענט איר פּרובירן נאָך אַ מאָל. בילדער ווערן קיינמאָל נישט אויפֿגעהיטן אָדער געשיקט. איר קענט אויך אריינטיפּן אײַער ברעט.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
+        <source>The camera did not start. Close other apps that use it. Then try again, or type in your board.</source>
         <translation>די קאַמעראַ האָט נישט אָנגעהויבן. פֿאַרמאַכט אַנדערע אַפּס וואָס ניצן זי און פּרוּווט נאָכאַמאָל, אָדער טיפּט אַרײַן אייער ברעט.</translation>
     </message>
     <message>
@@ -1663,7 +1663,7 @@
     </message>
     <message>
         <location line="+39"/>
-        <source>The board has to be square. Choose its size, 3 to 6 each way.</source>
+        <source>The board must be square. Choose a size from 3 to 6 tiles for each side.</source>
         <translation>דאָס ברעט מוז זײַן קוואַדראַטיש. קלײַבט אויס זײַן גרייס, פֿון 3 ביז 6 אויף יעדער זײַט.</translation>
     </message>
     <message>
@@ -1686,24 +1686,24 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Tap a square to choose its letter. Start playing opens when every square has one.</source>
+        <source>Tap a square to choose its letter. You can choose Start playing when each square has a letter.</source>
         <extracomment>Shown over a blank typed board, so the empty grid says what to do.</extracomment>
         <translation>קלאַפּט אויף אַ פֿעלד כּדי אויסצוקלייַבן זײַן אות. „אָנהייבן שפּילן“ עפֿנט זיך ווען יעדעס פֿעלד האָט אַן אות.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Every square has a letter. Is it the board in front of you?</source>
+        <source>Each square has a letter. Is this the same as your board?</source>
         <extracomment>Under the typed board once every square has a letter.</extracomment>
         <translation>יעדעס פֿעלד האָט אַן אות. איז דאָס דאָס ברעט פֿאַר אייך?</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Check the ringed tiles?</source>
+        <source>Check the tiles with a ring?</source>
         <translation>איבערקוקן די באַרינגלטע פֿעלדער?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader was not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
+        <source>The app is not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
         <translation>דער לייענער איז נישט געווען זיכער וועגן די באַרינגלטע פֿעלדער. קוקט זיי איבער פֿריִער, אָדער שפּילט מיטן ברעט ווי עס איז.</translation>
     </message>
     <message>
@@ -1733,7 +1733,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader&apos;s other thoughts</source>
+        <source>Possible letters</source>
         <translation>די אַנדערע מחשבות פֿון לייענער</translation>
     </message>
     <message>
@@ -1796,13 +1796,13 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>%1, row %2, column %3, may be wrong</source>
+        <source>%1, row %2, column %3, can be wrong</source>
         <extracomment>A tile the reader doubted, for a screen reader: the ring is a picture.</extracomment>
         <translation>%1, רייע %2, שטאַפּל %3, קען זײַן אומרעכט</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Trace a word on the board and it lands here.</source>
+        <source>Trace a word on the board. Then the word shows here.</source>
         <translation>צייכנט אַ וואָרט אויפֿן ברעט און עס לאַנדט דאָ.</translation>
     </message>
     <message>
