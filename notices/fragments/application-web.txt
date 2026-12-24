@@ -1,5 +1,5 @@
-SnapAndSpell, the web program
----------------------------------
+Snap and Spell, the web program
+-----------------------------------
 
 SnapAndSpell.wasm, with the page and scripts around it, is the application
 built for a web browser (docs/web.md in the source). Its source files are under

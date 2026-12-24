@@ -14,7 +14,8 @@ Every page except 404.html
 - has a <title>, exactly one <h1>, lang="en-AU" and a canonical address;
 - links to a file that exists, with an anchor that exists in it. Links that start with "/" are the company shell's
   (/, /support/, /games/theme.css ...) and are not followed, but none of them may start with /snap-and-spell/ (the
-  pages must work under a preview address, so they use relative links). An absolute link is allowed to the hosts of
+  pages must work under a preview address, so they use relative links). The exception is the shell's own link to
+  /snap-and-spell/ in the product lists of the kit's header and footer. An absolute link is allowed to the hosts of
   ALLOWED_HOSTS only. A link to play/ is not followed without --app;
 - has no <script> except a JSON-LD data block, no <style> and no style= attribute (a preview blocks every script);
 - loads nothing from another host, in its HTML or its style sheets, and has no mailto: link except to the company's
@@ -53,6 +54,7 @@ ALLOWED_HOSTS = {"github.com", "www.gnu.org", "www.apple.com"}
 SUPPORT_MAILTO = "mailto:support@iainchesworthlabs.com"
 APP_PREFIX = "play/"  # the web version of the game, added by docs.yml after the build
 DECK = Path("docs/site/landing.md")
+KIT_PARTIALS = Path("tools/docs/site-kit/v1/kit/partials")
 # Parts of the deck that the page may leave out (a "###" heading of the deck).
 DECK_OPTIONAL: set[str] = set()
 MIN_ALT = 10
@@ -211,6 +213,12 @@ def check_images(site: Path, path: Path, page: Page) -> list[str]:
     return problems
 
 
+def shell_links_home(root: Path) -> int:
+    """How many times the kit's own header and footer link to this product's page."""
+    return sum((root / KIT_PARTIALS / name).read_text(encoding="utf-8").count(f'href="/{SLUG}/"')
+               for name in ("header.html", "footer.html"))
+
+
 def plain_text(text: str) -> str:
     return " ".join(text.split())
 
@@ -291,6 +299,7 @@ def check_site(site: Path, root: Path, with_app: bool = False, with_deck: bool =
         if page.styles or page.style_attrs:
             problems.append(f"{where}: has <style> or a style= attribute; put it in docs/assets/snap-and-spell.css")
         problems.extend(check_images(site, path, page))
+        shell_links = shell_links_home(root)
         for tag, attribute, value in page.refs:
             value = value.strip()
             if not value or value.startswith(("data:", "javascript:")):
@@ -307,7 +316,9 @@ def check_site(site: Path, root: Path, with_app: bool = False, with_deck: bool =
                     problems.append(f"{where}: {value}: loads something from another host")
                 continue
             if value.startswith("/"):
-                if value.startswith(f"/{SLUG}/"):
+                if value == f"/{SLUG}/" and shell_links > 0:
+                    shell_links -= 1
+                elif value.startswith(f"/{SLUG}/"):
                     problems.append(f"{where}: {value}: write a relative link, so the page works under a preview address")
                 continue
             if parts.scheme:

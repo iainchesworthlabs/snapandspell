@@ -17,15 +17,10 @@ game is put on a web address. How it is built is in [Building](building.md#web) 
   Content-Security-Policy tells the browser to refuse any connection but to the page's own site and to
   run no script but the bundle's own (no `eval`: the program is linked without dynamic execution for that).
   What a child has done stays in the browser.
-- **A size.** The program is about 31 MB as built and about 11 MB sent by a server that compresses
-  (`gzip`). It is a download on the first visit and is then in the browser's cache. The budget that CI holds
-  it to is 40 MB and 14 MB: what takes most of it is Qt Quick itself, the fonts (2.8 MB), the English word
-  list (1.7 MB) and the sounds (1.2 MB, 0.9 MB gzipped; most of that is the minute of music).
+- **A size.** The program is 35 MB as built and 12 MB gzipped (`develop`, 2026-12-17, after Toybox was removed). It
+  is a download on the first visit and is then in the browser's cache. The budget that CI holds it to is 40 MB and
+  14 MB: what takes most of it is Qt Quick itself, the fonts, the English word list and the sounds.
   The bundled fonts are Fredoka, Andika and the Noto Sans SC, JP and Hebrew subsets: eleven files.
-  *Note, 2026-12-12:* the figures above were measured with both designs compiled in, and the build later reached
-  the budget (14 MB gzipped against 14 MB; 39 MB against 40 MB) for that reason. The removal of Toybox on that day takes the old
-  design's QML, its pixel art and its two pixel fonts (Pixelify Sans and Silkscreen, about 132 KB of font data)
-  out of the build. The sizes are to be measured again on the next web build; the figures here are not yet new.
 
 ## What it does not have
 
@@ -74,7 +69,7 @@ of the latest final release: the website downloads the `SnapAndSpell-<version>-w
 builds the game, and before the first final release `play/` holds a page that says the game is coming. A pull request preview has the pages only, because previews block every script.
 
 What the website serves differs from the bundle in one way. CloudFront does not compress a file over 10 MB, and the
-program is about 31 MB, so `libs/platforms/web/packaging/site_bundle.py` stores it as `SnapAndSpell.wasm.gz` and names
+program is about 35 MB, so `libs/platforms/web/packaging/site_bundle.py` stores it as `SnapAndSpell.wasm.gz` and names
 that file on the page's `<body data-module>`; `sns-boot.js` unpacks it in the browser (`DecompressionStream`, which a
 browser from before 2023 may lack: the page then says the browser is too old). The web job starts this copy in Chrome
 from a folder as well as the plain bundle from a root.

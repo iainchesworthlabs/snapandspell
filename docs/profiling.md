@@ -1,6 +1,6 @@
 # Profiling with Tracy
 
-SnapAndSpell can be profiled with [Tracy](https://github.com/wolfpld/tracy),
+Snap and Spell can be profiled with [Tracy](https://github.com/wolfpld/tracy),
 the profiler its sibling projects use ([Cubeulator](https://github.com/iainchesworthlabs/cubeulator)
 has the same document and the same workflow), so a trace from any of them is
 captured, exported and read the same way.

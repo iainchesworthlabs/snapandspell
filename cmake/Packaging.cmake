@@ -35,7 +35,9 @@
 # ---------------------------------------------------------------------------
 include_guard(GLOBAL)
 
+# CPACK_PACKAGE_NAME names files, so it has no spaces. SNS_PACKAGE_TITLE is the name a person reads.
 set(CPACK_PACKAGE_NAME "SnapAndSpell")
+set(SNS_PACKAGE_TITLE "Snap and Spell")
 set(CPACK_PACKAGE_VENDOR "Iain Chesworth")
 set(CPACK_PACKAGE_CONTACT "Iain Chesworth")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")
@@ -113,11 +115,11 @@ sns_platform_configure_packaging()
 # the usage and close before anyone could read it.
 # ---------------------------------------------------------------------------
 if("NSIS" IN_LIST CPACK_GENERATOR)
-    set(CPACK_NSIS_PACKAGE_NAME "${CPACK_PACKAGE_NAME}")
-    set(CPACK_NSIS_DISPLAY_NAME "${CPACK_PACKAGE_NAME} ${PROJECT_VERSION}")
+    set(CPACK_NSIS_PACKAGE_NAME "${SNS_PACKAGE_TITLE}")
+    set(CPACK_NSIS_DISPLAY_NAME "${SNS_PACKAGE_TITLE} ${PROJECT_VERSION}")
     set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
     if(TARGET SnapAndSpell)
-        set(CPACK_PACKAGE_EXECUTABLES "SnapAndSpell" "SnapAndSpell")
+        set(CPACK_PACKAGE_EXECUTABLES "SnapAndSpell" "${SNS_PACKAGE_TITLE}")
     endif()
 
     # The programs are 64-bit, and the installer itself is a 32-bit NSIS program:
@@ -133,9 +135,9 @@ if("NSIS" IN_LIST CPACK_GENERATOR)
         set(CPACK_NSIS_MUI_FINISHPAGE_RUN "SnapAndSpell.exe")
         # A desktop shortcut besides the Start Menu entry, removed with the program.
         set(CPACK_NSIS_CREATE_ICONS_EXTRA
-            "CreateShortCut '$DESKTOP\\SnapAndSpell.lnk' '$INSTDIR\\bin\\SnapAndSpell.exe'")
+            "CreateShortCut '$DESKTOP\\${SNS_PACKAGE_TITLE}.lnk' '$INSTDIR\\bin\\SnapAndSpell.exe'")
         set(CPACK_NSIS_DELETE_ICONS_EXTRA
-            "Delete '$DESKTOP\\SnapAndSpell.lnk'")
+            "Delete '$DESKTOP\\${SNS_PACKAGE_TITLE}.lnk'")
     endif()
     # Programs and Features: publisher, support and about links, and the text at
     # the foot of the installer window.
@@ -143,9 +145,9 @@ if("NSIS" IN_LIST CPACK_GENERATOR)
     set(CPACK_NSIS_URL_INFO_ABOUT "${PROJECT_HOMEPAGE_URL}")
     set(CPACK_NSIS_HELP_LINK "${PROJECT_HOMEPAGE_URL}/issues")
     if(SNS_PACKAGE_PRERELEASE)
-        set(CPACK_NSIS_BRANDING_TEXT "${CPACK_PACKAGE_NAME} ${PROJECT_VERSION}-${SNS_PACKAGE_PRERELEASE}")
+        set(CPACK_NSIS_BRANDING_TEXT "${SNS_PACKAGE_TITLE} ${PROJECT_VERSION}-${SNS_PACKAGE_PRERELEASE}")
     else()
-        set(CPACK_NSIS_BRANDING_TEXT "${CPACK_PACKAGE_NAME} ${PROJECT_VERSION}")
+        set(CPACK_NSIS_BRANDING_TEXT "${SNS_PACKAGE_TITLE} ${PROJECT_VERSION}")
     endif()
     set(CPACK_NSIS_BRANDING_TEXT_TRIM_POSITION LEFT)
 endif()
