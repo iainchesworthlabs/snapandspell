@@ -1005,7 +1005,7 @@ jobs:
           cp "$apk" "android-dist/$stem.apk"
           cp "$aab" "android-dist/$stem.aab"
           # A bundle is signed as a JAR: Google Play refuses one that is not.
-          "$JAVA_HOME/bin/jarsigner" -verify "android-dist/$stem.aab" | grep -q '^jar verified'             || { echo "::error::the AAB is not signed"; exit 1; }
+          "$JAVA_HOME/bin/jarsigner" -verify "android-dist/$stem.aab" | grep '^jar verified' > /dev/null || { echo "::error::the AAB is not signed"; exit 1; }
           echo "SNS_ANDROID_APK=$stem.apk" >> "$GITHUB_ENV"
           ls -l android-dist
 

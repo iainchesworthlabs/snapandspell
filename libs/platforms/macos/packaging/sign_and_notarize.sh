@@ -91,7 +91,7 @@ app="$(find "$staging" -maxdepth 2 -name '*.app' -type d | head -n 1)"
 # Loose Mach-O files first (dylibs, plugins, helper programs, sns-cli), then
 # frameworks, then the bundle: a signature covers what is inside.
 while IFS= read -r file; do
-  if file "$file" | grep -q 'Mach-O'; then sign "$file"; fi
+  if file "$file" | grep 'Mach-O' > /dev/null; then sign "$file"; fi
 done < <(find "$staging" -type f ! -path '*.framework/*' ! -path "$app/Contents/MacOS/*")
 while IFS= read -r framework; do
   sign "$framework"
