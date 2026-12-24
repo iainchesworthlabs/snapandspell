@@ -11,7 +11,7 @@
     },
     "libs/platforms": {
       "branch": 64.29,
-      "line": 79.73
+      "line": 80.26
     },
     "libs/scan": {
       "branch": 89.4,
@@ -20,5 +20,5 @@
   },
   "date": "2026-12-24",
   "line": 95.8,
-  "sha": "d39ed9145937018b50d53068364ef58bacc57779"
+  "sha": "6eb685228c03b3ca10614f474256321ea6cdf83a"
 }
