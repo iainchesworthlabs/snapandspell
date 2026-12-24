@@ -407,6 +407,98 @@
         <translation>Help was shown for %1 of %2 goal words.</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>New this week</source>
+        <extracomment>The heading over the firsts of this week, for example the first word with 5 letters.</extracomment>
+        <translation>New this week</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>First word with %1 letters: %2.</source>
+        <extracomment>%1 is a number, 4 or more; %2 is the English word that was found.</extracomment>
+        <translation>First word with %1 letters: %2.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>First word in %1: %2.</source>
+        <extracomment>%1 is the name of a word family, for example &quot;Animals&quot;; %2 is the English word that was found.</extracomment>
+        <translation>First word in %1: %2.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ideas to try together</source>
+        <extracomment>The heading over the ideas for a grown-up and a child, away from the game.</extracomment>
+        <translation>Ideas to try together</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Name the animals you see outside or in a book.</source>
+        <translation>Name the animals you see outside or in a book.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Point to parts of the body and name them.</source>
+        <translation>Point to parts of the body and name them.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the clothes as your child gets dressed.</source>
+        <translation>Name the clothes as your child gets dressed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a colour and look for things that have it.</source>
+        <translation>Choose a colour and look for things that have it.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look at family photos and name the people in them.</source>
+        <translation>Look at family photos and name the people in them.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the foods at your next meal.</source>
+        <translation>Name the foods at your next meal.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a room and name the things in it.</source>
+        <translation>Choose a room and name the things in it.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Go outside and name the things you see in nature.</source>
+        <translation>Go outside and name the things you see in nature.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look for shapes in your home and name them.</source>
+        <translation>Look for shapes in your home and name them.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the vehicles you see on the street.</source>
+        <translation>Name the vehicles you see on the street.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Look for more words that start with %1.</source>
+        <extracomment>%1 is two English letters, for example &quot;sh&quot;.</extracomment>
+        <translation>Look for more words that start with %1.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Say the word %1, then spell it.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>Say the word %1, then spell it.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This week&apos;s words include %1.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>This week&apos;s words include %1.</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1?</source>
         <extracomment>%1 is the name of a reset button, for example &quot;Clear boards and finds&quot;.</extracomment>
