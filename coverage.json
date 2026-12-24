@@ -1,13 +1,13 @@
 {
-  "branch": 87.27,
+  "branch": 87.22,
   "components": {
     "apps/cli": {
       "branch": 95.24,
       "line": 92.92
     },
     "libs/core": {
-      "branch": 86.48,
-      "line": 95.32
+      "branch": 86.42,
+      "line": 95.27
     },
     "libs/platforms": {
       "branch": 64.29,
@@ -19,6 +19,6 @@
     }
   },
   "date": "2026-12-24",
-  "line": 95.8,
-  "sha": "6eb685228c03b3ca10614f474256321ea6cdf83a"
+  "line": 95.77,
+  "sha": "36dd92ff880bc4176eac71765d71222342534db4"
 }
