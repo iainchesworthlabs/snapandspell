@@ -159,11 +159,14 @@ TEST_CASE("the shipped lists block no word they teach and exclude only words of 
 }
 
 TEST_CASE("the shipped block list holds the words a child must never meet", "[lexicon][data]") {
-    // The hashes game_rules_test.cpp knows them by (FNV-1a, 64 bit), so that this file
-    // does not spell them out.
-    constexpr std::array<std::uint64_t, 8> never_meet = {
+    // The first eight are the hashes game_rules_test.cpp knows them by (FNV-1a, 64 bit), so that
+    // this file does not spell them out.
+    constexpr std::array<std::uint64_t, 16> never_meet = {
         0x46f05e18e29ecd13ULL, 0x86585b78dafe862aULL, 0x4c6d7290acc036bfULL, 0x6f0b9ec3c2bac013ULL,
-        0xe0f0c58862cd1066ULL, 0x751c24ef5fd23b69ULL, 0x6acf1218f748a0dbULL, 0xbed4cc0dc4e48700ULL};
+        0xe0f0c58862cd1066ULL, 0x751c24ef5fd23b69ULL, 0x6acf1218f748a0dbULL, 0xbed4cc0dc4e48700ULL,
+        // Of the words added on 2026-12-24.
+        0xe71f9e190541507fULL, 0x622a45762504d12eULL, 0xd5c2c895d63e7948ULL, 0xe095b59b0d068099ULL,
+        0x8fc7b5e8e955a6d0ULL, 0x3afe1415d7ed871aULL, 0x28637b22319f7326ULL, 0x8aeafd3d2d6ddf09ULL};
     const auto lexicon =
         sns::Lexicon::load_directory(std::filesystem::path(SNS_DATA_DIRECTORY) / "lexicon");
     REQUIRE(lexicon.has_value());

@@ -36,6 +36,11 @@ constexpr std::size_t filler_slack = 1;
 // the seed after the last.
 constexpr std::size_t clean_attempts = 20;
 
+// The same for an Open board, which is a roll of the dice and nothing keeps a
+// blocked word out of it: about seven 6x6 rolls in eight hold one, so twenty
+// would leave one deal in seventeen with no board.
+constexpr std::size_t clean_open_attempts = 250;
+
 // Words offered to one planting before it settles for the targets it has, so
 // that a full board does not try the whole list. A count, not a time, so it is
 // the same on every machine.
@@ -116,8 +121,10 @@ struct Unwanted {
 [[nodiscard]] bool spells_blocked(const std::string& word, const GoalSources& sources) {
     const std::string backwards(word.rbegin(), word.rend());
     return std::ranges::any_of(sources.lexicon.blocked(), [&](const std::string& blocked) {
-        return blocked.size() >= min_word_letters && sources.dictionary.contains(blocked) &&
-               (word.contains(blocked) || backwards.contains(blocked));
+        // The dictionary last: it is the dear one, and few words get that far.
+        return blocked.size() >= min_word_letters &&
+               (word.contains(blocked) || backwards.contains(blocked)) &&
+               sources.dictionary.contains(blocked);
     });
 }
 
@@ -349,8 +356,9 @@ void GoalBoardMaker::Work::prepare() {
 
     if (level == Level::open) {
         // The standard board of the seed, or of the next seed when it spells a blocked word
-        // (the block list applies at every level), up to clean_attempts boards.
-        for (std::size_t tried = 0; tried < clean_attempts; ++tried, seed = next_deal_seed(seed)) {
+        // (the block list applies at every level), up to clean_open_attempts boards.
+        for (std::size_t tried = 0; tried < clean_open_attempts;
+             ++tried, seed = next_deal_seed(seed)) {
             auto dealt = deal_standard_board(*dice, WordSets::standard(sources.dictionary), seed);
             if (!dealt) {
                 done(std::unexpected(GoalError::bad_board));

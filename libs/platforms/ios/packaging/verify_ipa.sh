@@ -14,8 +14,8 @@
 #   * the privacy manifest (PrivacyInfo.xcprivacy) is at the root of the bundle, says
 #     there is no tracking, and declares every "required reason" API category whose
 #     symbols the executable imports (App Store Connect rejects an upload that does not);
-#   * the dictionary and the dice are beside the executable, which is the
-#     bundle's root;
+#   * the dictionary, the dice and the children's lists are beside the executable,
+#     which is the bundle's root (with no lists there is no game to play);
 #   * the executable is for arm64 and links nothing outside the system: Qt is
 #     static on iOS, so a link to a Qt framework or to a path on the build
 #     machine means the wrong kit was used;
@@ -105,10 +105,13 @@ for required in \
     "$app/Assets.car" \
     "$app/dictionaries/en.txt" \
     "$app/dice/3x3.txt" \
-    "$app/dice/6x6.txt"; do
+    "$app/dice/6x6.txt" \
+    "$app/lexicon/core-words.txt" \
+    "$app/lexicon/blocked.txt" \
+    "$app/lexicon/categories"; do
   [ -e "$required" ] || fail "missing ${required#"$app"/}"
 done
-echo "    executable, asset catalogue, dictionary and dice"
+echo "    executable, asset catalogue, dictionary, dice and the children's lists"
 
 archs="$(lipo -archs "$app/SnapAndSpell" 2>/dev/null || true)"
 [ "$archs" = "arm64" ] || fail "the executable is for '$archs', expected arm64"

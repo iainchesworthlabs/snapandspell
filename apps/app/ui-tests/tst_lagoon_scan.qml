@@ -594,6 +594,25 @@ TestCase {
         compare(checkScreen(view).picked, -1)
     }
 
+    function test_theLettersFieldTakesLettersAndStartsEmptyForEachTile() {
+        const view = screen()
+        scanModel.typeBoard()
+        waitForTiles(view)
+        click(tileAt(view, 0, 0))
+        waitForLetters(view)
+        const field = allItems(view).find(item => item.maximumLength === 3)
+        field.forceActiveFocus()
+        for (const key of [Qt.Key_T, Qt.Key_4, Qt.Key_H])
+            keyClick(key)
+        compare(field.text.toUpperCase(), "TH")
+        keyClick(Qt.Key_Escape)
+        compare(checkScreen(view).picked, -1)
+        compare(scanModel.letters[0], "")
+
+        click(tileAt(view, 0, 1))
+        compare(field.text, "")
+    }
+
     function test_aDoubtfulTileIsRingedAndCanBeSettled() {
         verify(fixture.readDoubtfulBoard())
         compare(scanModel.doubtful.length, 3)
@@ -688,6 +707,28 @@ TestCase {
         compare(scanModel.state, "ready")
         compare(scanModel.rows, 0)
         compare(closedSpy.count, 0)
+    }
+
+    // The system back comes in as the screen's back(): a sheet goes, and the board under it stays.
+    function test_backClosesASheetBeforeItLeavesTheBoard() {
+        const view = screen()
+        scanModel.typeBoard()
+        scanModel.setTile(0, "O")
+        waitForTiles(view)
+        const check = checkScreen(view)
+        click(tileAt(view, 0, 0))
+        compare(check.picked, 0)
+        view.back()
+        compare(check.picked, -1)
+        compare(scanModel.state, "check")
+        compare(scanModel.letters[0], "O")
+
+        check.askingRinged = true
+        view.back()
+        compare(check.askingRinged, false)
+        compare(scanModel.state, "check")
+        view.back()
+        compare(scanModel.state, "ready")
     }
 
     function test_theWayBackLeavesModeAFromTheReadyScreen() {

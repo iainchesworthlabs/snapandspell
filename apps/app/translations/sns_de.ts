@@ -518,15 +518,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>Dies löscht die früheren Bretter und die Zahl der gespielten Bretter. Juwelen, Sterne und „Meine Juwelen“ bleiben.</translation>
+        <translation>Dies löscht die Zahl der gespielten Bretter und die Zahlen dieser Woche. Juwelen, Sterne, „Meine Juwelen“ und die früheren Bretter bleiben.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>Dies löscht die Juwelen, die Sterne, die Aufkleber und jedes Wort in „Meine Juwelen“. Die Zahl der gespielten Bretter bleibt.</translation>
+        <translation>Dies löscht die Juwelen, die Sterne, die Aufkleber, die früheren Bretter und jedes Wort in „Meine Juwelen“. Die Zahl der gespielten Bretter bleibt.</translation>
     </message>
     <message>
         <location line="+2"/>

@@ -400,7 +400,7 @@ int main(int argc, char* argv[]) {
                         .store = &store,
                         .today = device_today,
                         .seed = setup.options.seed};
-        parent.useGoalProgress(&setup.goals.store, &*setup.lexicon);
+        parent.useGoalProgress(&setup.goals.store, &*setup.lexicon, setup.goals.status);
     }
     const sns::app::ScopedGoalContext goal_scope(goal_context);
 

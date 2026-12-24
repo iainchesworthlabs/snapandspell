@@ -3,7 +3,9 @@
 
 #include <QAccessible>
 #include <QAccessibleActionInterface>
+#include <QCoreApplication>
 #include <QDir>
+#include <QKeyEvent>
 #include <QMetaEnum>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -350,6 +352,11 @@ void QuickFixture::useCamera() {
     if (scan_ != nullptr) {
         scan_->setCameraSource(cameras_.back().get());
     }
+}
+
+void QuickFixture::repeatKey(QObject* item, int key) const {
+    QKeyEvent event(QEvent::KeyPress, key, Qt::NoModifier, QString{}, true);
+    QCoreApplication::sendEvent(item, &event);
 }
 
 void QuickFixture::setContextProperty(const char* name, QObject* object) {

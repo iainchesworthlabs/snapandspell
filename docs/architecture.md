@@ -448,8 +448,9 @@ loses to any that does not; and a board that still has one is made again from
 `next_deal_seed`, up to twenty times, after which the answer is
 `GoalError::no_clean_board`.
 
-For Open the board is `deal_standard_board`'s for the seed, with no targets and no
-block list.
+For Open the board is `deal_standard_board`'s for the seed, or for the first seed after
+it whose board holds no blocked word, with no targets. Nothing in a roll of the dice
+avoids such a word, and about seven 6x6 rolls in eight hold one, so it tries up to 250.
 
 `goal_board_on(sources, board, level)` makes a goal board of a board that is
 already there, a real one a grown-up confirmed: nothing is planted, and the targets

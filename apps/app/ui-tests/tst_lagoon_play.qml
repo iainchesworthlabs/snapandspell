@@ -131,6 +131,20 @@ LagoonPlayCase {
         compare(round.game.foundCount, 1)
     }
 
+    function test_a_held_key_is_one_press() {
+        const round = make()
+        shake(round)
+        const board = boardOf(round)
+        board.forceActiveFocus()
+        keyClick(Qt.Key_Space)
+        compare(round.game.path.length, 1)
+        // QtTest cannot make a repeated key, so the fixture does.
+        fixture.repeatKey(board, Qt.Key_Space)
+        compare(round.game.path.length, 1)
+        fixture.repeatKey(board, Qt.Key_Return)
+        compare(round.game.path.length, 1)
+    }
+
     function test_not_a_word_marks_the_tiles_and_scolds_nobody() {
         const round = make()
         shake(round)
@@ -142,6 +156,18 @@ LagoonPlayCase {
         compare(round.game.foundCount, 0)
         verify(!cued("tick"))
         tryCompare(boardOf(round).tileAt(0), "status", "idle", 2000)
+    }
+
+    // One tile tapped twice is a change of mind, not a wrong word; nor is a held key a second press.
+    function test_a_second_tap_on_one_tile_puts_it_back_quietly() {
+        const round = make()
+        shake(round)
+        const before = bubbleText(round)
+        tap(round, 0)
+        compare(round.game.path.length, 1)
+        tap(round, 0)
+        compare(round.game.path.length, 0)
+        compare(bubbleText(round), before)
     }
 
     function test_a_word_found_again_wiggles_its_slot() {
@@ -181,6 +207,59 @@ LagoonPlayCase {
         verify(heard.indexOf("bonus") >= 0, heard)
         verify(heard.indexOf("word") < 0, heard)
         verify(!cued("bonus"))
+    }
+
+    // Help that comes by itself with the third bonus word lets that word be said, and then says the clue.
+    function test_the_clue_waits_until_the_bonus_word_has_been_said() {
+        let round = null
+        let bonus = []
+        for (let seed = 1; seed < 40 && bonus.length < 3; ++seed) {
+            if (round !== null)
+                round.screen.destroy()
+            round = make(seed, "starter", 4)
+            shake(round)
+            bonus = goals.bonusAnswers(round.game)
+        }
+        verify(bonus.length >= 3)
+        cues.clear()
+        for (let i = 0; i < 3; ++i)
+            hand(round, bonus[i].path)
+        compare(round.game.hintLevel, 1)
+        verify(bubbleText(round).indexOf("A bonus word!") > 0, bubbleText(round))
+        verify(!cued("speak"))
+        tryVerify(() => cued("speak"), 5000)
+        verify(cued("hint"))
+        verify(bubbleText(round).indexOf("A bonus word!") < 0, bubbleText(round))
+    }
+
+    // The word Pip fills in is not the child's: the summary lists and counts the child's own.
+    function test_the_summary_leaves_out_the_word_pip_found() {
+        let round = null
+        let bonus = []
+        let answers = []
+        for (let seed = 1; seed < 80 && (bonus.length < 6 || answers.length < 2); ++seed) {
+            if (round !== null)
+                round.screen.destroy()
+            round = make(seed, "starter", 4)
+            shake(round)
+            bonus = goals.bonusAnswers(round.game)
+            answers = goals.answers(round.game)
+        }
+        verify(bonus.length >= 6 && answers.length >= 2)
+        for (let i = 1; i < answers.length; ++i)
+            hand(round, answers[i].path)
+        for (let i = 0; i < 6; ++i)
+            hand(round, bonus[i].path)
+        tryCompare(round.game, "state", "resting", 15000)
+        const summary = page(round.screen, "summaryView")
+        tryVerify(() => item(summary, "summaryBubble") !== null)
+        compare(summary.cleared, true)
+        compare(summary.words.length, answers.length - 1)
+        verify(summary.words.every(entry => entry.word !== answers[0].word))
+        compare(item(summary, "summaryBubble").text,
+                answers.length === 2 ? "You found 1 word!" : "You found " + (answers.length - 1) + " words!")
+        // The same in the earlier boards: one find for each word that the child found.
+        compare(round.game.earlierBoards[0].words, answers.length - 1 + 6)
     }
 
     function test_help_is_the_family_and_the_length_and_never_the_word() {

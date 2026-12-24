@@ -518,15 +518,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>דאָס מעקט אויס די פֿריִערדיקע ברעטער און די צאָל געשפּילטע ברעטער. בריליאַנטן, שטערנס און מײַנע בריליאַנטן בלײַבן.</translation>
+        <translation>דאָס מעקט אויס די צאָל געשפּילטע ברעטער און די ציפֿערן פֿון דער וואָך. בריליאַנטן, שטערנס, מײַנע בריליאַנטן און די פֿריִערדיקע ברעטער בלײַבן.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>דאָס מעקט אויס די בריליאַנטן, די שטערנס, די סטיקערס און יעדעס וואָרט אין מײַנע בריליאַנטן. די צאָל געשפּילטע ברעטער בלײַבט.</translation>
+        <translation>דאָס מעקט אויס די בריליאַנטן, די שטערנס, די סטיקערס, די פֿריִערדיקע ברעטער און יעדעס וואָרט אין מײַנע בריליאַנטן. די צאָל געשפּילטע ברעטער בלײַבט.</translation>
     </message>
     <message>
         <location line="+2"/>

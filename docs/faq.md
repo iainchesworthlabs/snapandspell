@@ -18,7 +18,7 @@ does not exist yet, because a literacy specialist must review it. The plan for t
 [Application design](design/application.md#user-study-plan-open).
 
 **Can a rude word get through?**
-Yes. A short block list of swear words, slurs, sexual words and crude words applies at **every level**. The list
+Yes. A block list of swear words, slurs, sexual words and crude words applies at **every level**. The list
 matches whole words only, so it cannot catch every word. See [Support](support.md#can-my-child-find-a-rude-word).
 
 **Where is the word list? `sns-cli` says the dictionary file could not be opened.**

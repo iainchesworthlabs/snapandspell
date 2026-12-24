@@ -325,12 +325,16 @@ Item {
         case Qt.Key_Down:
             root.focusIndex = Math.min(rows - 1, row + 1) * root.columns + column;
             break;
+        // A key that is held is one press: repeated, it would tap the tile again and hand the
+        // path in.
         case Qt.Key_Space:
-            root.goal.tapTile(root.focusIndex);
+            if (!event.isAutoRepeat)
+                root.goal.tapTile(root.focusIndex);
             break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            root.goal.done();
+            if (!event.isAutoRepeat)
+                root.goal.done();
             break;
         case Qt.Key_Backspace:
             root.goal.removeLast();

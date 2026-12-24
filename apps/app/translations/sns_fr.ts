@@ -518,15 +518,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>Cela efface les plateaux précédents et le nombre de plateaux joués. Les bijoux, les étoiles et Mes bijoux restent.</translation>
+        <translation>Cela efface le nombre de plateaux joués et les chiffres de cette semaine. Les bijoux, les étoiles, Mes bijoux et les plateaux précédents restent.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>Cela efface les bijoux, les étoiles, les autocollants et tous les mots de Mes bijoux. Le nombre de plateaux joués reste.</translation>
+        <translation>Cela efface les bijoux, les étoiles, les autocollants, les plateaux précédents et tous les mots de Mes bijoux. Le nombre de plateaux joués reste.</translation>
     </message>
     <message>
         <location line="+2"/>

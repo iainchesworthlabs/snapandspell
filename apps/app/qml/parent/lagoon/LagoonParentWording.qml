@@ -182,9 +182,9 @@ QtObject {
     // What ParentWording says of the two resets and of what is kept was written before the game had
     // jewels. These are said instead where goal words are played.
     //: Under the question that asks before "Clear boards and finds".
-    readonly property string resetBoardsSaysGoals: qsTr("This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.")
+    readonly property string resetBoardsSaysGoals: qsTr("This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.")
     //: Under the question that asks before "Clear stars and stickers".
-    readonly property string resetStarsSaysGoals: qsTr("This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.")
+    readonly property string resetStarsSaysGoals: qsTr("This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.")
     //: In About, under Privacy.
     readonly property string privacyKeptGoals: qsTr("This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.")
 

@@ -72,6 +72,32 @@ using sns::app::to_utf8;
     }
 }
 
+const QString unsaved_note = QStringLiteral("unsaved");
+
+// What the parent is told of a file that was opened with `status` and is saved, or not.
+[[nodiscard]] QString note_for(sns::LoadStatus status, bool persistent,
+                               const std::optional<sns::SaveError>& save_error) {
+    switch (status) {
+        case sns::LoadStatus::unreadable:
+            return QStringLiteral("unreadable");
+        case sns::LoadStatus::newer_version:
+            return QStringLiteral("newer");
+        case sns::LoadStatus::cannot_read:
+            return unsaved_note;
+        case sns::LoadStatus::created:
+        case sns::LoadStatus::loaded:
+        case sns::LoadStatus::migrated:
+            break;
+    }
+    return !persistent || save_error.has_value() ? unsaved_note : QString{};
+}
+
+// Goal-word progress that was never meant for a file says nothing of its own: the store
+// beside it is in memory too, and its note says so.
+[[nodiscard]] bool kept_in_file(const sns::GoalStore& goals) {
+    return !goals.file().empty();
+}
+
 [[nodiscard]] QString tier_name(std::size_t letters) {
     switch (sns::tier_for_letters(letters).value_or(sns::Tier::spark)) {
         case sns::Tier::spark:
@@ -186,8 +212,9 @@ ParentController::ParentController(QObject* parent)
     // keeps nothing, so that none of them has to ask whether there is one.
     owned_.emplace(sns::Store::in_memory());
     store_ = &*owned_;
-    if (qGuiApp != nullptr) {
-        connect(qGuiApp, &QGuiApplication::applicationStateChanged, this,
+    // Not qGuiApp, which casts whatever application there is without asking what it is.
+    if (const auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance())) {
+        connect(app, &QGuiApplication::applicationStateChanged, this,
                 &ParentController::applicationStateChanged);
     }
     refresh();
@@ -205,10 +232,13 @@ void ParentController::useStore(sns::Store* store, sns::LoadStatus status) {
     refresh();
 }
 
-void ParentController::useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon) {
+void ParentController::useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon,
+                                       sns::LoadStatus status) {
     goals_ = lexicon != nullptr ? progress : nullptr;
+    goals_status_ = status;
     lexicon_ = lexicon;
     emit goalsChanged();
+    updateNote();
 }
 
 QString ParentController::goalLevel() const {
@@ -223,6 +253,7 @@ bool ParentController::setGoalLevel(const QString& level) {
     if (*parsed != goals_->data().level) {
         const EditScope edit_scope;
         goals_->set_level(*parsed);
+        updateNote();
         emit goalsChanged();
         emit storeEdited();
     }
@@ -528,8 +559,9 @@ bool ParentController::retrySave() {
     // update_settings writes the file and records how the write went, which
     // save() alone does not: a save that works must also take "unsaved" away.
     store_->update_settings(store_->settings());
+    const bool goals_saved = goals_ == nullptr || !kept_in_file(*goals_) || goals_->retry_save();
     updateNote();
-    return store_->persistent() && !store_->last_save_error().has_value();
+    return store_->persistent() && !store_->last_save_error().has_value() && goals_saved;
 }
 
 void ParentController::refresh() {
@@ -548,25 +580,14 @@ void ParentController::refresh() {
 }
 
 void ParentController::updateNote() {
-    QString note;
-    switch (status_) {
-        case sns::LoadStatus::unreadable:
-            note = QStringLiteral("unreadable");
-            break;
-        case sns::LoadStatus::newer_version:
-            note = QStringLiteral("newer");
-            break;
-        case sns::LoadStatus::cannot_read:
-            note = QStringLiteral("unsaved");
-            break;
-        case sns::LoadStatus::created:
-        case sns::LoadStatus::loaded:
-        case sns::LoadStatus::migrated:
-            if (!store_->persistent() || store_->last_save_error().has_value()) {
-                note = QStringLiteral("unsaved");
-            }
-            break;
-    }
+    // The settings and the goal-word progress are two files, and the parent is told of
+    // either. "unsaved" first: it is the one Retry can do something about.
+    const QString kept = note_for(status_, store_->persistent(), store_->last_save_error());
+    const QString goals =
+        goals_ != nullptr && kept_in_file(*goals_)
+            ? note_for(goals_status_, goals_->persistent(), goals_->last_save_error())
+            : QString{};
+    const QString note = kept.isEmpty() || goals == unsaved_note ? goals : kept;
     if (note != note_) {
         note_ = note;
         emit storeNoteChanged();

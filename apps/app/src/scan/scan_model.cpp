@@ -322,12 +322,15 @@ void ScanModel::open() {
         // both come from it. It answers for a device with no camera, a refusal
         // and a failure with a code; nothing is faked and the typed board stays
         // beside it (docs/design/game.md, "No camera").
-        camera_source_->start();
+        const bool started = camera_source_->start();
         camera_available_ = camera_source_->running();
         camera_capturing_ = camera_available_;
         if (!camera_available_) {
             camera_problem_ = camera_source_->problemKind();
-            if (camera_problem_ == CameraProblem::none) {
+            // Started and not running yet is a camera still waited for: the person
+            // is being asked for it, or it is coming on. refreshCameraState() has
+            // the answer when it comes.
+            if (camera_problem_ == CameraProblem::none && !started) {
                 camera_problem_ = CameraProblem::no_camera;
             }
         }

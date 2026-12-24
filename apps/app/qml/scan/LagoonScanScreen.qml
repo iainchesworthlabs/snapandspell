@@ -73,8 +73,17 @@ FocusScope {
     }
     Component.onDestruction: root.scan.close()
 
-    // From the check screen, back to the frame; from the frame, out of Mode A.
+    // A sheet closes first; then from the check screen, back to the frame; from the frame, out of
+    // Mode A.
     function back() {
+        if (check.askingRinged) {
+            check.askingRinged = false;
+            return;
+        }
+        if (check.picked >= 0) {
+            check.picked = -1;
+            return;
+        }
         if (root.scanState === "check" || root.scanState === "reading") {
             root.scan.readAgain();
         } else {

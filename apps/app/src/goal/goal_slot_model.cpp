@@ -27,6 +27,8 @@ QVariant GoalSlotModel::data(const QModelIndex& index, int role) const {
             return index.row() == just_found_;
         case hintedRole:
             return index.row() == hinted_;
+        case rescuedRole:
+            return slot.rescued;
         default:
             return {};
     }
@@ -34,7 +36,8 @@ QVariant GoalSlotModel::data(const QModelIndex& index, int role) const {
 
 QHash<int, QByteArray> GoalSlotModel::roleNames() const {
     return {{lettersRole, "letters"}, {familyRole, "family"},       {foundRole, "found"},
-            {wordRole, "word"},       {justFoundRole, "justFound"}, {hintedRole, "hinted"}};
+            {wordRole, "word"},       {justFoundRole, "justFound"}, {hintedRole, "hinted"},
+            {rescuedRole, "rescued"}};
 }
 
 void GoalSlotModel::reset(std::vector<Slot> slots_in) {
@@ -64,6 +67,14 @@ void GoalSlotModel::fill(int row) {
     slots_[static_cast<std::size_t>(row)].found = true;
     changed(before);
     changed(row);
+}
+
+void GoalSlotModel::fillRescued(int row) {
+    if (row < 0 || row >= count()) {
+        return;
+    }
+    slots_[static_cast<std::size_t>(row)].rescued = true;
+    fill(row);
 }
 
 void GoalSlotModel::setHinted(int row) {

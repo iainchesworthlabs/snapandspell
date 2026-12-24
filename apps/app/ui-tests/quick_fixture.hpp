@@ -137,6 +137,9 @@ public:
     Q_INVOKABLE QStringList announcements() const;
     Q_INVOKABLE void clearAnnouncements();
 
+    // The press a held key sends again and again, which QtTest has no call for.
+    Q_INVOKABLE void repeatKey(QObject* item, int key) const;
+
     // The directory capture_screens.qml writes its pictures into: SNS_SHOTS_DIR, else `screenshots`
     // in the working directory. Made if it is not there.
     Q_INVOKABLE QString shotsDirectory() const;
