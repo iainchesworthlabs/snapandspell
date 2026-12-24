@@ -7,60 +7,66 @@ layout: prose
 ---
 # Support
 
-Help with Snap and Spell, and how to tell us about a problem.
+This page helps you with Snap and Spell. It also shows how to tell us about a problem.
 
 ## Get help
 
-Email [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com). An email is not public.
+Email [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com). Your email is not public.
 
 ## How to play
 
 1. On the first screen, choose **Play**.
-2. Press **Shake** to mix the letters.
-3. Spell a word by picking letters that touch each other, including at the corners, then press **Done**. Each letter can be used once in a word.
-4. The board hides a few words to find, and each one you find becomes a jewel. Any other real word earns a bonus star. **My jewels** shows the collection.
+2. Choose the size of the board and the level. Then press **Shake** to mix the letters.
+3. To spell a word, choose letters that touch at a side or a corner. Use each letter only one time in a word.
+4. Press **Done**.
+
+The board hides a few words. Each hidden word that you find becomes a jewel. Each other real word gives a bonus star. **My jewels** shows the collection.
 
 ## Questions and answers
 
 ### How do I open the parent area?
 
-Choose **For grown-ups**, then press and hold the button for two seconds. With a keyboard, hold Space or Enter for two seconds.
+1. Choose **For grown-ups**.
+2. Press and hold the button for two seconds. With a keyboard, hold Space or Enter for two seconds.
+3. Answer the times-table question, for example 7 × 8. If the answer is wrong, the game asks a new question.
 
 ### Can my child find a rude word?
 
-It can happen.
+Yes, this is possible.
 
-The words the game asks your child to find come from lists written for young children. Any other word of three letters or more that your child spells counts as a bonus word if it is in a large English dictionary (about 170,000 words).
+The words to find come from lists for young children. Your child can also spell other words of three letters or more. These are bonus words if they are in a large English dictionary (about 170,000 words).
 
-- On **every level** (Starter, Explorer and Open), the game has a block list of swear words, slurs, sexual words and crude words. A word on that list never counts: it is not read out as a word, saved or rewarded, and a board the game makes does not spell one. The same goes for a board you scan or type in.
-- The list is short and matches whole words only, so it cannot promise to catch everything: a word you would not choose can still count.
+- **Every level** (Starter, Explorer and Open) uses a block list of swear words, slurs, sexual words and crude words.
+- A word on that list never counts. The game does not read it aloud, save it or give a reward for it. This is also true for a board that you scan or type in.
+- The game does not make a board that spells a word on that list.
+- The list is short and matches whole words only, so it cannot catch every rude word.
 
-A new game starts on Starter. A grown-up chooses the level in **For grown-ups**.
+The game starts on Starter. To change the first level, open **For grown-ups**. Your child can also change the level before each board.
 
 ### There is no sound in the browser
 
-Sound and spoken words depend on the browser. A browser allows sound only after the first touch or click, and it reads words aloud only if it has an English voice on your device. Pip speaks the language of the menus, and needs a voice for that language.
+The browser controls the sound and the spoken words. It permits sound only after the first touch or click. It reads words aloud only if your device has an English voice. Pip speaks the language of the menus, and needs a voice for that language.
 
 ### The page is too big for my screen
 
-The web version is made for a computer or a large tablet held sideways. Small phone screens are not ready yet.
+The web version is best on a computer or a tablet. The layout changes to fit a small screen, but we have not tested it on a phone. If a part of the game does not fit, turn the device on its side. If the problem continues, [tell us](#get-help).
 
-### My child's jewels have gone
+### I cannot see my child's jewels
 
-The web version saves in your browser. Clearing the site's data removes it, and a private window keeps nothing once you close it. Each browser and each device has its own saved game.
+The web version saves the game in your browser. If you clear the site's data, you delete the saved game. A private window keeps nothing after you close it. Each browser and each device has its own saved game.
 
 ### Can I use the camera to read a real board?
 
-Not in the web version: it has no camera, but you can type the letters of your board in. The apps are not released yet.
+No, the web version does not use the camera. To type in the letters, open **For grown-ups** and choose **Set up a real board**. Then choose **Type in your board**.
 
 ## Report a problem on GitHub
 
-If you prefer, open an issue on the [issues page](https://github.com/iainchesworthlabs/snapandspell/issues). You need a GitHub account.
+You can also open an issue on the [issues page](https://github.com/iainchesworthlabs/snapandspell/issues). You must have a GitHub account.
 
-> **All issues on GitHub are public.** Do not include your name, a child's name or age, any other information about a child, or a picture that shows them.
+> **All issues on GitHub are public.** Do not include your name or a child's name or age. Do not include other information about a child, or a picture of a child.
 
-Tell us the device and browser you used, what you did, what you saw and what you expected.
+Tell us which device and browser you used. Then tell us what you did, what you saw and what you expected.
 
 ## Privacy
 
-The [privacy policy](privacy.md) says what the game keeps on your device.
+The [privacy policy](privacy.md) tells you what the game keeps on your device.

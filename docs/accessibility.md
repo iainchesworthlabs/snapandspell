@@ -27,7 +27,7 @@ first-launch tour.
 | Reduced Motion | **Yes, after a two-minute device check** | The system's flag is followed and the parent can reduce further; the rule is tested, the delivery of the flag by Qt on a phone is not | Turn Reduce Motion on, shake the box, find a word: nothing falls, hops or flies |
 | VoiceOver | **Not yet** | The reader's tree is complete and a whole board is played from it, but nobody has listened to it on a device | The VoiceOver pass below, on an iPhone and an iPad |
 | Voice Control | **Not yet** | Every control has a name that holds its printed words, and the gate and the board have non-gesture ways; not tried with a voice | The Voice Control pass below |
-| Larger Text | **No** | The in-app size stops at 150%, and Apple wants at least 200% | Needs a 200% size ([Larger Text](#larger-text)): the owner's decision |
+| Larger Text | **Not yet** | Settings offers 200% since #166, which is Apple's minimum; not tried on a device | Do every common task at 200% on an iPhone and an iPad ([Larger Text](#larger-text)) |
 | Captions | **Leave unchecked** | There is no video and no spoken story; see [Captions](#captions-and-audio-descriptions) | Nothing |
 | Audio Descriptions | **Leave unchecked** | There is no video | Nothing |
 
@@ -107,24 +107,17 @@ holds the words printed on it. `tst_accessibility.qml` checks that on every pres
 Apple's bar: text can grow to at least 200% of the default, or to the system's largest, and the layout holds. Text-heavy
 games may use their own in-app size instead of the system's.
 
-What the app has: **Text size** in the grown-ups' area, 100%, 125% or 150% (`text_size_percents` in
+What the app has: **Text size** in the grown-ups' area, 100%, 125%, 150% or 200% (`text_size_percents` in
 `libs/core/include/sns/settings.hpp`), applied to every screen through `LagoonTheme.textScale`, with a floor of 14 px.
 The size matrix holds 150% on the desktop sizes, the two tablet sizes and both phone shapes. The app does **not** read
 the system's text size (Dynamic Type, Android's font scale): Qt 6.12 does not give QML the setting
 ([parent area](design/parent-area.md#integration)).
 
-**Why the answer is No today:** 150% is below Apple's 200%. A trial run of Home, the box, a board in play, My jewels and
-the parent area at 200% on four window shapes (900 x 620, 1024 x 768, 390 x 844, 844 x 390) found only four things to
-fix: the box's size and level buttons and Shake are clipped at 900 x 620, and the headings of Home and My jewels
-overflow a phone on its side. Everything else, including the board, held.
-
-**To get to Yes** (a change to a saved setting, so the owner's call, [AGENTS.md](https://github.com/iainchesworthlabs/snapandspell/blob/develop/AGENTS.md)):
-the draft pull request iainchesworthlabs/snapandspell#166 adds 200 to `text_size_percents`, fixes the four layouts
-(the box, the scanner, and the titles of Home and My jewels) and adds 200% rows to the size matrix; it also ran the
-parent area's pages, the gate and the scan screens at 200% by hand and found them clean. A stored 200 would not be read
-by an older build, which falls back to 100%. Once it is merged, Apple's text-heavy-game allowance covers an in-app
-setting; the system's own size is still ignored, and a parent has to find the setting behind the gate. If that is not
-acceptable, the alternative is to leave Larger Text unchecked.
+**Why the answer is Not yet:** iainchesworthlabs/snapandspell#166 added 200%, fixed the four layouts that did not hold it
+(the box, the scanner, and the titles of Home and My jewels) and added 200% rows to the size matrix. Nobody has done every
+common task at 200% on an iPhone and an iPad. Apple's text-heavy-game allowance covers an in-app setting, but the
+system's own size is still ignored, and a parent has to find the setting behind the gate. If that is not acceptable,
+leave Larger Text unchecked.
 
 ### Dark Interface
 
@@ -245,7 +238,7 @@ hops, flies or rocks. Turn it off and see that it does.
 
 ## What is not covered or not decided
 
-- **The 200% text size** (above) and, behind it, whether the app should one day follow the system's own text size.
+- **A device check at 200%** (above) and, behind it, whether the app should one day follow the system's own text size.
 - **A found goal word is not in the announcement**, only its family ("You found an animal!"); the word is in the slot (the next thing a reader
   reaches) and is also spoken by the voice. Announcing it would need a new sentence in eight languages.
 - **The real-board play screen** is not in the sweep (it is the same board and slots as the ordinary one).
@@ -254,4 +247,3 @@ hops, flies or rocks. Turn it off and see that it does.
   said by the device's voice. The VoiceOver pass has to say whether that is too much; Sound off leaves the reader alone.
 - **Pip's art, the chest and the jewels are read as nothing**; if a person wants to be told what Pip is doing, that is a
   design choice, not an omission.
-- The size matrix's rule "no clipped text" is tested at 150%, not at 200%.

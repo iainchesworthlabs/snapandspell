@@ -239,7 +239,7 @@ std::optional<CategoryHint> category_hint(std::span<const FoundWord> viable,
             best_category = category;
         }
     }
-    if (best == nullptr) {
+    if (best == nullptr || !best_category) {
         return std::nullopt;
     }
     return CategoryHint{.category = *best_category,

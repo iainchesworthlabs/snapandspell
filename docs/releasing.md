@@ -19,7 +19,7 @@ required check. The iOS and Android builds are described in [CI](ci.md#ios).
 4. Tag the merge commit and push the tag:
 
    ```sh
-   git tag -s v0.1.0 -m "SnapAndSpell 0.1.0"
+   git tag -s v0.1.0 -m "Snap and Spell 0.1.0"
    git push origin v0.1.0
    ```
 

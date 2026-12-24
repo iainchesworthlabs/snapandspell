@@ -683,10 +683,10 @@ TEST_CASE("a sentence of Pip's is said while Sound is on, whatever the other row
     engine.setSettings(parent_settings(true, false, QStringLiteral("off"), QStringLiteral("off")));
 
     engine.cue(QStringLiteral("line"), QStringLiteral("You found an animal!"));
-    engine.cue(QStringLiteral("line-now"), QStringLiteral("Pick one. Then shake!"));
+    engine.cue(QStringLiteral("line-now"), QStringLiteral("Choose one. Then shake!"));
     REQUIRE(heard.speech.size() == 2);
     CHECK(heard.speech[0].first == QStringLiteral("You found an animal!"));
-    CHECK(heard.speech[1].first == QStringLiteral("Pick one. Then shake!"));
+    CHECK(heard.speech[1].first == QStringLiteral("Choose one. Then shake!"));
     CHECK(heard.sounds.empty());
 
     engine.setSettings(

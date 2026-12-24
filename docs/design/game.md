@@ -562,8 +562,8 @@ first screen, and one that the screens made:
   |  +------+------+------+------+  | Board size             |
   |  |  C   |  A   |  T   |  S   |  |  [3x3][4x4][5x5][6x6]  |
   |  +------+------+------+------+  |  [ turn ]              |
-  |  |  O   | (R?) |  E   |  D   |  |  A ringed tile may be  |
-  |  +------+------+------+------+  |  wrong. Tap it to ...  |
+  |  |  O   | (R?) |  E   |  D   |  |  A tile with a ring    |
+  |  +------+------+------+------+  |  can be wrong. Tap ... |
   |  |  ...                       |  |  [   Scan again    ]   |
   |  +------+------+------+------+  |  [  Start playing   ]  |
   +-----------------------------------------------------------+

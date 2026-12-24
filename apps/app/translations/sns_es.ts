@@ -440,7 +440,7 @@
         <location line="+2"/>
         <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>Esta aplicación guarda solo en este dispositivo: las palabras encontradas y los días en que se encontraron, las joyas y las estrellas, cuántos tableros se jugaron, cuántas veces se usó la ayuda y tus ajustes.</translation>
+        <translation>Esta aplicación guarda solo en este dispositivo: las palabras encontradas y los días en que se encontraron, las joyas y las estrellas, los tableros anteriores, cuántos tableros se jugaron, cuántas veces se usó la ayuda y tus ajustes.</translation>
     </message>
     <message>
         <location line="+2"/>

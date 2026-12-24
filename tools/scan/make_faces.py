@@ -179,8 +179,8 @@ def cpp_table(function: str, name: str, glyphs, header_lines) -> str:
     text += '#include "sns/scan/outline_face.hpp"\n\n'
     text += "namespace sns::scan {\n\nnamespace {\n\n"
     text += "// clang-format off\n"
-    text += f"constexpr OutlinePoint kPoints[] = {{\n{wrap(f'{{{x}, {y}}},' for x, y in points)}\n}};\n\n"
-    text += f"constexpr OutlineContour kContours[] = {{\n{wrap(f'{{{a}, {b}}},' for a, b in contours)}\n}};\n"
+    text += f"constexpr std::array<OutlinePoint, {len(points)}> kPoints{{{{\n{wrap(f'{{{x}, {y}}},' for x, y in points)}\n}}}};\n\n"
+    text += f"constexpr std::array<OutlineContour, {len(contours)}> kContours{{{{\n{wrap(f'{{{a}, {b}}},' for a, b in contours)}\n}}}};\n"
     text += "// clang-format on\n\n"
     text += "}  // namespace\n\n"
     text += f"const OutlineFace& {function}() noexcept {{\n"

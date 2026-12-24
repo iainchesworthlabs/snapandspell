@@ -446,7 +446,7 @@ LagoonPlayCase {
 
     function test_pip_says_the_board_s_question_once_and_each_find() {
         const round = make()
-        tryVerify(() => said().indexOf("Pick one. Then shake!") >= 0, 2000, "the box speaks")
+        tryVerify(() => said().indexOf("Choose one. Then shake!") >= 0, 2000, "the box speaks")
         shake(round)
         const question = bubbleText(round)
         tryVerify(() => said().indexOf(question) >= 0, 2000, "the board's question is said")

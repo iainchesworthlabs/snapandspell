@@ -440,7 +440,7 @@
         <location line="+2"/>
         <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>このアプリは、この端末のなかだけにほぞんします: みつけたことばとその日づけ、宝石とほし、あそんだボードのかず、たすけをつかったかいすう、それにせっていです。</translation>
+        <translation>このアプリは、この端末のなかだけにほぞんします: みつけたことばとその日づけ、宝石とほし、まえのボード、あそんだボードのかず、たすけをつかったかいすう、それにせっていです。</translation>
     </message>
     <message>
         <location line="+2"/>

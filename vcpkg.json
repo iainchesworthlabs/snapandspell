@@ -5,7 +5,7 @@
   "description": "Finds every word on a Boggle board.",
   "homepage": "https://github.com/iainchesworthlabs/snapandspell",
   "license": "GPL-3.0-or-later",
-  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
+  "builtin-baseline": "5363acb796e576328288fae60c25304e227e9839",
   "overrides": [
     {
       "name": "tracy",

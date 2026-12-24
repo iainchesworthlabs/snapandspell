@@ -440,7 +440,7 @@
         <location line="+2"/>
         <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>האפליקציה שומרת רק במכשיר הזה: את המילים שנמצאו ואת הימים שבהם נמצאו, את התכשיטים והכוכבים, כמה לוחות שוחקו, כמה פעמים נעשה שימוש בעזרה ואת ההגדרות שלכם.</translation>
+        <translation>האפליקציה שומרת רק במכשיר הזה: את המילים שנמצאו ואת הימים שבהם נמצאו, את התכשיטים והכוכבים, את הלוחות הקודמים, כמה לוחות שוחקו, כמה פעמים נעשה שימוש בעזרה ואת ההגדרות שלכם.</translation>
     </message>
     <message>
         <location line="+2"/>
