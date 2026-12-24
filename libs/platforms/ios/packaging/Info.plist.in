@@ -34,7 +34,7 @@
         <string>de</string>
         <string>yi</string>
         <string>he</string>
-        <string>zh</string>
+        <string>zh-Hans</string>
         <string>ja</string>
     </array>
     <!-- The icon: the AppIcon set in Assets.xcassets, compiled by Xcode (the
@@ -55,6 +55,7 @@
     <!-- Without this key iOS ends the program the moment it asks for the camera.
          The scanner reads the letters of a board from the camera's picture on
          this device (docs/design/scanner.md). The text is the macOS bundle's. -->
+    <!-- English; assets/apple/<language>.lproj/InfoPlist.strings has the other languages. -->
     <key>NSCameraUsageDescription</key>
     <string>Snap and Spell uses the camera to read the letters of a board of dice that you point it at. The pictures are not kept and are never sent anywhere: they stay on this device.</string>
 

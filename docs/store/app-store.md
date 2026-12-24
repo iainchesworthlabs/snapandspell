@@ -129,8 +129,9 @@ What entering it means:
 - No link out of the app, no purchase and no distraction unless it is behind a parental gate. The app has no link
   or purchase today. Any link added later (the privacy page, a web site, "rate us") goes behind the gate.
 - The gate is press and hold for two seconds, then a times-table question with four answers to choose from, which a
-  child of five or six cannot answer (added 2026-12-12; [audit](kids-category.md)). Nothing behind it leaves the
-  app: the privacy address is plain text, not a link.
+  child of five or six cannot answer (added 2026-12-12; [audit](kids-category.md)). One button
+  behind it leaves the app: *Open settings*, which opens the device's own settings when the camera was refused. The
+  privacy address is plain text, not a link.
 - No third-party analytics or advertising, ever, in practice.
 - The privacy policy is required, in the listing and in the app.
 - Stricter review of the content, including every word the app can show.

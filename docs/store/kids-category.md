@@ -28,11 +28,11 @@ later updates even if the category is dropped. Listing and questionnaire answers
 
 | Rule (paraphrased) | How the app meets it | Evidence |
 | --- | --- | --- |
-| **1.3** No links out of the app, purchase opportunities or other distractions unless in a designated area behind a parental gate | There is no link out, no purchase and no ad. The grown-up area writes the privacy and support addresses as plain text; nothing opens a browser or another app. The area is behind the parental gate regardless | No use of `openUrlExternally`, `QDesktopServices` or a URL scheme in `apps/` or `libs/`; the first-party source scan; `LagoonParentAbout.qml` (text only); the gate below |
+| **1.3** No links out of the app, purchase opportunities or other distractions unless in a designated area behind a parental gate | There is no link out, no purchase and no ad. The grown-up area writes the privacy and support addresses as plain text; nothing opens a browser. One button leaves the app: *Open settings*, for a refused camera, opens the device's own settings, and is shown only to a grown-up who came through the parental gate | No use of `openUrlExternally` or `QDesktopServices` in `apps/` or `libs/`, and no URL but the settings page of `camera_settings_ios.mm` and `camera_settings_macos.mm`; `test_theSettingsAreNotOfferedToAChildOrForAnotherProblem`; the first-party source scan; `LagoonParentAbout.qml` (text only); the gate below |
 | **1.3 / 5.1.4** No personal data or device information to third parties; no third-party analytics or advertising (narrow exceptions) | None collected, none sent, no third-party SDK of any kind. Qt is linked into the program and talks to nobody | `docs/privacy.md`; `PrivacyInfo.xcprivacy` declares no tracking, no tracking domains and no collected data; Tracy (the profiler, which listens on a port) is off in the release presets and `check_package` refuses a package that has it |
 | **5.1.4** Take care with children's data; a parental gate is not parental consent; a privacy policy is required | No data is collected, so no consent is needed. The policy is in the listing and is written out in About | `docs/privacy.md` (not changed by this task); About screen; App Store Connect field in [listing](app-store.md) |
 | **5.1.1(i)** Privacy policy in App Store Connect and in the app | Both | As above |
-| **5.1.1(ii)-(iii)** Consent before collecting; ask only for what the function needs; purpose strings say what the data is for | The camera is the only permission. The usage text now says what it is for and that the pictures are not kept or sent | `Info.plist.in`, `NSCameraUsageDescription` |
+| **5.1.1(ii)-(iii)** Consent before collecting; ask only for what the function needs; purpose strings say what the data is for | The camera is the only permission. The usage text now says what it is for and that the pictures are not kept or sent | `Info.plist.in`, `NSCameraUsageDescription`, and its translations in `assets/apple` |
 | **5.1.1(iv)** Do not trick people into consent; offer another way if access is declined | If the camera is refused or there is none, the scan screen says so in plain words and offers the typed board, the same game | `ScanWording.cameraRefused` / `cameraAbsent`; `LagoonScanScreen` "no camera" stage; `tst_lagoon_scan.qml` |
 | **5.1.2** No camera data for marketing, advertising or data mining; do not require a system feature to use the app | Camera frames are read for letters and dropped. The camera is optional | Source scan finds no file or network output in the scanner; typed board |
 | **2.5.14** Explicit consent and a clear indicator when the camera is recording | The system asks first. While the camera is on, its live picture fills the frame on the screen, so it is plain that it is on. Nothing is recorded | `CameraPreview` in `LagoonScanScreen.qml`; `camera_backend.cpp` has no `QImageCapture` or `QMediaRecorder` |
@@ -46,9 +46,9 @@ Apple's Kids page says a gate is an adult-level task, with a sum or a question a
 instruction to fetch a parent for children who cannot read). The Play pages have no gate rule of their own; they
 accept an "adult action" to guard sharing and data features.
 
-**What it guards.** The grown-up area: the settings, the progress and the level. Nothing behind it leaves the
-app, so the rule that a gate must stand before a link or a purchase is not engaged: there is none. The gate
-still matters, because a child should not change the level or reset the progress by accident.
+**What it guards.** The grown-up area: the settings, the progress and the level, and the board scanner's *Open
+settings* button, the one thing that leaves the app (for the device's own settings). There is no link to a page
+and no purchase. The gate also matters because a child should not change the level or reset the progress by accident.
 
 **What it was.** Hold for two seconds. A five-year-old can do that, and can learn it by watching: it is a hold, not
 a task only an adult can do. For a gate that Apple's reviewers might test, that is too weak.

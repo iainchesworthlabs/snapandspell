@@ -15,6 +15,9 @@ QtObject {
     readonly property string cameraRefusedTitle: qsTr("Camera not allowed")
     readonly property string cameraBrokenTitle: qsTr("Camera did not start")
 
+    //: A button for a grown-up: opens this app's page in the device's settings, to allow the camera.
+    readonly property string openSettings: qsTr("Open settings")
+
     function cameraHeadline(code) {
         switch (code) {
         case "permission":
