@@ -1,0 +1,1 @@
+**The game taps the hand on an iPhone and on Android.** The device gives a light tap for each letter and while the box shakes, a firmer tap for a word, and two taps when the board is complete. The grown-ups' Settings show Vibration only on a device that can vibrate, so an iPad does not show it.

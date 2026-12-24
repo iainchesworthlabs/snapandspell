@@ -34,24 +34,24 @@ set(SNS_PLATFORM_QT_ARCH_DIRS ios)
 # No test runs on the device or offscreen here.
 set(SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT "")
 
-# detail/ is what no platform differs in: no native camera backend yet, the portable
-# board reader (docs/design/scanner.md), and the no-op haptics the desktops answer
-# with. The iPad's own camera and Vision reader (camera_ios.mm, board_reader_ios.mm)
-# and UIImpactFeedbackGenerator haptics replace them here when they are written
+# detail/ is what no platform differs in: no native camera backend yet and the portable
+# board reader (docs/design/scanner.md). The iPad's own camera and Vision reader
+# (camera_ios.mm, board_reader_ios.mm) replace them here when they are written
 # (docs/roadmap.md); until then Mode A reads the camera through Qt Multimedia, as
-# the desktops do, and nothing buzzes.
+# the desktops do. The haptics are UIKit's (haptics_ios.mm).
 set(SNS_PLATFORM_SOURCES
     detail/audio_output_none.cpp
     detail/board_reader_portable.cpp
     detail/camera_unavailable.cpp
     detail/speech_output_none.cpp
     detail/fatal_error_stderr.cpp
-    detail/haptics_none.cpp
     detail/window_chrome_none.cpp
+    ios/haptics_ios.mm
     ios/paths_ios.cpp
     posix/console_posix.cpp)
 
-set(SNS_PLATFORM_LINK_LIBRARIES "")
+# UIKit has the feedback generators; Core Haptics says whether there is an engine.
+set(SNS_PLATFORM_LINK_LIBRARIES "-framework CoreHaptics" "-framework UIKit")
 set(SNS_PLATFORM_COMPILE_DEFINITIONS "")
 
 # Where the bundle's Info.plist template and asset catalogue are (captured here:

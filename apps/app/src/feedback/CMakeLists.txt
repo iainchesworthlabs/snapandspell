@@ -20,6 +20,8 @@ add_library(sns_feedback STATIC
     motion_source.hpp
     music_bed.cpp
     music_bed.hpp
+    shake_taps.cpp
+    shake_taps.hpp
     sound_engine.cpp
     sound_engine.hpp
     sound_sequence_player.cpp

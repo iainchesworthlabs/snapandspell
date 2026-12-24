@@ -589,8 +589,8 @@ icon and the launch colour, and `packaging/verify_ipa.sh`), selected by
 `cmake/Platform.cmake` before `APPLE` (the one edit the isolation rules allow); and
 the `ios-release` preset: Release, an Xcode project, `arm64-ios`, no tests, no
 `sns-cli`, Tracy and the sanitizers off like every Release preset. The haptics are
-the desktops' shared no-op and the board reader the portable one, as the roadmap
-has it; nothing buzzes yet.
+UIKit's (`haptics_ios.mm`), not yet felt on a device, and the board reader is the
+portable one, as the roadmap has it.
 
 **Two Qt kits.** A cross build needs Qt's iOS kit (static Qt) and a desktop Qt of
 the same version for the host tools it runs (`moc`, `rcc`, `qmlcachegen`, `qsb`,
@@ -742,9 +742,9 @@ the QML modules the application imports, and Gradle makes the package.
 - *No Tracy.* Its client listens on the network. The Android presets set it off, which is
   why the debuggable preset is not named `*-debug`: `tests/profiling/check_presets.cmake`
   reads that name as "Tracy on".
-- *No haptics.* The only engine is the Vibrator service, which has no Qt API: it means
-  JNI and the `VIBRATE` permission, a second permission this build does not ask for.
-  `vibrate()` answers false, as on the desktops. The camera is Qt Multimedia's
+- *Haptics without a permission.* `haptics_android.cpp` uses the touch feedback of the
+  window's view through JNI. The Vibrator service would need the `VIBRATE` permission, a
+  second permission this build does not ask for. The camera is Qt Multimedia's
   (shared with the desktops and iOS), the shake is Qt Sensors' accelerometer.
 - *The QML debugger plugins are in the package.* Qt's Android dependency rules bundle the
   whole `plugins/qmltooling` directory with any program that has a QML module (13 files:
@@ -1338,8 +1338,7 @@ rehearsal, which cannot start until `develop` has been merged to `main`. They sh
 get the kit once a rehearsal has built the application on them, so that a regression
 is red in the pull request. (The iOS compile check is the exception: it builds the
 application against Qt's iOS kit on macOS, [iOS](#ios).) Also not here: Android
-(in progress on a separate branch; [Releases](#releases)), the iOS haptics (the
-desktops and iOS answer with the shared no-op), a signed iOS build, an install or a
+(in progress on a separate branch; [Releases](#releases)), a signed iOS build, an install or a
 run on a device ([iOS](#ios) says what is unverified), a web build in a release package
 ([Web](#web): it is built and checked on every change that touches it, and is not a release file yet), and
 sound and speech in the browser. The Windows clang-cl

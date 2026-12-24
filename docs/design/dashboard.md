@@ -136,9 +136,9 @@ design as it was, and are marked.
 | Phase (**no longer shown**) | A or B (generic names; contents are the reviewer's). Used by the Phonics board | A |
 | Focus sounds (**no longer shown**) | A subset of the phase's graphemes | None |
 | Board size | 3x3 to 6x6 (the phonics board's 3x3 or 4x4 limit went with free play) | 3x3, then the last used |
-| Sound it out | Full, the word only, off | Full |
+| Sound it out | The word only, off. **Full is not offered** until there are recordings of the letter sounds; a saved Full shows as the word only | The word only (saved as Full) |
 | Celebration sounds | Full, quiet, off | Full |
-| Sound, Vibration | On, off | On |
+| Sound, Vibration | On, off. Vibration shows only on a device that can vibrate | On |
 | Music | On, off | Off |
 | Shake the device | On, off | On |
 | Motion | System, reduced | System |

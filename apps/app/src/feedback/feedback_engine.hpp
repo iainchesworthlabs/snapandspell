@@ -9,6 +9,7 @@
 #include <string_view>
 
 #include "music_bed.hpp"
+#include "shake_taps.hpp"
 #include "sns/feedback.hpp"
 #include "sns/phase_data.hpp"
 #include "sound_engine.hpp"
@@ -50,6 +51,10 @@ class FeedbackEngine : public QObject {
     // The name of the voice that says the words (Speech::voiceName), for the parent area.
     Q_PROPERTY(QString voiceName READ voiceName CONSTANT)
 
+    // Whether this device can vibrate, so that the parent area offers Vibration only where it does
+    // something.
+    Q_PROPERTY(bool canVibrate READ canVibrate CONSTANT)
+
     // The music bed (docs/design/lagoon/sound.md): heard while the parent has
     // Music on, the master Sound switch is on and the screen showing wants it.
     // musicEnabled is the parent's, off by default, and follows "music" in the
@@ -69,6 +74,7 @@ public:
     [[nodiscard]] int utterances() const noexcept;
     [[nodiscard]] int hapticsRequested() const noexcept { return haptics_requested_; }
     [[nodiscard]] QString voiceName() const { return speech_.voiceName(); }
+    [[nodiscard]] bool canVibrate() const;
 
     // One cue from the screens or a model: "rattle", "tile", "tile-landed",
     // "word", "tick", "chime", "cleared", "speak", "tap", "jewel", "bonus",
@@ -105,6 +111,7 @@ public:
     [[nodiscard]] Speech& speech() noexcept { return speech_; }
     [[nodiscard]] SoundSequencePlayer& soundSequence() noexcept { return sequence_; }
     [[nodiscard]] MusicBed& musicBed() noexcept { return music_; }
+    [[nodiscard]] ShakeTaps& shakeTaps() noexcept { return shake_taps_; }
 
 signals:
     void settingsChanged();
@@ -119,11 +126,14 @@ private:
     [[nodiscard]] std::string_view nextTake(sns::FeedbackCue cue, const sns::CuePlan& plan);
     // The trace and the finds that a cue ends.
     void follow(sns::FeedbackCue cue);
+    // Asks the platform for one haptic pattern, and counts it.
+    void buzz(sns::HapticCue haptic);
 
     SoundEngine sound_;
     Speech speech_;
     SoundSequencePlayer sequence_;
     MusicBed music_;
+    ShakeTaps shake_taps_;
     std::map<sns::FeedbackCue, std::size_t> next_take_;
     std::size_t trace_length_ = 0;
     bool music_enabled_ = false;

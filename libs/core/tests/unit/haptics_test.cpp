@@ -16,6 +16,9 @@ TEST_CASE("every haptic pattern is answered, and a desktop has no engine", "[pla
     using sns::platform::HapticPattern;
     using sns::platform::vibrate;
 
+    // So the parent's settings do not offer Vibration there.
+    CHECK_FALSE(sns::platform::can_vibrate());
+
     // Twice each, because a cue may arrive at any time and a second call must
     // be as harmless as the first.
     for (const HapticPattern pattern :

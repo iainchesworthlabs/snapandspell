@@ -54,8 +54,8 @@ A board in play, in Solo Play at its smallest window (more in
 The sounds are synthesised by the project's own script
 (`assets/sounds`, written by `tools/design/make_sounds.py`); the phoneme clips
 are the reviewer's recording job, and the sound-it-out
-sequence is built but has no sounds to play. Haptics is a no-op on the desktops
-and its Android/iOS backends wait for those targets. Nothing captures audio.
+sequence is built but has no sounds to play. Haptics is a no-op on the desktops;
+its iPhone and Android backends have not been tried on a device. Nothing captures audio.
 
 Not built or not proven: reading letters from a real picture (the reader is tested
 on drawn frames only), a published release, an Android target, a published browser version, phone
