@@ -1,6 +1,6 @@
 # Building
 
-This page builds SnapAndSpell from source. To use `sns-cli`, see the
+This page builds Snap and Spell from source. To use `sns-cli`, see the
 [home page](developers.md#using-the-command-line-solver).
 
 CI builds and tests all three desktops: Windows (MSVC 19.51), Linux (GCC 15.2,
