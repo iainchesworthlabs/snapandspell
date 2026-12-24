@@ -216,6 +216,37 @@ TEST_CASE("a trace may carry on from a tapped path", "[app][trace]") {
     CHECK(shown(tracer) == tiles_of(Tiles{{0, 0}, {0, 1}, {0, 2}}));
 }
 
+TEST_CASE("a trace that does not touch a single waiting tile starts a new word", "[app][trace]") {
+    auto tracer = make_tracer();
+    tracer.press(centre(0, 0));
+    tracer.release(centre(0, 0), true);
+
+    // The press, and a wobble on the tile, change nothing yet: it may be a tap.
+    CHECK(tracer.press(centre(2, 2)) == Event::none);
+    CHECK(tracer.move({centre(2, 2).x - 5, centre(2, 2).y}) == Event::none);
+    CHECK(shown(tracer) == tiles_of(Tiles{{0, 0}}));
+
+    slide(tracer, centre(2, 2), centre(2, 1));
+    CHECK(shown(tracer) == tiles_of(Tiles{{2, 2}, {2, 1}}));
+    slide(tracer, centre(2, 1), centre(2, 0));
+    CHECK(tracer.release(centre(2, 0), true) == Event::submit);
+    CHECK(shown(tracer) == tiles_of(Tiles{{2, 2}, {2, 1}, {2, 0}}));
+}
+
+TEST_CASE("a trace that does not touch a path of two tiles or more is ignored", "[app][trace]") {
+    auto tracer = make_tracer();
+    for (const auto& [row, column] : Tiles{{0, 0}, {0, 1}}) {
+        tracer.press(centre(row, column));
+        tracer.release(centre(row, column), true);
+    }
+
+    CHECK(tracer.press(centre(2, 2)) == Event::none);
+    slide(tracer, centre(2, 2), centre(2, 0));
+    CHECK(tracer.release(centre(2, 0), true) == Event::none);
+
+    CHECK(shown(tracer) == tiles_of(Tiles{{0, 0}, {0, 1}}));
+}
+
 TEST_CASE("a press that lands on nothing puts a waiting path away", "[app][trace]") {
     auto tracer = make_tracer();
     tracer.press(centre(0, 0));
