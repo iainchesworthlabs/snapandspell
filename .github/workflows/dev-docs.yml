@@ -78,4 +78,4 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
