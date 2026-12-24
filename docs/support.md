@@ -39,13 +39,13 @@ The words to find come from lists for young children. Your child can also spell 
 - **Every level** (Starter, Explorer and Open) uses a block list of swear words, slurs, sexual words and crude words.
 - A word on that list never counts. The game does not read it aloud, save it or give a reward for it. This is also true for a board that you scan or type in.
 - The game does not make a board that spells a word on that list.
-- The list is short and matches whole words only, so it cannot catch every rude word.
+- The list matches whole words only, so it cannot catch every rude word.
 
 The game starts on Starter. To change the first level, open **For grown-ups**. Your child can also change the level before each board.
 
 ### There is no sound in the browser
 
-The browser controls the sound and the spoken words. It permits sound only after the first touch or click. It reads words aloud only if your device has an English voice.
+The browser controls the sound and the spoken words. It permits sound only after the first touch or click. It reads words aloud only if your device has an English voice. Pip speaks the language of the menus, and needs a voice for that language.
 
 ### The page is too big for my screen
 
