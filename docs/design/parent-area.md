@@ -377,11 +377,11 @@ build chose, **each to confirm**:
 - **Nothing is said of a week without play** (a gap in play is not a deficit), and a
   part of the week sentence that is nothing is left out ("This week: 14 stars, 2 new
   words." when no board was cleared).
-- "The longest word: paint." and "Nothing to show yet." (a store with nothing in it).
-- The notes about the saved progress, for the parent only: "The saved progress could
-  not be read, so a new one was started. The old file was kept on this device."; "...
-  made by a newer version of this app. It has been left as it is, and nothing will be
-  saved this time."; "Progress could not be saved on this device."
+- "The longest word: paint." and "There is nothing to show yet." (a store with nothing in it).
+- The notes about the saved progress, for the parent only: "The app could not
+  read the saved progress, so it started a new file. The old file is still on this device."; "A newer
+  version of this app made the saved progress. This version did not change it, and will not save new
+  progress."; "The app could not save the progress on this device."
 - The about, licence and privacy paragraphs.
 - The focus-sound picker shows, for each ticked sound, "on 6 boards; found on 1" or "not
   met yet", and "few words use this sound yet".

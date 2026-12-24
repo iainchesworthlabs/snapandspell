@@ -1,15 +1,15 @@
 ## Summary
 
-<!-- What does this change, and why? Link the issue it addresses if there is one. -->
+<!-- What does this change, and why? If there is an issue, add a link to it. -->
 
 ## Test plan
 
-<!-- How did you verify this? New or updated tests, commands run, platforms covered. -->
+<!-- How did you test this? Give the new or changed tests, the commands and the platforms. -->
 
 ---
 
-- [ ] The branch is named `feature/`, `bugfix/`, `docs/`, `chore/` or `agent/` followed by a short name, and targets `develop`
-- [ ] New or changed behaviour has test coverage
+- [ ] The branch name starts with `feature/`, `bugfix/`, `docs/`, `chore/` or `agent/`, and the pull request goes to `develop`
+- [ ] There are tests for the new or changed behaviour
 - [ ] `clang-format` is clean and the platform-isolation check passes (docs/ci.md)
-- [ ] A change a person using the program would notice has a fragment in `changelog.d/`
+- [ ] There is a fragment in `changelog.d/` if a user can see the effect of the change
 - [ ] Every commit is signed off (`git commit -s`)

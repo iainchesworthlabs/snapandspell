@@ -27,37 +27,37 @@ import QtQuick
 QtObject {
     // --- the screens ------------------------------------------------------
     readonly property string appName: qsTr("Snap and Spell")
-    readonly property string tagline: qsTr("A word-finding game for young readers, played with a grown-up.")
+    readonly property string tagline: qsTr("A word game for young readers to play with a grown-up.")
     readonly property string parentArea: qsTr("Parent area")
     readonly property string back: qsTr("Back")
-    readonly property string privacyLine: qsTr("Kept on this device. No recording, no network.")
+    readonly property string privacyLine: qsTr("Data stays on this device. No recording, no network.")
     readonly property string tabDashboard: qsTr("Dashboard")
     readonly property string tabSettings: qsTr("Settings")
     //: The About tab of the parent area, and the heading of the page it shows.
     readonly property string tabAbout: qsTr("About")
     //: The Licences tab of the parent area, and the heading of the page it shows.
     readonly property string tabLicences: qsTr("Licences")
-    readonly property string nothingYet: qsTr("Nothing to show yet.")
+    readonly property string nothingYet: qsTr("There is nothing to show yet.")
 
     // --- the store's notes ---------------------------------------------------
-    readonly property string noteUnreadable: qsTr("The saved progress could not be read, so a new one was started. The old file was kept on this device.")
-    readonly property string noteNewer: qsTr("The saved progress was made by a newer version of this app. It has been left as it is, and nothing will be saved this time.")
-    readonly property string noteUnsaved: qsTr("Progress could not be saved on this device. Check that the app can write to your user folder, then choose Retry.")
+    readonly property string noteUnreadable: qsTr("The app could not read the saved progress, so it started a new file. The old file is still on this device.")
+    readonly property string noteNewer: qsTr("A newer version of this app made the saved progress. This version did not change it, and will not save new progress.")
+    readonly property string noteUnsaved: qsTr("The app could not save the progress on this device. Make sure that the app can write to your user folder. Then choose Retry.")
     readonly property string retry: qsTr("Retry")
     readonly property string saved: qsTr("Saved on this device.")
-    readonly property string saveStillNotSaved: qsTr("Still not saved. The board can still be played; progress may not last after the app closes.")
+    readonly property string saveStillNotSaved: qsTr("The progress is still not saved. You can continue to play, but you can lose the progress when the app closes.")
 
     // --- the gate -------------------------------------------------------------
     readonly property string gateTitle: qsTr("For grown-ups")
     readonly property string gateInstruction: qsTr("Press and hold for two seconds.")
-    readonly property string gateWhy: qsTr("This keeps little fingers out of the settings and the progress.")
+    readonly property string gateWhy: qsTr("This makes sure that only a grown-up can open the settings and the progress.")
     readonly property string gateKeys: qsTr("With a keyboard, hold Space or Enter for two seconds.")
     readonly property string gateHoldButton: qsTr("Hold to enter")
 
     // --- the dashboard ---------------------------------------------------------
     //: The graphemes of the phonics phase, and how often each has come up.
     readonly property string welcomeTitle: qsTr("Play with a real board")
-    readonly property string welcomeBody: qsTr("Set the tablet beside the board. A grown-up checks the letters before the child plays.")
+    readonly property string welcomeBody: qsTr("Put the tablet beside the board. A grown-up checks the letters before the child plays.")
     readonly property string setUpBoard: qsTr("Set up a real board")
     readonly property string backToPlay: qsTr("Back to play")
     readonly property string soundsHeading: qsTr("Sounds")
@@ -66,7 +66,7 @@ QtObject {
     readonly property string bestHeading: qsTr("Best")
     //: The heading over the dashboard's records (the week, the sounds, the
     //: vault, the best), marking them off from the action above them.
-    readonly property string recordsHeading: qsTr("How the play is going")
+    readonly property string recordsHeading: qsTr("Play records")
     readonly property string notMetYet: qsTr("not met yet")
     readonly property string oftenFound: qsTr("Often found")
     readonly property string fewWords: qsTr("few words use this sound yet")
@@ -116,7 +116,7 @@ QtObject {
     // "The start tile was shown for 3 of 12 words." The count is of start tiles shown, never of
     // who asked for one (dashboard.md, "Family play insights"). Said only when the week has finds.
     function startTilesShown(shown, finds) {
-        return qsTr("The start tile was shown for %1 of %2 words.").arg(shown).arg(finds);
+        return qsTr("The game showed the start tile for %1 of %2 words.").arg(shown).arg(finds);
     }
 
     function longestWord(word) {
@@ -140,20 +140,20 @@ QtObject {
     }
 
     // --- the settings ----------------------------------------------------------
-    readonly property string settingsSubtitle: qsTr("How the game behaves for your child.")
+    readonly property string settingsSubtitle: qsTr("These settings change how the game works for your child.")
     //: The settings' groups: headings, written in the language's own case.
     readonly property string groupPlay: qsTr("Play")
     readonly property string groupSoundTouch: qsTr("Sound and touch")
     readonly property string groupAppearance: qsTr("Appearance")
     readonly property string groupLanguage: qsTr("Language")
     readonly property string settingsHelp: qsTr("Help")
-    readonly property string settingsHelpHint: qsTr("The start tile glows to show where a word begins. Two letters is the most the game ever shows.")
+    readonly property string settingsHelpHint: qsTr("The start tile glows to show where a word starts. The game shows two letters at most.")
     //: The help's middle level: one tile glows, and a second press hides it.
     readonly property string valueHelpStart: qsTr("A start tile")
     //: The help's fullest level: the start tile, then its first two letters.
     readonly property string valueHelpTwo: qsTr("Two letters")
     readonly property string settingsBoardSize: qsTr("Board size")
-    readonly property string settingsBoardSizeHint: qsTr("The size the box offers first.")
+    readonly property string settingsBoardSizeHint: qsTr("The box shows this size first.")
     readonly property string settingsSoundItOut: qsTr("Sound it out")
     readonly property string settingsCelebration: qsTr("Celebration sounds")
     //: The sound-effects switch, not the sounds of the letters.
@@ -161,14 +161,14 @@ QtObject {
     readonly property string settingsVibration: qsTr("Vibration")
     readonly property string settingsShake: qsTr("Shake the device")
     readonly property string settingsMotion: qsTr("Motion")
-    readonly property string settingsMotionHint: qsTr("System follows the device's own setting.")
+    readonly property string settingsMotionHint: qsTr("System uses the setting of the device.")
     readonly property string settingsColour: qsTr("Colour scheme")
-    readonly property string settingsColourHint: qsTr("System follows the device's own light or dark setting.")
+    readonly property string settingsColourHint: qsTr("System uses the light or dark setting of the device.")
     readonly property string settingsTextSize: qsTr("Text size")
     readonly property string settingsSchoolFont: qsTr("School font")
     //: The interface's language; the board and its letters stay English.
     readonly property string settingsLanguage: qsTr("Language")
-    readonly property string settingsLanguageHint: qsTr("The words on the screens. The board and its letters stay English.")
+    readonly property string settingsLanguageHint: qsTr("This changes the words on the screens. The board and its letters stay in English.")
 
     // The languages on offer, each named in its own script, in the order the
     // author gave them (docs/design/application.md, "Languages"): English
@@ -220,19 +220,19 @@ QtObject {
     //: The heading of the About block that says under what licence the program is and where its source is.
     readonly property string licenceAndSourceHeading: qsTr("Licence and source")
     //: Under the licence notice. The release and the commit of this build are shown above it; the address is shown after it.
-    readonly property string sourceSays: qsTr("The source code is public. This version is the release and the commit shown above, at:")
+    readonly property string sourceSays: qsTr("The source code is public. The release and the commit of this version are shown above. The code is at:")
     readonly property string privacyHeading: qsTr("Privacy")
-    readonly property string privacySummary: qsTr("Kept on this device. No recording, no network. Nothing moves between devices.")
+    readonly property string privacySummary: qsTr("Data stays on this device. No recording, no network. Nothing moves between devices.")
 
     function version(v) {
         return qsTr("Snap and Spell, version %1").arg(v);
     }
 
     readonly property string licenceNotice: qsTr("This program is free software. You can redistribute it and change it under the terms of the GNU General Public License, version 3, or (at your option) any later version.")
-    readonly property string licenceParts: qsTr("It is built with Qt. The English word list is ENABLE, a public-domain list. The licences of everything in a package are listed with the package.")
+    readonly property string licenceParts: qsTr("The app uses Qt. The English word list is ENABLE, a public-domain list. Each package includes the licences of all its parts.")
     //: Above the full notices, in the Licences page's own scroll box.
-    readonly property string licencesFull: qsTr("Everything this build includes, and the licence of each part:")
-    readonly property string privacyKept: qsTr("This app keeps what this screen shows, on this device only: the words found, the size of each board, the day, whether a start tile was shown, the stars and stickers, the last twenty boards and your settings.")
-    readonly property string privacyNever: qsTr("It does not record sound or pictures, does not use the network and sends nothing anywhere. It does not keep how long anyone plays.")
-    readonly property string privacyDevice: qsTr("Nothing moves between devices. A new device starts fresh.")
+    readonly property string licencesFull: qsTr("These are all the parts of this build and the licence of each part:")
+    readonly property string privacyKept: qsTr("This app keeps data only on this device. It keeps the words found, the size and the day of each board, and if it showed a start tile. It also keeps the stars, the stickers, the last twenty boards and your settings.")
+    readonly property string privacyNever: qsTr("It does not record sound or pictures. It does not use the network and sends nothing. It does not keep a record of play time.")
+    readonly property string privacyDevice: qsTr("Nothing moves between devices. A new device starts with no progress.")
 }

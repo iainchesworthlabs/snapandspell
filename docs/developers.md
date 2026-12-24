@@ -1,48 +1,29 @@
 # Snap and Spell
 
-Snap and Spell finds every word on a Boggle board.
+Snap and Spell is a word game that helps children of five and six learn to spell. In Solo Play, a child shakes a box
+of dice and finds words on the board. In Mode A, an adult puts in a real board with the camera or the keyboard, and
+the child finds the words on it. The command-line program, `sns-cli`, finds every word on a board.
 
-The goal is to hold a real Boggle board up to a webcam, or a phone or tablet
-camera, and have it solve the board, as a learning aid for young children (five
-and six year olds) playing with an adult. It is also a game: Solo Play, where a
-child shakes a box of dice and finds words. You can type a board into `sns-cli`
-and get the words and their scores; the application plays Solo Play and can read
-a board from the camera, though the reader has only been tested on drawn frames.
-
-!!! note "Status: pre-release, 0.1.0 not yet released"
-    The solver, the Solo Play game and the parent area are real and tested.
-    The scanner's reader and the desktop camera exist, and **no real board has
-    been read**: the reader is tested on drawn frames only
-    ([Scanner design](design/scanner.md)). CI builds and tests the library and
-    `sns-cli` on Windows, Linux and macOS and the application on Windows; the
-    release workflow builds packages for all three desktops and an iOS build for TestFlight
-    for the author's own devices, and has so far run on GitHub only as rehearsals. Android builds in CI as a debug-signed APK. The English word list is ENABLE. It has not been
-    tried with children. [Architecture](architecture.md) says what is built,
-    [Requirements and traceability](requirements.md) lists each requirement with the
-    test that shows it, and the [roadmap](roadmap.md) says what comes next.
+!!! note "Status: pre-release"
+    There is no published release. The solver, Solo Play and the parent area work, and CI tests them. The board reader
+    passes its tests on drawn frames only, and it cannot yet read real boards reliably
+    ([Scanner design](design/scanner.md)). No child has tested the game. [Architecture](architecture.md) describes
+    what is built. [Requirements and traceability](requirements.md) lists each requirement and its test. The
+    [roadmap](roadmap.md) shows the next work.
 
 ## What works today
 
-- **A library** (`libs/core`) that parses a board, holds a dictionary as a trie,
-  scores words and finds every word on the board with a depth-first search. It
-  has no GUI and no operating system code.
-- **`sns-cli`**, a command-line front end to the library: give it a board and a
-  word list, and it prints the words, their scores and the tiles that spell
-  them.
-- **The Qt Quick application**, built when Qt 6.12 is found
-  (`SNS_BUILD_APP=AUTO`; `ON` requires it, `OFF` skips it):
-  the Solo Play game of [Game design](design/game.md) (shake the box, trace
-  words on the board and collect jewels) played over the library's session, a
-  parent area behind a gate (the dashboard, the settings, About and licences),
-  the interface in eight languages, and Mode A: a camera or typed board that the
-  grown-up confirms, and a helper that lights a start tile. It is a shell over
-  the same library.
-- **A board reader** (`libs/scan`) that finds a board in a camera frame and reads
-  its letters, with a confirm-and-correct step so the solver only sees a
-  confirmed board. Tested on drawn frames.
-- **A platform layer** (`libs/platforms`) holding the little that differs
-  between Windows, Linux, macOS and iOS, and a check that nothing else does. See
-  [Platform isolation](platform-isolation.md).
+- **The core library** (`libs/core`) reads a board, holds the dictionary, gives scores and finds every word on the
+  board. It has no GUI code and no operating system code.
+- **`sns-cli`** is the command-line program. Give it a board and a word list. It prints the words, their scores and
+  the tiles that spell them.
+- **The Qt Quick application** has Solo Play, the parent area and Mode A, in eight languages
+  ([Game design](design/game.md)). The build includes it when CMake finds Qt 6.12. `SNS_BUILD_APP=ON` makes Qt
+  necessary, and `OFF` does not build the application.
+- **The board reader** (`libs/scan`) finds a board in a camera frame and reads its letters. A person must confirm the
+  letters before the solver uses the board.
+- **The platform layer** (`libs/platforms`) contains the code that is different between operating systems. A check
+  makes sure that no other code is different ([Platform isolation](platform-isolation.md)).
 
 ## Using the command-line solver
 
@@ -55,34 +36,35 @@ the [README](https://github.com/iainchesworthlabs/snapandspell/blob/develop/READ
 
 ### The board
 
-- A row with no spaces is read one letter per tile: `TAPE` is four tiles.
-- Otherwise tiles are separated by spaces or commas, and a tile may hold one to
-  three letters: `"Qu I T"` is three tiles. Quote such a row so that the shell
-  passes it as one argument.
-- Letters are A to Z, in either case. A tile of `Q` is the letter Q; write
-  `Qu` for the Boggle face. A `Qu` tile spends two letters of the word.
-- The rows must all be the same length, and the board at most 16 by 16.
-- Rows may also be separated by `/` or by line breaks inside one argument, so
-  `CAT/ORE/DGS` is the same board as `CAT ORE DGS`.
+- In a row with no spaces, each letter is one tile. For example, `TAPE` is four
+  tiles.
+- In other rows, spaces or commas separate the tiles, and a tile can have one to
+  three letters. For example, `"Qu I T"` is three tiles. Put quotation marks
+  around such a row, so that the shell passes it as one argument.
+- Letters are A to Z, in upper case or lower case. A tile of `Q` is the letter Q
+  only. Write `Qu` for the Boggle face. A `Qu` tile is two letters of the word.
+- All the rows must have the same length. The maximum size of a board is 16 by 16.
+- You can also put all the rows in one argument, with `/` or line breaks between
+  them. For example, `CAT/ORE/DGS` is the same board as `CAT ORE DGS`.
 
-Tiles touch horizontally, vertically and diagonally, and a tile is used at most
-once in a word. A word that can be traced several ways is reported once, with
-the first path found.
+Tiles touch horizontally, vertically and diagonally. A word can use each tile only
+one time. If a word has more than one path, the program shows the word one time,
+with the first path that it finds.
 
 ### The word list
 
-`-d <file>` names a plain text file with one word per line. If `-d` is not
-given, the program looks for `dictionaries/en.txt` beside the executable. A
-build copies the English dictionary there from `data/dictionaries/en.txt`
-(ENABLE; see [Licensing](licensing.md#the-word-list)).
+Use `-d <file>` to give a plain text file with one word on each line. If you do
+not use `-d`, the program looks for `dictionaries/en.txt` beside the executable. A
+build copies the ENABLE word list to that location from `data/dictionaries/en.txt`
+([Licensing](licensing.md#the-word-list)).
 
-- Words are the letters A to Z, in either case. Blank lines are ignored, and so
-  are spaces and tabs around a word.
-- A line that is not a word of letters is skipped, not reported: a word with
-  an apostrophe or a hyphen, a digit, or a letter outside A to Z (`café` is
-  skipped).
-- A UTF-8 byte order mark at the start of the file is ignored.
-- A word listed twice is counted once. Windows and Unix line endings both work.
+- Words use the letters A to Z, in upper case or lower case. The program ignores
+  blank lines, and spaces and tabs around a word.
+- The program ignores a line with an apostrophe, a hyphen, a digit or a letter that
+  is not A to Z, for example `café`. It does not show a message.
+- The program ignores a UTF-8 byte order mark at the start of the file.
+- If a word is in the list two times, the program counts it one time. The file can
+  have Windows or Unix line endings.
 
 ### Options
 
@@ -97,9 +79,10 @@ build copies the English dictionary there from `data/dictionaries/en.txt`
 
 ### Output
 
-One line per word: the word, its score, and the path as `r<row>c<column>`,
-counted from 1. Then a total line. Words are ordered by score (highest first),
-then length (longest first), then alphabetically.
+Each line shows a word, its score and its path. The path is a list of
+`r<row>c<column>` positions, and the numbers start at 1. The last line shows the
+totals. The highest scores come first, then the longest words, then alphabetical
+order applies.
 
 ```text
 $ sns-cli -d words.txt -s rarity CAT ORE DGS
@@ -115,19 +98,18 @@ TEA                10   r1c3 r2c3 r1c2
 9 words, 163 points
 ```
 
-That is the board and word list of the README example, scored by letter
-rarity.
+This example uses the board and the word list of the README example, with the
+letter-rarity scores.
 
 ### Scoring
 
-- **`boggle`**: the scoring printed in the Boggle rules. Words of three or four
-  letters score 1, five letters 2, six 3, seven 5, and eight or more 11. A word
-  shorter than three letters scores 0, so lowering `-m` to 2 lists two-letter
-  words with no points.
-- **`rarity`**: the scheme of the original 2013 program. A word scores the mean
-  of 100 divided by the percentage frequency of each of its letters in English
-  (from a table in `libs/core/src/scoring.cpp`), truncated to a whole number, so a
-  word of rare letters beats a word of common ones.
+- **`boggle`** uses the scores in the Boggle rules. Words of three or four letters
+  score 1. Five letters score 2, six score 3, seven score 5, and eight or more
+  score 11. A shorter word scores 0, so `-m 2` shows two-letter words with no points.
+- **`rarity`** uses the scores of the 2013 program. For each letter, the program
+  divides 100 by the percentage frequency of the letter in English
+  (`libs/core/src/scoring.cpp`). The score is the mean of these values, without its
+  decimal part. A word with rare letters thus has a higher score.
 
 ### Exit codes
 
@@ -140,27 +122,30 @@ rarity.
 | 4 | An exception the program did not foresee |
 | 5 | The result could not be written to standard output |
 
-Errors go to standard error as `sns-cli: <what went wrong>`. The board is read
-before the word list is opened, so a bad board is reported as 3 even if the
-word list is also missing.
+The program writes errors to standard error as `sns-cli: <what went wrong>`. It
+reads the board before it opens the word list. Thus an incorrect board gives code 3,
+although the word list is also missing.
 
 ## Using the window
 
-The application is built when a Qt 6.12 kit is found (`SNS_BUILD_APP=AUTO`; see
-[Building](building.md#the-qt-quick-window)), then start `SnapAndSpell`
-from `build/<preset>/bin/`. It plays the Solo Play
-game: shake the box and trace words on the board. A grown-up reaches the
-settings, the dashboard and the scanner (Mode A) through the parent button, which
-asks for a two-second press-and-hold. The default board is the
-**standard board**, a roll of the project's dice (`dice/` beside the executable)
-at 3x3 to 6x6 against the English dictionary (`dictionaries/en.txt` beside the
-executable, or the one `--dictionary <file>` names); the phonics board is played
-when the program is started with `--phase-directory <dir>` and the Phonics board
-is chosen in the parent area's settings. A game in progress is kept in the store
-(`--store <file>`, or the per-user file) and comes back after a restart. The
-application always uses a minimum length of three letters and its own rewards (a
-jewel for each hidden word found, a star for each bonus word); the options of
-`sns-cli` have no equivalent in it.
+The build includes the application if CMake finds a Qt 6.12 kit
+([Building](building.md#the-qt-quick-window)). Start `SnapAndSpell` from
+`build/<preset>/bin/`.
+
+The application opens on Home, where a child can start Solo Play. A grown-up opens
+the parent area with **For grown-ups**. To pass the gate, hold the button for two
+seconds and answer a times-table question. The parent area has the settings, the
+dashboard and Mode A.
+
+- By default, the board is the **standard board**. It uses the project's dice
+  (`dice/`) in sizes from 3x3 to 6x6, and the English dictionary
+  (`dictionaries/en.txt`). Both are beside the executable. Use `--dictionary <file>`
+  to give a different dictionary.
+- The application saves the game in the store and continues it after a restart. Use
+  `--store <file>` to give a different store file.
+- The minimum word length is always three letters. A child gets a jewel for each
+  hidden word and a star for each bonus word. The other options of `sns-cli` do not
+  apply to the application.
 
 ## Where to go next
 

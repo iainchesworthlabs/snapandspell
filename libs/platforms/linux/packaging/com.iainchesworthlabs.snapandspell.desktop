@@ -2,7 +2,7 @@
 Type=Application
 Name=Snap and Spell
 GenericName=Word game
-Comment=Finds every word on a Boggle board
+Comment=A word game that helps children learn to spell
 Exec=SnapAndSpell
 Icon=com.iainchesworthlabs.snapandspell
 Terminal=false

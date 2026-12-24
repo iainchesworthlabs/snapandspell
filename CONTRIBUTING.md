@@ -1,42 +1,34 @@
 # Contributing
 
-Thanks for taking a look at Snap and Spell. This guide is short: it is meant
-to save you a round trip on the handful of things that are not obvious from the
-code.
+Thank you for your interest in Snap and Spell. This guide tells you the rules that you cannot see in the code.
 
 ## Before you start
 
-For anything more than a typo fix, it is worth opening an issue first to say
-what you are thinking. It avoids duplicated effort and lets us agree on the
-approach before you spend time on it. A security problem is the exception:
-report it privately, as the [security policy](SECURITY.md) says, not in an
-issue. Everyone taking part is held to the [code of conduct](CODE_OF_CONDUCT.md).
+For a change that is larger than a spelling correction, open an issue first and describe your idea. We can then
+agree on the solution before you do the work. Do not open an issue for a security problem. Report it privately, as
+the [security policy](SECURITY.md) tells you. All contributors must obey the
+[code of conduct](CODE_OF_CONDUCT.md).
 
-Please check [docs/roadmap.md](docs/roadmap.md) and
-[docs/architecture.md](docs/architecture.md) for what is planned and what is
-deliberately not built yet.
+Read [docs/roadmap.md](docs/roadmap.md) for the plan. Read [docs/architecture.md](docs/architecture.md) for the
+parts that we do not plan to build yet.
 
 ## Branching model
 
 The project is trunk-based:
 
-- **`develop`** is the trunk and the default branch. Target your pull request
-  here. It is protected: nothing is pushed to it directly (see
-  [docs/branch-protection.md](docs/branch-protection.md)).
-- **`main`** holds published releases only. A release is a `v*` tag on a
-  `develop` commit, and the release workflow moves `main` to it. Nobody opens a
-  pull request into `main`.
-- Work branches start with `feature/`, `bugfix/`, `docs/`, `chore/` or `agent/`,
-  followed by a short name of lower-case letters, digits and `-`. A pull request
-  from any other name is refused by the Policy check, and a `pre-push` hook in
-  `tools/hooks` tells you sooner (see below).
-- Pull requests are squash-merged through the merge queue, so each lands on
-  `develop` as one commit.
+- **`develop`** is the trunk and the default branch. Send your pull request to this branch. The branch is protected,
+  and you cannot push to it directly ([docs/branch-protection.md](docs/branch-protection.md)).
+- **`main`** contains only published releases. A release is a `v*` tag on a `develop` commit, and the release
+  workflow moves `main` to that commit. Do not open a pull request into `main`.
+- The name of a work branch starts with `feature/`, `bugfix/`, `docs/`, `chore/` or `agent/`. After the prefix, use
+  only lower-case letters, digits and `-`. The Policy check refuses all other names. The `pre-push` hook in
+  `tools/hooks` finds an incorrect name before you push.
+- The merge queue squashes each pull request into one commit on `develop`.
 
 ## Set up your build
 
-[docs/building.md](docs/building.md) has the requirements, the presets and the
-options. The short version, on Windows:
+[docs/building.md](docs/building.md) gives the requirements, the presets and the options. On Windows, use these
+commands:
 
 ```sh
 git clone https://github.com/iainchesworthlabs/snapandspell
@@ -47,114 +39,120 @@ cmake --build --preset windows-msvc-debug
 ctest --preset windows-msvc-debug
 ```
 
-Use `linux-gcc-debug` or `macos-clang-debug` on those systems. All three are
-built and tested by CI; a problem on a compiler or system it does not cover is a
-useful report. Several of the repository's checks are PowerShell 7 scripts
-(`pwsh`); the tests that need it skip with a message when it is not installed, and
-CI runs them.
+On Linux, use `linux-gcc-debug`. On macOS, use `macos-clang-debug`. CI builds and tests all three. If you find a
+problem with a different compiler or system, tell us about it.
+
+Some checks are PowerShell 7 scripts (`pwsh`). If PowerShell 7 is not installed, your build does not run these
+checks, but CI does.
 
 ## Tests are not optional
 
-New behaviour comes with a test, and a bug fix with the test that failed before
-it. [docs/testing.md](docs/testing.md) says where each kind of test lives and
-how to add one. Debug builds run under AddressSanitizer, and every first-party
-target is compiled with warnings as errors, so a warning is a build failure:
-fix it rather than silence it.
+Add a test for each new behaviour. For a bug fix, add a test that fails without the fix.
+[docs/testing.md](docs/testing.md) tells you where to put each type of test and how to add it. Debug builds use
+AddressSanitizer. The build stops at each compiler warning in the project's own code. Correct the cause of the
+warning, and do not hide the warning.
 
-## Platform code: the one rule that is not about style
+## Platform code
 
-The operating system is chosen by CMake, not by the source. Code that differs
-between systems lives in `libs/platforms/<name>/`, behind a header in
-`libs/platforms/interfaces/`, and the platform's `platform.cmake` names the files
-it compiles. Outside `libs/platforms/` and `tests/platform/` there is:
+CMake selects the operating system, not the source code. Put code that is different between systems in
+`libs/platforms/<name>/`, behind a header in `libs/platforms/interfaces/`. Add the new files to the `platform.cmake`
+file of that platform. Do not use these items outside `libs/platforms/` and `tests/platform/`:
 
-- no `#if`, `#ifdef`, `#else` or `#endif`, and no `#define` or `#undef`, in any
-  first-party C++;
-- no operating system header (`<windows.h>`, `<unistd.h>`, `<sys/...>`) and no
-  call that asks which system this is (`QSysInfo`, `Q_OS_*`, `Qt.platform`);
-- no `WIN32`, `APPLE` or `UNIX` test, and no `CMAKE_SYSTEM_NAME`, in any CMake
-  file but `cmake/Platform.cmake` and the platform fragments.
+- `#if`, `#ifdef`, `#else`, `#endif`, `#define` or `#undef` in the project's own C++ code
+- an operating system header (`<windows.h>`, `<unistd.h>`, `<sys/...>`)
+- a call that gets the name of the system (`QSysInfo`, `Q_OS_*`, `Qt.platform`)
+- a test of `WIN32`, `APPLE`, `UNIX` or `CMAKE_SYSTEM_NAME` in a CMake file. Only `cmake/Platform.cmake` and the
+  platform fragments can have these tests.
 
-`tools/checks/check_platform_isolation.ps1` enforces it, and it also runs as the
-`platform.isolation` test, so you will see a violation locally:
+The `platform.isolation` test makes sure that the code obeys this rule. To run the check directly, use this command:
 
 ```sh
 pwsh ./tools/checks/check_platform_isolation.ps1
 ```
 
-[docs/platform-isolation.md](docs/platform-isolation.md) explains the reasoning,
-what to do instead of an `#ifdef`, and how to add a platform.
+[docs/platform-isolation.md](docs/platform-isolation.md) gives the reasons, the alternatives to `#ifdef` and the
+steps to add a platform.
 
 ## Code style
 
-- C++23, with compiler extensions off. The code uses `std::expected` for
-  failures that are expected and does not throw for them; follow the style of
-  the code around you.
-- Formatting follows the repository's [`.clang-format`](.clang-format): run
-  `clang-format` before committing, or have your editor do it on save.
-- [`.clang-tidy`](.clang-tidy) is the static-analysis configuration. Warnings in
-  the compiler's own set are errors in every build.
-- Keep the library GUI-free and platform-free. Qt belongs in `apps/app` and
-  nowhere else.
+- Use C++23 without compiler extensions. Use `std::expected` for a failure that you expect, and do not throw an
+  exception for it. Follow the style of the code near your change.
+- Run `clang-format` before you commit. The rules are in [`.clang-format`](.clang-format).
+- [`.clang-tidy`](.clang-tidy) contains the configuration for static analysis.
+- Do not put GUI code or platform code in the library. Use Qt only in `apps/app`.
+
+## Text style
+
+Write text for users and contributors in Simplified Technical English (ASD-STE100):
+
+- Use a maximum of 20 words in an instruction and 25 words in a description.
+- Put one idea in each sentence. Use the active voice and simple tenses.
+- Do not use contractions or semicolons.
+- Use one name for each thing. For example, always write "parent area", "board", "tile" and "grown-up".
+
+Pip, the mascot, can use short friendly phrases such as "Ooh, look inside!". A sentence from Pip has a maximum of
+eight words.
 
 ## Commits and pull requests
 
-- Write each commit message as a short summary line in the imperative ("Add
-  ...", "Fix ...") and, where the reason is not obvious, a few lines on why.
-- Sign off every commit with `git commit -s` (see "Developer Certificate of
-  Origin" below). The sign-off line is the only trailer a commit message has. A
-  CI check reads every commit of a pull request (`docs/ci.md` describes it), and
-  a `commit-msg` hook runs a similar script on your machine, if you want to be
-  told before you push.
-- To turn the hooks on (`pre-commit` for the formatting of staged C++, `commit-msg`
-  for the commit text, `pre-push` for the branch name), run this once per clone.
-  `pre-commit` needs `clang-format` and `commit-msg` needs PowerShell 7; without
-  them, they say so and let the commit through, and CI still checks:
+- Start the commit message with a short summary in the imperative ("Add ...", "Fix ..."). If the reason is not
+  clear, explain it in the body.
+- Sign off each commit with `git commit -s`. See "Developer Certificate of Origin" below. Do not add other trailers
+  to a commit message. A CI check reads each commit of a pull request ([docs/ci.md](docs/ci.md)).
+- To use the hooks, run this command one time in each clone:
 
   ```sh
   git config core.hooksPath tools/hooks
   ```
 
-- Before you push, `python3 tools/ci/precheck.py` runs the pull request gate's
-  static checks on your commits (it needs a clone of `icl-common-infra` beside
-  this one, or `ICL_INFRA` set) and prints what the gate will build.
+  | Hook | What it checks | Necessary tool |
+  | --- | --- | --- |
+  | `pre-commit` | The format of staged C++ files | `clang-format` |
+  | `commit-msg` | The text of the commit message | PowerShell 7 |
+  | `pre-push` | The name of the branch | None |
 
-- Keep pull requests focused. A bug fix does not need an unrelated refactor
-  riding along with it.
-- If a person using the program would notice the change, add a fragment to
-  [changelog.d](changelog.d/README.md). Do not edit [CHANGELOG.md](CHANGELOG.md)
-  in a pull request.
-- If you change what a requirement says, or rename or remove a test, correct its
-  row in [docs/requirements/](docs/requirements.md): the `requirements.matrix`
-  test names the rows that point at a test that is gone.
-- Documentation is built strictly in CI (a broken link or heading is a red build).
-  To check before you push: `pip install -r .github/requirements/docs.txt` and
-  `mkdocs build --strict --config-file mkdocs-dev.yml` (the developer pages) and
-  `mkdocs build --strict` (the website's pages, [docs/ci.md](docs/ci.md#the-website)).
-- Do not commit a word list whose source and licence are not recorded in
-  `data/README.md` (see
-  [docs/licensing.md](docs/licensing.md#the-word-list)), a picture of a person,
-  a trained model, or build output. The `.gitignore` already keeps camera
-  captures, model files and build output out; do not work around it.
+  If the necessary tool is not installed, the hook tells you and permits the commit. CI does the same checks.
+
+- Before you push, run `python3 tools/ci/precheck.py`. It runs the static checks on your commits and shows what CI
+  will build. It must have a clone of `icl-common-infra` beside this clone, or `ICL_INFRA` set to its location.
+- Put only one subject in a pull request. Do not add an unrelated refactor to a bug fix.
+- If a user can see the effect of your change, add a fragment to [changelog.d](changelog.d/README.md). Do not edit
+  [CHANGELOG.md](CHANGELOG.md) in a pull request.
+- If you change a requirement, or rename or remove a test, correct the related row in
+  [docs/requirements/](docs/requirements.md). The `requirements.matrix` test finds rows that refer to a missing test.
+- CI builds the documentation in strict mode, so a broken link or heading causes a failure. To check the
+  documentation before you push, run these commands:
+
+  ```sh
+  pip install -r .github/requirements/docs.txt
+  mkdocs build --strict --config-file mkdocs-dev.yml   # the developer pages
+  mkdocs build --strict                                # the pages of the website
+  ```
+
+- Do not commit these items:
+  - a word list, if `data/README.md` does not give its source and licence
+    ([docs/licensing.md](docs/licensing.md#the-word-list))
+  - a picture of a person
+  - a trained model
+  - build output.
+
+  The `.gitignore` file excludes camera captures, model files and build output. Do not bypass it.
 
 ## Opening a pull request
 
-1. Push your topic branch and open a pull request against `develop`.
-2. Make sure the checks are green. [docs/ci.md](docs/ci.md) says what runs, and
-   [docs/branch-protection.md](docs/branch-protection.md) how the protected
-   branches are set up.
-3. Describe what changed and why, and what you ran to check it, on which system.
-4. Once the checks are green it is squash-merged through the merge queue.
+1. Push your branch and open a pull request against `develop`.
+2. Describe the change and its reason. Tell us which tests you did, and on which system.
+3. Make sure that all the checks pass. [docs/ci.md](docs/ci.md) describes the checks.
+4. When the checks pass, the merge queue merges the pull request.
 
 ## Licence of contributions
 
-Contributions are accepted under the project's licence (see [LICENSE](LICENSE)
-and [docs/licensing.md](docs/licensing.md)): source files are
-GPL-3.0-or-later.
+We accept contributions under the licence of the project. Source files are GPL-3.0-or-later. See [LICENSE](LICENSE)
+and [docs/licensing.md](docs/licensing.md).
 
 ### Developer Certificate of Origin
 
-By adding a `Signed-off-by` line to a commit you certify the following, from
+When you add a `Signed-off-by` line to a commit, you certify this text from
 [developercertificate.org](https://developercertificate.org/):
 
 > (a) The contribution was created in whole or in part by me and I have the
@@ -176,5 +174,4 @@ By adding a `Signed-off-by` line to a commit you certify the following, from
 > redistributed consistent with this project or the open source license(s)
 > involved.
 
-That is all. If anything here is unclear or out of date, saying so in an issue
-is itself a welcome contribution.
+If this guide is not clear or not correct, open an issue and tell us.

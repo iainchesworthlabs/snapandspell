@@ -128,7 +128,7 @@ TestCase {
         compare(items(view, "collectionShelf").length, 0);
         // A socket for each of the ten families and the bonus star.
         compare(items(view, "collectionEmptySocket").length, 11);
-        compare(items(view, "collectionHello")[0].text, "Let’s find your first jewel!");
+        compare(items(view, "collectionHello")[0].text, "Find your first jewel!");
         const play = items(view, "collectionPlay")[0];
         verify(play.height >= LagoonTheme.targetPrimaryCompact);
         // Play is on the screen without scrolling.
