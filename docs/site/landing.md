@@ -70,7 +70,7 @@ The game has no account and no network code. What your child does stays on your 
 
 ### Before you hand it over
 
-The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A short block list applies at every level. It contains swear words, slurs, sexual words and crude words. The list matches whole words only, so it cannot catch every word that you do not want.
+The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A block list applies at every level. It contains swear words, slurs, sexual words and crude words. The list matches whole words only, so it cannot catch every word that you do not want.
 
 ## Where to play
 

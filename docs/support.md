@@ -39,7 +39,7 @@ The words to find come from lists for young children. Your child can also spell 
 - **Every level** (Starter, Explorer and Open) uses a block list of swear words, slurs, sexual words and crude words.
 - A word on that list never counts. The game does not read it aloud, save it or give a reward for it. This is also true for a board that you scan or type in.
 - The game does not make a board that spells a word on that list.
-- The list is short and matches whole words only, so it cannot catch every rude word.
+- The list matches whole words only, so it cannot catch every rude word.
 
 The game starts on Starter. To change the first level, open **For grown-ups**. Your child can also change the level before each board.
 
