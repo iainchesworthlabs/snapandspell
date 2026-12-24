@@ -32,7 +32,7 @@ say 0.1.0 until the release pull request ([Releasing](../releasing.md)) is merge
 2. Apple Developer portal, Identifiers: register `com.iainchesworthlabs.snapandspell` (Explicit, no capabilities).
 3. Portal, Profiles: make an **App Store Connect** distribution profile for it named `Snap and Spell App Store`,
    with the `Apple Distribution` certificate.
-4. App Store Connect, Apps: **New App**, iOS, name `ICL Snap and Spell`, bundle ID as above, SKU `snapandspell`.
+4. App Store Connect, Apps: **New App**, iOS, name `Snap and Spell`, bundle ID as above, SKU `snapandspell`.
 5. App Store Connect, the app, TestFlight: make an **Internal Testing** group and add yourself.
 6. Let the organisation secrets reach this repository: `IOS_DIST_CERT_P12_BASE64`, `IOS_DIST_CERT_PASSWORD`,
    `APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID`, `APPSTORE_API_PRIVATE_KEY`.

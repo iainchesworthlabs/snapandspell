@@ -21,7 +21,7 @@ One thing outside this listing:
 
 | Field | Limit | Text |
 | --- | --- | --- |
-| Name | 30 | `ICL Snap and Spell` |
+| Name | 30 | `Snap and Spell` (it was `ICL Snap and Spell` until 2026-12-24; App Store Connect accepted the short name) |
 | Name under the icon | | `Snap and Spell` (set in the build) |
 | Subtitle | 30 | `Shake the box, find words` |
 | Promotional text | 170 | `Shake the box, find the hidden words and collect a jewel for each one. No adverts, no purchases, no accounts. Your child's data stays on the device.` |
