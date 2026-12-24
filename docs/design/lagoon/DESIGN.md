@@ -270,8 +270,8 @@ differ. Below 48 Pip is a picture, not a speaker.
 
 | Moment | Pip's face | Line |
 | --- | --- | --- |
-| Home | happy | Hello! Shall we play? |
-| The box | idle | Pick one. Then shake! |
+| Home | happy | Hello! Do you want to play? |
+| The box | idle | Choose one. Then shake! |
 | Shaking, lid, drop | happy, look | Shake, shake, shake! / Ooh, look inside! / Here come the letters! |
 | New board | idle | Can you find my 5 words? |
 | Tracing | look | the letters so far |
@@ -412,7 +412,7 @@ The owner signed off the package with every recommendation on 2026-12-11.
 ## 15. Not mocked, and what is open
 
 Not mocked, each reusing a component that is: the scanner's reading state and its camera-refused, camera-broken and
-read-failed messages; a blank typed board; the "Check the ringed tiles?" question; Help on a real board; the
+read-failed messages; a blank typed board; the "Check the tiles with a ring?" question; Help on a real board; the
 store-error notes and the empty dashboard; the school-font row (no font is bundled); a phone on its side; boards of
 5 x 5 and 6 x 6.
 

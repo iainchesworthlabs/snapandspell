@@ -127,7 +127,7 @@ TestCase {
         compare(part(screen, "homeRealBoard").Accessible.name, "Play with a real board")
         compare(part(screen, "homeJewels").Accessible.name, "My jewels")
         compare(part(screen, "homeBoards").Accessible.name, "Earlier boards")
-        compare(part(screen, "homeGreeting").text, "Hello! Shall we play?")
+        compare(part(screen, "homeGreeting").text, "Hello! Do you want to play?")
     }
 
     // --- the level and the size ---------------------------------------------

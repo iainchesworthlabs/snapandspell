@@ -20,18 +20,18 @@ QtObject {
     // --- scan.ready ----------------------------------------------------------
     readonly property string readyTitle: qsTr("Put the board in the frame")
     //: Under the frame: how to hold the board so that the letters can be read.
-    readonly property string readyHint: qsTr("Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.")
+    readonly property string readyHint: qsTr("Hold the device above the board so that the picture shows all of it. Make sure that light does not reflect from the dice.")
     readonly property string capture: qsTr("Capture")
     readonly property string typeBoard: qsTr("Type in your board")
     readonly property string reading: qsTr("Reading the board…")
     //: A camera that was not found may still be there: covered, busy or plugged
     //: in after the screen opened. The retry button is the way to look again.
-    readonly property string cameraAbsent: qsTr("No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.")
-    readonly property string cameraRefused: qsTr("The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.")
-    readonly property string cameraBroken: qsTr("The camera did not start. Close other apps that use it and try again, or type in your board.")
+    readonly property string cameraAbsent: qsTr("The app did not find a camera. If this device has one, make sure that it is not covered and that no other app uses it. You can also type in your board.")
+    readonly property string cameraRefused: qsTr("The app does not have permission to use the camera, so it cannot read the board. A grown-up can give permission in the device settings. Then try again. The app does not keep or send pictures. You can also type in your board.")
+    readonly property string cameraBroken: qsTr("The camera did not start. Close other apps that use it. Then try again, or type in your board.")
     //: Look for the camera again without leaving the ready screen.
     readonly property string tryCameraAgain: qsTr("Try camera again")
-    readonly property string readAgainMessage: qsTr("I could not read the board. Try again, or type it in.")
+    readonly property string readAgainMessage: qsTr("I could not read the board. Try again, or type the letters.")
     //: The headline of the picture shown in place of the camera's view when there is no camera.
     readonly property string noCamera: qsTr("No camera")
 
@@ -86,10 +86,10 @@ QtObject {
     //: Rotate the replica of the real board a quarter turn.
     readonly property string turn: qsTr("Turn the board")
     readonly property string boardSize: qsTr("Board size")
-    readonly property string doubtfulHint: qsTr("A ringed tile may be wrong. Tap it to change the letter.")
-    readonly property string incomplete: qsTr("Every tile needs a letter before the board can play.")
-    readonly property string notSquare: qsTr("The board has to be square. Choose its size, 3 to 6 each way.")
-    readonly property string noGame: qsTr("The board could not be started. Try again.")
+    readonly property string doubtfulHint: qsTr("A tile with a ring can be wrong. Tap it to change the letter.")
+    readonly property string incomplete: qsTr("Each tile must have a letter before you can play.")
+    readonly property string notSquare: qsTr("The board must be square. Choose a size from 3 to 6 tiles for each side.")
+    readonly property string noGame: qsTr("The app could not start the board. Try again.")
     //: A typed board's secondary action: clear it and start typing a fresh one.
     readonly property string startOver: qsTr("Start over")
     //: A camera-read board's secondary action: go back to the frame and read it
@@ -98,13 +98,13 @@ QtObject {
     //: The grown-up confirms the board and starts the round.
     readonly property string startPlaying: qsTr("Start playing")
     //: Shown over a blank typed board, so the empty grid says what to do.
-    readonly property string typedHint: qsTr("Tap a square to choose its letter. Start playing opens when every square has one.")
+    readonly property string typedHint: qsTr("Tap a square to choose its letter. You can choose Start playing when each square has a letter.")
     //: Under the typed board once every square has a letter.
-    readonly property string typedReady: qsTr("Every square has a letter. Is it the board in front of you?")
+    readonly property string typedReady: qsTr("Each square has a letter. Is this the same as your board?")
 
     // --- ringed tiles left when the grown-up presses Start playing -------------
-    readonly property string ringedTitle: qsTr("Check the ringed tiles?")
-    readonly property string ringedBody: qsTr("The reader was not sure about the tiles with a ring. Check them first, or play with the board as it is.")
+    readonly property string ringedTitle: qsTr("Check the tiles with a ring?")
+    readonly property string ringedBody: qsTr("The app is not sure about the tiles with a ring. Check them first, or play with the board as it is.")
     readonly property string checkThem: qsTr("Check them")
     readonly property string playAnyway: qsTr("Play anyway")
 
@@ -118,7 +118,7 @@ QtObject {
 
     // --- the letter picker ---------------------------------------------------
     readonly property string pickerTitle: qsTr("Which letter is it?")
-    readonly property string pickerSuggestions: qsTr("The reader's other thoughts")
+    readonly property string pickerSuggestions: qsTr("Possible letters")
     //: The two-letter tile as the dice print it: Q and U on one face.
     readonly property string pickerQu: qsTr("Qu")
     readonly property string pickerOther: qsTr("Other letters")
@@ -143,10 +143,10 @@ QtObject {
 
     //: A tile the reader doubted, for a screen reader: the ring is a picture.
     function doubtfulTileName(letters, row, column) {
-        return qsTr("%1, row %2, column %3, may be wrong").arg(letters).arg(row).arg(column);
+        return qsTr("%1, row %2, column %3, can be wrong").arg(letters).arg(row).arg(column);
     }
 
-    readonly property string noWordsHint: qsTr("Trace a word on the board and it lands here.")
+    readonly property string noWordsHint: qsTr("Trace a word on the board. Then the word shows here.")
 
 
     function foundName(word) {
