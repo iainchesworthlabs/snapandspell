@@ -39,7 +39,7 @@ The record is **saved, not submitted**. It was filled in on 2026-12-16 and read 
   contact is filled in.
 - Categories Education and Games (Word). Content rights: Yes, held. Age rating 4+, Made for Kids, age band
   "Ages 5 and under"; every questionnaire answer matches [the table below](#age-rating-questionnaire).
-- Privacy policy URL set, and "Data Not Collected" saved but **not published**.
+- Privacy policy URL set, and "Data Not Collected" **published on 2026-12-25** with the owner's approval.
 - EU trader status: non-trader (the owner says it is fine).
 - **Release: manual** (the owner presses the button after approval). On 2026-12-24 the record was found set to
   automatic and was put back to manual.
@@ -52,10 +52,9 @@ The record is **saved, not submitted**. It was filled in on 2026-12-16 and read 
 Still to do before "Add for Review":
 
 1. **Build.** Build 32 is attached, and its version is 0.1.0. Upload a 1.0.0 build and choose that one.
-2. **Pages.** The privacy, support and marketing addresses must open. Then publish the App Privacy answer.
-3. **Pictures.** Take the screenshots again from the version being submitted if its screens changed, and add the
-   product page header, which is empty ([Store screenshots](screenshots.md)).
-4. **Accessibility.** Nothing is entered. It is voluntary ([App Accessibility](#app-accessibility)).
+2. **Pictures.** The screens changed after the screenshots were taken. Take them again from the version being submitted,
+   and add the product page header, which is empty ([Store screenshots](screenshots.md)).
+3. **Accessibility.** Nothing is entered. It is voluntary ([App Accessibility](#app-accessibility)).
 
 ## Description
 
@@ -67,14 +66,15 @@ promotional text.
 ```text
 A calm word game for children aged 5 to 6.
 
-Shake the box and the letters fall to make a new board. The board hides a few words. Slide a finger from letter to letter to spell a word. Each hidden word becomes a jewel for the collection. Pip, a small pink jewel with a big smile, helps your child.
+Shake the box and the letters fall to make a new board. The board hides a few words. Slide a finger from letter to letter to spell a word. Each hidden word becomes a jewel for the collection. Pip, a small pink jewel with a big smile, tells your child what to do. Pip speaks each sentence aloud, for children who cannot read yet.
 
 HOW TO PLAY
 • Each board has a few words to find, with an empty space for each word
-• There are three levels: Starter has short words, Explorer has longer words, and Open accepts each real word that is not on a short block list
+• There are three levels: Starter has short words, Explorer has longer words, and Open accepts each real word that is not on the block list
 • Other real words are bonus words
 • A hint shows where a word starts
 • The game puts the words into families, such as animals, food and colours
+• The game keeps an unfinished board until your child plays again
 
 NOTHING TO LOSE
 The game never tells your child that they lost. There is no score and no clock.
@@ -83,6 +83,7 @@ FOR GROWN-UPS
 Press and hold the button, then answer a question to open the parent area. There you can:
 • choose the level, the size of the board and the quantity of help
 • see the words that your child found
+• get ideas for things to do together
 • make the text larger
 • decrease the sound and the movement
 
@@ -155,7 +156,7 @@ section, and the rules above are not binding. The children's privacy laws apply 
 
 **Decided 2026-12-12 by the owner: the block list applies at every level, Open included, and on real boards.** A word
 on the block list (`data/lexicon/blocked.txt`) is never accepted as a target or a bonus word, never read aloud, saved
-or rewarded, and no board the game makes spells one. The list is short and matches whole words, so the listing and
+or rewarded, and no board the game makes spells one. The list has about 600 words and matches whole words, so the listing and
 the [support page](https://iainchesworthlabs.com/snap-and-spell/support/#can-my-child-find-a-rude-word) say it cannot
 promise to catch everything.
 
@@ -245,6 +246,10 @@ To open the parent area:
 The parent area has the settings, the progress dashboard, the About page and the licences.
 
 Camera: the app uses the camera only on the screen that sets up a real board, in the parent area. It reads the letters of a physical letter-dice game. The app processes the picture on the device, and does not save it or send it. If the camera does not read the board, you can type in the letters. You do not need a physical game to review the app.
+
+Open settings button: this is the only button that leaves the app. It shows on the camera screen, after the parental gate, when camera access is refused. It opens the page of this app in the Settings app.
+
+Pip speaks with the voice of the device. The app does not send the text anywhere.
 
 The app is open source: https://github.com/iainchesworthlabs/snapandspell
 ```
