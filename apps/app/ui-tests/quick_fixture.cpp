@@ -57,7 +57,7 @@ QVariantMap describe(QAccessibleInterface* interface) {
     map.insert(QStringLiteral("available"), true);
     map.insert(QStringLiteral("role"),
                QString::fromLatin1(QMetaEnum::fromType<QAccessible::Role>().valueToKey(
-                   static_cast<int>(interface->role()))));
+                   static_cast<quint64>(interface->role()))));
     map.insert(QStringLiteral("name"), interface->text(QAccessible::Name));
     map.insert(QStringLiteral("description"), interface->text(QAccessible::Description));
     map.insert(QStringLiteral("focusable"), state.focusable);

@@ -225,7 +225,8 @@ private:
                 continue;
             }
             seen_[die] = true;
-            if (!tile_of_[die] || reach(*tile_of_[die])) {
+            const std::optional<std::size_t> held = tile_of_[die];
+            if (!held || reach(*held)) {
                 tile_of_[die] = tile;
                 return true;
             }
@@ -261,8 +262,14 @@ std::optional<std::vector<Placement>> place_dice(const DiceSet& dice, const Boar
     }
     std::vector<Placement> placements(tiles);
     for (std::size_t die = 0; die < dice.size(); ++die) {
-        const std::size_t tile = *layer.tiles()[die];
-        placements[tile] = {die, *layer.face(die, tile)};
+        // There are as many dice as tiles, so once every tile has a die, every die has a tile.
+        const std::optional<std::size_t> tile = layer.tiles()[die];
+        const std::optional<std::size_t> face =
+            tile ? layer.face(die, *tile) : std::optional<std::size_t>{};
+        if (!tile || !face) {
+            return std::nullopt;
+        }
+        placements[*tile] = {die, *face};
     }
     return placements;
 }
