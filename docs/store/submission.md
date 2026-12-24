@@ -23,8 +23,8 @@ Every step to the first TestFlight build and the first Google Play internal test
 The signed iOS job has run with real secrets: three runs of `release.yml` on 2026-12-11 and 12 (from
 `feature/lagoon-finish`) uploaded TestFlight builds 20 to 32 of version 0.1.0, and the owner's testers have installed
 them. The signed Android job has not run (so far as this page knows), and what was seen on a device is not recorded
-here. The App Store record for 1.0 needs a build whose marketing version is 1.0.x; `CMakeLists.txt` and `vcpkg.json`
-say 0.1.0 until the release pull request ([Releasing](../releasing.md)) is merged.
+here. The App Store record for 1.0 needs a build whose marketing version is 1.0.x, which `CMakeLists.txt` and `vcpkg.json`
+now say. No such build is uploaded yet.
 
 ## The owner does: first TestFlight build
 
@@ -92,7 +92,8 @@ say 0.1.0 until the release pull request ([Releasing](../releasing.md)) is merge
    [what it says](app-store.md#rude-words)).
 2. Kids Category: decided 2026-12-12, the app enters it ([consequences](app-store.md#kids-category), [audit](kids-category.md)).
    Answer the age rating, Kids age band and Data safety to match the audit.
-3. Cut the first final release, which publishes the website, and check that the privacy and support addresses open.
+3. Check that the privacy and support addresses open. They are live since 2026-12-24, by a site release
+   ([Releasing](../releasing.md#the-website)).
 4. Make the screenshots from the version being submitted ([how](screenshots.md)).
 5. App Store Connect: paste the [listing](app-store.md), answer the age rating, App Privacy and content rights,
    set the price and EU trader status, add the review notes, choose the build, submit.
