@@ -29,6 +29,8 @@ Item {
     readonly property real side: root.portrait ? (root.compact ? root.edge : Math.min(97, root.width * 0.12)) : 56
     readonly property real halfWidth: root.portrait ? root.width - 2 * root.side : (root.width - 2 * root.side - 40) / 2
     readonly property real panelWidth: Math.min(640, root.halfWidth)
+    // What was found did not reach the disk.
+    readonly property bool unsaved: root.goal.saveFailed === true
     // No goal words to list: an Open board, or a real board that holds none.
     readonly property bool openLevel: root.goal.boardLevel === "open" || root.goal.targetCount === 0
 
@@ -269,10 +271,11 @@ Item {
                     }
                     LagoonLabel {
                         width: parent.width
-                        visible: !root.cleared
+                        objectName: "summarySafe"
+                        visible: !root.cleared || root.unsaved
                         role: "body"
                         color: LagoonTheme.textSoft
-                        text: LagoonPlayWording.wordsSafe
+                        text: root.unsaved ? LagoonPlayWording.notSaved : LagoonPlayWording.wordsSafe
                         wrapMode: Text.WordWrap
                         horizontalAlignment: Text.AlignHCenter
                     }

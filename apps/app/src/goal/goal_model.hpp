@@ -34,6 +34,10 @@ namespace sns::app {
 // playBoard() puts a real board a grown-up confirmed on the table, with no box
 // and no shake: any state -> playing. It is played and kept as a made one is.
 //
+// resume() puts back the board Solo Play had in play when the program last closed:
+// box -> playing, with no box and no shake. A board in play is kept from when it is
+// made until it is cleared, finished or left (sns/play_store.hpp).
+//
 // back() returns to the box from making, shaking or playing. Nothing waits for a
 // word to be shown: a find is counted as the path is handed in, and the next
 // path may begin at once.
@@ -115,7 +119,7 @@ class GoalModel : public QObject {
     // with nothing found on it is not listed.
     Q_PROPERTY(QVariantList earlierBoards READ earlierBoards NOTIFY earlierBoardsChanged)
 
-    // The progress could not be written to its file.
+    // The progress, or the board in play, could not be written to its file.
     Q_PROPERTY(bool saveFailed READ saveFailed NOTIFY saveFailedChanged)
 
 public:
@@ -171,10 +175,14 @@ public:
     // The scene's dice are still: shaking -> playing.
     Q_INVOKABLE void sceneSettled();
 
+    // Puts back the board that was in play when the program last closed, with
+    // what was found on it. Only in the box; false when there is none.
+    Q_INVOKABLE bool resume();
+
     // --- a real board
     // Plays the board of these letters, at the parent's level, with the goal
-    // words it holds (sns::goal_board_on). The board already being played is
-    // taken up where it was left. False, and nothing changed, when the model is
+    // words it holds (sns::goal_board_on). The board already being played, in this
+    // run or the last, is taken up where it was left. False, and nothing changed, when the model is
     // not available or the letters are not a square board.
     Q_INVOKABLE bool playBoard(int rows, int columns, const QStringList& letters);
 
@@ -209,7 +217,8 @@ public:
     Q_INVOKABLE void back();
 
     // The parent changed a setting or reset what is kept
-    // (ParentController::storeEdited): reads the level, help and size again.
+    // (ParentController::storeEdited): reads the level, help and size again. A
+    // board in play that the reset took away goes back to the box.
     Q_INVOKABLE void storeEdited();
 
 signals:
@@ -253,7 +262,14 @@ private:
     void setState(State state);
     void boardMade(GoalBoardResult result);
     // The board's session, tiles and slots; the caller says what happens next.
-    void putOnTable(sns::GoalBoard board);
+    void putOnTable(sns::GoalSession session);
+    // The board of the last run, made or real, back on the table. False when none is kept.
+    bool putBack(bool real);
+    // Keeps the board on the table as it stands, for the next run.
+    void keepBoard();
+    // The board on the table is no longer in play.
+    void dropBoard();
+    [[nodiscard]] const std::optional<sns::BoardInPlay>& keptBoard() const;
     void applyEvent(PathTracer::Event event);
     void submitPath();
     void resetTracer();
@@ -289,6 +305,8 @@ private:
 
     // The board on the table is a real one.
     bool real_ = false;
+    // It is among the boards in play that are kept (context_.playing).
+    bool kept_ = false;
     QStringList tiles_;
     QVariantList faces_;
     QVariantList up_;

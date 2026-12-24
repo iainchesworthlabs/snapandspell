@@ -32,6 +32,13 @@ public:
     // A new game in the box, whose first board is the one the seed makes.
     Q_INVOKABLE sns::app::GoalModel* make(int seed, const QString& level, int size);
 
+    // The program closed and opened again: a new game over what `game` kept. It is
+    // in the box until resume() is called, as Main.qml does.
+    Q_INVOKABLE sns::app::GoalModel* reopened(sns::app::GoalModel* game);
+
+    // A starter game of size 3 whose progress cannot be saved.
+    Q_INVOKABLE sns::app::GoalModel* makeUnsaved(int seed);
+
     // The first board of a game made here: its goal words in slot order, each a
     // map of `word` (lower-case), `family` ("" for none) and `path` (tile
     // indices), and the other words of the board, `word` and `path`.
@@ -50,5 +57,7 @@ public:
 
 private:
     struct Game;
+    sns::app::GoalModel* add(std::unique_ptr<Game> game, int seed);
+
     std::vector<std::unique_ptr<Game>> games_;
 };

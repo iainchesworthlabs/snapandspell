@@ -518,9 +518,9 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
+        <source>This clears the board in play, the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>あそんだボードのかずと、こんしゅうのきろくをけします。宝石、ほし、わたしの宝石、まえのボードはそのままです。</translation>
+        <translation>あそんでいるボードと、あそんだボードのかずと、こんしゅうのきろくをけします。宝石、ほし、わたしの宝石、まえのボードはそのままです。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -771,6 +771,11 @@
         <location line="+2"/>
         <source>Pip found the last one with you!</source>
         <translation>Pipといっしょに、さいごのひとつをみつけたよ！</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>I cannot save your words. Tell a grown-up!</source>
+        <translation>ことばをほぞんできないよ。おとなのひとにいってね！</translation>
     </message>
     <message>
         <location line="+3"/>

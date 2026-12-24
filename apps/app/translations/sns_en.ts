@@ -518,9 +518,9 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
+        <source>This clears the board in play, the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</translation>
+        <translation>This clears the board in play, the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -771,6 +771,11 @@
         <location line="+2"/>
         <source>Pip found the last one with you!</source>
         <translation>Pip found the last one with you!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>I cannot save your words. Tell a grown-up!</source>
+        <translation>I cannot save your words. Tell a grown-up!</translation>
     </message>
     <message>
         <location line="+3"/>

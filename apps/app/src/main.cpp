@@ -40,6 +40,7 @@
 #include "sns/lexicon.hpp"
 #include "sns/platform/paths.hpp"
 #include "sns/platform/window_chrome.hpp"
+#include "sns/play_store.hpp"
 #include "sns/profiling.hpp"
 #include "sns/settings.hpp"
 #include "sns/store.hpp"
@@ -242,6 +243,16 @@ void wait_for_profiler() {
                                 std::string{sns::goal_store_file_name});
 }
 
+// The boards in play: their file beside the store's, or one that is never written
+// when the store has nowhere to be.
+[[nodiscard]] sns::PlayOpenResult open_playing(const sns::Store& store) {
+    if (store.file().empty()) {
+        return {sns::PlayStore::in_memory(), sns::LoadStatus::created, {}};
+    }
+    return sns::PlayStore::open(store.file().parent_path() /
+                                std::string{sns::play_store_file_name});
+}
+
 // What to tell the person about the store's file, or null when it was read (or made)
 // as it should be.
 [[nodiscard]] const char* store_note(sns::LoadStatus status) noexcept {
@@ -280,6 +291,7 @@ struct Startup {
     std::expected<sns::Lexicon, sns::LexiconError> lexicon =
         std::unexpected(sns::LexiconError::cannot_open);
     sns::GoalOpenResult goals{sns::GoalStore::in_memory(), sns::LoadStatus::created, {}};
+    sns::PlayOpenResult playing{sns::PlayStore::in_memory(), sns::LoadStatus::created, {}};
 };
 
 // Opens the store and loads what the game is played from. The sentence that says
@@ -309,6 +321,13 @@ struct Startup {
     made->goals = open_goal_progress(made->opened.store);
     if (made->goals.status == sns::LoadStatus::unreadable) {
         qWarning() << "The goal-word progress was damaged: it is set aside and begun again.";
+    }
+    // A repeatable run makes the same boards each time, and leaves the person's alone.
+    if (!repeatable) {
+        made->playing = open_playing(made->opened.store);
+        if (made->playing.status == sns::LoadStatus::unreadable) {
+            qWarning() << "The board in play was damaged: it is set aside.";
+        }
     }
     return made;
 }
@@ -398,9 +417,11 @@ int main(int argc, char* argv[]) {
                         .dice = &setup.solo_setup->dice(),
                         .progress = &setup.goals.store,
                         .store = &store,
+                        .playing = &setup.playing.store,
                         .today = device_today,
                         .seed = setup.options.seed};
         parent.useGoalProgress(&setup.goals.store, &*setup.lexicon, setup.goals.status);
+        parent.usePlaying(&setup.playing.store);
     }
     const sns::app::ScopedGoalContext goal_scope(goal_context);
 

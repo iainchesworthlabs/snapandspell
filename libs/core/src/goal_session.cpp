@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "ascii.hpp"
+
 namespace sns {
 namespace {
 
@@ -31,21 +33,41 @@ GoalPlay GoalSession::trace(std::span<const Position> path) {
         return play;
     }
 
-    found_.insert(play.word);
     play.helped = helped_.contains(play.word);
-    if (play.find == GoalFind::target) {
-        ++targets_found_;
-        stuck_ = 0;
-    } else {
-        bonus_.push_back(play.word);
-        ++stuck_;
-    }
+    count(play.word, play.find == GoalFind::target);
     if (lit_ && lit_word_ == play.word) {
         dismiss_help();
     }
-    cleared_ = is_goal_cleared(board_, found_);
     play.cleared = cleared_;
     return play;
+}
+
+void GoalSession::count(const std::string& word, bool target) {
+    found_.insert(word);
+    if (target) {
+        ++targets_found_;
+        stuck_ = 0;
+    } else {
+        bonus_.push_back(word);
+        ++stuck_;
+    }
+    cleared_ = is_goal_cleared(board_, found_);
+}
+
+void GoalSession::resume(std::span<const std::string> found, std::span<const std::string> helped) {
+    const auto on_board = [this](const std::string& word) {
+        const auto at = std::ranges::find(board_.words, ascii::upper(word), &FoundWord::word);
+        return at == board_.words.end() ? std::string{} : at->word;
+    };
+    for (const std::string& each : found) {
+        const std::string word = on_board(each);
+        if (!word.empty() && !cleared_ && !found_.contains(word)) {
+            count(word, std::ranges::contains(board_.targets, word, &GoalTarget::word));
+        }
+    }
+    for (const std::string& each : helped) {
+        helped_.insert(on_board(each));
+    }
 }
 
 bool GoalSession::found(std::size_t target) const {

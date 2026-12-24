@@ -61,6 +61,7 @@ GoalModel::GoalModel(GoalContext context, QObject* parent)
     }
     next_seed_ = context_.seed ? *context_.seed : std::random_device{}();
     readStores();
+    refreshSaveStatus();
 }
 
 GoalModel::~GoalModel() = default;
@@ -121,6 +122,12 @@ void GoalModel::storeEdited() {
         return;
     }
     readStores();
+    if (kept_ && !keptBoard() && (state_ == State::shaking || state_ == State::playing)) {
+        kept_ = false;
+        clearHelp();
+        clearPath();
+        setState(State::box);
+    }
     // The parent may have reset what is kept, and the earlier boards go with the collection.
     emit earlierBoardsChanged();
     emit collectionChanged();
@@ -226,19 +233,23 @@ void GoalModel::boardMade(GoalBoardResult result) {
         }
     }
 
-    putOnTable(*std::move(result));
+    putOnTable({sources(), *std::move(result)});
+    keepBoard();
+    refreshSaveStatus();
     setState(State::shaking);
     emit boardReady();
     emit cue(QStringLiteral("rattle"), {});
 }
 
-void GoalModel::putOnTable(sns::GoalBoard board) {
-    session_.emplace(sources(), std::move(board));
+void GoalModel::putOnTable(sns::GoalSession session) {
+    session_.emplace(std::move(session));
     const sns::GoalBoard& made = session_->board();
 
     std::vector<GoalSlotModel::Slot> slots_made;
-    for (const sns::GoalTarget& target : made.targets) {
-        slots_made.push_back({shown(target.word), family_key(target.category), false});
+    for (std::size_t slot = 0; slot < made.targets.size(); ++slot) {
+        const sns::GoalTarget& target = made.targets[slot];
+        slots_made.push_back(
+            {shown(target.word), family_key(target.category), session_->found(slot)});
     }
     tiles_ = tiles_of(made.board);
     ++board_version_;
@@ -246,6 +257,72 @@ void GoalModel::putOnTable(sns::GoalBoard board) {
     slot_model_.reset(std::move(slots_made));
     emit boardChanged();
     emit progressChanged();
+}
+
+const std::optional<sns::BoardInPlay>& GoalModel::keptBoard() const {
+    static const std::optional<sns::BoardInPlay> none;
+    if (context_.playing == nullptr) {
+        return none;
+    }
+    const sns::PlayData& kept = context_.playing->data();
+    return real_ ? kept.real : kept.solo;
+}
+
+void GoalModel::keepBoard() {
+    if (context_.playing == nullptr || !session_) {
+        return;
+    }
+    sns::BoardInPlay board = sns::board_in_play(*session_);
+    if (real_) {
+        context_.playing->keep_real(std::move(board));
+    } else {
+        context_.playing->keep_solo(std::move(board));
+    }
+    kept_ = keptBoard().has_value();
+}
+
+void GoalModel::dropBoard() {
+    if (context_.playing == nullptr) {
+        return;
+    }
+    if (real_) {
+        context_.playing->keep_real(std::nullopt);
+    } else {
+        context_.playing->keep_solo(std::nullopt);
+    }
+    kept_ = false;
+}
+
+bool GoalModel::putBack(bool real) {
+    real_ = real;
+    if (!keptBoard()) {
+        return false;
+    }
+    std::optional<sns::GoalSession> session = sns::resume_board(sources(), *keptBoard());
+    if (!session) {
+        dropBoard();
+        refreshSaveStatus();
+        return false;
+    }
+    board_seed_ = 0;
+    faces_.clear();
+    up_.clear();
+    kept_ = true;
+    putOnTable(*std::move(session));
+    setState(State::playing);
+    return true;
+}
+
+bool GoalModel::resume() {
+    if (!available() || state_ != State::box || !putBack(false)) {
+        return false;
+    }
+    std::vector<std::string> targets;
+    for (const sns::GoalTarget& target : session_->board().targets) {
+        targets.push_back(target.word);
+    }
+    recent_.record(targets);
+    return true;
 }
 
 bool GoalModel::playBoard(int rows, int columns, const QStringList& letters) {
@@ -257,12 +334,17 @@ bool GoalModel::playBoard(int rows, int columns, const QStringList& letters) {
         return false;
     }
     readStores();
+    // A real board of the last run is on the table as if it had never left it.
+    if (state_ != State::playing) {
+        putBack(true);
+    }
     if (state_ == State::playing) {
         if (real_ && session_ && session_->board().level == level_ && tiles_ == tiles_of(*board)) {
             clearPath();
             return true;
         }
         rememberBoard();
+        dropBoard();
     }
     // A board being made is no longer waited for.
     ++job_serial_;
@@ -273,7 +355,9 @@ bool GoalModel::playBoard(int rows, int columns, const QStringList& letters) {
     board_seed_ = 0;
     faces_.clear();
     up_.clear();
-    putOnTable(sns::goal_board_on(sources(), std::move(*board), level_));
+    putOnTable({sources(), sns::goal_board_on(sources(), std::move(*board), level_)});
+    keepBoard();
+    refreshSaveStatus();
     setState(State::playing);
     return true;
 }
@@ -390,6 +474,9 @@ void GoalModel::submitPath() {
     }
     if (play.cleared) {
         context_.progress->record_cleared(today);
+        dropBoard();
+    } else {
+        keepBoard();
     }
     refreshSaveStatus();
     // A find answers the help it was for.
@@ -526,8 +613,12 @@ int GoalModel::totalStars() const {
 }
 
 void GoalModel::refreshSaveStatus() {
-    const bool failed = context_.progress->last_save_error().has_value() ||
-                        (!context_.progress->persistent() && !context_.progress->file().empty());
+    const auto unsaved = [](const auto& store) {
+        return store.last_save_error().has_value() ||
+               (!store.persistent() && !store.file().empty());
+    };
+    const bool failed =
+        unsaved(*context_.progress) || (context_.playing != nullptr && unsaved(*context_.playing));
     if (failed != save_failed_) {
         save_failed_ = failed;
         emit saveFailedChanged();
@@ -647,6 +738,11 @@ int GoalModel::hintLetters() const {
 void GoalModel::showHint(int level) {
     hint_level_ = level;
     slot_model_.setHinted(hintSlot());
+    if (level > 0) {
+        // The next run must know that the word was helped.
+        keepBoard();
+        refreshSaveStatus();
+    }
     emit helpChanged();
 }
 
@@ -716,6 +812,7 @@ void GoalModel::rescue() {
     clearHelp();
     slot_model_.fillRescued(slot);
     context_.progress->record_cleared(context_.today());
+    dropBoard();
     refreshSaveStatus();
     emit progressChanged();
     emit goalRescued(slot, word, family_key(filled->category));
@@ -749,6 +846,8 @@ void GoalModel::finish() {
     clearHelp();
     clearPath();
     rememberBoard();
+    dropBoard();
+    refreshSaveStatus();
     setState(State::resting);
 }
 
@@ -764,6 +863,10 @@ void GoalModel::back() {
     }
     if (state_ == State::playing) {
         rememberBoard();
+    }
+    if (state_ != State::making) {
+        dropBoard();
+        refreshSaveStatus();
     }
     ++job_serial_;
     job_.reset();

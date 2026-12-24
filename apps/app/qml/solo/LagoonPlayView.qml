@@ -167,6 +167,8 @@ Item {
                  : root.goal.hintLevel === 3 ? LagoonPlayWording.guideSlide : LagoonPlayWording.guideAnyWord;
         if (root.clue !== "")
             return root.clue;
+        if (root.goal.saveFailed === true)
+            return LagoonPlayWording.notSaved;
         if (root.noGoals)
             return LagoonPlayWording.noHiddenWords;
         if (root.openLevel)
@@ -219,6 +221,17 @@ Item {
     function ask() {
         if (root.visible && root.playing && !root.tracing)
             bubble.say(root.asks);
+    }
+
+    // Nothing is saved: said once a board, when Pip has said the rest, and shown from then on where the
+    // board's question was.
+    property bool unsavedSaid: false
+    readonly property bool unsavedShown: root.says === LagoonPlayWording.notSaved
+    onUnsavedShownChanged: {
+        if (root.unsavedShown && !root.unsavedSaid && root.visible && root.playing) {
+            root.unsavedSaid = true;
+            bubble.say(LagoonPlayWording.notSaved);
+        }
     }
 
     // --- the first game ------------------------------------------------------
@@ -317,6 +330,7 @@ Item {
         root.guiding = false;
         guideTimer.stop();
         root.hintSeen = 0;
+        root.unsavedSaid = false;
         root.hush();
     }
 

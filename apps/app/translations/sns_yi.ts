@@ -518,9 +518,9 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
+        <source>This clears the board in play, the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>דאָס מעקט אויס די צאָל געשפּילטע ברעטער און די ציפֿערן פֿון דער וואָך. בריליאַנטן, שטערנס, מײַנע בריליאַנטן און די פֿריִערדיקע ברעטער בלײַבן.</translation>
+        <translation>דאָס מעקט אויס דאָס איצטיקע ברעט, די צאָל געשפּילטע ברעטער און די ציפֿערן פֿון דער וואָך. בריליאַנטן, שטערנס, מײַנע בריליאַנטן און די פֿריִערדיקע ברעטער בלײַבן.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -771,6 +771,11 @@
         <location line="+2"/>
         <source>Pip found the last one with you!</source>
         <translation>Pip האָט געפֿונען דאָס לעצטע מיט דיר!</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>I cannot save your words. Tell a grown-up!</source>
+        <translation>איך קען נישט היטן דײַנע ווערטער. זאָג עס אַ דערוואַקסענעם!</translation>
     </message>
     <message>
         <location line="+3"/>

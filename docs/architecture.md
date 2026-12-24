@@ -489,10 +489,13 @@ parent's help setting, whether to act on either
 
 `GoalStore` (`sns/goal_store.hpp`) keeps the level and what has been found in
 `goals.sns`, beside the store ([format](design/parent-area.md#goal-word-progress)).
+`PlayStore` (`sns/play_store.hpp`) keeps the boards in play in `playing.sns`
+([format](design/parent-area.md#the-board-in-play)); `board_in_play` and `resume_board` turn a
+`GoalSession` into what it keeps and back.
 
 In the application, `apps/app/src/goal/` has what a screen binds to: `GoalModel`
 (a QML element) with `GoalSlotModel` for the slot row. The program loads the
-lists from `lexicon/`, opens `goals.sns` and installs both (`GoalContext`) before
+lists from `lexicon/`, opens `goals.sns` and `playing.sns` and installs them (`GoalContext`) before
 the engine loads; without the lists `GoalModel.available` is false and the rest
 of the program is unchanged. A board is made off the interface's thread:
 `apps/app/src/variants/board-maker-thread` where the Qt kit has threads,
@@ -1006,7 +1009,7 @@ Sound it out, Celebration, Sound, Vibration, Shake, Motion, Colour scheme, Text 
 School font, Language and Music, and the two resets.
 
 `Main.qml` makes two `GoalModel`s that live for the run: `goalGame` for Solo Play, so
-a board in play survives a trip to home and back, and `realGame` for the real board,
+a board in play survives a trip to home and back and is resumed in the next run, and `realGame` for the real board,
 so that a board waiting in Solo Play stays. `--smoke` makes `Main.qml` go to Solo Play,
 call `goalGame.start()` whenever the box is ready and `back()` after about three
 seconds of play, with the run's fixed seed; it still needs the word lists.
@@ -1136,7 +1139,7 @@ cannot be read does.
 
 `--store` is the program's one store, with a phase or without: it defaults to the
 per-user file (`sns::default_store_path`), and it is the file the parent area keeps
-the settings in (the goal-word progress is `goals.sns` beside it). Run against test
+the settings in (the goal-word progress is `goals.sns` and the boards in play `playing.sns`, beside it). Run against test
 data, give `--store` a file of its own, or what is found goes to the store of the
 person's real profile.
 

@@ -54,6 +54,59 @@ LagoonPlayCase {
         compare(panel(round).shownCount, 0)
     }
 
+    function test_a_board_left_when_the_app_closed_is_there_again() {
+        const before = make(goals.seedWith("starter", 3, 2, 1))
+        shake(before)
+        const answers = goals.answers(before.game)
+        const bonus = goals.bonusAnswers(before.game)[0]
+        hand(before, answers[0].path)
+        hand(before, bonus.path)
+
+        const game = goals.reopened(before.game)
+        verify(game.resume())
+        before.screen.destroy()
+        const round = show(game)
+        compare(item(round.screen, "shakeButton"), null)
+        compare(panel(round).shownCount, 1)
+        compare(panel(round).slotAt(0).word, answers[0].word)
+        compare(panel(round).shownBonus, [bonus.word])
+        compare(bubbleText(round), "Can you find my " + answers.length + " words?")
+
+        for (let i = 1; i < answers.length; ++i)
+            hand(round, answers[i].path)
+        tryCompare(round.game, "state", "resting", 5000)
+        const summary = page(round.screen, "summaryView")
+        tryVerify(() => summary.words.length === answers.length)
+    }
+
+    // Pip says so, and says it aloud once; the summary does not say that the words are safe.
+    function test_a_board_that_is_not_saved_says_so() {
+        const line = "I cannot save your words. Tell a grown-up!"
+        function said() {
+            let count = 0
+            for (let i = 0; i < cues.count; ++i)
+                if (cues.signalArguments[i][0] === "line" && cues.signalArguments[i][1] === line)
+                    ++count
+            return count
+        }
+        const round = show(goals.makeUnsaved(7))
+        shake(round)
+        tryVerify(() => bubbleText(round) === line)
+        tryVerify(() => said() === 1)
+        const answers = goals.answers(round.game)
+        hand(round, answers[0].path)
+        verify(bubbleText(round) !== line, "a find is told first")
+        tryVerify(() => bubbleText(round) === line)
+        wait(500)
+        compare(said(), 1)
+
+        press(round.screen, "finishButton")
+        tryCompare(round.game, "state", "resting")
+        const summary = page(round.screen, "summaryView")
+        tryVerify(() => item(summary, "summarySafe") !== null)
+        compare(item(summary, "summarySafe").text, line)
+    }
+
     function test_the_same_board_with_motion_on() {
         LagoonTheme.reducedMotion = false
         const round = make()

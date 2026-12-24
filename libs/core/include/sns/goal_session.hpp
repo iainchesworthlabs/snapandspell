@@ -28,7 +28,8 @@
 // session only says when each is due.
 //
 // Like GameSession it holds no Qt, reads no clock and keeps nothing between
-// runs: the store of goal-word progress is sns/goal_store.hpp.
+// runs: the store of goal-word progress is sns/goal_store.hpp, and of the board in
+// play sns/play_store.hpp.
 
 namespace sns {
 
@@ -116,6 +117,20 @@ public:
     // The bonus words, upper-case, in the order found.
     [[nodiscard]] std::span<const std::string> bonus_words() const noexcept { return bonus_; }
 
+    // Every word found, upper-case, in the order found: what resume() takes.
+    [[nodiscard]] std::span<const std::string> found_words() const noexcept {
+        return found_.in_order();
+    }
+    // The words the help has been shown for, found or not.
+    [[nodiscard]] std::span<const std::string> helped_words() const noexcept {
+        return helped_.in_order();
+    }
+
+    // Takes a new session on to where another on the same board was left: the
+    // words found, in the order found, and those the help had been shown for, in
+    // any case. A word that is not on the board is passed over. No help is showing.
+    void resume(std::span<const std::string> found, std::span<const std::string> helped);
+
     // What the board has earned: a jewel a target, a star a bonus word.
     [[nodiscard]] std::size_t jewels() const noexcept { return targets_found_; }
     [[nodiscard]] std::size_t stars() const noexcept { return bonus_.size(); }
@@ -140,6 +155,8 @@ public:
     }
 
 private:
+    // A word not found before, counted.
+    void count(const std::string& word, bool target);
     [[nodiscard]] GoalHint light(const GoalClue& clue);
 
     GoalSources sources_;

@@ -10,6 +10,7 @@
 #include "sns/dictionary.hpp"
 #include "sns/goal_store.hpp"
 #include "sns/lexicon.hpp"
+#include "sns/play_store.hpp"
 #include "sns/store.hpp"
 
 // What a GoalModel made by QML plays with. The program loads these once and
@@ -25,6 +26,7 @@ struct GoalContext {
     const sns::DiceSets* dice = nullptr;
     sns::GoalStore* progress = nullptr;  // the level and what has been found
     sns::Store* store = nullptr;         // the parent's settings: help and board size
+    sns::PlayStore* playing = nullptr;   // the boards in play; without it none is kept
 
     std::function<sns::Day()> today;
     // The seed of the run's boards; a random one when not given.

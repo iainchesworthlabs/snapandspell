@@ -56,9 +56,11 @@ ApplicationWindow {
     bottomPadding: 0
 
     // Solo Play is goal-word boards, in Lagoon. The game lives for the whole run,
-    // so a board in play survives a trip to home and back.
+    // so a board in play survives a trip to home and back, and it is kept for the
+    // next run too (GoalModel.resume).
     GoalModel {
         id: goalGame
+        Component.onCompleted: resume()
         // The cleared board's cue is the screen's to give, when the celebration
         // begins: after the last jewel has landed, not as the word is handed in.
         onCue: (kind, detail) => {

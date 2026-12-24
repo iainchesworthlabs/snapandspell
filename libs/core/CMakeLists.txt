@@ -32,6 +32,7 @@ add_library(sns_lib STATIC
     src/parent_gate.cpp
     src/path.cpp
     src/phase_data.cpp
+    src/play_store.cpp
     src/scoring.cpp
     src/settings.cpp
     src/shake.cpp

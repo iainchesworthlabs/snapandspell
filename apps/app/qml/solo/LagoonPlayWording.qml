@@ -69,6 +69,9 @@ QtObject {
     // Pip fills the last slot when the child has found many words and not that one.
     readonly property string pipHelped: qsTr("Pip found the last one with you!")
 
+    // The device would not take what was found: for the grown-up the child fetches.
+    readonly property string notSaved: qsTr("I cannot save your words. Tell a grown-up!")
+
     // A real board, which hides what it hides.
     readonly property string noHiddenWords: qsTr("No hidden words here. Find any word!")
     function boardHides(count) {
