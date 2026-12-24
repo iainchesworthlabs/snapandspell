@@ -28,9 +28,7 @@ say 0.1.0 until the release pull request ([Releasing](../releasing.md)) is merge
 
 ## The owner does: first TestFlight build
 
-1. **Legal advice** on shipping a GPL program with statically linked Qt through the App Store ([Licensing](../licensing.md#app-stores)).
-   Decided 2026-12-12 by the owner: internal TestFlight goes ahead; advice is taken before external testing or any public
-   release. The legal question itself is still the owner's and is open. Internal TestFlight is limited to your own team.
+1. Licences: done. The owner checked the GPL, Qt and the App Store on 2026-12-24 ([Licensing](../licensing.md#app-stores)).
 2. Apple Developer portal, Identifiers: register `com.iainchesworthlabs.snapandspell` (Explicit, no capabilities).
 3. Portal, Profiles: make an **App Store Connect** distribution profile for it named `Snap and Spell App Store`,
    with the `Apple Distribution` certificate.

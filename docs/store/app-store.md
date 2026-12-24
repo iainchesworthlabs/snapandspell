@@ -56,7 +56,6 @@ Still to do before "Add for Review":
 3. **Pictures.** Take the screenshots again from the version being submitted if its screens changed, and add the
    product page header, which is empty ([Store screenshots](screenshots.md)).
 4. **Accessibility.** Nothing is entered. It is voluntary ([App Accessibility](#app-accessibility)).
-5. **Licence.** Take the advice on the GPL and Qt that was decided on 2026-12-12 ([Licensing](../licensing.md#app-stores)).
 
 ## Description
 
@@ -218,8 +217,7 @@ Connect does not ask for each build. If it asks: **no non-exempt encryption**.
 list (public domain), the Andika, Fredoka and Noto typefaces (SIL Open Font License) and Qt (LGPL-3.0). The notices
 are in the app under Licences. The art, the sounds and the mascot are the project's own.
 
-Distributing a GPL program through the App Store has open questions that are the owner's:
-[Licensing](../licensing.md#app-stores).
+The owner checked the GPL and Qt for the App Store on 2026-12-24: [Licensing](../licensing.md#app-stores).
 
 ## EU trader status
 
