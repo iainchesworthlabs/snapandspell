@@ -31,6 +31,8 @@ detail of how and why is in the git history and the pull requests.
 
 - **Snap and Spell has a website.** From the first release that publishes it, <https://iainchesworthlabs.com/snap-and-spell/> says what the game is, has its privacy and support pages, and runs the web version of the game.
 
+- **You can set the text size to 200%.** The settings for grown-ups have a fourth size, which is two times the usual size. We checked Home, the box, the board, My jewels, the parent area and the board scanner at this size, on a computer window and on a phone in both directions.
+
 ### Changed
 
 - **Back from a board goes to the box, and the summary can change the board size.** Back on a board in play now goes to the box, where the size is chosen, rather than to Home with the board waiting behind the Play button; Back from the box goes Home. After a board, "Change board size" sits between Play again and Home.
@@ -108,6 +110,10 @@ grows and a little tune when a board is cleared. A calm tune can play on the hom
 
 - **The words you found are chips that wrap.** On a small phone the "Words I found" card showed one word at a time; the words are now chips, as wide as each word needs, so two or three show in a row. The same list is used in Find words.
 
+- **The dashboard for grown-ups no longer shows phonics sounds as "not met yet".** These sounds cannot change on goal-word boards. The dashboard now hides the card of sounds when it shows goal progress. If there is no goal progress, the card still shows.
+
+- **The earlier boards stay when you close the app.** The device keeps the last twelve boards on which your child found a word, so "Earlier boards" does not start empty each time. It keeps only the letters of each board and the type of each word, and never a time. Reset clears the boards with the collection.
+
 ### Removed
 
 - **The old look and the free-play game are gone.** The program has one design, Lagoon, and one way to play, the goal-word boards. The Board (standard or phonics), Phase, Focus sounds and Clock settings of the old free play no longer show in the grown-ups' area, and the typefaces of the old look (Pixelify Sans and Silkscreen) are no longer bundled; what was saved for those settings stays in the store as it was, and nothing in the saved file changes. If the children's word lists cannot be read, Solo Play says so kindly instead of showing another game, and a real board that is not square waits on the check screen until its size is chosen.
@@ -155,6 +161,14 @@ grows and a little tune when a board is cleared. A calm tune can play on the hom
 - **Easier to press on a phone.** The word slots are taller to touch, the whole of the Back button works on the board screens, and a label and the web addresses in About are no longer cut.
 
 - **A Simplified Chinese phone in Hong Kong, Macao or Taiwan gets the Simplified interface.** The device language `zh-Hans-HK` (and `-MO`, `-TW`) was read as Traditional, which has no catalogue, so the app opened in English; a script of Hans now wins over the region.
+
+- **A goal word on a phone can be pressed anywhere in a finger's height.** The slots that ask for a word's clue are drawn the same size as before, but their touch (and the Tab key's focus ring) is now 48 high, as the other controls are, and a little more room is left between the rows of slots on a phone. On the camera screen at big text on a short window, the last button is kept inside the window.
+
+- **Pip's cheeks and eyes are smooth at all sizes.** On a large screen, their edges showed steps of pixels. They are now curves.
+
+- **The playing screen fits an iPad held on its side.** With a board of many words, or large text, Pip, the words to find, Help me, Clear and Done were taller than the board, so the buttons hung below it and off the bottom of the screen. The column beside the board now takes smaller words, a smaller Done and, if it must, a smaller Pip until it fits.
+
+- **A screen reader can use the tabs of the parent area, and it reads an empty square as "Empty".** The tabs (Dashboard, Settings, About, Licences) now work with TalkBack and VoiceOver. On the screen where you check the board, a square with no letter is now "Empty, row 1, column 2".
 
 ### Security
 

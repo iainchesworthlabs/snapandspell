@@ -1,4 +1,4 @@
-# Product requirements: SnapAndSpell
+# Product requirements: Snap and Spell
 
 A Boggle game and companion for young children. This is the product document
 the [roadmap](roadmap.md) is built from. It records the author's brief as it
@@ -21,14 +21,15 @@ assumptions are questions (58 to 69) to confirm, not decisions.
 
 ## 1. Overview
 
-SnapAndSpell is an interactive app for 5- and 6-year-olds (Kindergarten and
+Snap and Spell is an interactive app for 5- and 6-year-olds (Kindergarten and
 Year 1) to build reading and vocabulary skills through the mechanics of Boggle.
 It has two functions: a standalone digital game, and a smart companion for
 physical family play. The goal is educational engagement: celebrating success
 and guiding young readers without doing all the work for them.
 
-The name is **SnapAndSpell** (decided 2026-10-16). The brief's earlier
-working name, WordJuels, is retired.
+The name is **Snap and Spell**, and that is how people always see it. The brief's
+earlier working name, WordJuels, is retired. `SnapAndSpell` and `snapandspell` are
+only for identifiers: the repository, targets, file names and package names.
 
 Text is minimal and the interface is highly visual and audio-driven.
 

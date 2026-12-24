@@ -100,20 +100,10 @@ Item {
     LayoutMirroring.enabled: LagoonTheme.rightToLeft
     LayoutMirroring.childrenInherit: true
 
-    // Kept once found: Qt refuses to take it from an item that has the focus.
-    activeFocusOnTab: root.askable
-
-    Accessible.role: root.askable && !root.shown ? Accessible.Button : Accessible.StaticText
-    Accessible.name: LagoonPlayWording.slotName(root.family, root.letters, root.shown, root.word)
-    Accessible.onPressAction: root.press()
-
     function press() {
         if (root.askable && !root.shown)
             root.asked();
     }
-
-    Keys.onReturnPressed: root.press()
-    Keys.onSpacePressed: root.press()
 
     Behavior on restScale {
         enabled: !LagoonTheme.reducedMotion
@@ -221,7 +211,7 @@ Item {
         color: "transparent"
         border.width: LagoonTheme.focusWidth
         border.color: LagoonTheme.focus
-        visible: root.activeFocus
+        visible: hit.activeFocus
     }
 
     Item {
@@ -304,16 +294,34 @@ Item {
         visible: root.ticked && opacity > 0
     }
 
-    MouseArea {
-        objectName: "slotAsk"
-        anchors.fill: parent
-        // A slot on a phone is lower than a finger needs: its touch reaches into the gaps.
-        anchors.topMargin: Math.min(0, (root.height - 44) / 2)
-        anchors.bottomMargin: Math.min(0, (root.height - 44) / 2)
-        enabled: root.askable && !root.shown
-        onClicked: {
-            LagoonTheme.cue("tap");
-            root.asked();
+    // What a finger and the Tab key reach. A slot on a phone is drawn lower than a finger needs (38),
+    // so this is the target size tall and reaches into the gaps above and below; it is the item that
+    // takes the focus, is named for a screen reader and is held to the 48 dp floor (SizeMatrix.js).
+    // Askable for as long as the word is not found, and the focus is kept once it is: Qt refuses to
+    // take it from an item that has it.
+    Item {
+        id: hit
+
+        anchors.centerIn: parent
+        width: root.width
+        height: Math.max(root.height, LagoonTheme.targetMin)
+        activeFocusOnTab: root.askable
+
+        Accessible.role: root.askable && !root.shown ? Accessible.Button : Accessible.StaticText
+        Accessible.name: LagoonPlayWording.slotName(root.family, root.letters, root.shown, root.word)
+        Accessible.onPressAction: root.press()
+
+        Keys.onReturnPressed: root.press()
+        Keys.onSpacePressed: root.press()
+
+        MouseArea {
+            objectName: "slotAsk"
+            anchors.fill: parent
+            enabled: root.askable && !root.shown
+            onClicked: {
+                LagoonTheme.cue("tap");
+                root.asked();
+            }
         }
     }
 }

@@ -29,6 +29,8 @@ SizeMatrixCase {
             id: host
             readonly property var game: { fixture.reset(); return goals.make(7, "starter", 3) }
             LagoonSoloScreen { anchors.fill: parent; goal: host.game; showBackground: false }
+            // The board is made by a job: it is in play, with its slots, when this is true.
+            readonly property bool auditReady: host.game.state === "playing"
             Timer {
                 interval: 50
                 running: true

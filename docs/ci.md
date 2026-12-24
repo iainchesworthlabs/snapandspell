@@ -42,6 +42,7 @@ Install the hooks once per clone with `git config core.hooksPath tools/hooks`.
 | `dependency-review.yml` | fails a PR that adds a moderate-or-worse vulnerable dependency | no - skipped |
 | `scorecard.yml` | OpenSSF Scorecard score and badge: on a push to `main`, weekly (Monday 04:00 UTC) and when branch protection changes | no - skipped |
 | `zizmor.yml` | static analysis of the workflows and composite actions (zizmor, from `icl-common-infra`); fails on medium severity and above; on a pull request that touches `.github/` and nightly; not required | yes |
+| `strip-footers.yml` | removes the attribution footer that a tool adds to a pull request body, an issue, a comment or a review, just after the text is saved; the shared workflow of `icl-common-infra` ([Commit and PR text policy](#commit-and-pr-text-policy)); not required | yes |
 | `dependabot-auto-merge.yml` | enables auto-merge on Dependabot's non-major updates of Actions and CI tooling, using the Dependabot secret `MERGE_QUEUE_TOKEN`; vcpkg and major updates stay for a person | no |
 | Dependabot (`.github/dependabot.yml`) | Actions pins, the pinned CI tooling, the vcpkg baseline | yes |
 
@@ -89,6 +90,7 @@ GitHub's default. The limits, by workflow:
 | `release-tooling.yml` | `Lint the workflows and release scripts` / `Release tooling self-test` | 10 / 15 |
 | `scorecard.yml` | `Analyze` | 15 |
 | `zizmor.yml` / `dependabot-auto-merge.yml` | `zizmor` / `Enable auto-merge` | 15 / 5 (the shared workflows') |
+| `strip-footers.yml` | `Strip the footer` | 5 (the shared workflow's) |
 | `dependency-review.yml` | `Scan dependency diff` | 10 |
 
 The 75 minutes of the build-and-test legs is the Windows leg's: it builds the
@@ -1039,13 +1041,16 @@ The words that need release 1.1.0.
 <!-- /held-until -->
 ```
 
-`tools/docs/held_sections.py strip` runs in the assembly of `docs.yml`: the section is removed from the built page
+For words that a release makes out of date, such as "Coming soon", use `<!-- only-before 1.1.0 -->` and
+`<!-- /only-before -->`. The page has that section until release 1.1.0, and not from then on.
+
+`tools/docs/held_sections.py strip` runs in the assembly of `docs.yml`: a held section is removed from the built page
 while the released version is older than 1.1.0 (or there is no release), and kept, without the markers, from 1.1.0 on.
 `held_sections.py check` (in every build) fails on a marker that is not closed, a nested one, or a version that is not
 `MAJOR.MINOR.PATCH`. The words are checked in the full build before the removal, so a held section in the home page
 still has to match `docs/site/landing.md`. Nothing holds a section automatically: someone has to add the markers, and
-a page that needs no marker is the owner's discipline, as before. A pull request preview shows held sections, because
-it shows the pages of the branch.
+a page that needs no marker is the owner's discipline, as before. A pull request preview shows the sections of
+both kinds, because it shows the pages of the branch. The home page uses both for release 1.0.0.
 
 ## Documentation site
 
@@ -1254,6 +1259,12 @@ carry *no attribution of any kind*:
 - The Policy job of `ci.yml` runs the shared text policy from
   `icl-common-infra` over the PR title, the PR body and *every* commit message
   in the PR range.
+- `strip-footers.yml` removes the footer lines that a tool adds when it saves a
+  pull request body, an issue, a comment or a review. Only whole attribution
+  lines go, and a comment that holds nothing else is deleted. It does not touch
+  commits, or the text of a pull request from a fork or from Dependabot. The
+  Policy job can read a body before the footer is gone and fail: re-run the
+  job, which reads the body again.
 - `tools/hooks/commit-msg` applies `tools/policy/check_text_policy.ps1` to the
   message being committed. `tools/policy/test_check_text_policy.ps1` (ctest
   `policy.text`) proves the script still rejects what it must, so a broken

@@ -1,1 +1,0 @@
-**The earlier boards stay when you close the app.** The device keeps the last twelve boards on which your child found a word, so "Earlier boards" does not start empty each time. It keeps only the letters of each board and the type of each word, and never a time. Reset clears the boards with the collection.

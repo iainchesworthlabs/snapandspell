@@ -303,7 +303,8 @@ TestCase {
         compare(screen.entering, true)
         verify(screen.slide > 0)
         tryCompare(screen, "arrived", 1, 2000)
-        compare(screen.slide, 0)
+        // Where the animation ends, to the rounding of a real number (it has been 0.000033 off 0).
+        verify(Math.abs(screen.slide) < 0.001, "the page has arrived: it is " + screen.slide + " from home")
 
         LagoonTheme.rightToLeft = true
         const mirrored = createTemporaryObject(homeComponent, testCase, { width: 834, height: 1060 })

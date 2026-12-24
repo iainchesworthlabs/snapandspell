@@ -1,1 +1,0 @@
-**The dashboard for grown-ups no longer shows phonics sounds as "not met yet".** These sounds cannot change on goal-word boards. The dashboard now hides the card of sounds when it shows goal progress. If there is no goal progress, the card still shows.

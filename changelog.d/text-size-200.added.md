@@ -1,1 +1,0 @@
-**You can set the text size to 200%.** The settings for grown-ups have a fourth size, which is two times the usual size. We checked Home, the box, the board, My jewels, the parent area and the board scanner at this size, on a computer window and on a phone in both directions.

@@ -1,6 +1,6 @@
 # Architecture
 
-SnapAndSpell is a small library of game logic with thin front ends on top
+Snap and Spell is a small library of game logic with thin front ends on top
 of it, and a separate layer for the few things that differ between operating
 systems. This page says what is there. What is not built yet is listed at the
 end and in the [roadmap](roadmap.md).

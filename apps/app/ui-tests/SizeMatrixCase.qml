@@ -21,6 +21,11 @@ import "SizeMatrix.js" as SizeMatrix
 // no truncated label, no two controls on top of each other. A finding fails the
 // case with each problem named.
 //
+// A subject that is not whole the moment it is made (a goal-word board is made by a job on another thread,
+// and a Debug build with its sanitizer takes seconds over it) says so with an `auditReady` property, a bool: the
+// case waits for it to be true before it looks, so that the audit is of the screen it is about and not of
+// the one before it. A subject with no such property is looked at after `settle`.
+//
 // `knownIssues` is the escape hatch for a screen whose stream has not fixed
 // something yet: a list of substrings, and a finding that contains one is
 // reported in the log but does not fail. It is a ratchet like the lint
@@ -53,6 +58,8 @@ TestCase {
     property string skipReason: ""
     // Time for a layout to settle after a resize or a scale change.
     property int settle: 50
+    // How long a subject that has an `auditReady` property is given to be ready.
+    property int readyTimeout: 30000
 
     Item {
         id: stage
@@ -79,6 +86,17 @@ TestCase {
         LagoonTheme.textScale = 1.0
         LagoonTheme.reducedMotion = false
         LagoonTheme.rightToLeft = false
+    }
+
+    // Waits for a subject that has `auditReady` to have it true. The board of a goal-word game is made on
+    // another thread: in a Debug build with the address sanitizer it is not there after the settle, and
+    // an audit that runs before it holds the box and nothing of the board (every slot of it missing).
+    function awaitReady(item, tag) {
+        if (item.auditReady === undefined) {
+            return;
+        }
+        tryVerify(() => item.auditReady === true, root.readyTimeout, tag + ": the subject was ready");
+        wait(root.settle);
     }
 
     // Destroys a subject and waits until it is gone. `destroy()` only queues the deletion: left to
@@ -136,6 +154,7 @@ TestCase {
         // A subject that resets the fixture (a game) put English back; the screen retranslates.
         root.useLanguage(data.language);
         wait(root.settle);
+        root.awaitReady(item, data.tag);
 
         // A screen still settling (a board easing into place on a slow machine) is a pixel off for a
         // moment: a finding must still be there a little later to count.
@@ -182,6 +201,7 @@ TestCase {
                 stage.height = size.h;
                 const item = root.subjects[subject].createObject(stage, {width: size.w, height: size.h});
                 wait(root.settle);
+                root.awaitReady(item, "known issues");
                 const found = SizeMatrix.audit(item, LagoonTheme.targetMin);
                 root.discard(item);
                 for (const finding of found) {

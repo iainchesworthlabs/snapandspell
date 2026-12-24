@@ -8,6 +8,7 @@ Run with: python3 -m unittest discover -s tools/ci -p test_site_release.py
 from __future__ import annotations
 
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,6 +39,14 @@ class HeldSections(unittest.TestCase):
         self.assertEqual(held.strip(PAGE, "1.1.0"), "<p>a</p><p>camera</p><p>b</p>")
         self.assertEqual(held.strip(PAGE, "2.0.0"), "<p>a</p><p>camera</p><p>b</p>")
 
+    def test_an_only_before_section_is_the_reverse(self) -> None:
+        page = PAGE.replace("held-until", "only-before")
+        self.assertEqual(held.strip(page, None), "<p>a</p><p>camera</p><p>b</p>")
+        self.assertEqual(held.strip(page, "1.0.9"), "<p>a</p><p>camera</p><p>b</p>")
+        self.assertEqual(held.strip(page, "1.1.0"), "<p>a</p><p>b</p>")
+        self.assertEqual(held.problems_in(page), [])
+        self.assertTrue(held.problems_in("<!-- only-before 1.1.0 --><p>x</p><!-- /held-until -->"))
+
     def test_versions_compare_as_numbers(self) -> None:
         self.assertEqual(held.strip(PAGE.replace("1.1.0", "1.10.0"), "1.9.0"), "<p>a</p><p>b</p>")
 
@@ -67,6 +76,16 @@ class Placeholder(unittest.TestCase):
             self.assertNotIn("<script", page)
             self.assertNotIn("http", page)
             self.assertEqual(placeholder.main([tmp]), 1, "it does not overwrite a game")
+
+    def test_the_product_lists_say_coming_soon_until_there_is_a_game(self) -> None:
+        source = (DOCS.parents[1] / "docs" / "icl-app.json").read_text(encoding="utf-8")
+        self.assertEqual(json.loads(source)["status"], "available")
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "icl-app.json"
+            manifest.write_text(source, encoding="utf-8")
+            self.assertEqual(placeholder.main([tmp]), 0)
+            self.assertEqual(json.loads(manifest.read_text(encoding="utf-8")),
+                             {**json.loads(source), "status": "coming-soon"})
 
 
 if __name__ == "__main__":

@@ -1,1 +1,0 @@
-**A screen reader can use the tabs of the parent area, and it reads an empty square as "Empty".** The tabs (Dashboard, Settings, About, Licences) now work with TalkBack and VoiceOver. On the screen where you check the board, a square with no letter is now "Empty, row 1, column 2".

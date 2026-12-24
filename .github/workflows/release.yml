@@ -1150,7 +1150,7 @@ jobs:
       artifact-pattern: "package-*"
       generate-sbom: false
       public-key: docs/signing-key.asc
-      title: SnapAndSpell ${{ github.ref_name }}
+      title: Snap and Spell ${{ github.ref_name }}
     secrets:
       REPO_GPG_PRIVATE_KEY: ${{ secrets.REPO_GPG_PRIVATE_KEY }}
       REPO_GPG_PASSPHRASE: ${{ secrets.REPO_GPG_PASSPHRASE }}

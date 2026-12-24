@@ -41,7 +41,7 @@ the CLI do not use it). The window links Qt under the LGPL-3.0 and draws its boa
 
 ## The project's own licence
 
-SnapAndSpell is licensed under the GNU General Public License, version 3,
+Snap and Spell is licensed under the GNU General Public License, version 3,
 or (at your option) any later version. The text is in `LICENSE` and is the
 unmodified GPLv3. `vcpkg.json` says `GPL-3.0-or-later`, and so does this page.
 
@@ -102,7 +102,7 @@ The analysis behind these for a sibling project is in Cubeulator's
 
 | Component | Licence | Role | In a build you distribute |
 | --- | --- | --- | --- |
-| SnapAndSpell (`libs/`, `apps/`, `tests/`, `tools/`, `cmake/`, `docs/`) | GPL-3.0-or-later [V] | This project | Yes |
+| Snap and Spell (`libs/`, `apps/`, `tests/`, `tools/`, `cmake/`, `docs/`) | GPL-3.0-or-later [V] | This project | Yes |
 | `apps/app/translations/*.ts` (the interface's catalogues) | GPL-3.0-or-later, the project's own text [V] | The eight languages' wording | Yes, compiled into the application |
 | vcpkg (the labs' fork, a separate clone found through `VCPKG_ROOT`) | MIT, Copyright Microsoft Corporation [V: `LICENSE.txt` in the vcpkg clone] | Fetches and builds dependencies | No: a build tool |
 | vcpkg helper ports `vcpkg-cmake`, `vcpkg-cmake-config` | MIT [V: installed `share/*/copyright`] | Build helpers | No |
