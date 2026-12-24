@@ -108,6 +108,7 @@ The cases already in the tree:
 | `<windows.h>` without the `min`/`max` macros, and with the wide-character API | `WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE` are in the Windows `platform.cmake` and passed to `sns_platform`; no source file defines them |
 | The path of the running executable, and the directory a program keeps its own data in | `interfaces/sns/platform/paths.hpp` (`executable_path`, `user_data_directory`); `windows/paths_windows.cpp`, `linux/paths_linux.cpp`, `macos/paths_macos.cpp`, `ios/paths_ios.cpp` |
 | What a Qt Quick test needs to draw with no display (the offscreen platform has no fonts on Windows until told where the system's are) | `SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT` in each `platform.cmake`, read by the tests that run Qt Quick |
+| The device's settings page for a refused camera | `interfaces/sns/platform/camera.hpp` (`has_permission_settings`, `open_permission_settings`); `ios/camera_settings_ios.mm`, `macos/camera_settings_macos.mm`, `android/camera_settings_android.cpp`, and `detail/camera_settings_none.cpp` for the rest |
 | A UTF-8 console on Windows, nothing to do on a POSIX terminal | `interfaces/sns/platform/console.hpp`; `windows/console_windows.cpp` and `posix/console_posix.cpp` |
 | The version and the platform's name in `sns-cli --version` | `configure_file` generates `constexpr` values (`sns::project_version`, `sns::target_platform`); no macro |
 | A program with no console window on Windows, a bundle on macOS | The `sns_platform_configure_app` hook in each fragment |

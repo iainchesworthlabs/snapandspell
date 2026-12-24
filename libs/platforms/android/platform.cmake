@@ -63,6 +63,7 @@ unset(_sns_android_build_app)
 # its sound and its picture. The accelerometer shake is Qt Sensors, which the
 # application's motion variant already uses where the module is in the kit.
 set(SNS_PLATFORM_SOURCES
+    android/camera_settings_android.cpp
     android/fatal_error_android.cpp
     android/paths_android.cpp
     detail/audio_output_none.cpp
@@ -74,8 +75,9 @@ set(SNS_PLATFORM_SOURCES
     posix/console_posix.cpp)
 
 # paths_android.cpp reads the unpacked data out of Qt's resource system and finds the
-# application's private directory through QStandardPaths; fatal_error_android.cpp
-# writes to logcat (liblog, a part of the NDK's sysroot).
+# application's private directory through QStandardPaths; camera_settings_android.cpp
+# reaches the system's settings through QJniObject; fatal_error_android.cpp writes to
+# logcat (liblog, a part of the NDK's sysroot).
 set(SNS_PLATFORM_LINK_LIBRARIES Qt6::Core log)
 set(SNS_PLATFORM_COMPILE_DEFINITIONS "")
 

@@ -27,6 +27,9 @@
 namespace sns::app {
 class CameraSource;
 }
+namespace sns::app::test {
+class FakeCameraBackend;
+}
 
 // What the Qt Quick Test suites talk to: the application's own models, made the
 // way the application makes them, and a reset for each test function.
@@ -107,6 +110,12 @@ public:
     // the no-camera screen, as the program on a desktop with no webcam does.
     Q_INVOKABLE void useCamera();
 
+    // A camera the person refused, on a device with a settings page. Opening the page only
+    // counts; returnFromSettings() is the person coming back, having allowed the camera or not.
+    Q_INVOKABLE void useRefusedCamera();
+    Q_INVOKABLE void returnFromSettings(bool allowed);
+    Q_INVOKABLE int settingsOpened() const { return settings_opened_; }
+
     // What a screen reader is told of `item`: {available, role, name, description, focusable,
     // pressable, disabled, hidden, checked, checkable} (the Qt accessibility tree's own answer, so
     // what QML sets with Accessible.* and what a Qt Quick Controls item gives for itself are both
@@ -177,6 +186,10 @@ private:
     std::vector<std::unique_ptr<sns::app::AssistModel>> retired_assists_;
     std::vector<std::shared_ptr<AssistData>> assist_data_;
     std::optional<sns::app::ScopedAssistGameMaker> assist_maker_;
+
+    // The backend useRefusedCamera() made, owned by its source in cameras_.
+    sns::app::test::FakeCameraBackend* refused_camera_ = nullptr;
+    int settings_opened_ = 0;
 
     QuickGoals goals_;
     std::unique_ptr<sns::app::LanguageManager> language_;

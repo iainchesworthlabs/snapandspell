@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSCameraUsageDescription</key>
+    <string>Snap and Spell 使用相机读取您对准的骰子棋盘上的字母。图片不会被保存，也绝不会被发送到任何地方：它们只留在此设备上。</string>
+</dict>
+</plist>

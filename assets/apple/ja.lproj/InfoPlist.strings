@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSCameraUsageDescription</key>
+    <string>Snap and Spell は、カメラを向けたダイスのボードの文字を読み取るためにカメラを使います。画像は保存されず、どこにも送信されません。この端末の外に出ることはありません。</string>
+</dict>
+</plist>

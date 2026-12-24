@@ -28,9 +28,11 @@
 //     starts it for the capture screen and stops it when it leaves. Nothing here
 //     keeps it running.
 //
-// On a platform with no native camera backend (today the three desktops), every
-// function answers `unavailable` or "nothing". The desktops' camera is not this
-// interface: Mode A's live view and one capture are the application's
+// On a platform with no native camera backend (today all of them), every capture
+// function answers `unavailable` or "nothing". The settings page is apart from the
+// backend, in files of its own (<platform>/camera_settings_*, or
+// detail/camera_settings_none.cpp): the refusal it is for comes from Qt's camera too. The desktops'
+// camera is not this interface: Mode A's live view and one capture are the application's
 // CameraSource over Qt Multimedia (apps/app/src/camera), selected by CMake with the
 // optional-module variant pattern. This interface stays for a platform whose own
 // camera API must be used (the iPad's AVCaptureSession), and ScanModel falls
@@ -89,9 +91,14 @@ enum class CameraError : std::uint8_t {
 // Stops capturing. Safe to call when nothing is running, and more than once.
 void stop();
 
+// Whether open_permission_settings() has a page to open. False on a platform with no
+// per-app camera permission, where a refusal is never reported either.
+[[nodiscard]] bool has_permission_settings() noexcept;
+
 // Opens the operating system's settings page for this app, for when the camera was
-// refused and there is no way left to ask again. Nothing on a platform with no
-// per-app camera permission.
+// refused and there is no way left to ask again. Nothing where
+// has_permission_settings() is false. It leaves the app, so the screen that calls it
+// is a grown-up's (docs/store/kids-category.md).
 void open_permission_settings();
 
 // The most recently captured frame not yet taken, or nothing if none has arrived

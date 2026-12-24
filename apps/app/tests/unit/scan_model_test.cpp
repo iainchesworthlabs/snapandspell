@@ -295,6 +295,90 @@ TEST_CASE("Try camera again is a new attempt, and a camera that appears is found
     CHECK(model.cameraProblem().isEmpty());
 }
 
+TEST_CASE("a refused camera offers the settings, and coming back tries the camera once",
+          "[app][scan][camera]") {
+    auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
+    auto* camera = backend.get();
+    camera->setAvailable(true);
+    camera->setProblem(sns::app::CameraProblem::permission);
+    sns::app::CameraSource source(std::move(backend));
+
+    ScanModel model;
+    int opened = 0;
+    model.setCameraSettings([&opened] { ++opened; });
+    model.setCameraSource(&source);
+    model.open();
+    CHECK(model.cameraProblem() == "permission");
+    CHECK(model.canOpenCameraSettings());
+
+    // The app comes to the front without a trip to the settings (the system's own question
+    // does this): the camera is not tried, or a refusal would ask again.
+    camera->setProblem(sns::app::CameraProblem::none);
+    model.applicationStateChanged(Qt::ApplicationActive);
+    CHECK_FALSE(model.cameraCapturing());
+
+    model.openCameraSettings();
+    CHECK(opened == 1);
+    model.applicationStateChanged(Qt::ApplicationInactive);
+    CHECK_FALSE(model.cameraCapturing());
+    model.applicationStateChanged(Qt::ApplicationActive);
+    CHECK(model.cameraCapturing());
+    CHECK_FALSE(model.canOpenCameraSettings());
+
+    // Nothing to allow: nothing opens.
+    model.openCameraSettings();
+    CHECK(opened == 1);
+}
+
+TEST_CASE("leaving the screen on the way to the settings does not start the camera later",
+          "[app][scan][camera]") {
+    auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
+    auto* camera = backend.get();
+    camera->setAvailable(true);
+    camera->setProblem(sns::app::CameraProblem::permission);
+    sns::app::CameraSource source(std::move(backend));
+
+    ScanModel model;
+    model.setCameraSettings([] {});
+    model.setCameraSource(&source);
+    model.open();
+    model.openCameraSettings();
+    model.close();
+    camera->setProblem(sns::app::CameraProblem::none);
+    model.applicationStateChanged(Qt::ApplicationActive);
+    CHECK_FALSE(model.cameraCapturing());
+}
+
+TEST_CASE("the settings are offered only for a refusal, and only where there are some",
+          "[app][scan][camera]") {
+    int opened = 0;
+    for (const auto problem :
+         {sns::app::CameraProblem::no_camera, sns::app::CameraProblem::failed}) {
+        auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
+        backend->setAvailable(problem != sns::app::CameraProblem::no_camera);
+        backend->setProblem(problem);
+        sns::app::CameraSource source(std::move(backend));
+        ScanModel model;
+        model.setCameraSettings([&opened] { ++opened; });
+        model.setCameraSource(&source);
+        model.open();
+        CHECK_FALSE(model.canOpenCameraSettings());
+        model.openCameraSettings();
+    }
+
+    auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
+    backend->setAvailable(true);
+    backend->setProblem(sns::app::CameraProblem::permission);
+    sns::app::CameraSource source(std::move(backend));
+    ScanModel model;
+    model.setCameraSettings({});
+    model.setCameraSource(&source);
+    model.open();
+    CHECK_FALSE(model.canOpenCameraSettings());
+    model.openCameraSettings();
+    CHECK(opened == 0);
+}
+
 // --- when the frame cannot be read ---------------------------------------------------
 
 namespace {

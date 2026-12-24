@@ -165,6 +165,109 @@ TestCase {
         compare(LagoonScanWording.cameraHeadline("failed"), LagoonScanWording.cameraBrokenTitle)
     }
 
+    // --- a camera the person refused ----------------------------------------
+    function refusedScreen(width, height, behindGate) {
+        fixture.useRefusedCamera()
+        const view = screen(width, height)
+        view.behindGate = behindGate
+        tryCompare(scanModel, "cameraProblem", "permission")
+        wait(50)
+        return view
+    }
+
+    function test_aRefusedCameraOffersAGrownUpTheSettings() {
+        const view = refusedScreen(900, 700, true)
+        verify(textsShown(view).indexOf(ScanWording.cameraRefused) >= 0)
+        const settings = buttonNamed(view, LagoonScanWording.openSettings)
+        verify(settings !== null)
+        // The typed board stays the main action.
+        compare(buttonNamed(view, ScanWording.typeBoard).kind, "primary")
+        compare(settings.kind, "secondary")
+        click(settings)
+        compare(fixture.settingsOpened(), 1)
+
+        // Back without a change, the screen is as it was.
+        fixture.returnFromSettings(false)
+        compare(scanModel.cameraProblem, "permission")
+        verify(buttonNamed(view, LagoonScanWording.openSettings) !== null)
+    }
+
+    function test_theCameraStartsWhenItWasAllowedInTheSettings() {
+        if (!fixture.mediaBackendAvailable) {
+            skip("Qt Multimedia has no backend on this machine")
+        }
+        const view = refusedScreen(900, 700, true)
+        click(buttonNamed(view, LagoonScanWording.openSettings))
+        fixture.returnFromSettings(true)
+        compare(scanModel.cameraCapturing, true)
+        verify(buttonNamed(view, LagoonScanWording.openSettings) === null)
+        verify(buttonNamed(view, ScanWording.capture) !== null)
+    }
+
+    function test_theSettingsAreNotOfferedToAChildOrForAnotherProblem() {
+        // Reached without the gate ("New board"): nothing on the screen leaves the app.
+        const child = refusedScreen(900, 700, false)
+        verify(buttonNamed(child, LagoonScanWording.openSettings) === null)
+        verify(buttonNamed(child, ScanWording.tryCameraAgain) !== null)
+        child.destroy()
+
+        fixture.reset()
+        const none = screen()
+        none.behindGate = true
+        compare(scanModel.cameraProblem, "unavailable")
+        verify(buttonNamed(none, LagoonScanWording.openSettings) === null)
+    }
+
+    function test_theSettingsButtonFitsEveryWindow_data() {
+        const rows = []
+        for (const size of [{w: 834, h: 1112}, {w: 1112, h: 834}, {w: 393, h: 852}, {w: 852, h: 393},
+                            {w: 360, h: 640}, {w: 667, h: 375}]) {
+            for (const scale of [1.0, 1.5, 2.0]) {
+                for (const language of ["en", "de", "he"]) {
+                    rows.push({tag: size.w + "x" + size.h + " at " + scale + " " + language,
+                               w: size.w, h: size.h, scale: scale, language: language})
+                }
+            }
+        }
+        return rows
+    }
+
+    function test_theSettingsButtonFitsEveryWindow(data) {
+        fixture.useLanguage(data.language)
+        LagoonTheme.rightToLeft = data.language === "he"
+        LagoonTheme.textScale = data.scale
+        const view = refusedScreen(data.w, data.h, true)
+        const names = [ScanWording.typeBoard, LagoonScanWording.openSettings]
+        // A phone on its side at big text has room for two buttons.
+        if (data.h >= 500 || data.scale < 1.3) {
+            names.push(ScanWording.tryCameraAgain)
+        }
+        const buttons = names.map(name => buttonNamed(view, name))
+        const boxes = buttons.map(button => {
+            verify(button !== null)
+            verify(button.height >= LagoonTheme.targetMin - 0.5, "tall enough: " + button.height)
+            const at = button.mapToItem(view, 0, 0)
+            verify(at.x >= 0 && at.x + button.width <= data.w, "across: " + at.x)
+            verify(at.y >= 0 && at.y + button.height <= data.h, "down: " + at.y)
+            return {x: at.x, y: at.y, w: button.width, h: button.height}
+        })
+        for (let i = 0; i < boxes.length; ++i) {
+            for (let j = i + 1; j < boxes.length; ++j) {
+                const a = boxes[i], b = boxes[j]
+                verify(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y,
+                       "buttons " + i + " and " + j + " are apart")
+            }
+        }
+        // The sentence that says why keeps room to be read (it scrolls where it does not fit), or
+        // at least the room it has without the button: the smallest phone at 200% has little.
+        const words = itemNamed(view, "noCameraWords")
+        const withSettings = words.height
+        view.behindGate = false
+        wait(50)
+        verify(withSettings >= Math.min(40, words.height), "words: " + withSettings + " of " + words.height)
+        fixture.useLanguage("en")
+    }
+
     // --- scan.ready with a camera -------------------------------------------
     function test_aRunningCameraShowsThePreviewAndOffersCapture() {
         if (!fixture.mediaBackendAvailable) {

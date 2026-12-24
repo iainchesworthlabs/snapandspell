@@ -319,6 +319,29 @@ bool QuickFixture::mediaBackendAvailable() const {
     return sns::app::test::mediaBackendAvailable();
 }
 
+void QuickFixture::useRefusedCamera() {
+    auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
+    backend->setAvailable(true);
+    backend->setProblem(sns::app::CameraProblem::permission);
+    refused_camera_ = backend.get();
+    settings_opened_ = 0;
+    cameras_.push_back(std::make_unique<sns::app::CameraSource>(std::move(backend)));
+    if (scan_ != nullptr) {
+        scan_->setCameraSource(cameras_.back().get());
+        scan_->setCameraSettings([this] { ++settings_opened_; });
+    }
+}
+
+void QuickFixture::returnFromSettings(bool allowed) {
+    if (allowed && refused_camera_ != nullptr) {
+        refused_camera_->setProblem(sns::app::CameraProblem::none);
+    }
+    if (scan_ != nullptr) {
+        scan_->applicationStateChanged(Qt::ApplicationInactive);
+        scan_->applicationStateChanged(Qt::ApplicationActive);
+    }
+}
+
 void QuickFixture::useCamera() {
     auto backend = std::make_unique<sns::app::test::FakeCameraBackend>();
     backend->setAvailable(true);
