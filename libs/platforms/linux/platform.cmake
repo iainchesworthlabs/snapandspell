@@ -33,6 +33,7 @@ set(SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT "")
 set(SNS_PLATFORM_SOURCES
     detail/audio_output_none.cpp
     detail/board_reader_portable.cpp
+    detail/camera_settings_none.cpp
     detail/camera_unavailable.cpp
     detail/speech_output_none.cpp
     detail/fatal_error_stderr.cpp

@@ -571,9 +571,13 @@ answer is *undetermined* (Qt's `QCameraPermission`), before it lists devices
 (some platforms list none until the person has said yes), and waits for the
 answer; an answer that arrives after the camera was stopped does not start it. A
 refusal is the `permission` code below. It is tested against a **fake** permission
-object: the platform's real prompt has never been seen, and the refusal text
-points to the device's settings while no button calls the interface's
-`open_permission_settings`.
+object: the platform's real prompt has never been seen. After a refusal the
+screen offers *Open settings*, which calls the interface's
+`open_permission_settings` (this app's page on iOS and Android, the camera list
+on macOS; Windows, Linux and the web have none, and no button). It leaves the app,
+so it is shown only to a grown-up who came through the parental gate, not after
+*New board*. When the person comes back the camera is tried once. On iOS a changed
+switch ends the app, so there they start it again.
 
 **What a failure says.** The source reports one code: `no_camera` (no device or
 no backend), `permission` (the person refused, or the platform reports it), or

@@ -46,12 +46,15 @@ set(SNS_PLATFORM_SOURCES
     detail/speech_output_none.cpp
     detail/fatal_error_stderr.cpp
     detail/window_chrome_none.cpp
+    ios/camera_settings_ios.mm
     ios/haptics_ios.mm
     ios/paths_ios.cpp
     posix/console_posix.cpp)
 
-# UIKit has the feedback generators; Core Haptics says whether there is an engine.
-set(SNS_PLATFORM_LINK_LIBRARIES "-framework CoreHaptics" "-framework UIKit")
+# UIKit has the feedback generators, and opens the Settings app at this app's page
+# (camera_settings_ios.mm). Core Haptics says whether there is a haptic engine.
+set(SNS_PLATFORM_LINK_LIBRARIES
+    "-framework CoreHaptics" "-framework UIKit" "-framework Foundation")
 set(SNS_PLATFORM_COMPILE_DEFINITIONS "")
 
 # Where the bundle's Info.plist template and asset catalogue are (captured here:
@@ -168,6 +171,17 @@ function(sns_platform_configure_app target)
     set(_privacy "${SNS_IOS_PACKAGING_DIR}/PrivacyInfo.xcprivacy")
     target_sources(${target} PRIVATE "${_privacy}")
     set_source_files_properties("${_privacy}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+    # The camera question in the other languages, as <language>.lproj/InfoPlist.strings in
+    # the bundle's resources. The system shows the property list's English without one.
+    file(GLOB _localized CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/apple/*.lproj/InfoPlist.strings")
+    target_sources(${target} PRIVATE ${_localized})
+    foreach(_strings IN LISTS _localized)
+        cmake_path(GET _strings PARENT_PATH _language)
+        cmake_path(GET _language FILENAME _language)
+        set_source_files_properties("${_strings}" PROPERTIES
+            MACOSX_PACKAGE_LOCATION "Resources/${_language}")
+    endforeach()
 
     if(SNS_IOS_SIGNING_TEAM AND SNS_IOS_SIGNING_PROFILE)
         set_target_properties(${target} PROPERTIES

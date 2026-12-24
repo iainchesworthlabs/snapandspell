@@ -407,6 +407,98 @@
         <translation>L’aide a été montrée pour %1 des %2 mots à trouver.</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>New this week</source>
+        <extracomment>The heading over the firsts of this week, for example the first word with 5 letters.</extracomment>
+        <translation>Nouveau cette semaine</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>First word with %1 letters: %2.</source>
+        <extracomment>%1 is a number, 4 or more; %2 is the English word that was found.</extracomment>
+        <translation>Premier mot de %1 lettres : %2.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>First word in %1: %2.</source>
+        <extracomment>%1 is the name of a word family, for example &quot;Animals&quot;; %2 is the English word that was found.</extracomment>
+        <translation>Premier mot dans « %1 » : %2.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ideas to try together</source>
+        <extracomment>The heading over the ideas for a grown-up and a child, away from the game.</extracomment>
+        <translation>Idées à essayer ensemble</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Name the animals you see outside or in a book.</source>
+        <translation>Nommez les animaux que vous voyez dehors ou dans un livre.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Point to parts of the body and name them.</source>
+        <translation>Montrez des parties du corps et nommez-les.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the clothes as your child gets dressed.</source>
+        <translation>Nommez les vêtements pendant que votre enfant s’habille.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a colour and look for things that have it.</source>
+        <translation>Choisissez une couleur et cherchez des choses de cette couleur.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look at family photos and name the people in them.</source>
+        <translation>Regardez des photos de famille et nommez les personnes.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the foods at your next meal.</source>
+        <translation>Nommez les aliments à votre prochain repas.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a room and name the things in it.</source>
+        <translation>Choisissez une pièce et nommez les choses qui s’y trouvent.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Go outside and name the things you see in nature.</source>
+        <translation>Allez dehors et nommez ce que vous voyez dans la nature.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look for shapes in your home and name them.</source>
+        <translation>Cherchez des formes dans la maison et nommez-les.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the vehicles you see on the street.</source>
+        <translation>Nommez les véhicules que vous voyez dans la rue.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Look for more words that start with %1.</source>
+        <extracomment>%1 is two English letters, for example &quot;sh&quot;.</extracomment>
+        <translation>Cherchez d’autres mots qui commencent par %1.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Say the word %1, then spell it.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>Dites le mot %1, puis épelez-le.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This week&apos;s words include %1.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>Parmi les mots de cette semaine : %1.</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1?</source>
         <extracomment>%1 is the name of a reset button, for example &quot;Clear boards and finds&quot;.</extracomment>
@@ -922,6 +1014,12 @@
         <location line="+1"/>
         <source>Camera did not start</source>
         <translation>L’appareil photo n’a pas démarré</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open settings</source>
+        <extracomment>A button for a grown-up: opens this app&apos;s page in the device&apos;s settings, to allow the camera.</extracomment>
+        <translation>Ouvrir les réglages</translation>
     </message>
     <message>
         <location line="+16"/>

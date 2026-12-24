@@ -407,6 +407,98 @@
         <translation>目標のことば%2こ中%1こでヒントを表示しました。</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>New this week</source>
+        <extracomment>The heading over the firsts of this week, for example the first word with 5 letters.</extracomment>
+        <translation>今週のはじめて</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>First word with %1 letters: %2.</source>
+        <extracomment>%1 is a number, 4 or more; %2 is the English word that was found.</extracomment>
+        <translation>はじめての%1文字のことば: %2。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>First word in %1: %2.</source>
+        <extracomment>%1 is the name of a word family, for example &quot;Animals&quot;; %2 is the English word that was found.</extracomment>
+        <translation>「%1」のはじめてのことば: %2。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ideas to try together</source>
+        <extracomment>The heading over the ideas for a grown-up and a child, away from the game.</extracomment>
+        <translation>いっしょにためしてみましょう</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Name the animals you see outside or in a book.</source>
+        <translation>外や本で見つけた動物の名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Point to parts of the body and name them.</source>
+        <translation>体の部分を指さして、名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the clothes as your child gets dressed.</source>
+        <translation>お子さまが着がえるときに、服の名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a colour and look for things that have it.</source>
+        <translation>色を一つえらんで、その色のものをさがしましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look at family photos and name the people in them.</source>
+        <translation>家族の写真を見て、写っている人の名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the foods at your next meal.</source>
+        <translation>次の食事で、食べ物の名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a room and name the things in it.</source>
+        <translation>部屋を一つえらんで、そこにあるものの名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Go outside and name the things you see in nature.</source>
+        <translation>外に出て、自然の中で見つけたものの名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look for shapes in your home and name them.</source>
+        <translation>家の中でいろいろな形をさがして、名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the vehicles you see on the street.</source>
+        <translation>道で見かけた乗り物の名前を言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Look for more words that start with %1.</source>
+        <extracomment>%1 is two English letters, for example &quot;sh&quot;.</extracomment>
+        <translation>%1ではじまることばをもっとさがしましょう。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Say the word %1, then spell it.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>%1ということばを言ってから、つづりを言いましょう。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This week&apos;s words include %1.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>今週のことばの一つ: %1。</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1?</source>
         <extracomment>%1 is the name of a reset button, for example &quot;Clear boards and finds&quot;.</extracomment>
@@ -922,6 +1014,12 @@
         <location line="+1"/>
         <source>Camera did not start</source>
         <translation>カメラを起動できませんでした</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open settings</source>
+        <extracomment>A button for a grown-up: opens this app&apos;s page in the device&apos;s settings, to allow the camera.</extracomment>
+        <translation>せっていをひらく</translation>
     </message>
     <message>
         <location line="+16"/>

@@ -10,8 +10,8 @@ import SnapAndSpell.Lagoon
 //
 //   scan.ready    with a camera, its picture in the viewfinder, Capture and "Type in your board".
 //                 With no camera (or one that is refused or broken), a picture that says so, the
-//                 sentence that says why, "Type in your board" and "Try camera again". A read that
-//                 failed is said above the buttons.
+//                 sentence that says why, "Type in your board" and "Try camera again", and for a refused
+//                 camera "Open settings". A read that failed is said above the buttons.
 //   scan.reading  the viewfinder with a notice over it; one frame is read on the device.
 //   scan.check    LagoonCheckScreen, with the letter picker and the question about ringed tiles as
 //                 sheets over the whole screen.
@@ -31,6 +31,9 @@ FocusScope {
     property bool rightToLeft: LagoonTheme.rightToLeft
     // False where the window draws the water itself, behind the safe area too.
     property bool showBackground: true
+    // True while a grown-up who passed the parental gate is here. "Open settings" leaves the app, so
+    // it is offered only then (docs/store/kids-category.md).
+    property bool behindGate: false
 
     readonly property string scanState: root.scan.state
     readonly property bool cameraShown: root.scan.cameraAvailable
@@ -343,6 +346,7 @@ FocusScope {
         // buttons under them do not.
         Flickable {
             id: words
+            objectName: "noCameraWords"
             readonly property real gap: root.compact || root.shortWindow ? LagoonTheme.space3 : LagoonTheme.space5
             readonly property real inset: noCameraStage.carded ? (root.shortWindow ? LagoonTheme.space3 : LagoonTheme.space6) : 0
             // What the window leaves above the buttons.
@@ -400,16 +404,25 @@ FocusScope {
         }
 
         // The typed board is the way on; the camera can be looked for again.
-        ColumnLayout {
+        GridLayout {
             id: choices
+            // A phone on its side has no height for a third row, and at big text no width for two
+            // buttons in one: there "Try camera again" goes, as coming back from the settings
+            // tries the camera anyway.
+            readonly property bool settingsOffered: root.behindGate && root.scan.canOpenCameraSettings
+            readonly property bool settingsAlone: settingsOffered && root.shortWindow && root.bigText
+            readonly property bool paired: settingsOffered && root.shortWindow && !root.bigText
             width: words.width
             x: words.x
             y: noCameraStage.carded ? words.y + words.height + words.gap
                                     : noCameraStage.height - height - noCameraStage.bottomGap - 6
-            spacing: root.shortWindow ? LagoonTheme.space2 : LagoonTheme.space4
+            columns: paired ? 2 : 1
+            columnSpacing: LagoonTheme.space2
+            rowSpacing: root.shortWindow ? LagoonTheme.space2 : LagoonTheme.space4
 
             ScanLagoonButton {
                 Layout.fillWidth: true
+                Layout.columnSpan: choices.columns
                 kind: "primary"
                 target: root.shortWindow && root.bigText ? "child" : "main"
                 compact: root.compact || root.shortWindow
@@ -419,7 +432,24 @@ FocusScope {
                 onClicked: root.scan.typeBoard()
             }
             ScanLagoonButton {
+                id: settingsButton
+                objectName: "openSettings"
                 Layout.fillWidth: true
+                Layout.fillHeight: choices.paired
+                Layout.preferredWidth: 1
+                visible: choices.settingsOffered
+                target: root.shortWindow ? "grownUp" : "child"
+                compact: root.compact || root.shortWindow
+                onLight: noCameraStage.carded
+                glyph: "settings"
+                text: LagoonScanWording.openSettings
+                onClicked: root.scan.openCameraSettings()
+            }
+            ScanLagoonButton {
+                Layout.fillWidth: true
+                Layout.fillHeight: choices.paired
+                Layout.preferredWidth: 1
+                visible: !choices.settingsAlone
                 target: root.shortWindow ? "grownUp" : "child"
                 compact: root.compact || root.shortWindow
                 onLight: noCameraStage.carded

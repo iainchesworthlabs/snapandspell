@@ -77,6 +77,12 @@ key() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist" 2>/dev/null || true; }
 [ "$(key CFBundleIdentifier)" = "$bundle_id" ] || fail "CFBundleIdentifier is '$(key CFBundleIdentifier)'"
 [ "$(key CFBundleExecutable)" = "SnapAndSpell" ] || fail "CFBundleExecutable is '$(key CFBundleExecutable)'"
 [ -n "$(key NSCameraUsageDescription)" ] || fail "Info.plist has no NSCameraUsageDescription"
+for language in $(key CFBundleLocalizations | grep -Eo '^ +[A-Za-z-]+$'); do
+  [ "$language" = en ] && continue # Info.plist's own text
+  strings="$app/$language.lproj/InfoPlist.strings"
+  [ -n "$(/usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" "$strings" 2>/dev/null || true)" ] ||
+    fail "no camera usage text in $language ($language.lproj/InfoPlist.strings)"
+done
 [ "$(key CFBundleIconName)" = "AppIcon" ] || fail "CFBundleIconName is '$(key CFBundleIconName)'"
 [ -n "$(key UILaunchScreen)" ] || fail "Info.plist has no UILaunchScreen (iOS would run the program in a legacy window)"
 [ "$(key DTPlatformName)" = "iphoneos" ] || fail "DTPlatformName is '$(key DTPlatformName)'; this is not a device build"
