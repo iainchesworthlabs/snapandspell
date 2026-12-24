@@ -7,10 +7,14 @@
 The home page links to play/. Before the first final release there is no web version of the game to serve, so play/ holds
 one page that says the game is coming and links back to the home page, and the link is not a dead end. It has no script
 and loads nothing from another host. It asks search engines to leave it out.
+
+It also sets the status in the site's icl-app.json to "coming-soon". The company site reads that file for its product
+lists. The source file, docs/icl-app.json, says "available", which is true from the first final release.
 """
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -42,6 +46,12 @@ def main(argv: list[str]) -> int:
     play.mkdir(parents=True, exist_ok=True)
     (play / "index.html").write_text(PAGE, encoding="utf-8", newline="\n")
     print(f"play_placeholder: wrote {play / 'index.html'}")
+    manifest = Path(argv[0]) / "icl-app.json"
+    if manifest.is_file():
+        entry = json.loads(manifest.read_text(encoding="utf-8"))
+        entry["status"] = "coming-soon"
+        manifest.write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"play_placeholder: {manifest} says coming-soon")
     return 0
 
 

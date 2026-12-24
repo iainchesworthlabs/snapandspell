@@ -16,7 +16,7 @@ Email [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com). An 
 ## How to play
 
 1. On the first screen, choose **Play**.
-2. Press **Shake** to mix the letters.
+2. Choose the size of the board and the level, then press **Shake** to mix the letters.
 3. Spell a word by picking letters that touch each other, including at the corners, then press **Done**. Each letter can be used once in a word.
 4. The board hides a few words to find, and each one you find becomes a jewel. Any other real word earns a bonus star. **My jewels** shows the collection.
 
@@ -24,7 +24,7 @@ Email [support@iainchesworthlabs.com](mailto:support@iainchesworthlabs.com). An 
 
 ### How do I open the parent area?
 
-Choose **For grown-ups**, then press and hold the button for two seconds. With a keyboard, hold Space or Enter for two seconds.
+Choose **For grown-ups**, then press and hold the button for two seconds. With a keyboard, hold Space or Enter for two seconds. Then answer the times-table question, for example 7 × 8. If an answer is wrong, the game asks a new question.
 
 ### Can my child find a rude word?
 
@@ -35,7 +35,7 @@ The words the game asks your child to find come from lists written for young chi
 - On **every level** (Starter, Explorer and Open), the game has a block list of swear words, slurs, sexual words and crude words. A word on that list never counts: it is not read out as a word, saved or rewarded, and a board the game makes does not spell one. The same goes for a board you scan or type in.
 - The list is short and matches whole words only, so it cannot promise to catch everything: a word you would not choose can still count.
 
-A new game starts on Starter. A grown-up chooses the level in **For grown-ups**.
+A new game starts on Starter. A grown-up chooses the first level in **For grown-ups**, and your child can change it before each board.
 
 ### There is no sound in the browser
 
@@ -43,7 +43,7 @@ Sound and spoken words depend on the browser. A browser allows sound only after 
 
 ### The page is too big for my screen
 
-The web version is made for a computer or a large tablet held sideways. Small phone screens are not ready yet.
+The web version is best on a computer or a tablet. It changes its layout to fit a small screen, but we have not tested it on a phone yet. If something does not fit, turn the device on its side, or [tell us](#get-help).
 
 ### My child's jewels have gone
 
@@ -51,7 +51,7 @@ The web version saves in your browser. Clearing the site's data removes it, and 
 
 ### Can I use the camera to read a real board?
 
-Not in the web version: it has no camera, but you can type the letters of your board in. The apps are not released yet.
+Not in the web version, because it has no camera. You can type in the letters: open **For grown-ups**, choose **Set up a real board**, then choose **Type in your board**.
 
 ## Report a problem on GitHub
 

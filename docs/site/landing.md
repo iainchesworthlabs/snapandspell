@@ -9,6 +9,10 @@
   Say only what the released game does. The camera ("Play with a real board" on a phone or tablet), sound in the
   browser and the apps in the stores are not promised here until a release has them. The words about the jewels and
   the word lists describe goal-word boards: publish them with, or after, the release that has those.
+
+  The page shows some of these words only before release 1.0.0 ("The game is not released yet", "Coming soon"), and
+  some only from it ("Available now", the Play and download buttons, the last call). The markers in docs/index.md say
+  which (docs/ci.md, "Holding a section of a page").
 -->
 
 ## Hero
@@ -19,6 +23,8 @@ Snap and Spell
 
 A word game for children aged 5 to 6. Your child shakes a box of letters and looks for words on the board.
 
+The game is not released yet. It is coming soon.
+
 Free, with no adverts, no accounts and nothing to buy. Nothing your child does is sent anywhere.
 
 ## Buttons
@@ -26,6 +32,7 @@ Free, with no adverts, no accounts and nothing to buy. Nothing your child does i
 | Button | Label | Target |
 |---|---|---|
 | Web version | Play in your browser | `play/` |
+| Computers | Go to the downloads | the latest release on GitHub |
 | Support | Get help | `support/` |
 | Privacy | Read the privacy policy | `privacy/` |
 
@@ -51,11 +58,11 @@ The board hides a few words to find, and each one becomes a jewel. Any other rea
 
 ### Nothing to lose
 
-There is no game over, no buzzer and no score that goes down. There is no clock unless you switch one on.
+There is no game over, no buzzer and no score that goes down. There is no clock.
 
 ### You set it up
 
-Open For grown-ups and hold the button for two seconds. In there you choose the size of the board and how much help your child can ask for.
+Open For grown-ups, hold the button for two seconds and answer a times-table question. There you choose the level, the size of the board and how much help your child can ask for.
 
 ### Private by design
 
@@ -73,13 +80,25 @@ The words to find come from lists written for young children. Other words count 
 
 Available now
 
-Nothing to install. It is best on a computer or a large tablet held sideways; small phone screens are not ready yet. The first visit downloads about 11 MB.
+Nothing to install. It is best on a computer or a tablet. The first visit downloads about 12 MB.
 
-### Apps for phones, tablets and computers
+### On a computer
+
+Available now
+
+Download the game for Windows, macOS or Linux from GitHub.
+
+### In a web browser and on a computer
+
+Coming soon
+
+The first release will have a web version and downloads for Windows, macOS and Linux.
+
+### Apps for phones and tablets
 
 Not available yet
 
-Apps for iPad, iPhone, Android and computers are being made. They will be free too.
+Apps for iPad, iPhone and Android are being made. They will be free too.
 
 ## Questions
 
@@ -91,7 +110,11 @@ Yes. There is nothing to buy and there are no adverts. The game is also open sou
 
 ### What language are the words?
 
-The words your child finds are English.
+The words your child finds are English. The menus and buttons can also be in French, Spanish, German, Yiddish, Hebrew, Chinese or Japanese.
+
+### Can I change how hard the words are?
+
+Yes. Starter asks for short words and Explorer asks for longer words. Open has no list of words to find, and any real word that is not on the block list counts. You choose the first level, and your child can change it before each board.
 
 ### Is progress saved?
 

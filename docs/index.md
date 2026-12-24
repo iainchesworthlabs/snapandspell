@@ -12,7 +12,8 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <p class="icl-eyebrow">Snap and Spell</p>
 <h1>Shake the box. Find words. Collect jewels.</h1>
 <p class="icl-lead">A word game for children aged 5 to 6. Your child shakes a box of letters and looks for words on the board.</p>
-<div class="icl-actions"><a class="icl-button sns-big" href="play/">Play in your browser</a></div>
+<!-- held-until 1.0.0 --><div class="icl-actions"><a class="icl-button sns-big" href="play/">Play in your browser</a></div><!-- /held-until -->
+<!-- only-before 1.0.0 --><p class="sns-meta">The game is not released yet. It is coming soon.</p><!-- /only-before -->
 <p class="sns-meta">Free, with no adverts, no accounts and nothing to buy. Nothing your child does is sent anywhere.</p>
 </div>
 <img class="sns-hero__icon" src="assets/img/icon.png" width="512" height="512" alt="The icon of Snap and Spell shows Pip, a smiling pink jewel with five sides, on a teal background.">
@@ -30,8 +31,8 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <section class="icl-section icl-section--tint" id="parents"><div class="icl-wrap">
 <h2>For grown-ups</h2>
 <ul class="sns-cards">
-<li><h3>Nothing to lose</h3><p>There is no game over, no buzzer and no score that goes down. There is no clock unless you switch one on.</p></li>
-<li><h3>You set it up</h3><p>Open For grown-ups and hold the button for two seconds. In there you choose the size of the board and how much help your child can ask for.</p></li>
+<li><h3>Nothing to lose</h3><p>There is no game over, no buzzer and no score that goes down. There is no clock.</p></li>
+<li><h3>You set it up</h3><p>Open For grown-ups, hold the button for two seconds and answer a times-table question. There you choose the level, the size of the board and how much help your child can ask for.</p></li>
 <li><h3>Private by design</h3><p>The game has no account and no network code. What your child does stays on your device.</p></li>
 <li><h3>Before you hand it over</h3><p>The words to find come from lists written for young children. Other words count as bonus words if they are in a large English dictionary. A short block list of swear words, slurs, sexual words and crude words applies at every level, but it matches whole words only and cannot promise to catch every word you might object to.</p></li>
 </ul>
@@ -40,16 +41,27 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <section class="icl-section" id="platforms"><div class="icl-wrap">
 <h2>Where you can play</h2>
 <ul class="sns-cards">
-<li>
+<!-- held-until 1.0.0 --><li>
 <p class="sns-state">Available now</p>
 <h3>In a web browser</h3>
-<p>Nothing to install. It is best on a computer or a large tablet held sideways; small phone screens are not ready yet. The first visit downloads about 11 MB.</p>
+<p>Nothing to install. It is best on a computer or a tablet. The first visit downloads about 12 MB.</p>
 <a class="icl-button" href="play/">Play in your browser</a>
 </li>
 <li>
+<p class="sns-state">Available now</p>
+<h3>On a computer</h3>
+<p>Download the game for Windows, macOS or Linux from GitHub.</p>
+<a class="icl-button" href="https://github.com/iainchesworthlabs/snapandspell/releases/latest">Go to the downloads</a>
+</li><!-- /held-until -->
+<!-- only-before 1.0.0 --><li>
+<p class="sns-state">Coming soon</p>
+<h3>In a web browser and on a computer</h3>
+<p>The first release will have a web version and downloads for Windows, macOS and Linux.</p>
+</li><!-- /only-before -->
+<li>
 <p class="sns-state">Not available yet</p>
-<h3>Apps for phones, tablets and computers</h3>
-<p>Apps for iPad, iPhone, Android and computers are being made. They will be free too.</p>
+<h3>Apps for phones and tablets</h3>
+<p>Apps for iPad, iPhone and Android are being made. They will be free too.</p>
 </li>
 </ul>
 </div></section>
@@ -58,13 +70,14 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <h2>Questions from parents</h2>
 <div class="icl-faq">
 <details open><summary>Is it really free?</summary><p>Yes. There is nothing to buy and there are no adverts. The game is also open source.</p></details>
-<details><summary>What language are the words?</summary><p>The words your child finds are English.</p></details>
+<details><summary>What language are the words?</summary><p>The words your child finds are English. The menus and buttons can also be in French, Spanish, German, Yiddish, Hebrew, Chinese or Japanese.</p></details>
+<details><summary>Can I change how hard the words are?</summary><p>Yes. Starter asks for short words and Explorer asks for longer words. Open has no list of words to find, and any real word that is not on the block list counts. You choose the first level, and your child can change it before each board.</p></details>
 <details><summary>Is progress saved?</summary><p>Your browser keeps it on your device. It is lost if you clear the site's data or play in a private window, and it does not move to another device.</p></details>
 <p class="sns-faq-links"><a href="support/">Get help</a> &middot; <a href="privacy/">Read the privacy policy</a></p>
 </div>
 </div></section>
 
-<section class="icl-section icl-hero--app sns-last"><div class="icl-wrap">
+<!-- held-until 1.0.0 --><section class="icl-section icl-hero--app sns-last"><div class="icl-wrap">
 <h2>Ready to find some words?</h2>
 <div class="icl-actions"><a class="icl-button sns-big" href="play/">Play in your browser</a></div>
-</div></section>
+</div></section><!-- /held-until -->

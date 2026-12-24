@@ -1,10 +1,18 @@
 {#- SPDX-License-Identifier: GPL-3.0-or-later #}
 {%- import "partials/links.html" as links -%}
+{#- A link to play/ is on the page only when there is a released game (tools/docs/held_sections.py). #}
+{%- macro entry(path, label, tag="") -%}
+{%- if path == "play/" %}<!-- held-until 1.0.0 -->{% endif -%}
+{%- if tag %}<{{ tag }}>{% endif -%}
+<a href="{{ base_url }}/{{ path }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ label }}</a>
+{%- if tag %}</{{ tag }}>{% endif -%}
+{%- if path == "play/" %}<!-- /held-until -->{% endif -%}
+{%- endmacro -%}
 <div class="icl-appbar"><div class="icl-wrap">
   <a class="icl-appbar__name" href="{{ base_url }}/"{% if page.is_homepage %} aria-current="page"{% endif %}><img class="icl-appbar__icon" src="{{ base_url }}/assets/img/icon.png" width="32" height="32" alt="">Snap and Spell</a>
-  <nav aria-label="Snap and Spell">{% for path, label in links.bar %}<a href="{{ base_url }}/{{ path }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <nav aria-label="Snap and Spell">{% for path, label in links.bar %}{{ entry(path, label) }}{% endfor %}</nav>
   <details class="sns-menu">
     <summary>Menu</summary>
-    <ul>{% for path, label in links.bar %}<li><a href="{{ base_url }}/{{ path }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}</ul>
+    <ul>{% for path, label in links.bar %}{{ entry(path, label, "li") }}{% endfor %}</ul>
   </details>
 </div></div>

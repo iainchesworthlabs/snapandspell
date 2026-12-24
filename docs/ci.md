@@ -1039,13 +1039,16 @@ The words that need release 1.1.0.
 <!-- /held-until -->
 ```
 
-`tools/docs/held_sections.py strip` runs in the assembly of `docs.yml`: the section is removed from the built page
+For words that a release makes out of date, such as "Coming soon", use `<!-- only-before 1.1.0 -->` and
+`<!-- /only-before -->`. The page has that section until release 1.1.0, and not from then on.
+
+`tools/docs/held_sections.py strip` runs in the assembly of `docs.yml`: a held section is removed from the built page
 while the released version is older than 1.1.0 (or there is no release), and kept, without the markers, from 1.1.0 on.
 `held_sections.py check` (in every build) fails on a marker that is not closed, a nested one, or a version that is not
 `MAJOR.MINOR.PATCH`. The words are checked in the full build before the removal, so a held section in the home page
 still has to match `docs/site/landing.md`. Nothing holds a section automatically: someone has to add the markers, and
-a page that needs no marker is the owner's discipline, as before. A pull request preview shows held sections, because
-it shows the pages of the branch.
+a page that needs no marker is the owner's discipline, as before. A pull request preview shows the sections of
+both kinds, because it shows the pages of the branch. The home page uses both for release 1.0.0.
 
 ## Documentation site
 
