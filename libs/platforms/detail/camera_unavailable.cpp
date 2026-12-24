@@ -21,8 +21,6 @@ std::expected<void, CameraError> start(const DeviceInfo& /*device*/) {
 
 void stop() {}
 
-void open_permission_settings() {}
-
 std::optional<scan::OwnedFrame> try_pop_latest_frame() {
     return std::nullopt;
 }

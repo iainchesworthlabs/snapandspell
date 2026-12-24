@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -128,6 +129,9 @@ class ScanModel : public QObject {
     Q_PROPERTY(bool cameraCapturing READ cameraCapturing NOTIFY cameraChanged)
     Q_PROPERTY(QString cameraProblem READ cameraProblem NOTIFY cameraChanged)
     Q_PROPERTY(QString readProblem READ readProblem NOTIFY readProblemChanged)
+    // The camera was refused, and this platform has a settings page where a grown-up
+    // can allow it.
+    Q_PROPERTY(bool canOpenCameraSettings READ canOpenCameraSettings NOTIFY cameraChanged)
 
     // The camera the application supplies (Main.qml makes one and sets it): the
     // live view's source and the capture path when it can start. Null when the
@@ -157,11 +161,16 @@ public:
     [[nodiscard]] CameraProblem cameraProblemKind() const noexcept { return camera_problem_; }
     [[nodiscard]] ReadProblem readProblemKind() const noexcept { return read_problem_; }
     [[nodiscard]] CameraSource* cameraSource() const { return camera_source_; }
+    [[nodiscard]] bool canOpenCameraSettings() const;
 
     // How a capture waits for a frame: it looks every `interval_ms` and gives up
     // after `max_polls` looks. The defaults are the screen's patience (a tenth of
     // a second, four seconds); a test shortens them so that it need not wait.
     void setFramePatience(int interval_ms, int max_polls);
+
+    // What opens the device's settings, in place of the platform's own: a test's. Empty
+    // for a platform that has no such page.
+    void setCameraSettings(std::function<void()> open_settings);
 
     // The application's camera, or null to keep using the platform interface.
     // The model does not own it; a source destroyed before the model leaves the
@@ -192,6 +201,9 @@ public:
     // camera that was covered, busy or plugged in since open() is found. Does
     // nothing outside `ready`.
     Q_INVOKABLE void retryCamera();
+    // "Open settings": this app's page in the device's settings, while
+    // canOpenCameraSettings. The camera is tried again, once, when the person comes back.
+    Q_INVOKABLE void openCameraSettings();
 
     // --- the check screen's corrections -------------------------------------
     Q_INVOKABLE bool setTile(int index, const QString& letters);
@@ -215,6 +227,11 @@ public:
     [[nodiscard]] const std::optional<sns::Board>& confirmedBoard() const noexcept {
         return confirmed_;
     }
+
+    // The application's state changed (QGuiApplication::applicationStateChanged, which the
+    // constructor connects): back from the settings, the camera is tried again. Public for
+    // the tests.
+    void applicationStateChanged(Qt::ApplicationState state);
 
 signals:
     void stateChanged();
@@ -253,6 +270,9 @@ private:
     bool camera_capturing_ = false;
     CameraProblem camera_problem_ = CameraProblem::none;
     ReadProblem read_problem_ = ReadProblem::none;
+    std::function<void()> open_settings_;
+    // The person was sent to the settings and has not come back.
+    bool in_settings_ = false;
     // The reader's thread (one, named "scan" in a profile) and the answer it
     // brings back for the frame being read.
     struct ReadResult {

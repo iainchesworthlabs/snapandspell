@@ -1016,6 +1016,12 @@
         <translation>Camera did not start</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>Open settings</source>
+        <extracomment>A button for a grown-up: opens this app&apos;s page in the device&apos;s settings, to allow the camera.</extracomment>
+        <translation>Open settings</translation>
+    </message>
+    <message>
         <location line="+16"/>
         <source>Help me</source>
         <extracomment>The button that lights the tile a word starts on.</extracomment>

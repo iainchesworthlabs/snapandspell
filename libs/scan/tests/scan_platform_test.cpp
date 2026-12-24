@@ -66,7 +66,11 @@ TEST_CASE("a camera that is not listed cannot be started", "[scan][platform]") {
 }
 
 TEST_CASE("sending the person to the settings is always safe to ask", "[scan][platform]") {
-    // Nothing to open on a desktop; it must not throw, and it is not a start.
+    // Where there is a page, a test does not open it on the person's desktop. Where there is
+    // none, asking does nothing: it must not throw, and it is not a start.
+    if (camera::has_permission_settings()) {
+        SKIP("this platform would open its settings");
+    }
     CHECK_NOTHROW(camera::open_permission_settings());
     CHECK_FALSE(camera::is_capturing());
 }

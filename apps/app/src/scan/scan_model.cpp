@@ -2,6 +2,7 @@
 #include "scan_model.hpp"
 
 #include <QFuture>
+#include <QGuiApplication>
 #include <QPromise>
 #include <QVariantMap>
 #include <cstddef>
@@ -81,6 +82,14 @@ ScanModel::ScanModel(QObject* parent) : QObject(parent) {
     frame_timer_.setInterval(kFramePollMs);
     frame_timer_.setSingleShot(false);
     connect(&frame_timer_, &QTimer::timeout, this, &ScanModel::tryFrame);
+    if (sns::platform::camera::has_permission_settings()) {
+        open_settings_ = &sns::platform::camera::open_permission_settings;
+    }
+    // A test may have a QCoreApplication only, which has no state to follow.
+    if (auto* application = qobject_cast<QGuiApplication*>(QCoreApplication::instance())) {
+        connect(application, &QGuiApplication::applicationStateChanged, this,
+                &ScanModel::applicationStateChanged);
+    }
 }
 
 ScanModel::~ScanModel() {
@@ -371,6 +380,7 @@ void ScanModel::stopCamera() {
 
 void ScanModel::close() {
     stopCamera();
+    in_settings_ = false;
     // The screen is going: a read that is under way is not waited for, and the
     // screen is ready (and idle) for the next time it is shown.
     if (state_ == State::reading) {
@@ -626,6 +636,34 @@ void ScanModel::retryCamera() {
     // open() enumerates the devices again (or starts the supplied source again)
     // and says what the camera did; nothing is faked and nothing is kept.
     open();
+}
+
+bool ScanModel::canOpenCameraSettings() const {
+    return open_settings_ && (camera_problem_ == CameraProblem::permission ||
+                              camera_problem_ == CameraProblem::permission_denied);
+}
+
+void ScanModel::setCameraSettings(std::function<void()> open_settings) {
+    open_settings_ = std::move(open_settings);
+    emit cameraChanged();
+}
+
+void ScanModel::openCameraSettings() {
+    if (!canOpenCameraSettings()) {
+        return;
+    }
+    in_settings_ = true;
+    open_settings_();
+}
+
+void ScanModel::applicationStateChanged(Qt::ApplicationState state) {
+    // Only after a trip to the settings, and once: the system's own question also takes
+    // the app out of the front and back, and trying again after a refusal there would
+    // ask it again.
+    if (state == Qt::ApplicationActive && in_settings_) {
+        in_settings_ = false;
+        retryCamera();
+    }
 }
 
 }  // namespace sns::app

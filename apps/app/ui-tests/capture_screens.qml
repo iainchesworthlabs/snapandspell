@@ -538,6 +538,8 @@ TestCase {
         const all = ["tp", "tl", "pp", "pl", "desk"]
         for (const state of ["camera", "no-camera", "check", "letter-picker"])
             add(state, all)
+        add("refused", all)
+        add("refused", ["pp", "pl"], {scale: 1.5})
         for (const state of ["reading", "read-failed", "check-blank", "check-typed", "ringed-question"])
             add(state, ["tp", "tl", "pp", "pl"])
         for (const side of [3, 5, 6])
@@ -583,6 +585,8 @@ TestCase {
         let view
         if (camera)
             fixture.useCamera()
+        else if (state === "refused")
+            fixture.useRefusedCamera()
         else if (state === "check" || state === "letter-picker" || state === "ringed-question") {
             if (state === "ringed-question") {
                 fixture.readDoubtfulBoard()
@@ -598,7 +602,7 @@ TestCase {
         // The mockups' check screen is a camera board with two doubts; the fixture's reading is a 2x2.
         if (state === "check")
             fixture.readDoubtfulBoard()
-        view = make(lagoonScanComponent, {scan: scanModel, assist: assistModel}, data.w, data.h)
+        view = make(lagoonScanComponent, {scan: scanModel, assist: assistModel, behindGate: true}, data.w, data.h)
         wait(100)
         const check = allItems(view).find(item => item.picked !== undefined && item.boardRows !== undefined)
         if (state === "letter-picker")

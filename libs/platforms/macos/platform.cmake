@@ -36,10 +36,12 @@ set(SNS_PLATFORM_SOURCES
     detail/fatal_error_stderr.cpp
     detail/haptics_none.cpp
     detail/window_chrome_none.cpp
+    macos/camera_settings_macos.mm
     macos/paths_macos.cpp
     posix/console_posix.cpp)
 
-set(SNS_PLATFORM_LINK_LIBRARIES "")
+# AppKit opens System Settings at its camera page (camera_settings_macos.mm).
+set(SNS_PLATFORM_LINK_LIBRARIES "-framework AppKit" "-framework Foundation")
 set(SNS_PLATFORM_COMPILE_DEFINITIONS "")
 
 # Where the bundle's Info.plist template, icon and signing entitlements are
@@ -65,6 +67,17 @@ function(sns_platform_configure_app target)
     target_sources(${target} PRIVATE "${SNS_MACOS_PACKAGING_DIR}/AppIcon.icns")
     set_source_files_properties("${SNS_MACOS_PACKAGING_DIR}/AppIcon.icns"
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+    # The camera question in the other languages, as <language>.lproj/InfoPlist.strings in
+    # the bundle's resources. The system shows the property list's English without one.
+    file(GLOB _localized CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/apple/*.lproj/InfoPlist.strings")
+    target_sources(${target} PRIVATE ${_localized})
+    foreach(_strings IN LISTS _localized)
+        cmake_path(GET _strings PARENT_PATH _language)
+        cmake_path(GET _language FILENAME _language)
+        set_source_files_properties("${_strings}" PROPERTIES
+            MACOSX_PACKAGE_LOCATION "Resources/${_language}")
+    endforeach()
 endfunction()
 
 # Nothing to deploy yet: the application bundle gets macdeployqt with the

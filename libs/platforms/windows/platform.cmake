@@ -40,6 +40,7 @@ set(SNS_PLATFORM_APP_ICON "${PROJECT_SOURCE_DIR}/assets/icon/app.ico")
 set(SNS_PLATFORM_SOURCES
     detail/audio_output_none.cpp
     detail/board_reader_portable.cpp
+    detail/camera_settings_none.cpp
     detail/camera_unavailable.cpp
     detail/speech_output_none.cpp
     detail/haptics_none.cpp

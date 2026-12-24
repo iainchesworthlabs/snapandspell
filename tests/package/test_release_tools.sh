@@ -258,6 +258,19 @@ done
 grep -q 'NSCameraUsageDescription' "$repo/libs/platforms/ios/packaging/Info.plist.in" \
   && [ "$(grep -A1 NSCameraUsageDescription "$repo/libs/platforms/ios/packaging/Info.plist.in" | sed -n 2p | sed 's/^ *//')" = "$(grep -A1 NSCameraUsageDescription "$repo/libs/platforms/macos/packaging/Info.plist.in" | sed -n 2p | sed 's/^ *//')" ] \
   && ok "the iOS camera usage text is the macOS one" || bad "the iOS camera usage text differs from the macOS one"
+# Every language either bundle claims has the camera question in it, and no other is left over.
+for platform in ios macos; do
+  "${SNS_PYTHON:-python3}" -I - "$repo" "$platform" <<'PY' && ok "the $platform camera usage text is there in every language" || bad "the $platform camera usage text is missing a language (assets/apple)"
+import pathlib, plistlib, re, sys
+root = pathlib.Path(sys.argv[1])
+plist = (root / "libs/platforms" / sys.argv[2] / "packaging/Info.plist.in").read_text(encoding="utf-8")
+listed = re.search(r"<key>CFBundleLocalizations</key>\s*<array>(.*?)</array>", plist, re.S).group(1)
+claimed = set(re.findall(r"<string>([^<]+)</string>", listed)) - {"en"}
+texts = {p.parent.name.removesuffix(".lproj"): plistlib.loads(p.read_bytes()).get("NSCameraUsageDescription", "")
+         for p in (root / "assets/apple").glob("*.lproj/InfoPlist.strings")}
+sys.exit(claimed != set(texts) or not all("Snap and Spell" in text for text in texts.values()))
+PY
+done
 
 # --- the Android build: the unsigned check's pins and the release job's secrets ----------
 # (tests/platform/check_android.cmake holds the rest: the kit, the NDK, the secrets by name.)
