@@ -71,7 +71,7 @@ Shake the box and the letters fall to make a new board. The board hides a few wo
 
 HOW TO PLAY
 • Each board has a few words to find, with an empty space for each word
-• There are three levels: Starter has short words, Explorer has longer words, and Open accepts each real word that is not on a short block list
+• There are three levels: Starter has short words, Explorer has longer words, and Open accepts each real word that is not on the block list
 • Other real words are bonus words
 • A hint shows where a word starts
 • The game puts the words into families, such as animals, food and colours

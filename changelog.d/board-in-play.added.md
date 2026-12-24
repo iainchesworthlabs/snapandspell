@@ -1,1 +1,0 @@
-**An unfinished board is kept when the app closes.** Play opens it again with the words found. A real board continues when a grown-up sets up the same letters again. If the app cannot save, Pip says so on the play screen, and the dashboard tells the parent. Progress from earlier versions loads as before.

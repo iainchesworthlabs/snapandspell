@@ -530,9 +530,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars, the board in play and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>Diese App speichert nur auf diesem Gerät: die gefundenen Wörter und die Tage, an denen sie gefunden wurden, die Juwelen und Sterne, die früheren Bretter, wie viele Bretter gespielt wurden, wie oft Hilfe genutzt wurde und Ihre Einstellungen.</translation>
+        <translation>Diese App speichert nur auf diesem Gerät: die gefundenen Wörter und die Tage, an denen sie gefunden wurden, die Juwelen und Sterne, das aktuelle Brett, die früheren Bretter, wie viele Bretter gespielt wurden, wie oft Hilfe genutzt wurde und Ihre Einstellungen.</translation>
     </message>
     <message>
         <location line="+2"/>

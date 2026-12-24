@@ -1,1 +1,0 @@
-**Open settings from the board scanner.** When the camera is not allowed, a grown-up who came through the parental gate gets an Open settings button on iPhone, iPad, Mac and Android. The scanner tries the camera again when they return. On iPhone, iPad and Mac, the system's camera question is now in all eight languages.

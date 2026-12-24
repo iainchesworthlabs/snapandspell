@@ -31,7 +31,7 @@ description: "A free word game for children aged 5 to 6. Shake the box, find wor
 <section class="icl-section icl-section--tint" id="parents"><div class="icl-wrap">
 <h2>For grown-ups</h2>
 <ul class="sns-cards">
-<li><h3>Nothing to lose</h3><p>The game never tells your child that they lost. The score never goes down, and there is no clock.</p></li>
+<li><h3>Nothing to lose</h3><p>The game never tells your child that they lost. There is no score and no clock.</p></li>
 <li><h3>You set it up</h3><p>Open For grown-ups, hold the button for two seconds and answer a times-table question. Then choose the level, the size of the board and the quantity of help for your child.</p></li>
 <li><h3>Private by design</h3><p>The game has no account and no network code. What your child does stays on your device.</p></li>
 <li><h3>Before you hand it over</h3><p>The words to find come from lists for young children. Other words are bonus words if they are in a large English dictionary. A block list applies at every level. It contains swear words, slurs, sexual words and crude words. The list matches whole words only, so it cannot catch every word that you do not want.</p></li>
