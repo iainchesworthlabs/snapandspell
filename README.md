@@ -1,4 +1,4 @@
-# SnapAndSpell
+# Snap and Spell
 
 [![CI](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/iainchesworthlabs/snapandspell/actions/workflows/ci.yml)
 [![Coverage: statements](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fiainchesworthlabs%2Fsnapandspell%2Fquality-history%2Fcoverage-line.json)](docs/ci.md#quality-history)
@@ -271,5 +271,5 @@ and Qt is used under the LGPL. Each package states that plainly in its
 the English word list is ENABLE, a separate work that its originators released
 into the public domain (provenance in [data/README.md](data/README.md)).
 
-SnapAndSpell is a project of Iain Chesworth Labs.
+Snap and Spell is a project of Iain Chesworth Labs.
 

@@ -129,6 +129,8 @@ public:
     // The sources must outlive the maker; `recent` is copied.
     GoalBoardMaker(const GoalSources& sources, std::size_t size, Level level, std::uint32_t seed,
                    const RecentTargets& recent = {});
+    GoalBoardMaker(const GoalBoardMaker&) = delete;
+    GoalBoardMaker& operator=(const GoalBoardMaker&) = delete;
     GoalBoardMaker(GoalBoardMaker&&) noexcept;
     GoalBoardMaker& operator=(GoalBoardMaker&&) noexcept;
     ~GoalBoardMaker();
