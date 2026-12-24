@@ -4,7 +4,7 @@
      Validated by that script with appstreamcli (offline). -->
 <component type="desktop-application">
   <id>com.iainchesworthlabs.snapandspell</id>
-  <name>SnapAndSpell</name>
+  <name>Snap and Spell</name>
   <summary>Finds every word on a Boggle board</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
@@ -13,7 +13,7 @@
   </developer>
   <description>
     <p>
-      SnapAndSpell finds every word that can be made on a board of letters by
+      Snap and Spell finds every word that can be made on a board of letters by
       moving from one tile to a neighbouring one without using a tile twice. Play
       the game on a board of dice you shake, or let the solver show you all the
       words you missed.

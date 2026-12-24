@@ -1,6 +1,6 @@
-# SnapAndSpell
+# Snap and Spell
 
-SnapAndSpell finds every word on a Boggle board.
+Snap and Spell finds every word on a Boggle board.
 
 The goal is to hold a real Boggle board up to a webcam, or a phone or tablet
 camera, and have it solve the board, as a learning aid for young children (five

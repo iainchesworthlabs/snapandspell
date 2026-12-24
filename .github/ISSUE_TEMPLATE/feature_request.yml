@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea for SnapAndSpell
+description: Suggest an idea for Snap and Spell
 labels: ["enhancement"]
 body:
   - type: markdown
