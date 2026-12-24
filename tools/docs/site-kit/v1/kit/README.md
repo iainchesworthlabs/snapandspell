@@ -1,4 +1,4 @@
-# icl-site kit v1.1.2
+# icl-site kit v1.2.1
 
 For app repos that publish a page under `https://iainchesworthlabs.com/<slug>/`. Design: `docs/design/` in the icl-site repo.
 
@@ -46,19 +46,23 @@ Publish `/<slug>/icl-app.json` (template: `kit/icl-app.json`) and `/<slug>/theme
 
 | Field | Meaning |
 |---|---|
-| `version` | `1`. |
+| `version` | `2`. Version `1` still works, without the fields and the status marked (2). |
 | `name` | The product name, up to 40 characters. |
 | `family` | `audio`, `games`, `test-equipment` or `pool`. |
 | `summary` | One plain sentence, up to 120 characters. Shown on the card and in the menu. |
 | `tags` | Optional, up to 4 short labels, for example the platforms. |
-| `status` | `available` (default) or `coming-soon` (the page exists, the product is not out yet). |
+| `status` | `available` (default), `beta` (2) or `coming-soon` (the page exists, the product is not out yet). |
+| `price` | Optional (2). Up to 32 characters, for example `Free, open source` or `6.99 USD, once`. |
+| `group` | Optional (2). The group on the home page: `audio`, `test-equipment`, `games` or `house` (Around the house). Without it, the group follows from `family`. |
+| `picture` | Optional (2). A wide screenshot that you publish, with the same path rules as `icon`. The top of the home page shows the picture of the first product in each group that has one. |
+| `link` | Optional (2). The product's repository, `https://github.com/iainchesworthlabs/<name>`. Used only while the product has no page. |
 | `icon` | Optional. A file you publish: `.svg`, `.png` or `.webp`, a path relative to `/<slug>/` such as `icon.svg`. Square. Without it the card shows the first letter of the name in your `--app-primary` colour. |
 | `glyph` | Optional. SVG path data in a 64 by 64 box, drawn in your `--app-on-primary` colour on `--app-primary` (used when there is no `icon`). |
 | `order` | Optional, 0 to 999, default 100. Lower comes first within the family. |
 
 Unknown fields are an error, so a typo does not go unnoticed. The card is coloured by your own `theme.css`: the company site links it and
-sets `data-app="<slug>"` on your card, so you change a colour in one place. The company site reads the manifest when it is deployed;
-a change to your manifest shows up at its next deploy. An app with no manifest keeps the entry the company site holds for it in `data/apps/<slug>.json`.
+sets `data-app="<slug>"` on your card, so you change a colour in one place. The company site reads the manifest every two hours,
+so a change to it shows up within about two hours. An app with no manifest keeps the entry the company site holds for it in `data/apps/<slug>.json`.
 
 ## Rules for app pages
 
@@ -72,6 +76,10 @@ a change to your manifest shows up at its next deploy. An app with no manifest k
 
 ## Changes
 
+- 1.2.1: Aqualink Automate is linked to `/aqualink-automate/` in the header's Products menu and in the footer's Pool management group, where it said "Coming soon". Text and links only; pages built on 1.2.0 still work.
+- 1.2.0: version 2 of `icl-app.json` with `price`, `group`, `picture`, `link` and the status `beta`. Version 1 still works. The stylesheet and the page templates did not change.
+- 1.1.4: on a phone, the artwork of a family tile sits in the bottom corner and not behind the text. Stylesheet only; pages built on 1.1.3 still work.
+- 1.1.3: ICL Forge is linked to `/forge/`. The header's Products menu and the footer now list the same products, with the same text, as the company site did at this version. Text and links only; pages built on 1.1.2 still work.
 - 1.1.2: ARINC Data Loader is linked to `/adl/` in the header's Products menu and in the footer's Test equipment group, where it said "Coming soon". Text only; pages built on 1.1.1 still work.
 - 1.1.1: the Privacy entry of the header menu says "What this site collects" instead of "This site collects no data", because a contact form collects what a visitor types. Text only; pages built on 1.1.0 still work.
 - 1.1.0: header with a Products menu, footer by family, family theme links in the skeleton. New classes only in `icl.css`; pages built on 1.0.0 still work.

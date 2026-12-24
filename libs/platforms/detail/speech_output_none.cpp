@@ -11,6 +11,8 @@ bool speech_output_available() {
     return false;
 }
 
+// The interface returns a string: the browser's build makes the name while it runs.
+// NOLINTNEXTLINE(modernize-use-string-view)
 std::string speech_voice_name() {
     return {};
 }

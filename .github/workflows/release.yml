@@ -350,7 +350,7 @@ jobs:
       # take the suffix below.
       - name: Sign the programs (Windows)
         if: matrix.leg == 'windows'
-        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           mode: ${{ vars.SIGN_WINDOWS || 'false' }}
           files: |
@@ -427,7 +427,7 @@ jobs:
       - name: Sign and name the installer (Windows)
         if: matrix.leg == 'windows'
         id: sign-installer
-        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/sign-windows@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           mode: ${{ vars.SIGN_WINDOWS || 'false' }}
           files: ${{ steps.windows-packages.outputs.installer }}
@@ -496,7 +496,7 @@ jobs:
 
       - name: Check the glibc floor of the package (Linux application)
         if: matrix.leg == 'linux-app'
-        uses: iainchesworthlabs/icl-common-infra/actions/check-glibc-floor@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/check-glibc-floor@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           folder: ${{ runner.temp }}/glibc-floor-app
 
@@ -515,7 +515,7 @@ jobs:
 
       - name: Check the glibc floor of the package (Linux command line)
         if: matrix.leg == 'linux'
-        uses: iainchesworthlabs/icl-common-infra/actions/check-glibc-floor@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/check-glibc-floor@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           folder: ${{ runner.temp }}/glibc-floor-cli
 
@@ -735,7 +735,7 @@ jobs:
       # (docs/ios-signing.md there).
       - name: Import the signing certificate and the provisioning profile
         id: signing
-        uses: iainchesworthlabs/icl-common-infra/actions/import-ios-signing@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/import-ios-signing@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           certificate-base64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
           certificate-password: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
@@ -776,7 +776,7 @@ jobs:
       # `xcodebuild archive` and the App Store export.
       - name: Archive and export the App Store IPA
         id: export
-        uses: iainchesworthlabs/icl-common-infra/actions/export-ios-ipa@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/export-ios-ipa@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           project: ${{ steps.name.outputs.project }}
           scheme: SnapAndSpell
@@ -800,7 +800,7 @@ jobs:
       # declarations of the libraries; and, for a tag or a manual run that asks, the
       # upload to TestFlight.
       - name: Validate with Apple, and upload to TestFlight
-        uses: iainchesworthlabs/icl-common-infra/actions/upload-testflight@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/upload-testflight@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           ipa: ${{ steps.export.outputs.ipa }}
           key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -812,7 +812,7 @@ jobs:
       # runner.
       - name: Remove the signing keychain and the provisioning profile
         if: ${{ always() }}
-        uses: iainchesworthlabs/icl-common-infra/actions/import-ios-signing@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+        uses: iainchesworthlabs/icl-common-infra/actions/import-ios-signing@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           remove: "true"
 
@@ -1005,7 +1005,7 @@ jobs:
           cp "$apk" "android-dist/$stem.apk"
           cp "$aab" "android-dist/$stem.aab"
           # A bundle is signed as a JAR: Google Play refuses one that is not.
-          "$JAVA_HOME/bin/jarsigner" -verify "android-dist/$stem.aab" | grep -q '^jar verified'             || { echo "::error::the AAB is not signed"; exit 1; }
+          "$JAVA_HOME/bin/jarsigner" -verify "android-dist/$stem.aab" | grep '^jar verified' > /dev/null || { echo "::error::the AAB is not signed"; exit 1; }
           echo "SNS_ANDROID_APK=$stem.apk" >> "$GITHUB_ENV"
           ls -l android-dist
 
@@ -1145,12 +1145,12 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/release-publish.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     with:
       artifact-pattern: "package-*"
       generate-sbom: false
       public-key: docs/signing-key.asc
-      title: SnapAndSpell ${{ github.ref_name }}
+      title: Snap and Spell ${{ github.ref_name }}
     secrets:
       REPO_GPG_PRIVATE_KEY: ${{ secrets.REPO_GPG_PRIVATE_KEY }}
       REPO_GPG_PASSPHRASE: ${{ secrets.REPO_GPG_PASSPHRASE }}
@@ -1167,7 +1167,7 @@ jobs:
     needs: [publish]
     if: ${{ !cancelled() && github.ref_type == 'tag' && !contains(github.ref_name, '-') && needs.publish.result == 'success' }}
     permissions: {}
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     secrets:
       RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
       RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}

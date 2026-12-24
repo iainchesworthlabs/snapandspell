@@ -50,7 +50,7 @@ the port. Do not run one on an untrusted network.
 
 ### What to expect
 
-SnapAndSpell is maintained by one person, so there is no guaranteed response
+Snap and Spell is maintained by one person, so there is no guaranteed response
 time and no promised schedule for a fix. Please allow time before you publish
 details: the advisory is where that is agreed.
 

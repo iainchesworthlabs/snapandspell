@@ -9,7 +9,7 @@
 
 | Field | Limit | Text |
 | --- | --- | --- |
-| App name | 30 | `ICL Snap and Spell` — **Owner decides**: Play does not need the "ICL" that makes the name unique on Apple's store; `Snap and Spell` if it is free to use |
+| App name | 30 | `Snap and Spell`, as on the App Store (the owner, 2026-12-24) |
 | Short description | 80 | `Shake the box, find words, collect jewels. No adverts, accounts or purchases.` |
 | Full description | 4,000 | The description in the [App Store listing](app-store.md#description), unchanged |
 | App icon | 512 x 512 PNG | `assets/store/play-icon-512.png` |

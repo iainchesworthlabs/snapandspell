@@ -303,26 +303,30 @@ struct GoalBoardMaker::Work {
     std::uint32_t seed;
     RecentTargets recent;
 
+    Work(const GoalSources& from, std::size_t side, Level at_level, std::uint32_t first_seed,
+         RecentTargets played)
+        : sources(from), size(side), level(at_level), seed(first_seed), recent(std::move(played)) {}
+
     Stage stage = Stage::prepare;
     std::expected<GoalBoard, GoalError> result = std::unexpected(GoalError::no_clean_board);
 
     const DiceSet* dice = nullptr;
-    std::vector<Candidate> candidates{};
+    std::vector<Candidate> candidates;
     std::size_t attempt = 0;
 
-    // The attempt in hand.
-    std::optional<Draw> draw{};
-    std::vector<std::size_t> order{};
+    // The attempt in hand. start_attempt() seeds the draws.
+    Draw draw{0};
+    std::vector<std::size_t> order;
     std::size_t planted = 0;
-    std::optional<Planting> best{};
+    Planting best;  // of the `planted` so far; empty while that is 0
 
     // The filler: the tiles still open, the one being filled, the next letter to
     // try in it and what each tried so far would leave on the board.
     std::array<std::size_t, 26> weights{};
-    std::vector<std::size_t> open{};
+    std::vector<std::size_t> open;
     std::size_t at = 0;
     char letter = 'A';
-    std::vector<std::pair<char, Unwanted>> trials{};
+    std::vector<std::pair<char, Unwanted>> trials;
 
     void prepare();
     void plant();
@@ -373,10 +377,10 @@ void GoalBoardMaker::Work::prepare() {
 }
 
 void GoalBoardMaker::Work::start_attempt() {
-    draw.emplace(seed);
-    order = offering_order(candidates, recent, *draw);
+    draw = Draw(seed);
+    order = offering_order(candidates, recent, draw);
     planted = 0;
-    best.reset();
+    best = Planting{};
     stage = Stage::plant;
 }
 
@@ -392,26 +396,26 @@ void GoalBoardMaker::Work::next_attempt() {
 // One planting. After the last, the tiles the best of them left are put in the
 // order they are to be filled.
 void GoalBoardMaker::Work::plant() {
-    Planting planting = plant_targets(candidates, order, size, target_count(level, size), *draw);
+    Planting planting = plant_targets(candidates, order, size, target_count(level, size), draw);
     planting.unwanted = unwanted_words(planting.grid, sources);
-    if (!best || better(planting, *best)) {
+    if (planted == 0 || better(planting, best)) {
         best = std::move(planting);
     }
     if (++planted < plantings) {
         return;
     }
     // A candidate fits an empty board, so every planting holds at least one.
-    if (best->targets.empty() || best->unwanted.blocked > 0) {
+    if (best.targets.empty() || best.unwanted.blocked > 0) {
         next_attempt();
         return;
     }
     open.clear();
-    for (std::size_t i = 0; i < best->grid.cells.size(); ++i) {
-        if (best->grid.cells[i] == '\0') {
+    for (std::size_t i = 0; i < best.grid.cells.size(); ++i) {
+        if (best.grid.cells[i] == '\0') {
             open.push_back(i);
         }
     }
-    draw->shuffle(std::span(open));
+    draw.shuffle(std::span(open));
     at = 0;
     letter = 'A';
     trials.clear();
@@ -426,7 +430,7 @@ void GoalBoardMaker::Work::fill() {
         stage = Stage::finish;
         return;
     }
-    Grid& grid = best->grid;
+    Grid& grid = best.grid;
     const std::size_t cell = open[at];
     while (letter <= 'Z' && (weights[static_cast<std::size_t>(letter - 'A')] == 0 ||
                              never_filled.contains(letter))) {
@@ -462,7 +466,7 @@ void GoalBoardMaker::Work::fill() {
                 total += weights[static_cast<std::size_t>(tried - 'A')];
             }
         }
-        std::size_t pick = draw->below(total);
+        std::size_t pick = draw.below(total);
         for (const auto& [tried, count] : trials) {
             if (!good(count)) {
                 continue;
@@ -481,7 +485,7 @@ void GoalBoardMaker::Work::fill() {
 }
 
 void GoalBoardMaker::Work::finish() {
-    if (auto board = finish_board(sources, candidates, *best, level)) {
+    if (auto board = finish_board(sources, candidates, best, level)) {
         done(*std::move(board));
         return;
     }
@@ -490,8 +494,7 @@ void GoalBoardMaker::Work::finish() {
 
 GoalBoardMaker::GoalBoardMaker(const GoalSources& sources, std::size_t size, Level level,
                                std::uint32_t seed, const RecentTargets& recent)
-    : work_(new Work{
-          .sources = sources, .size = size, .level = level, .seed = seed, .recent = recent}) {}
+    : work_(std::make_unique<Work>(sources, size, level, seed, recent)) {}
 
 GoalBoardMaker::GoalBoardMaker(GoalBoardMaker&&) noexcept = default;
 GoalBoardMaker& GoalBoardMaker::operator=(GoalBoardMaker&&) noexcept = default;

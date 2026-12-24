@@ -41,7 +41,7 @@ the CLI do not use it). The window links Qt under the LGPL-3.0 and draws its boa
 
 ## The project's own licence
 
-SnapAndSpell is licensed under the GNU General Public License, version 3,
+Snap and Spell is licensed under the GNU General Public License, version 3,
 or (at your option) any later version. The text is in `LICENSE` and is the
 unmodified GPLv3. `vcpkg.json` says `GPL-3.0-or-later`, and so does this page.
 
@@ -53,16 +53,13 @@ unmodified GPLv3. `vcpkg.json` says `GPL-3.0-or-later`, and so does this page.
 - **Not covered by that statement:** the third-party components below, and the
   code from before the licence was chosen ([History](#history)).
 - **App stores.** Nothing has been released to a store yet. The release workflow can send an iOS build
-  to TestFlight and make a signed Android bundle, so the question below is now live.
+  to TestFlight and make a signed Android bundle, and the owner has cleared the licences for it ([App stores](#app-stores)).
 
 ## App stores
 
-This section lists what is open. It decides nothing.
-
-Decided 2026-12-12 by the owner: the recommendation is accepted. Internal TestFlight goes ahead; legal advice on the GPL
-and a statically linked Qt is taken **before external testing or any public release**. The legal question itself, and
-the questions below, remain the owner's and are open. **Confirmed by the owner on 2026-12-16:** the approach is
-approved: get the advice before external testing or release; internal TestFlight needs none.
+**Closed 2026-12-24 by the owner:** the GPL, Qt and the App Store have been checked and are fine, so the licences do not
+hold back external testing or a public release on the App Store. This replaces the decision of 2026-12-12 to take advice
+first. The facts and the questions that were asked stay here as the record.
 
 Facts:
 
@@ -79,7 +76,7 @@ Facts:
 - The word list is in the public domain, and the typefaces are under the SIL Open Font License; neither adds to
   the question [V], [I].
 
-Open questions for the owner:
+The questions that were asked (1 to 3 are closed by the owner's answer above; 4, on Google Play, was not part of it):
 
 1. **May this program go on the App Store as it is?** As the only author you cannot infringe your own
    copyright, but the terms you publish it under tell others what they may do. Do you want to add an app store
@@ -102,7 +99,7 @@ The analysis behind these for a sibling project is in Cubeulator's
 
 | Component | Licence | Role | In a build you distribute |
 | --- | --- | --- | --- |
-| SnapAndSpell (`libs/`, `apps/`, `tests/`, `tools/`, `cmake/`, `docs/`) | GPL-3.0-or-later [V] | This project | Yes |
+| Snap and Spell (`libs/`, `apps/`, `tests/`, `tools/`, `cmake/`, `docs/`) | GPL-3.0-or-later [V] | This project | Yes |
 | `apps/app/translations/*.ts` (the interface's catalogues) | GPL-3.0-or-later, the project's own text [V] | The eight languages' wording | Yes, compiled into the application |
 | vcpkg (the labs' fork, a separate clone found through `VCPKG_ROOT`) | MIT, Copyright Microsoft Corporation [V: `LICENSE.txt` in the vcpkg clone] | Fetches and builds dependencies | No: a build tool |
 | vcpkg helper ports `vcpkg-cmake`, `vcpkg-cmake-config` | MIT [V: installed `share/*/copyright`] | Build helpers | No |
@@ -309,4 +306,4 @@ the last commit of the original Win32 and DirectShow program.
   eventually chosen.
 - The origin and terms of the 2013 word lists, and, if the history were ever
   published with them in, whether it may be.
-- Anything to do with an app store, before a submission.
+- Google Play, if confirmation is wanted for it too. The App Store is closed ([App stores](#app-stores)).

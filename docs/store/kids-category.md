@@ -83,7 +83,7 @@ only the first half", the assistive-technology case, "the area shuts when the ap
 | Only SDKs approved for child-directed use | There is no SDK. Qt is a UI toolkit that sends nothing | No third-party service code; `NOTICES.txt` |
 | Disclose personal and sensitive data from children, SDKs included (the camera is a sensitive sensor) | The camera is used on the device and its frames are not collected or shared. **Our reading** is that a frame read in memory and dropped is not "collected" for the Data safety form; the Play Console help for the form was not reached, so the owner confirms it there | `docs/privacy.md`; scanner design |
 | Ads only from self-certified SDKs, no interest-based ads | No ads | No ad code |
-| COPPA, GDPR and other laws apply | No data is collected, so the duties that start with collection do not arise. Legal advice on the licence (not on privacy) is a separate open matter | [Licensing](../licensing.md#app-stores) |
+| COPPA, GDPR and other laws apply | No data is collected, so the duties that start with collection do not arise. The licence is a separate matter, closed by the owner on 2026-12-24 | [Licensing](../licensing.md#app-stores) |
 | A privacy policy, linked in Play Console and in the app, even when nothing is collected | Both | [listing](google-play.md) |
 | Prominent in-app disclosure before a sensitive permission when it is not expected | The scan screen says what the camera is for before the system asks, and the Android system dialog follows. The manifest has no rationale text of its own: Android's permission dialog has none | `ScanWording.readyHint`, the "Place" step |
 | An AR safety warning if the app has AR | It is not AR: the camera reads letters on a real board and shows no virtual objects | n/a |
@@ -117,8 +117,6 @@ The owner still has to:
   edited).
 - Try the gate with children, and the whole app with a child in the age band, before the store shows it
   ([design](../design/dashboard.md)).
-- Take legal advice on the licence before external testing or public release (decided 2026-12-12; the question
-  itself is open: [Licensing](../licensing.md#app-stores)).
 - Check these rules again on the day of submission. Apple says later updates must keep meeting them.
 
 What this audit could not check: anything inside App Store Connect or Play Console, Apple's validation of the

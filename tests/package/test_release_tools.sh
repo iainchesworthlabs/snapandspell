@@ -76,7 +76,7 @@ printf '{\n  "version": "1.2.3"\n}\n' > "$fixture/vcpkg.json"
 # workflow; the fingerprint a reader trusts is the one in SECURITY.md.
 echo "docs/signing-key.asc"
 key="$repo/docs/signing-key.asc"
-if head -n 1 "$key" | grep -q 'BEGIN PGP PUBLIC KEY BLOCK' && ! grep -q 'PRIVATE KEY' "$key"; then ok "it is a public key block and holds no private key"; else bad "docs/signing-key.asc is not a public key block, or holds a private key"; fi
+if head -n 1 "$key" | grep 'BEGIN PGP PUBLIC KEY BLOCK' > /dev/null && ! grep -q 'PRIVATE KEY' "$key"; then ok "it is a public key block and holds no private key"; else bad "docs/signing-key.asc is not a public key block, or holds a private key"; fi
 if command -v gpg >/dev/null 2>&1; then
   mkdir -m 700 "$work/gnupg"
   fingerprint="$(GNUPGHOME="$work/gnupg" gpg --batch --quiet --show-keys --with-colons "$key" 2>/dev/null | awk -F: '/^fpr:/ {print $10; exit}')"
@@ -156,7 +156,7 @@ for platform in windows linux macos; do
     bad "the $platform Qt kit in release.yml differs from toolchain-versions.json ($kit_host $kit_arch $kit_dir)"
   fi
 done
-if grep -E '^\s*(-\s*)?uses:\s*[^./ ]' "$workflow" | grep -Ev '@[0-9a-f]{40}( |$)' | grep -q .; then
+if grep -E '^\s*(-\s*)?uses:\s*[^./ ]' "$workflow" | grep -Ev '@[0-9a-f]{40}( |$)' | grep . > /dev/null; then
   bad "an action in release.yml is not pinned to a full commit SHA"
 else
   ok "every action is pinned to a full commit SHA"
@@ -173,7 +173,7 @@ grep -q 'persist-credentials: false' "$workflow" && ok "checkouts do not persist
 ios_secrets='IOS_DIST_CERT_P12_BASE64|IOS_DIST_CERT_PASSWORD|IOS_PROVISIONING_PROFILE_BASE64|APPSTORE_API_KEY_ID|APPSTORE_API_ISSUER_ID|APPSTORE_API_PRIVATE_KEY'
 android_secrets='ANDROID_KEYSTORE_BASE64|ANDROID_KEYSTORE_PASSWORD|ANDROID_KEY_ALIAS|ANDROID_KEY_PASSWORD'
 windows_secrets='WIN_TESTSIGN_PFX_BASE64|WIN_TESTSIGN_PFX_PASSWORD'
-if grep -E 'secrets\.' "$workflow" | grep -Ev "REPO_GPG_PRIVATE_KEY|REPO_GPG_PASSPHRASE|RELEASE_BOT_APP_ID|RELEASE_BOT_PRIVATE_KEY|MACOS_CERTIFICATE|MACOS_SIGN_IDENTITY|NOTARY_APPLE_ID|NOTARY_TEAM_ID|NOTARY_PASSWORD|$ios_secrets|$android_secrets|$windows_secrets" | grep -q .; then bad "release.yml uses a secret other than the organisation's release secrets and the macOS, iOS, Android and Windows signing secrets"; else ok "the only secrets are the organisation's four release secrets, the macOS ones, the six iOS ones (the Apple certificate, its profile and the App Store Connect key), the four Android ones and the two Windows test-signing ones"; fi
+if grep -E 'secrets\.' "$workflow" | grep -Ev "REPO_GPG_PRIVATE_KEY|REPO_GPG_PASSPHRASE|RELEASE_BOT_APP_ID|RELEASE_BOT_PRIVATE_KEY|MACOS_CERTIFICATE|MACOS_SIGN_IDENTITY|NOTARY_APPLE_ID|NOTARY_TEAM_ID|NOTARY_PASSWORD|$ios_secrets|$android_secrets|$windows_secrets" | grep . > /dev/null; then bad "release.yml uses a secret other than the organisation's release secrets and the macOS, iOS, Android and Windows signing secrets"; else ok "the only secrets are the organisation's four release secrets, the macOS ones, the six iOS ones (the Apple certificate, its profile and the App Store Connect key), the four Android ones and the two Windows test-signing ones"; fi
 # Windows signing (docs/releasing.md, "Windows signing"): the test-signing certificate reaches the
 # shared sign-windows action and nothing else, and every use of the mode is the repository variable,
 # read as false when it is unset.
@@ -194,7 +194,7 @@ if [ "$glibc_legs" = "'linux' 'linux-app' " ]; then ok "both Linux legs check th
 web_workflow="$repo/.github/workflows/web-build.yml"
 if grep -q 'uses: ./.github/workflows/web-build.yml' "$workflow" && grep -q 'artifact-name: package-web' "$workflow" \
   && grep -q '^  workflow_call:' "$web_workflow"; then ok "the release calls web-build.yml, which can be called, and names its artifact package-web"; else bad "the release does not call web-build.yml as package-web"; fi
-if awk '/^  assemble:/{f=1} f && /needs:/{print; exit}' "$workflow" | grep -q '\bweb\b'; then ok "the assemble job waits for the web bundle"; else bad "the assemble job does not wait for the web bundle"; fi
+if awk '/^  assemble:/{f=1} f && /needs:/{print; exit}' "$workflow" | grep '\bweb\b' > /dev/null; then ok "the assemble job waits for the web bundle"; else bad "the assemble job does not wait for the web bundle"; fi
 
 # --- the iOS job: its secrets, its kit and what it hands to the assemble job ---------
 echo "release.yml, iOS"
@@ -223,7 +223,7 @@ for file in "$workflow" "$repo/.github/workflows/ios-build.yml"; do
   grep -q "cmakeVersion: \"$cmake_pin\"" "$file" && grep -q "ninjaVersion: \"$ninja_pin\"" "$file" && grep -q "uses: $qt_action" "$file" \
     && grep -q "version: \"$qt_version\"" "$file" && grep -q "modules: \"$qt_modules\"" "$file" && grep -q "aqtsource: \"$aqt_source\"" "$file" \
     && ok "$name pins CMake, Ninja and Qt as toolchain-versions.json does" || bad "$name's toolchain pins differ from toolchain-versions.json"
-  if grep -E '^\s*(-\s*)?uses:\s*[^./ ]' "$file" | grep -Ev '@[0-9a-f]{40}( |$)' | grep -q .; then bad "an action in $name is not pinned to a full commit SHA"; else ok "$name pins every action to a full commit SHA"; fi
+  if grep -E '^\s*(-\s*)?uses:\s*[^./ ]' "$file" | grep -Ev '@[0-9a-f]{40}( |$)' | grep . > /dev/null; then bad "an action in $name is not pinned to a full commit SHA"; else ok "$name pins every action to a full commit SHA"; fi
   grep -Eq '^permissions: \{\}$' "$file" && ok "$name has no permissions at the top level" || bad "$name has top-level permissions"
 done
 # The iOS signing, export and upload are icl-common-infra's actions, and the key reaches nothing else.
@@ -231,22 +231,22 @@ grep -q 'actions/import-ios-signing@[0-9a-f]\{40\}' "$workflow" && grep -q 'acti
   && ok "the iOS job signs with the shared import-ios-signing and export-ios-ipa actions" || bad "the iOS job does not use the shared signing actions"
 if awk '/^[ \t]*- /{u=""} /^[ \t]*(-[ \t]*)?uses:/{u=$0} /secrets\.IOS_/ && u !~ /import-ios-signing@/ && !/IOS_[A-Z0-9_]*:/ {print; bad=1} END{exit bad}' "$workflow" >/dev/null; then ok "the iOS secrets go to the shared import action and to the check of their names"; else bad "an iOS secret is used outside the shared action"; fi
 if awk '/^[ \t]*- /{u=""} /^[ \t]*(-[ \t]*)?uses:/{u=$0} /secrets\.APPSTORE_/ && u !~ /upload-testflight@/ && !/APPSTORE_[A-Z0-9_]*:/ {print; bad=1} END{exit bad}' "$workflow" >/dev/null; then ok "the App Store Connect key goes only to the shared upload action and to the check of its names"; else bad "an App Store Connect secret is used outside the shared upload action"; fi
-if grep -E 'secrets\.' "$repo/.github/workflows/ios-build.yml" | grep -q .; then bad "ios-build.yml (the unsigned check) uses a secret"; else ok "ios-build.yml uses no secret"; fi
+if grep -E 'secrets\.' "$repo/.github/workflows/ios-build.yml" | grep . > /dev/null; then bad "ios-build.yml (the unsigned check) uses a secret"; else ok "ios-build.yml uses no secret"; fi
 # What App Store Connect and TestFlight need of the iOS build (docs/ios-install.md): the build number is a
 # cache variable the workflow gives the number of the run, the property list says it uses no encryption of
 # its own, the iPad is available in all four orientations (so UIRequiresFullScreen is not needed), and the
 # 1024 pixel icon has no alpha channel (colour type 2, RGB: the byte at offset 25 of a PNG).
 grep -q 'SNS_IOS_BUILD_NUMBER' "$repo/libs/platforms/ios/platform.cmake" && grep -q 'SNS_IOS_BUILD_NUMBER=' "$workflow" \
   && ok "the iOS build number is a cache variable, and the release job gives it the number of the run" || bad "the iOS build number is not wired from the release job"
-grep -A1 'ITSAppUsesNonExemptEncryption' "$repo/libs/platforms/ios/packaging/Info.plist.in" | grep -q '<false/>' \
+grep -A1 'ITSAppUsesNonExemptEncryption' "$repo/libs/platforms/ios/packaging/Info.plist.in" | grep '<false/>' > /dev/null \
   && ok "Info.plist says the program uses no encryption of its own" || bad "Info.plist does not set ITSAppUsesNonExemptEncryption to false"
 [ "$(grep -c 'UIInterfaceOrientation' "$repo/libs/platforms/ios/packaging/Info.plist.in")" -ge 7 ] \
   && ok "the iPad is available in every orientation, so the app does not need UIRequiresFullScreen" || bad "the iPad orientations changed: does the app now need UIRequiresFullScreen?"
 icon="$repo/libs/platforms/ios/packaging/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
 [ "$(od -An -tu1 -j25 -N1 "$icon" | tr -d ' ')" = 2 ] && ok "the 1024 pixel app icon has no alpha channel" || bad "the app icon has an alpha channel, which App Store Connect refuses"
 # iOS is distributed through TestFlight only: an IPA that lists devices would publish them in a public repository.
-if grep -n 'ad-hoc\|ad hoc\|itms-services\|manifest.plist\|IOS_IPA_ON_RELEASE\|RELEASE_WITHOUT_IOS\|package-ios' "$workflow" | grep -v '^[0-9]*: *#' | grep -q .; then bad "release.yml still has an ad-hoc iOS path"; else ok "release.yml has no ad-hoc iOS path (no manifest, no itms-services link, no IPA on the release)"; fi
-if grep -q 'upload-artifact' <(sed -n '/^  ios:/,/^  android:/p' "$workflow") && sed -n '/^  ios:/,/^  android:/p' "$workflow" | grep -q 'name: ios-adhoc\|name: package-ios'; then bad "the iOS job keeps an IPA that could list devices"; else ok "the iOS job keeps no IPA that lists devices"; fi
+if grep -n 'ad-hoc\|ad hoc\|itms-services\|manifest.plist\|IOS_IPA_ON_RELEASE\|RELEASE_WITHOUT_IOS\|package-ios' "$workflow" | grep -v '^[0-9]*: *#' | grep . > /dev/null; then bad "release.yml still has an ad-hoc iOS path"; else ok "release.yml has no ad-hoc iOS path (no manifest, no itms-services link, no IPA on the release)"; fi
+if grep -q 'upload-artifact' <(sed -n '/^  ios:/,/^  android:/p' "$workflow") && sed -n '/^  ios:/,/^  android:/p' "$workflow" | grep 'name: ios-adhoc\|name: package-ios' > /dev/null; then bad "the iOS job keeps an IPA that could list devices"; else ok "the iOS job keeps no IPA that lists devices"; fi
 grep -q 'method: app-store' "$workflow" && grep -q 'actions/upload-testflight@[0-9a-f]\{40\}' "$workflow" && grep -q "vars.SIGN_IOS_UPLOAD == 'true'" "$workflow" \
   && ok "the iOS job exports for the App Store, uploads with the shared action and runs only when SIGN_IOS_UPLOAD is true" || bad "the iOS job is not the TestFlight job"
 
@@ -277,9 +277,9 @@ done
 echo "android-build.yml"
 file="$repo/.github/workflows/android-build.yml"
 grep -q "cmakeVersion: \"$cmake_pin\"" "$file" && grep -q "ninjaVersion: \"$ninja_pin\"" "$file" && grep -q "uses: $qt_action" "$file"   && ok "android-build.yml pins CMake, Ninja and the Qt action as toolchain-versions.json does" || bad "android-build.yml's toolchain pins differ from toolchain-versions.json"
-if grep -E '^\s*(-\s*)?uses:\s*[^./ ]' "$file" | grep -Ev '@[0-9a-f]{40}( |$)' | grep -q .; then bad "an action in android-build.yml is not pinned to a full commit SHA"; else ok "android-build.yml pins every action to a full commit SHA"; fi
+if grep -E '^\s*(-\s*)?uses:\s*[^./ ]' "$file" | grep -Ev '@[0-9a-f]{40}( |$)' | grep . > /dev/null; then bad "an action in android-build.yml is not pinned to a full commit SHA"; else ok "android-build.yml pins every action to a full commit SHA"; fi
 grep -Eq '^permissions: \{\}$' "$file" && ok "android-build.yml has no permissions at the top level" || bad "android-build.yml has top-level permissions"
-if grep -E 'secrets\.' "$file" | grep -q .; then bad "android-build.yml (the debug-signed build) uses a secret"; else ok "android-build.yml uses no secret"; fi
+if grep -E 'secrets\.' "$file" | grep . > /dev/null; then bad "android-build.yml (the debug-signed build) uses a secret"; else ok "android-build.yml uses no secret"; fi
 grep -q 'name: package-android' "$workflow" && ok "the Android packages are uploaded as package-android, which the assemble job downloads with the other packages" || bad "package-android is not uploaded by release.yml"
 
 echo

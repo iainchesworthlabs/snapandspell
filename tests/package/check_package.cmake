@@ -61,6 +61,14 @@ _expect(CPACK_PACKAGE_CONTACT "Iain Chesworth")
 _expect(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/iainchesworthlabs/snapandspell")
 _expect(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Finds every word on a Boggle board")
 
+# The Windows installer shows the name in words; only file names use CPACK_PACKAGE_NAME.
+if("NSIS" IN_LIST CPACK_GENERATOR)
+    _expect(CPACK_NSIS_PACKAGE_NAME "Snap and Spell")
+    if(EXPECT_APP)
+        _expect(CPACK_PACKAGE_EXECUTABLES "SnapAndSpell;Snap and Spell")
+    endif()
+endif()
+
 # CPack refuses to package a Tracy build unless a development package is asked
 # for by name (cmake/PackagePreflight.cmake): the script has to be wired in, and
 # CPack has to be told whether this build has Tracy.

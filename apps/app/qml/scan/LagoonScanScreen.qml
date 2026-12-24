@@ -240,7 +240,11 @@ FocusScope {
             y: root.wide ? Math.max(prompt.height + LagoonTheme.space4,
                                     (finderStage.height - height) / 2 + (root.shortWindow ? 12 : 0))
                          : finderStage.height - height - finderStage.bottomGap - 6
-            spacing: root.compact || root.shortWindow ? LagoonTheme.space3 : LagoonTheme.space4
+            // Big text in a window that is not tall (900 x 620 at 150%) has the frame's hint and two
+            // buttons that are 92 high to fit beside the title: the closer spacing is what keeps the
+            // last button inside the window whatever a platform's font makes of the title.
+            spacing: root.compact || root.shortWindow || (root.bigText && root.height < 700)
+                     ? LagoonTheme.space3 : LagoonTheme.space4
 
             // How to hold the board for the best reading; the window that is short of room, or has large text, goes without.
             LagoonLabel {

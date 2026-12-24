@@ -110,6 +110,30 @@ QVariantList QuickGoals::answers(sns::app::GoalModel* game) const {
     return goal_answers(board->targets, game->columns());
 }
 
+int QuickGoals::seedWith(const QString& level, int size, int goalWords, int bonusWords,
+                         int last) const {
+    const auto parsed = sns::level_from_string(sns::app::to_utf8(level));
+    if (!parsed || size < 1) {
+        return -1;
+    }
+    for (int seed = 1; seed <= last; ++seed) {
+        const auto board = sns::make_goal_board(sources(), static_cast<std::size_t>(size), *parsed,
+                                                static_cast<std::uint32_t>(seed));
+        if (!board || board->targets.size() < static_cast<std::size_t>(goalWords)) {
+            continue;
+        }
+        const auto bonus =
+            std::ranges::count_if(board->words, [&board](const sns::FoundWord& found) {
+                return std::ranges::find(board->targets, found.word, &sns::GoalTarget::word) ==
+                       board->targets.end();
+            });
+        if (bonus >= bonusWords) {
+            return seed;
+        }
+    }
+    return -1;
+}
+
 QVariantList QuickGoals::answersOn(sns::app::GoalModel* game) const {
     const auto level = sns::level_from_string(sns::app::to_utf8(game->boardLevel()));
     if (!level) {
