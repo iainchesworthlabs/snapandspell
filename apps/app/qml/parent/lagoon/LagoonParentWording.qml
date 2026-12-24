@@ -105,6 +105,69 @@ QtObject {
         return qsTr("The game gave help for %1 of %2 goal words.").arg(shown).arg(found);
     }
 
+    //: The heading over the firsts of this week, for example the first word with 5 letters.
+    readonly property string firstsHeading: qsTr("New this week")
+
+    // "First word with 5 letters: train."
+    function firstOfLength(letters, word) {
+        //: %1 is a number, 4 or more; %2 is the English word that was found.
+        return qsTr("First word with %1 letters: %2.").arg(letters).arg(word);
+    }
+
+    // "First word in Animals: cat."
+    function firstInFamily(key, word) {
+        //: %1 is the name of a word family, for example "Animals"; %2 is the English word that was found.
+        return qsTr("First word in %1: %2.").arg(familyName(key)).arg(word);
+    }
+
+    //: The heading over the ideas for a grown-up and a child, away from the game.
+    readonly property string ideasHeading: qsTr("Ideas to try together")
+
+    // Something to do away from the game, for a word family. The rules of the other sentences hold: it is
+    // a suggestion to look for things together, and says nothing of what was not found.
+    function familyIdea(key) {
+        switch (key) {
+        case "animals":
+            return qsTr("Name the animals you see outside or in a book.");
+        case "body":
+            return qsTr("Point to parts of the body and name them.");
+        case "clothes":
+            return qsTr("Name the clothes as your child gets dressed.");
+        case "colors":
+            return qsTr("Choose a colour and look for things that have it.");
+        case "family":
+            return qsTr("Look at family photos and name the people in them.");
+        case "food":
+            return qsTr("Name the foods at your next meal.");
+        case "home":
+            return qsTr("Choose a room and name the things in it.");
+        case "nature":
+            return qsTr("Go outside and name the things you see in nature.");
+        case "shapes":
+            return qsTr("Look for shapes in your home and name them.");
+        case "transport":
+            return qsTr("Name the vehicles you see on the street.");
+        default:
+            return "";
+        }
+    }
+
+    function lettersIdea(letters) {
+        //: %1 is two English letters, for example "sh".
+        return qsTr("Look for more words that start with %1.").arg(letters);
+    }
+
+    function spellIdea(word) {
+        //: %1 is an English word found this week.
+        return qsTr("Say the word %1, then spell it.").arg(word);
+    }
+
+    // Under an idea, the word it comes from.
+    function ideaFrom(word) {
+        //: %1 is an English word found this week.
+        return qsTr("This week's words include %1.").arg(word);
+    }
+
     // The heading of the sheet that asks before a reset: the button's own words, as a question.
     function question(label) {
         //: %1 is the name of a reset button, for example "Clear boards and finds".

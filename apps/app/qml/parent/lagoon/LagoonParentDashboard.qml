@@ -5,11 +5,11 @@ import QtQuick.Layouts
 import SnapAndSpell.Lagoon
 
 // What a parent sees: the one thing to do first (play with a real board), then what the play has made:
-// this week, the level, the goal words by family and the sounds. Observations and never assessments: no
-// time on screen, no streak, no comparison, no grade.
+// this week and its firsts, the level, the goal words by family, ideas to try and the sounds.
+// Observations and never assessments: no time on screen, no streak, no comparison, no grade.
 //
 // One column in an upright window; in a wide one the action, the week and the level are on the leading
-// side and the families and the sounds on the other.
+// side and the families, the ideas and the sounds on the other.
 Item {
     id: root
 
@@ -29,6 +29,8 @@ Item {
     readonly property var goalWeek: goals ? controller.goalWeek
                                           : ({boardsCleared: 0, jewels: 0, stars: 0, helped: 0, newWords: 0})
     readonly property var families: goals ? controller.goalFamilies : []
+    readonly property var firsts: goals ? controller.goalFirsts : []
+    readonly property var ideas: goals ? controller.goalIdeas : []
     readonly property bool goalWeekPlayed: goalWeek.boardsCleared + goalWeek.jewels + goalWeek.stars
                                            + goalWeek.newWords > 0
     readonly property bool weekPlayed: week.played || goalWeekPlayed
@@ -207,6 +209,26 @@ Item {
                     }
                 }
 
+                // What was found for the first time ever this week.
+                LagoonParentCard {
+                    objectName: "firstsCard"
+                    Layout.fillWidth: true
+                    compact: root.compact
+                    visible: root.firsts.length > 0
+                    title: LagoonParentWording.firstsHeading
+
+                    Repeater {
+                        model: root.firsts
+
+                        Line {
+                            required property var modelData
+                            text: modelData.family.length > 0
+                                ? LagoonParentWording.firstInFamily(modelData.family, modelData.word)
+                                : LagoonParentWording.firstOfLength(modelData.letters, modelData.word)
+                        }
+                    }
+                }
+
                 LagoonParentCard {
                     id: levelCard
                     objectName: "levelCard"
@@ -271,7 +293,7 @@ Item {
                 }
             }
 
-            // --- the other side: the families and the sounds ---------------------
+            // --- the other side: the families, the ideas and the sounds ----------
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
@@ -284,6 +306,45 @@ Item {
                     compact: root.compact
                     visible: root.goals
                     families: root.families
+                }
+
+                // Suggestions for the two of them, each from a word found this week.
+                LagoonParentCard {
+                    objectName: "ideasCard"
+                    Layout.fillWidth: true
+                    compact: root.compact
+                    visible: root.ideas.length > 0
+                    title: LagoonParentWording.ideasHeading
+
+                    Repeater {
+                        model: root.ideas
+
+                        ColumnLayout {
+                            id: idea
+                            required property var modelData
+
+                            Layout.fillWidth: true
+                            spacing: 0
+
+                            Line {
+                                text: {
+                                    switch (idea.modelData.kind) {
+                                    case "family":
+                                        return LagoonParentWording.familyIdea(idea.modelData.family);
+                                    case "letters":
+                                        return LagoonParentWording.lettersIdea(idea.modelData.letters);
+                                    default:
+                                        return LagoonParentWording.spellIdea(idea.modelData.word);
+                                    }
+                                }
+                            }
+                            // The idea to spell a word has the word in it.
+                            Caption {
+                                visible: idea.modelData.kind !== "spell"
+                                text: LagoonParentWording.ideaFrom(idea.modelData.word)
+                            }
+                        }
+                    }
                 }
 
                 LagoonParentCard {

@@ -581,11 +581,25 @@ TEST_CASE("the parent area sets the goal level, reads the families and resets th
     CHECK(week.value("helped").toInt() == 1);
     CHECK(week.value("newWords").toInt() == 2);
 
+    // "cat" is the first animal, and was found with the help shown.
+    REQUIRE(parent.goalFirsts().size() == 1);
+    const QVariantMap first = parent.goalFirsts().constFirst().toMap();
+    CHECK(first.value("family").toString() == "animals");
+    CHECK(first.value("word").toString() == "cat");
+    const QVariantList ideas = parent.goalIdeas();
+    REQUIRE(ideas.size() == 2);
+    CHECK(ideas.at(0).toMap().value("kind").toString() == "family");
+    CHECK(ideas.at(0).toMap().value("family").toString() == "animals");
+    CHECK(ideas.at(1).toMap().value("kind").toString() == "spell");
+    CHECK(ideas.at(1).toMap().value("word").toString() == "cat");
+
     parent.resetBoardsAndFinds();
     CHECK(parent.goalWeek().value("boardsCleared").toInt() == 0);
     CHECK(fixture.goals.store.data().jewels == 1);
     parent.resetStarsAndStickers();
     CHECK(fixture.goals.store.data().jewels == 0);
+    CHECK(parent.goalFirsts().isEmpty());
+    CHECK(parent.goalIdeas().isEmpty());
     CHECK(parent.goalLevel() == "explorer");
 }
 

@@ -383,6 +383,37 @@ TestCase {
         verify(!textsShown(view).some(text => text === ParentWording.weekSentence(0, 0, 0)))
     }
 
+    function test_theDashboardShowsTheFirstsAndTheIdeasOfTheWeek() {
+        fixture.resetParentWithEmptyStore()
+        fixture.useParentGoals(true)
+        const view = area()
+        openGate(view)
+
+        const firsts = parentController.goalFirsts
+        compare(firsts.map(first => first.family), ["animals", "colors", "food"])
+        verify(says(view, LagoonParentWording.firstsHeading))
+        verify(says(view, LagoonParentWording.firstInFamily("animals", "ant")))
+        verify(says(view, "First word in Animals: ant."))
+        compare(LagoonParentWording.firstOfLength(5, "train"), "First word with 5 letters: train.")
+
+        // Six animals, the most of any family; and "ant" was found with the help shown.
+        compare(parentController.goalIdeas.map(idea => idea.kind), ["family", "spell"])
+        verify(says(view, LagoonParentWording.ideasHeading))
+        verify(says(view, LagoonParentWording.familyIdea("animals")))
+        verify(says(view, LagoonParentWording.ideaFrom("ant")))
+        verify(says(view, LagoonParentWording.spellIdea("ant")))
+    }
+
+    // Every family the library names has an idea of its own.
+    function test_everyFamilyHasAnIdea() {
+        fixture.useParentGoals(false)
+        const families = parentController.goalFamilies.map(entry => entry.family).filter(key => key !== "")
+        compare(families.length, 10)
+        const ideas = families.map(key => LagoonParentWording.familyIdea(key))
+        verify(ideas.every(text => text.length > 0))
+        compare(new Set(ideas).size, 10)
+    }
+
     function test_anEmptyDashboardSaysNothingWasPlayed() {
         fixture.resetParentWithEmptyStore()
         fixture.useParentGoals(false)
@@ -390,6 +421,8 @@ TestCase {
         openGate(view)
 
         compare(named(view, "weekCard").visible, false)
+        compare(named(view, "firstsCard").visible, false)
+        compare(named(view, "ideasCard").visible, false)
         verify(says(view, LagoonParentWording.familiesHeading))
         compare(named(view, "family_animals").Accessible.name,
                 LagoonParentWording.familyName("animals") + ": " + ParentWording.notMetYet)

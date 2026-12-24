@@ -18,6 +18,7 @@
 #include "qt_text.hpp"
 #include "sns/dashboard.hpp"
 #include "sns/game_rules.hpp"
+#include "sns/goal_report.hpp"
 #include "sns/profiling.hpp"
 #include "sns/scoring.hpp"
 #include "sns/settings.hpp"
@@ -279,15 +280,66 @@ QVariantList ParentController::goalFamilies() const {
     return list;
 }
 
-QVariantMap ParentController::goalWeek() const {
-    if (goals_ == nullptr) {
-        return {};
-    }
+sns::Day ParentController::weekFirst() const {
     const sns::Day today =
         today_ ? today_() : static_cast<sns::Day>(QDate::currentDate().toJulianDay() - 2440588);
     const int first_day =
         first_day_of_week_ > 0 ? first_day_of_week_ : static_cast<int>(QLocale().firstDayOfWeek());
-    const sns::Day start = sns::week_start(today, first_day);
+    return sns::week_start(today, first_day);
+}
+
+QVariantList ParentController::goalFirsts() const {
+    QVariantList list;
+    if (goals_ == nullptr) {
+        return list;
+    }
+    for (const sns::GoalFirst& first :
+         sns::goal_firsts(goals_->data(), store_->data().vault, *lexicon_, weekFirst())) {
+        QVariantMap map;
+        map.insert(QStringLiteral("word"), to_qstring(first.word));
+        map.insert(QStringLiteral("letters"), static_cast<int>(first.word.size()));
+        map.insert(QStringLiteral("family"),
+                   first.category ? to_qstring(sns::to_string(*first.category)) : QString{});
+        list.append(map);
+    }
+    return list;
+}
+
+QVariantList ParentController::goalIdeas() const {
+    QVariantList list;
+    if (goals_ == nullptr) {
+        return list;
+    }
+    const auto idea = [](const QString& kind, const std::string& word) {
+        QVariantMap map;
+        map.insert(QStringLiteral("kind"), kind);
+        map.insert(QStringLiteral("word"), to_qstring(word));
+        map.insert(QStringLiteral("family"), QString{});
+        map.insert(QStringLiteral("letters"), QString{});
+        return map;
+    };
+    const sns::GoalIdeas ideas = sns::goal_ideas(goals_->data(), *lexicon_, weekFirst());
+    if (ideas.family) {
+        QVariantMap map = idea(QStringLiteral("family"), ideas.family->word);
+        map.insert(QStringLiteral("family"), to_qstring(sns::to_string(ideas.family->category)));
+        list.append(map);
+    }
+    if (ideas.letters) {
+        QVariantMap map = idea(QStringLiteral("letters"), ideas.letters->word);
+        map.insert(QStringLiteral("letters"), to_qstring(ideas.letters->letters));
+        list.append(map);
+    }
+    if (!ideas.spell.empty()) {
+        list.append(idea(QStringLiteral("spell"), ideas.spell));
+    }
+    return list;
+}
+
+QVariantMap ParentController::goalWeek() const {
+    if (goals_ == nullptr) {
+        return {};
+    }
+    const sns::Day start = weekFirst();
     const auto this_week = [start](sns::Day day) { return day >= start && day < start + 7; };
 
     int boards = 0;
