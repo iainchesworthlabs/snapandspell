@@ -589,7 +589,7 @@ The rules are the parent's: **Sound** off silences every asset and every spoken
 word; **Celebration sounds** off drops the cheer, the chime and the cleared
 notes (the word is still spoken if Sound it out says so) and **quiet** plays
 them at half volume; **Sound it out** full and word both say the word, and off
-does not; **Vibration** off drops every haptic and changes no sound. Nothing is
+does not (the settings offer the word only and off, because full has no recordings to play); **Vibration** off drops every haptic and changes no sound. Nothing is
 played for "not a word".
 
 - **The sound engine** is Qt Multimedia's `QSoundEffect` over the WAVs in
@@ -618,13 +618,21 @@ played for "not a word".
   them after the literacy review; the file names are the seam. The three Qt modules are optional at build time: their
   silent variants are chosen by CMake, so a kit without them still builds.
 - **Touch feedback.** `libs/platforms/interfaces/sns/platform/haptics.hpp` is the
-  platform interface (`light`, `medium`, `double_tap`). All three desktops
-  answer false through `detail/haptics_none.cpp`, and the game is unchanged:
-  every haptic is paired with a sound and a picture. The Android
-  (`Vibrator`/`VibratorManager` through JNI) and iOS (`UIImpactFeedbackGenerator`)
-  implementations wait for those targets. Whether an iPad has a haptic engine
-  is still **from general knowledge, not checked**; the first device test
-  settles it.
+  platform interface (`light`, `medium`, `double_tap`, and `can_vibrate`). All
+  three desktops answer false through `detail/haptics_none.cpp`, and the game is
+  unchanged: every haptic is paired with a sound and a picture. An iPhone uses
+  UIKit's feedback generators (`ios/haptics_ios.mm`) and Android the touch
+  feedback of the window's view (`android/haptics_android.cpp`), which needs no
+  permission. Both follow the device's own haptics setting. **Neither has been
+  felt on a device.**
+- **A shake** taps once at the rattle and then every 125 ms, six taps in the
+  700 ms the box rocks (`ShakeTaps`, `apps/app/src/feedback`). The gap holds
+  between shakes too, so there are never more than 8 taps a second. The dice
+  falling, another screen or Vibration off ends the taps.
+- **The Vibration setting** shows only where `can_vibrate()` is true. The
+  application asks Core Haptics on an iPhone or iPad, the Vibrator service on
+  Android, and the browser on the web. An iPad and a desktop have no such row; the
+  saved value is kept.
 
 ## Privacy, built in and checked
 

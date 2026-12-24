@@ -18,8 +18,8 @@ FocusScope {
     required property var controller
     property var scanModel: null
     property var assistModel: null
-    // The application's feedback engine, which names the voice that says the words on the settings
-    // page. Null in a stub shell, where the page says there is no voice.
+    // The application's feedback engine, which tells the settings page the name of the voice that says
+    // the words and whether the device can vibrate. Null in a stub shell, where there is neither.
     property var feedback: null
 
     property string page: "dashboard"
@@ -40,7 +40,13 @@ FocusScope {
     LayoutMirroring.enabled: root.rightToLeft
     LayoutMirroring.childrenInherit: true
 
+    // The visible way back, Escape and the system back. A reset that is asking closes first, as
+    // Keep does.
     function back() {
+        if (sheet.active) {
+            sheet.keep();
+            return;
+        }
         root.controller.lock();
         root.page = "dashboard";
         root.closed();
@@ -130,6 +136,7 @@ FocusScope {
             // Asked when the page is made, not before: naming the voice makes the engine.
             voiceName: root.feedback ? root.feedback.voiceName : ""
             pipVoiceName: root.feedback ? root.feedback.lineVoiceName ?? "" : ""
+            canVibrate: root.feedback ? root.feedback.canVibrate : false
         }
     }
     Component {
@@ -152,6 +159,12 @@ FocusScope {
         z: 10
         readonly property var settingsPage: screen.item as LagoonParentSettings
         active: settingsPage !== null && settingsPage.asking !== ""
+
+        function keep() {
+            (screen.item as Item).forceActiveFocus();
+            sheet.settingsPage.keep();
+        }
+
         sourceComponent: LagoonParentResetSheet {
             label: sheet.settingsPage && sheet.settingsPage.asking === "stars" ? ParentWording.resetStars
                                                                                : ParentWording.resetBoards
@@ -162,10 +175,7 @@ FocusScope {
                 }
                 return stars ? ParentWording.resetStarsSays : ParentWording.resetBoardsSays;
             }
-            onKept: {
-                (screen.item as Item).forceActiveFocus();
-                sheet.settingsPage.keep();
-            }
+            onKept: sheet.keep()
             onCleared: {
                 (screen.item as Item).forceActiveFocus();
                 sheet.settingsPage.confirm();

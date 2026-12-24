@@ -18,6 +18,7 @@
 #include "qt_text.hpp"
 #include "sns/dashboard.hpp"
 #include "sns/game_rules.hpp"
+#include "sns/goal_report.hpp"
 #include "sns/profiling.hpp"
 #include "sns/scoring.hpp"
 #include "sns/settings.hpp"
@@ -69,6 +70,32 @@ using sns::app::to_utf8;
         default:
             return std::nullopt;
     }
+}
+
+const QString unsaved_note = QStringLiteral("unsaved");
+
+// What the parent is told of a file that was opened with `status` and is saved, or not.
+[[nodiscard]] QString note_for(sns::LoadStatus status, bool persistent,
+                               const std::optional<sns::SaveError>& save_error) {
+    switch (status) {
+        case sns::LoadStatus::unreadable:
+            return QStringLiteral("unreadable");
+        case sns::LoadStatus::newer_version:
+            return QStringLiteral("newer");
+        case sns::LoadStatus::cannot_read:
+            return unsaved_note;
+        case sns::LoadStatus::created:
+        case sns::LoadStatus::loaded:
+        case sns::LoadStatus::migrated:
+            break;
+    }
+    return !persistent || save_error.has_value() ? unsaved_note : QString{};
+}
+
+// Goal-word progress that was never meant for a file says nothing of its own: the store
+// beside it is in memory too, and its note says so.
+[[nodiscard]] bool kept_in_file(const sns::GoalStore& goals) {
+    return !goals.file().empty();
 }
 
 [[nodiscard]] QString tier_name(std::size_t letters) {
@@ -185,8 +212,9 @@ ParentController::ParentController(QObject* parent)
     // keeps nothing, so that none of them has to ask whether there is one.
     owned_.emplace(sns::Store::in_memory());
     store_ = &*owned_;
-    if (qGuiApp != nullptr) {
-        connect(qGuiApp, &QGuiApplication::applicationStateChanged, this,
+    // Not qGuiApp, which casts whatever application there is without asking what it is.
+    if (const auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance())) {
+        connect(app, &QGuiApplication::applicationStateChanged, this,
                 &ParentController::applicationStateChanged);
     }
     refresh();
@@ -204,10 +232,13 @@ void ParentController::useStore(sns::Store* store, sns::LoadStatus status) {
     refresh();
 }
 
-void ParentController::useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon) {
+void ParentController::useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon,
+                                       sns::LoadStatus status) {
     goals_ = lexicon != nullptr ? progress : nullptr;
+    goals_status_ = status;
     lexicon_ = lexicon;
     emit goalsChanged();
+    updateNote();
 }
 
 QString ParentController::goalLevel() const {
@@ -222,6 +253,7 @@ bool ParentController::setGoalLevel(const QString& level) {
     if (*parsed != goals_->data().level) {
         const EditScope edit_scope;
         goals_->set_level(*parsed);
+        updateNote();
         emit goalsChanged();
         emit storeEdited();
     }
@@ -248,15 +280,66 @@ QVariantList ParentController::goalFamilies() const {
     return list;
 }
 
-QVariantMap ParentController::goalWeek() const {
-    if (goals_ == nullptr) {
-        return {};
-    }
+sns::Day ParentController::weekFirst() const {
     const sns::Day today =
         today_ ? today_() : static_cast<sns::Day>(QDate::currentDate().toJulianDay() - 2440588);
     const int first_day =
         first_day_of_week_ > 0 ? first_day_of_week_ : static_cast<int>(QLocale().firstDayOfWeek());
-    const sns::Day start = sns::week_start(today, first_day);
+    return sns::week_start(today, first_day);
+}
+
+QVariantList ParentController::goalFirsts() const {
+    QVariantList list;
+    if (goals_ == nullptr) {
+        return list;
+    }
+    for (const sns::GoalFirst& first :
+         sns::goal_firsts(goals_->data(), store_->data().vault, *lexicon_, weekFirst())) {
+        QVariantMap map;
+        map.insert(QStringLiteral("word"), to_qstring(first.word));
+        map.insert(QStringLiteral("letters"), static_cast<int>(first.word.size()));
+        map.insert(QStringLiteral("family"),
+                   first.category ? to_qstring(sns::to_string(*first.category)) : QString{});
+        list.append(map);
+    }
+    return list;
+}
+
+QVariantList ParentController::goalIdeas() const {
+    QVariantList list;
+    if (goals_ == nullptr) {
+        return list;
+    }
+    const auto idea = [](const QString& kind, const std::string& word) {
+        QVariantMap map;
+        map.insert(QStringLiteral("kind"), kind);
+        map.insert(QStringLiteral("word"), to_qstring(word));
+        map.insert(QStringLiteral("family"), QString{});
+        map.insert(QStringLiteral("letters"), QString{});
+        return map;
+    };
+    const sns::GoalIdeas ideas = sns::goal_ideas(goals_->data(), *lexicon_, weekFirst());
+    if (ideas.family) {
+        QVariantMap map = idea(QStringLiteral("family"), ideas.family->word);
+        map.insert(QStringLiteral("family"), to_qstring(sns::to_string(ideas.family->category)));
+        list.append(map);
+    }
+    if (ideas.letters) {
+        QVariantMap map = idea(QStringLiteral("letters"), ideas.letters->word);
+        map.insert(QStringLiteral("letters"), to_qstring(ideas.letters->letters));
+        list.append(map);
+    }
+    if (!ideas.spell.empty()) {
+        list.append(idea(QStringLiteral("spell"), ideas.spell));
+    }
+    return list;
+}
+
+QVariantMap ParentController::goalWeek() const {
+    if (goals_ == nullptr) {
+        return {};
+    }
+    const sns::Day start = weekFirst();
     const auto this_week = [start](sns::Day day) { return day >= start && day < start + 7; };
 
     int boards = 0;
@@ -476,8 +559,9 @@ bool ParentController::retrySave() {
     // update_settings writes the file and records how the write went, which
     // save() alone does not: a save that works must also take "unsaved" away.
     store_->update_settings(store_->settings());
+    const bool goals_saved = goals_ == nullptr || !kept_in_file(*goals_) || goals_->retry_save();
     updateNote();
-    return store_->persistent() && !store_->last_save_error().has_value();
+    return store_->persistent() && !store_->last_save_error().has_value() && goals_saved;
 }
 
 void ParentController::refresh() {
@@ -496,25 +580,14 @@ void ParentController::refresh() {
 }
 
 void ParentController::updateNote() {
-    QString note;
-    switch (status_) {
-        case sns::LoadStatus::unreadable:
-            note = QStringLiteral("unreadable");
-            break;
-        case sns::LoadStatus::newer_version:
-            note = QStringLiteral("newer");
-            break;
-        case sns::LoadStatus::cannot_read:
-            note = QStringLiteral("unsaved");
-            break;
-        case sns::LoadStatus::created:
-        case sns::LoadStatus::loaded:
-        case sns::LoadStatus::migrated:
-            if (!store_->persistent() || store_->last_save_error().has_value()) {
-                note = QStringLiteral("unsaved");
-            }
-            break;
-    }
+    // The settings and the goal-word progress are two files, and the parent is told of
+    // either. "unsaved" first: it is the one Retry can do something about.
+    const QString kept = note_for(status_, store_->persistent(), store_->last_save_error());
+    const QString goals =
+        goals_ != nullptr && kept_in_file(*goals_)
+            ? note_for(goals_status_, goals_->persistent(), goals_->last_save_error())
+            : QString{};
+    const QString note = kept.isEmpty() || goals == unsaved_note ? goals : kept;
     if (note != note_) {
         note_ = note;
         emit storeNoteChanged();

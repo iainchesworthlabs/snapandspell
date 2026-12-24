@@ -44,7 +44,7 @@ subset of what the solver accepts and never a source of new words.
 | `categories/home.txt` | Things in a home and a classroom |
 | `categories/clothes.txt` | Clothes |
 | `categories/transport.txt` | Ways to travel |
-| `blocked.txt` | Words no Starter or Explorer board may hold: profanity, slurs, sexual and crude words, with their common forms. Written for this project; kept short |
+| `blocked.txt` | Words no board may hold: profanity, slurs, sexual and crude words, drugs and suicide, with their common forms. Written for this project |
 | `starter-excluded.txt` | Words of the early-reader tier a Starter board never asks for, because there is nothing to picture: "any", "but", "the" |
 
 The last two take words away and add none to the lexicon. A blocked word is still

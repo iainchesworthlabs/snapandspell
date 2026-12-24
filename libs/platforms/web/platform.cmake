@@ -70,6 +70,7 @@ unset(_sns_web_build_app)
 # POSIX one (Emscripten's libc is, and there is nothing to switch on).
 set(SNS_PLATFORM_SOURCES
     detail/board_reader_portable.cpp
+    detail/camera_settings_none.cpp
     detail/camera_unavailable.cpp
     detail/window_chrome_none.cpp
     posix/console_posix.cpp

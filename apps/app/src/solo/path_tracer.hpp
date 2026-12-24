@@ -19,7 +19,10 @@
 //          penalty. A tile cannot be used twice, a non-neighbour is ignored.
 //   Tap    tap a tile, then each neighbour in turn; hand the path in by
 //          tapping the last tile again, or with the Done jewel (submit()).
-//   Both   a trace may continue a tapped path and the reverse.
+//   Both   a trace may continue a tapped path and the reverse. One tile alone may
+//          be a tap by accident, so a trace that starts at a tile that does not
+//          touch it drops it and starts a new word. A tap there is still ignored,
+//          and a path of two tiles or more is kept.
 //
 // The hit area of a tile is a circle smaller than the tile (`hit`), and the
 // path stays on a tile until the finger is farther from it than a larger
@@ -97,6 +100,7 @@ private:
     [[nodiscard]] bool used(sns::Position position) const;
     [[nodiscard]] bool joins(sns::Position position) const;
     bool step(Point at);
+    bool walk(Point at);
 
     std::size_t rows_ = 0;
     std::size_t columns_ = 0;
@@ -110,6 +114,8 @@ private:
     bool ignored_ = false;        // the press hit nothing, or a non-neighbour
     bool moved_ = false;          // the finger added or took off a tile since pressing
     bool press_on_last_ = false;  // the press landed on the path's last tile
+    // The tile of an ignored press that starts a new word if the finger slides on.
+    std::optional<sns::Position> restart_;
     Point last_point_;
 };
 

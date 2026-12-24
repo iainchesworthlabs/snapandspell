@@ -148,6 +148,9 @@ public:
     void reset_boards();
     void reset_collection();
 
+    // Writes the file again, after a save that failed. Whether it is now saved.
+    bool retry_save();
+
     [[nodiscard]] bool persistent() const noexcept { return persistent_; }
     [[nodiscard]] const std::filesystem::path& file() const noexcept { return file_; }
     // Why the last change did not reach the disk, if it did not.

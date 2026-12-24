@@ -83,6 +83,10 @@ FeedbackEngine::FeedbackEngine(QObject* parent)
               sound_.stopLoop();
           }
       }),
+      shake_taps_([this] {
+          buzz(sns::HapticCue::light);
+          emit requestsChanged();
+      }),
       settings_map_{{QStringLiteral("sound"), true},
                     {QStringLiteral("celebrationSounds"), QStringLiteral("full")},
                     {QStringLiteral("soundItOut"), QStringLiteral("full")},
@@ -105,6 +109,9 @@ void FeedbackEngine::setSettings(const QVariantMap& settings) {
     // The parent's Music row; a map without it leaves the bed as it was.
     setMusicEnabled(value_or<bool>(settings_map_, QStringLiteral("music"), music_enabled_));
     music_.setAllowed(music_enabled_ && settings_.sound);
+    if (!settings_.vibration) {
+        shake_taps_.stop();
+    }
     emit settingsChanged();
 }
 
@@ -180,6 +187,17 @@ int FeedbackEngine::soundsPlayed() const {
     return sound_.plays();
 }
 
+bool FeedbackEngine::canVibrate() const {
+    return sns::platform::can_vibrate();
+}
+
+void FeedbackEngine::buzz(sns::HapticCue haptic) {
+    ++haptics_requested_;
+    // The answer is deliberately not read: every haptic is paired with the sound
+    // and the picture that were already asked for.
+    static_cast<void>(sns::platform::vibrate(platform_pattern(haptic)));
+}
+
 bool FeedbackEngine::sayFoundWord(const QString& word, double volume) {
     // A word of the phonics board is sounded out by the library's steps, and the
     // last of them says the word; with no clips recorded yet that is at once, so
@@ -241,13 +259,22 @@ void FeedbackEngine::cue(const QString& kind, const QString& detail) {
         const bool now = *parsed == sns::FeedbackCue::line_now;
         asked = speech_.say_line(detail, plan.volume, now) || asked;
     }
-    if (plan.haptic != sns::HapticCue::none) {
-        ++haptics_requested_;
-        // The desktops answer false; a tablet will answer with its own engine.
-        // The answer is deliberately not read: every haptic is paired with the
-        // sound and the picture that were already asked for.
-        static_cast<void>(sns::platform::vibrate(platform_pattern(plan.haptic)));
-        asked = true;
+    if (*parsed == sns::FeedbackCue::rattle) {
+        // The box rocks for a while, and taps for as long.
+        if (plan.haptic != sns::HapticCue::none && shake_taps_.start()) {
+            buzz(plan.haptic);
+            asked = true;
+        }
+    } else {
+        // The dice falling, another screen or a tap of its own ends the shake's.
+        if (*parsed == sns::FeedbackCue::tile_landed || *parsed == sns::FeedbackCue::screen ||
+            plan.haptic != sns::HapticCue::none) {
+            shake_taps_.stop();
+        }
+        if (plan.haptic != sns::HapticCue::none) {
+            buzz(plan.haptic);
+            asked = true;
+        }
     }
 
     if (asked) {

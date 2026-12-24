@@ -217,6 +217,74 @@ TEST_CASE("the rattle plays its sound and buzzes, and says nothing", "[app][feed
     CHECK(heard.requests == 1);
 }
 
+TEST_CASE("a shake taps lightly while the box rocks, 8 a second at most", "[app][feedback]") {
+    using sns::app::ShakeTaps;
+    CHECK(ShakeTaps::gap * 8 >= std::chrono::seconds{1});
+
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+
+    // One tap at once, then one for each gap until the box is still.
+    engine.cue(QStringLiteral("rattle"), QString());
+    CHECK(engine.hapticsRequested() == 1);
+    for (int i = 0; i < 10; ++i) {
+        engine.shakeTaps().step();
+    }
+    CHECK(engine.hapticsRequested() == ShakeTaps::taps_in_a_shake);
+    CHECK(heard.requests == ShakeTaps::taps_in_a_shake);
+    CHECK(heard.sounds.size() == 1);  // the rattle itself is played once
+
+    // Shakes that come one on another do not add up: the gap still holds.
+    const int before = engine.hapticsRequested();
+    engine.cue(QStringLiteral("rattle"), QString());
+    engine.cue(QStringLiteral("rattle"), QString());
+    engine.cue(QStringLiteral("rattle"), QString());
+    CHECK(engine.hapticsRequested() == before + 1);
+    engine.shakeTaps().step();
+    CHECK(engine.hapticsRequested() == before + 2);
+}
+
+TEST_CASE("the taps of a shake end when the dice fall, the screen changes or Vibration goes off",
+          "[app][feedback]") {
+    FeedbackEngine engine;
+    Heard heard;
+    listen(engine, heard);
+
+    for (const char* ending : {"tile-landed", "screen"}) {
+        INFO(ending);
+        engine.cue(QStringLiteral("rattle"), QString());
+        engine.shakeTaps().step();
+        const int before = engine.hapticsRequested();
+        engine.cue(QString::fromLatin1(ending), QString());
+        engine.shakeTaps().step();
+        engine.shakeTaps().step();
+        CHECK(engine.hapticsRequested() == before);
+    }
+
+    // A word said during the shake does not end it.
+    engine.cue(QStringLiteral("rattle"), QString());
+    engine.cue(QStringLiteral("speak"), QStringLiteral("box"));
+    int before = engine.hapticsRequested();
+    engine.shakeTaps().step();
+    CHECK(engine.hapticsRequested() == before + 1);
+
+    before = engine.hapticsRequested();
+    engine.setSettings(
+        parent_settings(true, false, QStringLiteral("full"), QStringLiteral("full")));
+    engine.shakeTaps().step();
+    CHECK(engine.hapticsRequested() == before);
+    engine.cue(QStringLiteral("rattle"), QString());
+    engine.shakeTaps().step();
+    CHECK(engine.hapticsRequested() == before);
+}
+
+TEST_CASE("the engine says whether the device can vibrate", "[app][feedback]") {
+    // The tests run on a desktop, which cannot.
+    const FeedbackEngine engine;
+    CHECK_FALSE(engine.canVibrate());
+}
+
 TEST_CASE("a word's name is said as text for a picture, and not as a found word",
           "[app][feedback]") {
     FeedbackEngine engine;

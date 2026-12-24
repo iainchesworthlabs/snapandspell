@@ -3,10 +3,13 @@
 
 // The desktop haptics: there is no haptic engine assumed on Windows, macOS or
 // Linux, so every pattern is answered false and the game carries on with its
-// sound and its picture. The tablets' backends are named in the interface
-// (sns/platform/haptics.hpp) and wait for those targets.
+// sound and its picture.
 
 namespace sns::platform {
+
+bool can_vibrate() {
+    return false;
+}
 
 bool vibrate([[maybe_unused]] HapticPattern pattern) {
     return false;

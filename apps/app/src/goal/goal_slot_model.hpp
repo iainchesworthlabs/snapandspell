@@ -27,12 +27,14 @@ public:
         wordRole,       // word: lower-case; "" until found
         justFoundRole,  // justFound: true for the slot filled last
         hintedRole,     // hinted: true for the slot the help showing is about
+        rescuedRole,    // rescued: found, but by Pip and not by the child
     };
 
     struct Slot {
         QString word;  // lower-case, whether found or not
         QString family;
         bool found = false;
+        bool rescued = false;
     };
 
     using QAbstractListModel::QAbstractListModel;
@@ -45,6 +47,8 @@ public:
     // A new board's slots.
     void reset(std::vector<Slot> slots);
     void fill(int row);
+    // Filled by Pip at the end of a board: found, and not the child's find.
+    void fillRescued(int row);
     // The slot the help is about, or -1.
     void setHinted(int row);
 

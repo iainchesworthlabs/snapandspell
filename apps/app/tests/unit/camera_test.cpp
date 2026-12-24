@@ -389,6 +389,32 @@ TEST_CASE("a camera that fails while the ready screen waits is described", "[app
     CHECK(camera_changes > 0);
 }
 
+TEST_CASE("a camera that is still asking the person has no problem to report",
+          "[app][scan][camera]") {
+    FakeCamera camera;
+    camera.fake->setAvailable(true);
+    camera.fake->setProblem(sns::app::CameraProblem::none);
+    camera.fake->setWaits(true);
+
+    ScanModel model;
+    model.setCameraSource(camera.source.get());
+    model.open();
+    CHECK_FALSE(model.cameraAvailable());
+    CHECK(model.cameraProblem().isEmpty());
+
+    SECTION("a yes starts it") {
+        camera.fake->answer(true);
+        CHECK(model.cameraAvailable());
+        CHECK(model.cameraCapturing());
+        CHECK(model.cameraProblem().isEmpty());
+    }
+    SECTION("a no is said") {
+        camera.fake->answer(false);
+        CHECK_FALSE(model.cameraAvailable());
+        CHECK(model.cameraProblem() == "permission");
+    }
+}
+
 TEST_CASE("a camera source destroyed while a capture waits returns the screen to ready",
           "[app][scan][camera]") {
     TestApplication application;

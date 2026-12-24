@@ -407,6 +407,98 @@
         <translation>הילף איז געוויזן געוואָרן בײַ %1 פֿון %2 ציל־ווערטער.</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>New this week</source>
+        <extracomment>The heading over the firsts of this week, for example the first word with 5 letters.</extracomment>
+        <translation>נײַ די וואָך</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>First word with %1 letters: %2.</source>
+        <extracomment>%1 is a number, 4 or more; %2 is the English word that was found.</extracomment>
+        <translation>ערשט וואָרט פֿון %1 אותיות: %2.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>First word in %1: %2.</source>
+        <extracomment>%1 is the name of a word family, for example &quot;Animals&quot;; %2 is the English word that was found.</extracomment>
+        <translation>ערשט וואָרט אין „%1“: %2.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ideas to try together</source>
+        <extracomment>The heading over the ideas for a grown-up and a child, away from the game.</extracomment>
+        <translation>געדאַנקען צו פּרוּוון צוזאַמען</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Name the animals you see outside or in a book.</source>
+        <translation>רופֿט אָן די חיות וואָס איר זעט אין דרויסן אָדער אין אַ בוך.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Point to parts of the body and name them.</source>
+        <translation>ווײַזט אויף טיילן פֿון גוף און רופֿט זיי אָן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the clothes as your child gets dressed.</source>
+        <translation>רופֿט אָן די קליידער ווען אײַער קינד טוט זיך אָן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a colour and look for things that have it.</source>
+        <translation>קלײַבט אויס אַ קאָליר און זוכט זאַכן פֿון דעם קאָליר.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look at family photos and name the people in them.</source>
+        <translation>קוקט אויף משפּחה־בילדער און רופֿט אָן די מענטשן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the foods at your next meal.</source>
+        <translation>רופֿט אָן די עסנוואַרג בײַ דער קומענדיקער מאָלצײַט.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a room and name the things in it.</source>
+        <translation>קלײַבט אויס אַ צימער און רופֿט אָן די זאַכן דאָרטן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Go outside and name the things you see in nature.</source>
+        <translation>גייט אַרויס און רופֿט אָן וואָס איר זעט אין דער נאַטור.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look for shapes in your home and name them.</source>
+        <translation>זוכט פֿאָרמען אין דער היים און רופֿט זיי אָן.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the vehicles you see on the street.</source>
+        <translation>רופֿט אָן די פֿאָרמיטלען וואָס איר זעט אויף דער גאַס.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Look for more words that start with %1.</source>
+        <extracomment>%1 is two English letters, for example &quot;sh&quot;.</extracomment>
+        <translation>זוכט נאָך ווערטער וואָס הייבן זיך אָן מיט %1.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Say the word %1, then spell it.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>זאָגט דאָס וואָרט %1, און דערנאָך לייגט עס אויס.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This week&apos;s words include %1.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>צווישן די ווערטער פֿון דער וואָך: %1.</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1?</source>
         <extracomment>%1 is the name of a reset button, for example &quot;Clear boards and finds&quot;.</extracomment>
@@ -426,15 +518,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>דאָס מעקט אויס די פֿריִערדיקע ברעטער און די צאָל געשפּילטע ברעטער. בריליאַנטן, שטערנס און מײַנע בריליאַנטן בלײַבן.</translation>
+        <translation>דאָס מעקט אויס די צאָל געשפּילטע ברעטער און די ציפֿערן פֿון דער וואָך. בריליאַנטן, שטערנס, מײַנע בריליאַנטן און די פֿריִערדיקע ברעטער בלײַבן.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>דאָס מעקט אויס די בריליאַנטן, די שטערנס, די סטיקערס און יעדעס וואָרט אין מײַנע בריליאַנטן. די צאָל געשפּילטע ברעטער בלײַבט.</translation>
+        <translation>דאָס מעקט אויס די בריליאַנטן, די שטערנס, די סטיקערס, די פֿריִערדיקע ברעטער און יעדעס וואָרט אין מײַנע בריליאַנטן. די צאָל געשפּילטע ברעטער בלײַבט.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1002,6 +1094,12 @@
         <location line="+1"/>
         <source>Camera did not start</source>
         <translation>די קאַמעראַ האָט זיך ניט אָנגעהויבן</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open settings</source>
+        <extracomment>A button for a grown-up: opens this app&apos;s page in the device&apos;s settings, to allow the camera.</extracomment>
+        <translation>עפֿענען סעטינגס</translation>
     </message>
     <message>
         <location line="+16"/>

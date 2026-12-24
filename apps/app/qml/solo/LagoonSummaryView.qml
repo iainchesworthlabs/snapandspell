@@ -32,8 +32,10 @@ Item {
     // No goal words to list: an Open board, or a real board that holds none.
     readonly property bool openLevel: root.goal.boardLevel === "open" || root.goal.targetCount === 0
 
-    // [{word, family}], gathered when the screen is shown.
+    // [{word, family}], gathered when the screen is shown: the child's finds, and not the word that
+    // Pip filled in to finish the board.
     property var words: []
+    property bool pipHelped: false
     property var bonus: []
     readonly property int columns: root.portrait ? 2 : 1
     // The words in rows, so that an odd last one sits in the middle.
@@ -46,11 +48,15 @@ Item {
 
     function gather() {
         const found = [];
+        let helped = false;
         for (let i = 0; i < slots.count; ++i) {
             const slot = slots.objectAt(i) as SlotRecord;
-            if (slot && slot.model.found)
+            if (slot && slot.model.rescued)
+                helped = true;
+            else if (slot && slot.model.found)
                 found.push({"word": slot.model.word, "family": slot.model.family});
         }
+        root.pipHelped = helped;
         if (root.openLevel) {
             // An Open board has no goal words: its words are the finds, newest first.
             root.words = root.goal.bonusWords.slice().reverse().map(word => ({"word": word, "family": "bonus"}));
@@ -125,8 +131,8 @@ Item {
             compact: root.compact || !root.portrait
             maximumWidth: root.halfWidth
             voiced: true
-            text: root.cleared ? LagoonPlayWording.allFound(root.words.length)
-                               : LagoonPlayWording.someFound(root.words.length)
+            text: root.cleared && !root.pipHelped ? LagoonPlayWording.allFound(root.words.length)
+                                                  : LagoonPlayWording.someFound(root.words.length)
         }
         Pip {
             id: pip

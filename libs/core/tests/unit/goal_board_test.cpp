@@ -647,6 +647,20 @@ TEST_CASE("a real board takes no more goal words than a made board of its size",
     }
 }
 
+TEST_CASE("a large open board is dealt however many rolls hold a blocked word", "[goal][block]") {
+    // Seeds whose first twenty 6x6 rolls each hold a word of the shipped list, 534 with the
+    // list as it was before 2026-12-24 too.
+    const sns::GoalSources sources{sns::test::shipped_english(), shipped_lexicon(), shipped_dice()};
+    for (const std::uint32_t seed : {10U, 14U, 534U}) {
+        CAPTURE(seed);
+        const auto board = sns::make_goal_board(sources, 6, sns::Level::open, seed);
+        REQUIRE(board.has_value());
+        CHECK(std::ranges::none_of(board->words, [](const sns::FoundWord& word) {
+            return shipped_lexicon().is_blocked(word.word);
+        }));
+    }
+}
+
 TEST_CASE("an open board never holds a blocked word, and is the next seed's when it would",
           "[goal][block]") {
     // The whole English dictionary, in which the block list's words are real words.

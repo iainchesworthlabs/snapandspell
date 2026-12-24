@@ -106,6 +106,9 @@ ApplicationWindow {
     AssistModel {
         id: assistGame
     }
+    // The scanner was entered from the grown-ups' area, through its gate, and has not been left
+    // since. "New board" and Back from a real board reach the same screen in a child's hands.
+    property bool scanBehindGate: false
 
     // ---- The smoke run (--smoke): the workload a capture attaches to ------------
     // main.cpp sets this before the window is completed; the frames are counted
@@ -267,6 +270,9 @@ ApplicationWindow {
             // was left: Back from anywhere else must find it shut.
             if (Navigation.screen !== "parent") {
                 window.parentController.lock();
+            }
+            if (Navigation.screen !== "scan") {
+                window.scanBehindGate = false;
             }
         }
     }
@@ -495,6 +501,7 @@ ApplicationWindow {
         LagoonScanScreen {
             scan: scanGame
             assist: assistGame
+            behindGate: window.scanBehindGate
             rightToLeft: window.languageManager.rightToLeft
             showBackground: false
             // Back from scan.ready goes home; from the check screen it is "Read
@@ -529,7 +536,10 @@ ApplicationWindow {
             onClosed: Navigation.back()
             // The scanner is an adult workflow behind the gate, which shuts
             // again on the way there: Back from it lands on the gate.
-            onScanRequested: Navigation.go("scan")
+            onScanRequested: {
+                window.scanBehindGate = true;
+                Navigation.go("scan");
+            }
         }
     }
 }

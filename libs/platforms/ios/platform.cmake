@@ -34,24 +34,27 @@ set(SNS_PLATFORM_QT_ARCH_DIRS ios)
 # No test runs on the device or offscreen here.
 set(SNS_PLATFORM_QT_HEADLESS_ENVIRONMENT "")
 
-# detail/ is what no platform differs in: no native camera backend yet, the portable
-# board reader (docs/design/scanner.md), and the no-op haptics the desktops answer
-# with. The iPad's own camera and Vision reader (camera_ios.mm, board_reader_ios.mm)
-# and UIImpactFeedbackGenerator haptics replace them here when they are written
+# detail/ is what no platform differs in: no native camera backend yet and the portable
+# board reader (docs/design/scanner.md). The iPad's own camera and Vision reader
+# (camera_ios.mm, board_reader_ios.mm) replace them here when they are written
 # (docs/roadmap.md); until then Mode A reads the camera through Qt Multimedia, as
-# the desktops do, and nothing buzzes.
+# the desktops do. The haptics are UIKit's (haptics_ios.mm).
 set(SNS_PLATFORM_SOURCES
     detail/audio_output_none.cpp
     detail/board_reader_portable.cpp
     detail/camera_unavailable.cpp
     detail/speech_output_none.cpp
     detail/fatal_error_stderr.cpp
-    detail/haptics_none.cpp
     detail/window_chrome_none.cpp
+    ios/camera_settings_ios.mm
+    ios/haptics_ios.mm
     ios/paths_ios.cpp
     posix/console_posix.cpp)
 
-set(SNS_PLATFORM_LINK_LIBRARIES "")
+# UIKit has the feedback generators, and opens the Settings app at this app's page
+# (camera_settings_ios.mm). Core Haptics says whether there is a haptic engine.
+set(SNS_PLATFORM_LINK_LIBRARIES
+    "-framework CoreHaptics" "-framework UIKit" "-framework Foundation")
 set(SNS_PLATFORM_COMPILE_DEFINITIONS "")
 
 # Where the bundle's Info.plist template and asset catalogue are (captured here:
@@ -168,6 +171,17 @@ function(sns_platform_configure_app target)
     set(_privacy "${SNS_IOS_PACKAGING_DIR}/PrivacyInfo.xcprivacy")
     target_sources(${target} PRIVATE "${_privacy}")
     set_source_files_properties("${_privacy}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+    # The camera question in the other languages, as <language>.lproj/InfoPlist.strings in
+    # the bundle's resources. The system shows the property list's English without one.
+    file(GLOB _localized CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/apple/*.lproj/InfoPlist.strings")
+    target_sources(${target} PRIVATE ${_localized})
+    foreach(_strings IN LISTS _localized)
+        cmake_path(GET _strings PARENT_PATH _language)
+        cmake_path(GET _language FILENAME _language)
+        set_source_files_properties("${_strings}" PROPERTIES
+            MACOSX_PACKAGE_LOCATION "Resources/${_language}")
+    endforeach()
 
     if(SNS_IOS_SIGNING_TEAM AND SNS_IOS_SIGNING_PROFILE)
         set_target_properties(${target} PROPERTIES

@@ -21,8 +21,15 @@ TestCase {
 
     Component { id: areaComponent; LagoonParentArea { } }
     Component { id: settingsComponent; LagoonParentSettings { } }
-    // What the application's feedback engine offers the settings page: the name of its voice.
-    Component { id: voiceComponent; QtObject { property string voiceName: "Daniel (Enhanced)" } }
+    // What the application's feedback engine offers the settings page: the name of its voice, and
+    // whether the device can vibrate.
+    Component {
+        id: voiceComponent
+        QtObject {
+            property string voiceName: "Daniel (Enhanced)"
+            property bool canVibrate: true
+        }
+    }
     SignalSpy { id: closedSpy; signalName: "closed" }
     SignalSpy { id: scanSpy; signalName: "scanRequested" }
 
@@ -36,6 +43,10 @@ TestCase {
     function init() {
         failOnWarning(/.?/)
         fixture.reset()
+        // A test that made the window low must not leave it so for the next one.
+        testCase.width = 700
+        testCase.height = 2800
+        LagoonTheme.textScale = parentController.textScale
         LagoonTheme.rightToLeft = false
         LagoonTheme.reducedMotion = false
         LagoonTheme.colourScheme = "light"
@@ -230,6 +241,33 @@ TestCase {
         tryVerify(() => control(view, ParentWording.tabDashboard) !== null, 5000)
     }
 
+    // A window too low for the four answers scrolls to them: with none in reach the parent area would
+    // stay shut for good.
+    function test_everyAnswerCanBeReachedInALowWindow_data() {
+        return [{tag: "phone on its side", w: 667, h: 375, scale: 1.0},
+                {tag: "phone on its side, large text", w: 667, h: 375, scale: 2.0},
+                {tag: "small phone, large text", w: 360, h: 640, scale: 2.0}]
+    }
+    function test_everyAnswerCanBeReachedInALowWindow(data) {
+        LagoonTheme.textScale = data.scale
+        parentController.useGateQuestion(true, 3)
+        testCase.width = data.w
+        testCase.height = data.h
+        const view = area(data.w, data.h)
+        parentController.unlockForAssistiveTechnology()
+        tryVerify(() => named(view, "gateChoice3") !== null && named(view, "gateChoice3").visible, 5000)
+        wait(150)
+        const last = named(view, "gateChoice3")
+        const scroller = named(view, "gateQuestion")
+        scroller.contentY = Math.max(0, scroller.contentHeight - scroller.height)
+        const foot = last.mapToItem(view, 0, last.height).y
+        verify(foot <= data.h, "the last answer ends at " + foot + " of " + data.h)
+        // And the question is still where it starts.
+        scroller.contentY = 0
+        const head = named(view, "gateQuestionText")
+        verify(head.mapToItem(view, 0, 0).y >= 0)
+    }
+
     function test_aPhoneOnItsSideShowsTheWholeGate() {
         // 393 high, less the bar: the button and the note under it are on the screen without scrolling.
         const view = area(852, 393)
@@ -352,6 +390,37 @@ TestCase {
         verify(!textsShown(view).some(text => text === ParentWording.weekSentence(0, 0, 0)))
     }
 
+    function test_theDashboardShowsTheFirstsAndTheIdeasOfTheWeek() {
+        fixture.resetParentWithEmptyStore()
+        fixture.useParentGoals(true)
+        const view = area()
+        openGate(view)
+
+        const firsts = parentController.goalFirsts
+        compare(firsts.map(first => first.family), ["animals", "colors", "food"])
+        verify(says(view, LagoonParentWording.firstsHeading))
+        verify(says(view, LagoonParentWording.firstInFamily("animals", "ant")))
+        verify(says(view, "First word in Animals: ant."))
+        compare(LagoonParentWording.firstOfLength(5, "train"), "First word with 5 letters: train.")
+
+        // Six animals, the most of any family; and "ant" was found with the help shown.
+        compare(parentController.goalIdeas.map(idea => idea.kind), ["family", "spell"])
+        verify(says(view, LagoonParentWording.ideasHeading))
+        verify(says(view, LagoonParentWording.familyIdea("animals")))
+        verify(says(view, LagoonParentWording.ideaFrom("ant")))
+        verify(says(view, LagoonParentWording.spellIdea("ant")))
+    }
+
+    // Every family the library names has an idea of its own.
+    function test_everyFamilyHasAnIdea() {
+        fixture.useParentGoals(false)
+        const families = parentController.goalFamilies.map(entry => entry.family).filter(key => key !== "")
+        compare(families.length, 10)
+        const ideas = families.map(key => LagoonParentWording.familyIdea(key))
+        verify(ideas.every(text => text.length > 0))
+        compare(new Set(ideas).size, 10)
+    }
+
     function test_anEmptyDashboardSaysNothingWasPlayed() {
         fixture.resetParentWithEmptyStore()
         fixture.useParentGoals(false)
@@ -359,6 +428,8 @@ TestCase {
         openGate(view)
 
         compare(named(view, "weekCard").visible, false)
+        compare(named(view, "firstsCard").visible, false)
+        compare(named(view, "ideasCard").visible, false)
         verify(says(view, LagoonParentWording.familiesHeading))
         compare(named(view, "family_animals").Accessible.name,
                 LagoonParentWording.familyName("animals") + ": " + ParentWording.notMetYet)
@@ -483,7 +554,7 @@ TestCase {
     }
 
     function test_eachSettingChangesTheController() {
-        const view = openSettings()
+        const view = openSettings(createTemporaryObject(voiceComponent, testCase))
         const s = () => parentController.settings
 
         choose(view, "help", ParentWording.valueHelpStart)
@@ -503,6 +574,8 @@ TestCase {
         choose(view, "boardSize", ParentWording.boardSizeLabel(4))
         compare(s().boardSize, 4)
 
+        choose(view, "soundItOut", ParentWording.valueOff)
+        compare(s().soundItOut, "off")
         choose(view, "soundItOut", ParentWording.valueWordOnly)
         compare(s().soundItOut, "word")
         choose(view, "celebrationSounds", ParentWording.valueQuiet)
@@ -548,6 +621,32 @@ TestCase {
         compare(chosenIn(view, "music"), [ParentWording.valueOn])
         choose(view, "music", ParentWording.valueOff)
         compare(parentController.settings.music, false)
+    }
+
+    function test_vibrationIsOfferedOnlyWhereTheDeviceCan_data() {
+        return [{tag: "a phone", canVibrate: true}, {tag: "an iPad or a desktop", canVibrate: false}]
+    }
+
+    function test_vibrationIsOfferedOnlyWhereTheDeviceCan(data) {
+        const feedback = createTemporaryObject(voiceComponent, testCase, {canVibrate: data.canVibrate})
+        const view = openSettings(feedback)
+        compare(named(view, "setting_vibration").visible, data.canVibrate)
+        compare(says(view, ParentWording.settingsVibration), data.canVibrate)
+        // What was saved is kept either way.
+        compare(parentController.settings.vibration, true)
+    }
+
+    // There are no letter sounds to play, so the saved "full" is the word only, and is not offered.
+    function test_soundItOutOffersOnlyWhatItDoes() {
+        verify(parentController.setSetting("soundItOut", "full"))
+        const view = openSettings()
+        compare(chosenIn(view, "soundItOut"), [ParentWording.valueWordOnly])
+        const texts = textsShown(named(view, "setting_soundItOut"))
+        verify(texts.includes(ParentWording.valueWordOnly))
+        verify(texts.includes(ParentWording.valueOff))
+        verify(!texts.includes(ParentWording.valueFull))
+        // Looking at the page changes nothing.
+        compare(parentController.settings.soundItOut, "full")
     }
 
     function test_theVoiceThatSaysTheWordsIsNamed() {
@@ -650,6 +749,24 @@ TestCase {
         compare(closedSpy.count, 0)
         compare(parentController.unlocked, true)
         compare(parentController.dashboard.week.finds, finds)
+    }
+
+    // The system back comes in as the area's back().
+    function test_backLeavesTheSheetAndNotTheParentArea() {
+        const view = openSettings()
+        closedSpy.target = view
+        closedSpy.clear()
+        const finds = parentController.dashboard.week.finds
+        press(named(view, "resetBoards"))
+        tryVerify(() => sheetOf(view) !== null)
+        view.back()
+        tryVerify(() => sheetOf(view) === null)
+        compare(closedSpy.count, 0)
+        compare(parentController.unlocked, true)
+        compare(parentController.dashboard.week.finds, finds)
+        view.back()
+        compare(closedSpy.count, 1)
+        compare(parentController.unlocked, false)
     }
 
     function test_theSheetCoversWhatIsUnderIt() {

@@ -407,6 +407,98 @@
         <translation>%2 个目标词中有 %1 个显示过帮助。</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>New this week</source>
+        <extracomment>The heading over the firsts of this week, for example the first word with 5 letters.</extracomment>
+        <translation>本周新发现</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>First word with %1 letters: %2.</source>
+        <extracomment>%1 is a number, 4 or more; %2 is the English word that was found.</extracomment>
+        <translation>第一个 %1 个字母的词：%2。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>First word in %1: %2.</source>
+        <extracomment>%1 is the name of a word family, for example &quot;Animals&quot;; %2 is the English word that was found.</extracomment>
+        <translation>“%1”中的第一个词：%2。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ideas to try together</source>
+        <extracomment>The heading over the ideas for a grown-up and a child, away from the game.</extracomment>
+        <translation>一起试试这些</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Name the animals you see outside or in a book.</source>
+        <translation>说出你们在户外或书中看到的动物的名称。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Point to parts of the body and name them.</source>
+        <translation>指一指身体的各个部位，说出名称。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the clothes as your child gets dressed.</source>
+        <translation>孩子穿衣服时，说出衣服的名称。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a colour and look for things that have it.</source>
+        <translation>选一种颜色，找一找这种颜色的东西。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look at family photos and name the people in them.</source>
+        <translation>看看家人的照片，说出照片里的人是谁。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the foods at your next meal.</source>
+        <translation>下次吃饭时，说出食物的名称。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a room and name the things in it.</source>
+        <translation>选一个房间，说出里面物品的名称。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Go outside and name the things you see in nature.</source>
+        <translation>去户外，说出你们在大自然中看到的东西。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look for shapes in your home and name them.</source>
+        <translation>在家里找一找各种形状，说出名称。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the vehicles you see on the street.</source>
+        <translation>说出你们在街上看到的交通工具的名称。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Look for more words that start with %1.</source>
+        <extracomment>%1 is two English letters, for example &quot;sh&quot;.</extracomment>
+        <translation>再找一些以 %1 开头的词。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Say the word %1, then spell it.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>读出 %1 这个词，然后拼写出来。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This week&apos;s words include %1.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>本周的词包括 %1。</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1?</source>
         <extracomment>%1 is the name of a reset button, for example &quot;Clear boards and finds&quot;.</extracomment>
@@ -426,15 +518,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>这会清除以前的棋盘和玩过几个棋盘的记录。珠宝、星星和我的珠宝会保留。</translation>
+        <translation>这会清除玩过几个棋盘的记录和本周的记录。珠宝、星星、我的珠宝和以前的棋盘会保留。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>这会清除珠宝、星星、贴纸以及我的珠宝里的所有词语。玩过几个棋盘的记录会保留。</translation>
+        <translation>这会清除珠宝、星星、贴纸、以前的棋盘以及我的珠宝里的所有词语。玩过几个棋盘的记录会保留。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1002,6 +1094,12 @@
         <location line="+1"/>
         <source>Camera did not start</source>
         <translation>相机没有启动</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open settings</source>
+        <extracomment>A button for a grown-up: opens this app&apos;s page in the device&apos;s settings, to allow the camera.</extracomment>
+        <translation>打开设置</translation>
     </message>
     <message>
         <location line="+16"/>

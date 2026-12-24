@@ -1,0 +1,1 @@
+**The game keeps out many more unsuitable words.** The block list has 478 more words: slurs, swearing, sexual words, drugs and suicide. The game never accepts these words, reads them aloud or gives stars for them.

@@ -64,6 +64,12 @@ key() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist" 2>/dev/null || true; }
 [ "$(key CFBundleIdentifier)" = "com.iainchesworthlabs.snapandspell" ] || fail "CFBundleIdentifier is '$(key CFBundleIdentifier)'"
 [ "$(key CFBundleExecutable)" = "SnapAndSpell" ] || fail "CFBundleExecutable is '$(key CFBundleExecutable)'"
 [ -n "$(key NSCameraUsageDescription)" ] || fail "Info.plist has no NSCameraUsageDescription"
+for language in $(key CFBundleLocalizations | grep -Eo '^ +[A-Za-z-]+$'); do
+  [ "$language" = en ] && continue # Info.plist's own text
+  strings="$app/Contents/Resources/$language.lproj/InfoPlist.strings"
+  [ -n "$(/usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" "$strings" 2>/dev/null || true)" ] ||
+    fail "no camera usage text in $language ($language.lproj/InfoPlist.strings)"
+done
 [ "$(key CFBundleIconFile)" = "AppIcon.icns" ] || fail "CFBundleIconFile is '$(key CFBundleIconFile)'"
 if [ -n "$version" ]; then
   [ "$(key CFBundleShortVersionString)" = "$version" ] || fail "CFBundleShortVersionString is '$(key CFBundleShortVersionString)', expected $version"
@@ -76,6 +82,9 @@ for required in \
     "$macos/SnapAndSpell" \
     "$macos/dictionaries/en.txt" \
     "$macos/dice/3x3.txt" \
+    "$macos/lexicon/core-words.txt" \
+    "$macos/lexicon/blocked.txt" \
+    "$macos/lexicon/categories" \
     "$macos/NOTICES.txt"; do
   [ -e "$required" ] || fail "missing ${required#"$app"/}"
 done

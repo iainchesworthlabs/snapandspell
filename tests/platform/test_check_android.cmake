@@ -64,7 +64,7 @@ sns_case("a microphone permission" "${SNS_ANDROID_MICROPHONE_NAME}" "${_camera}"
     "${_camera}\n    <uses-permission android:name=\"${_p}${SNS_ANDROID_MICROPHONE_NAME}\" />")
 sns_case("a storage permission" "WRITE_EXTERNAL_STORAGE" "${_camera}"
     "${_camera}\n    <uses-permission android:name=\"${_p}WRITE_EXTERNAL_STORAGE\" />")
-sns_case("a vibration permission (not asked for until haptics are built)" "VIBRATE" "${_camera}"
+sns_case("a vibration permission (the haptics are the view's own, which need none)" "VIBRATE" "${_camera}"
     "${_camera}\n    <uses-permission android:name=\"${_p}VIBRATE\" />")
 sns_case("a permission removed by an edit rule" "INTERNET" "${_camera}"
     "${_camera}\n    <uses-permission android:name=\"${_p}INTERNET\" xmlns:tools=\"http://schemas.android.com/tools\" tools:node=\"remove\" />")

@@ -42,6 +42,10 @@ public:
             // reports the code and stays stopped.
             return false;
         }
+        if (waits_) {
+            // The person is being asked: started, and not running until they answer.
+            return true;
+        }
         if (!running_) {
             running_ = true;
             notify();
@@ -93,6 +97,14 @@ public:
         }
     }
     void setFrame(sns::scan::OwnedFrame frame) { frame_ = std::move(frame); }
+    // The camera asks the person first: start() is answered later, by answer().
+    void setWaits(bool waits) { waits_ = waits; }
+    void answer(bool granted) {
+        waits_ = false;
+        running_ = granted;
+        problem_ = granted ? CameraProblem::none : CameraProblem::permission;
+        notify();
+    }
     // A device that fails while running: the source's `changed` follows.
     void fail(CameraProblem problem) {
         problem_ = problem;
@@ -113,6 +125,7 @@ private:
     Changed changed_;
     bool available_ = false;
     bool running_ = false;
+    bool waits_ = false;
     CameraProblem problem_ = CameraProblem::no_camera;
     std::optional<sns::scan::OwnedFrame> frame_;
     int previews_ = 0;

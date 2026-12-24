@@ -137,6 +137,9 @@ Item {
     // What just happened, until it has been said.
     property string news: ""
     property string newsPose: "idle"
+    // The news is a bonus word, and a clue is waiting until it has been said.
+    property bool bonusSaid: false
+    property bool clueWaits: false
     property bool celebrating: false
     property int hintSeen: 0
     property int hintSlotSeen: -1
@@ -194,6 +197,7 @@ Item {
         bubble.say(aloud === undefined ? line : aloud);
         root.news = line;
         root.newsPose = pose;
+        root.bonusSaid = false;
         newsTimer.interval = time;
         newsTimer.restart();
     }
@@ -201,6 +205,14 @@ Item {
     function hush() {
         newsTimer.stop();
         root.news = "";
+        root.clueWaits = false;
+    }
+
+    // The first rung of help: its chime, and Pip says the clue.
+    function sayClue() {
+        root.clueWaits = false;
+        LagoonTheme.cue("hint");
+        bubble.say(root.clue);
     }
 
     // The board's question is said when the board is shown, and not each time the bubble comes back to it.
@@ -310,7 +322,11 @@ Item {
 
     Timer {
         id: newsTimer
-        onTriggered: root.news = ""
+        onTriggered: {
+            root.news = "";
+            if (root.clueWaits)
+                root.sayClue();
+        }
     }
     Timer {
         id: clearedAfter
@@ -386,6 +402,7 @@ Item {
             board.mark(path, "found");
             root.guiding = false;
             root.tell(LagoonPlayWording.bonusFound(word), "happy", 1800, LagoonPlayWording.bonusAloud);
+            root.bonusSaid = true;
             root.fly("bonus", board.tileAt(path[path.length - 1]), goals.bonusTarget(), {
                 "duration": LagoonTheme.bonus.flight,
                 "size": root.compact ? 30 : 40,
@@ -411,11 +428,20 @@ Item {
             const level = root.goal.hintLevel;
             if (root.guiding && level < root.hintSeen)
                 root.guiding = false;
-            if (level > root.hintSeen || (level > 0 && root.goal.hintSlot !== root.hintSlotSeen)) {
-                root.hush();
-                LagoonTheme.cue("hint");
-                if (level === 1 && !root.guiding)
-                    bubble.say(root.clue);
+            if (level === 0) {
+                root.clueWaits = false;
+            } else if (level > root.hintSeen || root.goal.hintSlot !== root.hintSlotSeen) {
+                if (level === 1 && root.bonusSaid && newsTimer.running) {
+                    // Help that came by itself with a bonus word: its sentence stays until it has
+                    // been said, as only the latest of Pip's sentences waits for the voice.
+                    root.clueWaits = true;
+                } else {
+                    root.hush();
+                    if (level === 1 && !root.guiding)
+                        root.sayClue();
+                    else
+                        LagoonTheme.cue("hint");
+                }
             }
             root.hintSeen = level;
             root.hintSlotSeen = root.goal.hintSlot;
@@ -496,7 +522,10 @@ Item {
         columns: root.goalColumns
         open: root.openLevel
         openRows: root.portrait ? 2 : 3
-        onSlotAsked: index => root.goal.askAbout(index)
+        onSlotAsked: index => {
+            root.hush();
+            root.goal.askAbout(index);
+        }
     }
 
     LagoonPlayBoard {
@@ -562,7 +591,11 @@ Item {
                                                                   : LagoonTheme.targetChild
             x: actions.place(0, width)
             y: actions.stacked ? 0 : (actions.height - height) / 2
-            onClicked: root.goal.askHelp()
+            onClicked: {
+                // Asked for, the clue is said at once.
+                root.hush();
+                root.goal.askHelp();
+            }
         }
         LagoonButton {
             id: clearButton

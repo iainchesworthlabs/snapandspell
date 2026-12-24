@@ -366,7 +366,11 @@ void GoalModel::submitPath() {
     const int slot = play.target ? static_cast<int>(*play.target) : -1;
     switch (play.find) {
         case sns::GoalFind::not_a_word:
-            emit notAWord(traced);
+            // One tile is a second tap on it, not a try at a word: it is put back
+            // and nothing is said.
+            if (path.size() > 1) {
+                emit notAWord(traced);
+            }
             return;
         case sns::GoalFind::already_found:
             emit alreadyFound(word, slot, traced);
@@ -542,7 +546,9 @@ void GoalModel::rememberBoard() {
     }
     for (int row = 0; row < slot_model_.count(); ++row) {
         const QModelIndex at = slot_model_.index(row);
-        if (slot_model_.data(at, GoalSlotModel::foundRole).toBool()) {
+        // The word Pip filled in is not one of the child's finds.
+        if (slot_model_.data(at, GoalSlotModel::foundRole).toBool() &&
+            !slot_model_.data(at, GoalSlotModel::rescuedRole).toBool()) {
             const QString family = slot_model_.data(at, GoalSlotModel::familyRole).toString();
             board.found.push_back(family.isEmpty() ? std::string{no_family_in_file}
                                                    : to_utf8(family));
@@ -708,7 +714,7 @@ void GoalModel::rescue() {
     const int slot = static_cast<int>(filled->target);
     const QString word = shown(filled->word);
     clearHelp();
-    slot_model_.fill(slot);
+    slot_model_.fillRescued(slot);
     context_.progress->record_cleared(context_.today());
     refreshSaveStatus();
     emit progressChanged();

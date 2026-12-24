@@ -52,6 +52,7 @@ These parts are not complete:
 - The camera does not read real boards reliably.
 - The phonics content needs a review by a literacy specialist. The game thus uses the standard board.
 - The recordings of letter sounds do not exist. The code that plays them is complete.
+- Vibration on iPhone and Android is not tested on a real device.
 
 A script in this repository makes the sounds (`tools/design/make_sounds.py`). The application does not record
 sound. The English word list is ENABLE ([data/README.md](data/README.md)).

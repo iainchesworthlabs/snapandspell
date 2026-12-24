@@ -407,6 +407,98 @@
         <translation>Hilfe wurde bei %1 von %2 Zielwörtern gezeigt.</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>New this week</source>
+        <extracomment>The heading over the firsts of this week, for example the first word with 5 letters.</extracomment>
+        <translation>Neu in dieser Woche</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>First word with %1 letters: %2.</source>
+        <extracomment>%1 is a number, 4 or more; %2 is the English word that was found.</extracomment>
+        <translation>Erstes Wort mit %1 Buchstaben: %2.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>First word in %1: %2.</source>
+        <extracomment>%1 is the name of a word family, for example &quot;Animals&quot;; %2 is the English word that was found.</extracomment>
+        <translation>Erstes Wort in „%1“: %2.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ideas to try together</source>
+        <extracomment>The heading over the ideas for a grown-up and a child, away from the game.</extracomment>
+        <translation>Ideen zum gemeinsamen Ausprobieren</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Name the animals you see outside or in a book.</source>
+        <translation>Benennen Sie die Tiere, die Sie draußen oder in einem Buch sehen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Point to parts of the body and name them.</source>
+        <translation>Zeigen Sie auf Körperteile und benennen Sie sie.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the clothes as your child gets dressed.</source>
+        <translation>Benennen Sie die Kleidung, während Ihr Kind sich anzieht.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a colour and look for things that have it.</source>
+        <translation>Wählen Sie eine Farbe und suchen Sie Dinge in dieser Farbe.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look at family photos and name the people in them.</source>
+        <translation>Sehen Sie sich Familienfotos an und benennen Sie die Personen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the foods at your next meal.</source>
+        <translation>Benennen Sie die Lebensmittel bei der nächsten Mahlzeit.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a room and name the things in it.</source>
+        <translation>Wählen Sie ein Zimmer und benennen Sie die Dinge darin.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Go outside and name the things you see in nature.</source>
+        <translation>Gehen Sie nach draußen und benennen Sie, was Sie in der Natur sehen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Look for shapes in your home and name them.</source>
+        <translation>Suchen Sie Formen in Ihrem Zuhause und benennen Sie sie.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name the vehicles you see on the street.</source>
+        <translation>Benennen Sie die Fahrzeuge, die Sie auf der Straße sehen.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Look for more words that start with %1.</source>
+        <extracomment>%1 is two English letters, for example &quot;sh&quot;.</extracomment>
+        <translation>Suchen Sie weitere Wörter, die mit %1 beginnen.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Say the word %1, then spell it.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>Sagen Sie das Wort %1 und buchstabieren Sie es dann.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This week&apos;s words include %1.</source>
+        <extracomment>%1 is an English word found this week.</extracomment>
+        <translation>Zu den Wörtern dieser Woche gehört %1.</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1?</source>
         <extracomment>%1 is the name of a reset button, for example &quot;Clear boards and finds&quot;.</extracomment>
@@ -426,15 +518,15 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>This clears the earlier boards and the count of boards played. Jewels, stars and My jewels stay.</source>
+        <source>This clears the count of boards played and the figures for this week. Jewels, stars, My jewels and the earlier boards stay.</source>
         <extracomment>Under the question that asks before &quot;Clear boards and finds&quot;.</extracomment>
-        <translation>Dies löscht die früheren Bretter und die Zahl der gespielten Bretter. Juwelen, Sterne und „Meine Juwelen“ bleiben.</translation>
+        <translation>Dies löscht die Zahl der gespielten Bretter und die Zahlen dieser Woche. Juwelen, Sterne, „Meine Juwelen“ und die früheren Bretter bleiben.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.</source>
+        <source>This clears the jewels, the stars, the stickers, the earlier boards and every word in My jewels. The count of boards played stays.</source>
         <extracomment>Under the question that asks before &quot;Clear stars and stickers&quot;.</extracomment>
-        <translation>Dies löscht die Juwelen, die Sterne, die Aufkleber und jedes Wort in „Meine Juwelen“. Die Zahl der gespielten Bretter bleibt.</translation>
+        <translation>Dies löscht die Juwelen, die Sterne, die Aufkleber, die früheren Bretter und jedes Wort in „Meine Juwelen“. Die Zahl der gespielten Bretter bleibt.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1002,6 +1094,12 @@
         <location line="+1"/>
         <source>Camera did not start</source>
         <translation>Kamera ist nicht gestartet</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open settings</source>
+        <extracomment>A button for a grown-up: opens this app&apos;s page in the device&apos;s settings, to allow the camera.</extracomment>
+        <translation>Einstellungen öffnen</translation>
     </message>
     <message>
         <location line="+16"/>

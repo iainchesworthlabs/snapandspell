@@ -119,10 +119,8 @@ Why this is the answer to questions 3, 16 and 61:
 - On the **phonics board** the neutral cue never shows or reads the word and
   only reviewed words are spoken, so no block list is needed there. On the
   **standard board** every dictionary word of three letters or more counts and
-  is shown and spoken, whatever it is: there is no block list in 0.1 (the
-  accepted risk, above). A word a parent would not choose can therefore appear
-  in the tray. Adding a block list, or an allow-list for the standard board, is
-  open (PRD 12.7).
+  is shown and spoken, unless it is on [the block list](#goal-word-boards). A
+  word a parent would not choose can still appear.
 - The cue for "real, not today's" should differ from "not a word" so a child
   can learn the difference by touch alone. Whether they can is a test with
   children.
@@ -166,18 +164,18 @@ words of `data/lexicon/starter-excluded.txt`, 32 words such as "any", "but" and
 | A target not found before | Its slot fills |
 | Another dictionary word of three letters or more | A **bonus**: the word is shown and read aloud and earns **one star, no jewel** |
 | A word already found | A reminder, nothing lost |
-| A blocked word (Starter and Explorer) | As anything else: it is never shown, read or rewarded |
+| A blocked word | As anything else: it is never shown, read or rewarded |
 | Anything else | As on the standard board: the path fades |
 
-**The block list.** No Starter or Explorer board holds a word of
-`data/lexicon/blocked.txt`, a short list written for the project: the board is
-made without one. Should such a word be traced anyway it is not a bonus. A word
+**The block list.** No board of any level holds a word of
+`data/lexicon/blocked.txt`, a list written for the project: the board is
+made without one. A real board can hold one, and there it is not a bonus. A word
 of the children's lists with a blocked word inside it, forwards or backwards,
-cannot be a target (today "grape", "grass" and "much"). **Open is unchanged**:
-the block list does not touch it, and the
-[accepted risk](mvp-library.md#accepted-risk-the-full-dictionary-and-what-a-child-is-shown)
-stands there. The list is short on purpose and is not a promise that no word a
-parent would dislike can appear.
+cannot be a target (today "about", "grape", "grass", "much", "pretzel" and
+"yogurt"). Open was outside the list until 2026-12-12. On 2026-12-24 the owner
+added 478 words to the 140 that were there: more slurs, swearing and sexual
+words, and the names of two drugs and of suicide. The list is not a promise that
+no word a parent would dislike can appear.
 
 **The first game.** A child who has found nothing yet is shown how a word is made.
 A moment after the first board arrives, every tile of the next word lights with its
@@ -378,7 +376,10 @@ Two ways to make a word, both always on, so no gesture is required:
   never crosses a letter (see [Application design](application.md#colour-and-contrast)).
 - Sliding back onto the previous tile takes the last tile off the path.
   Lifting outside the board cancels with no penalty. A tile cannot be used
-  twice and a non-neighbour is ignored, not an error. The library will check a
+  twice and a non-neighbour is ignored, not an error. One exception: when only
+  one tile is chosen, a trace that starts at a tile that does not touch it
+  drops the first tile and starts a new word, because the first may have been a
+  tap by accident. The library will check a
   path with `validate_path` (written; `sns::validate_path`).
 - The hit area is a circle smaller than the tile, and the path stays on a tile
   until the finger leaves a larger circle, so a diagonal slide does not skip a

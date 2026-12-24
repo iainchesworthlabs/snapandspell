@@ -16,7 +16,7 @@ libs/
                          grapheme_binder.hpp  shake.hpp  game_rules.hpp
                          game_session.hpp  sound_it_out.hpp
                          calendar.hpp  settings.hpp  store.hpp  session_store.hpp
-                         parent_gate.hpp  dashboard.hpp
+                         parent_gate.hpp  dashboard.hpp  goal_report.hpp
                          feedback.hpp  motion.hpp
                          solver_work.hpp  binder_work.hpp  profiling_types.hpp
                          version.hpp.in (configured into a generated header)
@@ -27,7 +27,7 @@ libs/
                          grapheme_binder.cpp  shake.cpp  game_rules.cpp
                          game_session.cpp  sound_it_out.cpp
                          settings.cpp  store.cpp  store_format.cpp  session_store.cpp
-                         parent_gate.cpp  dashboard.cpp
+                         parent_gate.cpp  dashboard.cpp  goal_report.cpp
                          feedback.cpp  motion.cpp  version.cpp
                          ascii.hpp  draw.hpp  planter.hpp (internal)
     variants/            profiling-enabled/sns/profiling.hpp   (Tracy behind it)
@@ -55,7 +55,7 @@ libs/
                          window_chrome_win.cpp  platform.cmake  packaging/
     linux/               paths_linux.cpp  platform.cmake  packaging/ (AppImage recipe)
     macos/               paths_macos.cpp  platform.cmake  packaging/ (bundle, signing)
-    ios/                 paths_ios.cpp  platform.cmake  packaging/ (Info.plist.in,
+    ios/                 paths_ios.cpp  haptics_ios.mm  platform.cmake  packaging/ (Info.plist.in,
                          Assets.xcassets, verify_ipa.sh): written, never run on a device
     posix/               console_posix.cpp (shared by Linux, macOS and iOS)
 apps/
@@ -448,8 +448,9 @@ loses to any that does not; and a board that still has one is made again from
 `next_deal_seed`, up to twenty times, after which the answer is
 `GoalError::no_clean_board`.
 
-For Open the board is `deal_standard_board`'s for the seed, with no targets and no
-block list.
+For Open the board is `deal_standard_board`'s for the seed, or for the first seed after
+it whose board holds no blocked word, with no targets. Nothing in a roll of the dice
+avoids such a word, and about seven 6x6 rolls in eight hold one, so it tries up to 250.
 
 `goal_board_on(sources, board, level)` makes a goal board of a board that is
 already there, a real one a grown-up confirmed: nothing is planted, and the targets
@@ -947,7 +948,7 @@ An OS service the program needs is declared in a header under
 | `console.hpp`: `use_utf8_console()` | Make the console read and write UTF-8 | `SetConsoleCP`, `SetConsoleOutputCP` | nothing to do (`posix/`) | nothing to do (`posix/`) |
 | `camera.hpp`: `enumerate_devices`, `start`, `stop`, `try_pop_latest_frame`, ... | Capture frames for Mode A, for a native backend | no camera backend yet (`detail/`): `unavailable` | the same | the same |
 | `board_reader.hpp`: `read(frame, options)` | Read a board from a frame | the portable reader (`detail/`) | the same | the same |
-| `haptics.hpp`: `vibrate(pattern)` | A pattern of taps of the hand | answers `false` (`detail/haptics_none.cpp`) | the same | the same |
+| `haptics.hpp`: `can_vibrate()`, `vibrate(pattern)` | Whether the device can vibrate, and a pattern of taps of the hand (`ios/haptics_ios.mm`, `android/haptics_android.cpp`, `web/haptics_web.cpp`) | answers `false` (`detail/haptics_none.cpp`) | the same | the same |
 | `audio_output.hpp`: `play_wav(name, wav, volume)` | A short sound where Qt has no Multimedia: the browser's own, Web Audio (`web/audio_output_web.cpp`) | answers no output (`detail/audio_output_none.cpp`) | the same | the same |
 | `speech_output.hpp`: `speak(text, language, volume)`, `speaking()`, `speech_voice_name(language)` | A voice where Qt has no TextToSpeech: the browser's speech synthesis, a local voice only (`web/speech_output_web.cpp`) | answers no voice (`detail/speech_output_none.cpp`) | the same | the same |
 | `fatal_error.hpp`: `show_fatal_error(...)` | Say that the program cannot start | a dialog as well as standard error (`fatal_error_windows.cpp`) | standard error (`detail/`) | standard error (`detail/`) |
@@ -957,8 +958,8 @@ Linux, macOS and iOS share `posix/console_posix.cpp`, named by their
 `platform.cmake` files; each platform names the files in `detail/` that it does not
 replace. `libs/platforms/ios` is the fragment for the iOS build, signed for the App Store and distributed
 through TestFlight (`paths_ios.cpp`, `platform.cmake`, the Info.plist and asset catalogue): it
-uses the same `detail/` camera stub, portable board reader and no-op haptics as the
-desktops, and Mode A's camera is the Qt Multimedia one below. **It has never run on a
+uses the same `detail/` camera stub and portable board reader as the
+desktops, UIKit's haptics (`haptics_ios.mm`), and Mode A's camera is the Qt Multimedia one below. **It has never run on a
 device.** An iOS camera (AVFoundation) and a Vision-based reader, which would be
 Objective-C++ in that directory, are **not written**
 ([Scanner design](design/scanner.md#what-is-left-for-a-real-camera-a-mac-and-an-ipad)).

@@ -98,6 +98,14 @@ class ParentController : public QObject {
     // This week: boardsCleared, jewels, stars, helped (goal words found with the
     // help shown) and newWords (words found for the first time).
     Q_PROPERTY(QVariantMap goalWeek READ goalWeek NOTIFY goalsChanged)
+    // The firsts of this week (sns/goal_report.hpp), one map for each: `word`, and
+    // `family`, the family it is the first goal word of, or "" for the first word
+    // with so many `letters`.
+    Q_PROPERTY(QVariantList goalFirsts READ goalFirsts NOTIFY goalsChanged)
+    // Ideas for a parent and a child, from the words found this week: one map for
+    // each, with its `kind` and the `word` it comes from. "family" names a
+    // `family`, "letters" the `letters` the word starts with, "spell" the word alone.
+    Q_PROPERTY(QVariantList goalIdeas READ goalIdeas NOTIFY goalsChanged)
 
     // --- what the program applies from the settings -----------------------------
     // The Motion setting, "system" or "reduced". Only the window knows what the
@@ -150,8 +158,10 @@ public:
     void useStore(sns::Store* store, sns::LoadStatus status = sns::LoadStatus::loaded);
 
     // The goal-word progress and the lists that name its families, not owned:
-    // both must outlive this. The resets then clear it too.
-    void useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon);
+    // both must outlive this. The resets then clear it too. `status` is how its
+    // file was opened, which the note says as it does the store's.
+    void useGoalProgress(sns::GoalStore* progress, const sns::Lexicon* lexicon,
+                         sns::LoadStatus status = sns::LoadStatus::loaded);
 
     // Phase data, not owned; null for none.
     void usePhases(const sns::PhaseSet* phases);
@@ -244,6 +254,8 @@ public:
     [[nodiscard]] QString goalLevel() const;
     [[nodiscard]] QVariantList goalFamilies() const;
     [[nodiscard]] QVariantMap goalWeek() const;
+    [[nodiscard]] QVariantList goalFirsts() const;
+    [[nodiscard]] QVariantList goalIdeas() const;
     [[nodiscard]] QStringList focusChoices() const;
     [[nodiscard]] QStringList phases() const;
     [[nodiscard]] bool phonicsAvailable() const noexcept { return phases_ != nullptr; }
@@ -289,6 +301,8 @@ private:
     void afterGateEvent(std::chrono::milliseconds now);
     [[nodiscard]] std::uint32_t next_question_seed();
     [[nodiscard]] const sns::PhaseIndex* activeIndex() const;
+    // The first day of this week, by the calendar.
+    [[nodiscard]] sns::Day weekFirst() const;
     void applySettings(sns::Settings settings);
     void updateNote();
 
@@ -298,6 +312,7 @@ private:
     sns::LoadStatus status_ = sns::LoadStatus::loaded;
     const sns::PhaseSet* phases_ = nullptr;
     sns::GoalStore* goals_ = nullptr;
+    sns::LoadStatus goals_status_ = sns::LoadStatus::loaded;
     const sns::Lexicon* lexicon_ = nullptr;
 
     std::function<sns::Day()> today_;
