@@ -7,18 +7,18 @@ import QtQuick
 // same rules hold (parent.wording): observations, never assessments, and nothing about a gap.
 QtObject {
     //: The heading of the question after the hold, which only a grown-up can answer.
-    readonly property string gateQuestionTitle: qsTr("One more thing for grown-ups")
+    readonly property string gateQuestionTitle: qsTr("A question for grown-ups")
     //: The question; %1 and %2 are numbers from 6 to 9, for example "What is 7 × 8?".
     function gateQuestion(left, right) {
         return qsTr("What is %1 × %2?").arg(left).arg(right);
     }
 
     //: Under the gate's button while it is held.
-    readonly property string gateHoldingNote: qsTr("Keep holding until the ring is full")
+    readonly property string gateHoldingNote: qsTr("Hold until the ring is full")
 
     //: How hard the words are that the game asks for: a setting, and a heading on the dashboard.
     readonly property string level: qsTr("Level")
-    readonly property string levelHint: qsTr("Which words the game starts with. Your child can change it before a board.")
+    readonly property string levelHint: qsTr("The game starts with these words. Your child can change the level before each board.")
     //: The button on the dashboard that goes to the level setting.
     readonly property string change: qsTr("Change")
 
@@ -41,9 +41,9 @@ QtObject {
     function levelSays(key) {
         switch (key) {
         case "starter":
-            return qsTr("Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.");
+            return qsTr("Words of 3 letters (3 and 4 on big boards). Each word has a slot to fill.");
         case "explorer":
-            return qsTr("Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.");
+            return qsTr("Words of 4 and 5 letters (4 to 6 on big boards). Each word has a slot to fill.");
         default:
             return qsTr("Any word in the dictionary. No slots to fill.");
         }
@@ -102,7 +102,7 @@ QtObject {
 
     // "Help was shown for 3 of 12 goal words." Never who asked for it.
     function goalHelpShown(shown, found) {
-        return qsTr("Help was shown for %1 of %2 goal words.").arg(shown).arg(found);
+        return qsTr("The game gave help for %1 of %2 goal words.").arg(shown).arg(found);
     }
 
     //: The heading over the firsts of this week, for example the first word with 5 letters.
@@ -186,12 +186,12 @@ QtObject {
     //: Under the question that asks before "Clear stars and stickers".
     readonly property string resetStarsSaysGoals: qsTr("This clears the jewels, the stars, the stickers and every word in My jewels. The count of boards played stays.")
     //: In About, under Privacy.
-    readonly property string privacyKeptGoals: qsTr("This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.")
+    readonly property string privacyKeptGoals: qsTr("This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.")
 
     readonly property string settingsMusic: qsTr("Music")
     readonly property string settingsMusicHint: qsTr("A calm tune on the home screen.")
 
     readonly property string settingsVoice: qsTr("Voice for words")
-    readonly property string settingsVoiceHint: qsTr("Add a clearer Enhanced or Premium English voice in the device's accessibility settings, then reopen the game.")
+    readonly property string settingsVoiceHint: qsTr("For a clearer voice, add an Enhanced or Premium English voice in the accessibility settings of the device. Then open the game again.")
     readonly property string settingsVoiceNone: qsTr("No voice on this device")
 }

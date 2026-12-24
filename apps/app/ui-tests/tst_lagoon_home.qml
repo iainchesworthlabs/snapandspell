@@ -127,7 +127,7 @@ TestCase {
         compare(part(screen, "homeRealBoard").Accessible.name, "Play with a real board")
         compare(part(screen, "homeJewels").Accessible.name, "My jewels")
         compare(part(screen, "homeBoards").Accessible.name, "Earlier boards")
-        compare(part(screen, "homeGreeting").text, "Hello! Shall we play?")
+        compare(part(screen, "homeGreeting").text, "Hello! Do you want to play?")
     }
 
     // --- the level and the size ---------------------------------------------
@@ -303,7 +303,8 @@ TestCase {
         compare(screen.entering, true)
         verify(screen.slide > 0)
         tryCompare(screen, "arrived", 1, 2000)
-        compare(screen.slide, 0)
+        // Where the animation ends, to the rounding of a real number (it has been 0.000033 off 0).
+        verify(Math.abs(screen.slide) < 0.001, "the page has arrived: it is " + screen.slide + " from home")
 
         LagoonTheme.rightToLeft = true
         const mirrored = createTemporaryObject(homeComponent, testCase, { width: 834, height: 1060 })

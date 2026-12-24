@@ -2,4 +2,4 @@ blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
     url: https://github.com/iainchesworthlabs/snapandspell/security/advisories/new
-    about: Please report vulnerabilities privately rather than as a public issue.
+    about: Report a vulnerability privately. Do not open a public issue.

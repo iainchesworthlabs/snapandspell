@@ -32,14 +32,14 @@ QtObject {
     readonly property string levelGroup: qsTr("Words")
 
     // --- the box ------------------------------------------------------------
-    readonly property string pickOne: qsTr("Pick one. Then shake!")
+    readonly property string pickOne: qsTr("Choose one. Then shake!")
     readonly property string shakeShake: qsTr("Shake, shake, shake!")
     readonly property string lookInside: qsTr("Ooh, look inside!")
     readonly property string hereCome: qsTr("Here come the letters!")
     readonly property string chooseBoard: qsTr("Choose a board")
     readonly property string shake: qsTr("Shake")
     readonly property string shakingBox: qsTr("Shaking the box…")
-    readonly property string boardFailed: qsTr("Let's shake again!")
+    readonly property string boardFailed: qsTr("Shake the box again!")
 
     function sizeName(size) {
         return qsTr("%1 by %1 board").arg(size);
@@ -160,13 +160,13 @@ QtObject {
     }
     function someFound(count) {
         if (count === 0)
-            return qsTr("Shall we try another one?");
+            return qsTr("Do you want a new board?");
         return count === 1 ? qsTr("You found 1 word!") : qsTr("You found %1 words!").arg(count);
     }
 
     // --- earlier boards -----------------------------------------------------
     readonly property string earlierBoards: qsTr("Earlier boards")
-    readonly property string noBoards: qsTr("Your boards will wait here.")
+    readonly property string noBoards: qsTr("Your boards will be here.")
 
     function boardCaption(size, words) {
         return words === 1 ? qsTr("%1 × %1, 1 word").arg(size) : qsTr("%1 × %1, %2 words").arg(size).arg(words);

@@ -1,7 +1,7 @@
 # The developer documentation, published to GitHub Pages by .github/workflows/dev-docs.yml:
 #   mkdocs build --strict -f mkdocs-dev.yml
 # The product site at iainchesworthlabs.com is built from the same folder with mkdocs.yml.
-site_name: SnapAndSpell
+site_name: Snap and Spell
 site_description: Finds every word on a Boggle board.
 site_url: https://iainchesworthlabs.github.io/snapandspell/
 repo_url: https://github.com/iainchesworthlabs/snapandspell

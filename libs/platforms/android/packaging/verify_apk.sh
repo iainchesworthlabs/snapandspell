@@ -67,13 +67,13 @@ badging="$("$aapt2" dump badging "$apk" | tr -d '\r')"
 permissions="$("$aapt2" dump permissions "$apk" | tr -d '\r')"
 
 # The application id and the version.
-if printf '%s\n' "$badging" | grep -q "^package: name='$application_id' "; then
+if printf '%s\n' "$badging" | grep "^package: name='$application_id' " > /dev/null; then
   ok "the application id is $application_id"
 else
   bad "the application id is not $application_id: $(printf '%s\n' "$badging" | sed -n 1p)"
 fi
 if [ -n "$version" ]; then
-  if printf '%s\n' "$badging" | grep -q "^package: .* versionName='$version'"; then
+  if printf '%s\n' "$badging" | grep "^package: .* versionName='$version'" > /dev/null; then
     ok "versionName is $version"
   else
     bad "versionName is not $version: $(printf '%s\n' "$badging" | sed -n 1p)"
@@ -102,7 +102,7 @@ while IFS= read -r name; do
 done <<<"$asked"
 if [ -n "$unexpected" ]; then
   bad "the package asks for permissions beyond the camera:$unexpected (the manifest is libs/platforms/android/packaging/package-source/AndroidManifest.xml; Qt's core module adds INTERNET and storage permissions wherever its placeholder is)"
-elif printf '%s\n' "$asked" | grep -qx 'android.permission.CAMERA'; then
+elif printf '%s\n' "$asked" | grep -x 'android.permission.CAMERA' > /dev/null; then
   ok "the only permission asked of the person is the camera"
 else
   bad "the package does not ask for the camera: Mode A could not start it"
@@ -110,9 +110,9 @@ fi
 
 # The camera and the accelerometer are optional: a tablet without one still installs it.
 for feature in android.hardware.camera android.hardware.sensor.accelerometer; do
-  if printf '%s\n' "$badging" | grep -q "^[[:space:]]*uses-feature-not-required: name='$feature'"; then
+  if printf '%s\n' "$badging" | grep "^[[:space:]]*uses-feature-not-required: name='$feature'" > /dev/null; then
     ok "$feature is not required"
-  elif printf '%s\n' "$badging" | grep -q "name='$feature'"; then
+  elif printf '%s\n' "$badging" | grep "name='$feature'" > /dev/null; then
     bad "$feature is required: a device without it could not install the program"
   fi
 done
@@ -128,29 +128,29 @@ list_entries() {
   fi
 }
 entries="$(list_entries | tr -d '\r')"
-if printf '%s\n' "$entries" | grep -qx "$library"; then
+if printf '%s\n' "$entries" | grep -x "$library" > /dev/null; then
   ok "the program's library $library is in the package"
 else
   bad "the package has no $library"
 fi
 
 # Debuggable or not.
-if printf '%s\n' "$badging" | grep -q "^application-debuggable"; then
+if printf '%s\n' "$badging" | grep "^application-debuggable" > /dev/null; then
   if [ "$release" = true ]; then bad "the package is debuggable; a release must not be"; else ok "the package is debuggable (a development build)"; fi
 else
   ok "the package is not debuggable"
 fi
 
 # The icon and a launcher activity.
-if printf '%s\n' "$badging" | grep -q "^application-icon-"; then ok "the package has a launcher icon"; else bad "the package has no launcher icon"; fi
-if printf '%s\n' "$badging" | grep -q "^launchable-activity:"; then ok "the package has a launchable activity"; else bad "the package has no launchable activity"; fi
+if printf '%s\n' "$badging" | grep "^application-icon-" > /dev/null; then ok "the package has a launcher icon"; else bad "the package has no launcher icon"; fi
+if printf '%s\n' "$badging" | grep "^launchable-activity:" > /dev/null; then ok "the package has a launchable activity"; else bad "the package has no launchable activity"; fi
 
 # The signature.
 if [ "$signed" = true ] || [ "$release" = true ]; then
   certs="$("$apksigner" verify --print-certs "$apk" 2>&1 | tr -d '\r')" || { bad "apksigner does not verify the package: $(printf '%s\n' "$certs" | head -n 3 | tr '\n' ' ')"; certs=""; }
   if [ -n "$certs" ]; then
     ok "the signature verifies"
-    if [ "$release" = true ] && printf '%s\n' "$certs" | grep -qi 'CN=Android Debug'; then
+    if [ "$release" = true ] && printf '%s\n' "$certs" | grep -i 'CN=Android Debug' > /dev/null; then
       bad "a release is signed with Android's debug key"
     elif [ "$release" = true ]; then
       ok "the signer is not Android's debug key"

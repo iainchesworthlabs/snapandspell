@@ -12,7 +12,7 @@ QtObject {
     // The name of the game, which every language leaves as it is.
     readonly property string gameName: qsTranslate("Home", "Snap and Spell")
 
-    readonly property string greeting: qsTr("Hello! Shall we play?")
+    readonly property string greeting: qsTr("Hello! Do you want to play?")
 
     readonly property string playTitle: qsTranslate("HomeWording", "Play on my own")
     readonly property string playSubtitle: qsTranslate("Home", "Shake the box. Find words. Collect jewels.")

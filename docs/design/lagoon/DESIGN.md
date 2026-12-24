@@ -270,8 +270,8 @@ differ. Below 48 Pip is a picture, not a speaker.
 
 | Moment | Pip's face | Line |
 | --- | --- | --- |
-| Home | happy | Hello! Shall we play? |
-| The box | idle | Pick one. Then shake! |
+| Home | happy | Hello! Do you want to play? |
+| The box | idle | Choose one. Then shake! |
 | Shaking, lid, drop | happy, look | Shake, shake, shake! / Ooh, look inside! / Here come the letters! |
 | New board | idle | Can you find my 5 words? |
 | Tracing | look | the letters so far |
@@ -315,6 +315,10 @@ The inventory was the 31 captures of the Toybox app of the time ([Testing, Scree
   tablet, 361 on the phone) and the actions are under the thumbs.
 * **Landscape and desktop:** the board takes the full height on the leading side; Pip, goal words and actions in a
   column beside it. Right to left swaps the sides; the board's contents do not mirror.
+* **The column beside the board fits the board's height** (an iPad on its side is 776 high once the status bar and
+  the home indicator are taken, with eight goal words and large text to hold). When Pip, the words, Help me and
+  Clear and Done are taller than that, the words and Done take the compact sizes, and then Pip is 48; the column
+  never runs below the board or off the screen.
 * **Short windows** (a phone on its side) follow landscape with Pip at 48 and the compact slots. Not mocked.
 * Safe areas pad the top bar and the bottom row.
 * The main action never scrolls out of view.
@@ -412,7 +416,7 @@ The owner signed off the package with every recommendation on 2026-12-11.
 ## 15. Not mocked, and what is open
 
 Not mocked, each reusing a component that is: the scanner's reading state and its camera-refused, camera-broken and
-read-failed messages; a blank typed board; the "Check the ringed tiles?" question; Help on a real board; the
+read-failed messages; a blank typed board; the "Check the tiles with a ring?" question; Help on a real board; the
 store-error notes and the empty dashboard; the school-font row (no font is bundled); a phone on its side; boards of
 5 x 5 and 6 x 6.
 

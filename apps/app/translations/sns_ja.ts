@@ -123,17 +123,17 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Let’s find your first jewel!</source>
+        <source>Find your first jewel!</source>
         <translation>さいしょの宝石をみつけよう！</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Your jewel box is waiting</source>
+        <source>Your jewel box is ready</source>
         <translation>あなたの宝石箱がまっています</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Play a board and the words you find will fill this shelf.</source>
+        <source>Play a board. The words you find go on this shelf.</source>
         <translation>ボードであそぶと、みつけたことばがこのたなをうめます。</translation>
     </message>
     <message>
@@ -205,7 +205,7 @@
     <name>LagoonHomeWording</name>
     <message>
         <location line="-19"/>
-        <source>Hello! Shall we play?</source>
+        <source>Hello! Do you want to play?</source>
         <translation>こんにちは！あそぼう？</translation>
     </message>
     <message>
@@ -234,7 +234,7 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
-        <source>One more thing for grown-ups</source>
+        <source>A question for grown-ups</source>
         <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
         <translation>おとなのひとへ、もうひとつ</translation>
     </message>
@@ -246,7 +246,7 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Keep holding until the ring is full</source>
+        <source>Hold until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>輪がいっぱいになるまで押してください</translation>
     </message>
@@ -258,7 +258,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game starts with. Your child can change it before a board.</source>
+        <source>The game starts with these words. Your child can change the level before each board.</source>
         <translation>ゲームのはじめのことば。お子さまはボードの前に変えられます。</translation>
     </message>
     <message>
@@ -287,12 +287,12 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
+        <source>Words of 3 letters (3 and 4 on big boards). Each word has a slot to fill.</source>
         <translation>3文字のことば（大きいボードでは3か4文字）。それぞれにうめる場所があります。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
+        <source>Words of 4 and 5 letters (4 to 6 on big boards). Each word has a slot to fill.</source>
         <translation>4文字と5文字のことば（大きいボードでは4から6文字）。それぞれにうめる場所があります。</translation>
     </message>
     <message>
@@ -403,7 +403,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>Help was shown for %1 of %2 goal words.</source>
+        <source>The game gave help for %1 of %2 goal words.</source>
         <translation>目標のことば%2こ中%1こでヒントを表示しました。</translation>
     </message>
     <message>
@@ -530,9 +530,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>このアプリは、この端末のなかだけにほぞんします: みつけたことばとその日づけ、宝石とほし、あそんだボードのかず、たすけをつかったかいすう、それにせっていです。</translation>
+        <translation>このアプリは、この端末のなかだけにほぞんします: みつけたことばとその日づけ、宝石とほし、まえのボード、あそんだボードのかず、たすけをつかったかいすう、それにせっていです。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -551,7 +551,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <source>For a clearer voice, add an Enhanced or Premium English voice in the accessibility settings of the device. Then open the game again.</source>
         <translation>端末の設定で、はっきりした英語のこえ（Enhanced または Premium）を入れて、ゲームをもういちど開いてください。</translation>
     </message>
     <message>
@@ -639,7 +639,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Pick one. Then shake!</source>
+        <source>Choose one. Then shake!</source>
         <translation>ひとつえらんで、ふってね！</translation>
     </message>
     <message>
@@ -674,7 +674,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Let&apos;s shake again!</source>
+        <source>Shake the box again!</source>
         <translation>もういちどふろう！</translation>
     </message>
     <message>
@@ -964,7 +964,7 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Shall we try another one?</source>
+        <source>Do you want a new board?</source>
         <translation>もうひとつやってみる？</translation>
     </message>
     <message>
@@ -984,7 +984,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Your boards will wait here.</source>
+        <source>Your boards will be here.</source>
         <translation>あそんだボードはここにならぶよ。</translation>
     </message>
     <message>
@@ -1044,7 +1044,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Start at the shining tile.</source>
+        <source>Start at the tile that glows.</source>
         <extracomment>The help lit the tile a word starts on.</extracomment>
         <translation>光っているマスからはじめてね。</translation>
     </message>
@@ -1074,7 +1074,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A word-finding game for young readers, played with a grown-up.</source>
+        <source>A word game for young readers to play with a grown-up.</source>
         <translation>大人と一緒に遊べる、若い読者向けの言葉探しゲーム。</translation>
     </message>
     <message>
@@ -1089,7 +1089,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network.</source>
+        <source>Data stays on this device. No recording, no network.</source>
         <translation>このデバイスに保存されます。録画もネットワークもありません。</translation>
     </message>
     <message>
@@ -1110,22 +1110,22 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Nothing to show yet.</source>
+        <source>There is nothing to show yet.</source>
         <translation>まだ表示できるものはありません。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>The saved progress could not be read, so a new one was started. The old file was kept on this device.</source>
+        <source>The app could not read the saved progress, so it started a new file. The old file is still on this device.</source>
         <translation>保存されていた進みぐあいを読み込めなかったため、新しく始めました。古いファイルはこの端末に残しています。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The saved progress was made by a newer version of this app. It has been left as it is, and nothing will be saved this time.</source>
+        <source>A newer version of this app made the saved progress. This version did not change it, and will not save new progress.</source>
         <translation>保存されていた進みぐあいは、このアプリの新しいバージョンのものです。そのままにしておき、今回は何も保存しません。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Progress could not be saved on this device. Check that the app can write to your user folder, then choose Retry.</source>
+        <source>The app could not save the progress on this device. Make sure that the app can write to your user folder. Then choose Retry.</source>
         <translation>このたんまつにしんちょくをほぞんできませんでした。アプリがユーザーフォルダーに書きこめるか、たしかめてから「もういちど」を選んでください。</translation>
     </message>
     <message>
@@ -1140,7 +1140,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Still not saved. The board can still be played; progress may not last after the app closes.</source>
+        <source>The progress is still not saved. You can continue to play, but you can lose the progress when the app closes.</source>
         <translation>まだほぞんできていません。ボードはそのままあそべますが、アプリをとじるとしんちょくがのこらないかもしれません。</translation>
     </message>
     <message>
@@ -1155,7 +1155,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>This keeps little fingers out of the settings and the progress.</source>
+        <source>This makes sure that only a grown-up can open the settings and the progress.</source>
         <translation>こどもがせっていやしんちょくにさわらないようにするためです。</translation>
     </message>
     <message>
@@ -1176,7 +1176,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Set the tablet beside the board. A grown-up checks the letters before the child plays.</source>
+        <source>Put the tablet beside the board. A grown-up checks the letters before the child plays.</source>
         <translation>タブレットをボードの横に置きます。子どもが遊ぶ前に大人が文字をチェックします。</translation>
     </message>
     <message>
@@ -1207,7 +1207,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>How the play is going</source>
+        <source>Play records</source>
         <extracomment>The heading over the dashboard&apos;s records (the week, the sounds, the vault, the best), marking them off from the action above them.</extracomment>
         <translation>あそびのようす</translation>
     </message>
@@ -1298,7 +1298,7 @@
     </message>
     <message>
         <location line="+6"/>
-        <source>The start tile was shown for %1 of %2 words.</source>
+        <source>The game showed the start tile for %1 of %2 words.</source>
         <translation>%2 ことばのうち %1 ことばで、はじめのタイルを ひらきました。</translation>
     </message>
     <message>
@@ -1308,7 +1308,7 @@
     </message>
     <message>
         <location line="+20"/>
-        <source>How the game behaves for your child.</source>
+        <source>These settings change how the game works for your child.</source>
         <translation>お子様にとってゲームがどのように動作するか。</translation>
     </message>
     <message>
@@ -1324,7 +1324,7 @@
     </message>
     <message>
         <location filename="../qml/parent/ParentWording.qml" line="+1"/>
-        <source>The size the box offers first.</source>
+        <source>The box shows this size first.</source>
         <translation>はこがさいしょによういするおおきさです。</translation>
     </message>
     <message>
@@ -1360,7 +1360,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own setting.</source>
+        <source>System uses the setting of the device.</source>
         <translation>システムは端末のせっていにしたがいます。</translation>
     </message>
     <message>
@@ -1370,7 +1370,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own light or dark setting.</source>
+        <source>System uses the light or dark setting of the device.</source>
         <translation>システムは端末のライト／ダークのせっていにしたがいます。</translation>
     </message>
     <message>
@@ -1423,7 +1423,7 @@
     </message>
     <message>
         <location line="+24"/>
-        <source>The words on the screens. The board and its letters stay English.</source>
+        <source>This changes the words on the screens. The board and its letters stay in English.</source>
         <translation>がめんのことばです。ボードとそのもじは英語のままです。</translation>
     </message>
     <message>
@@ -1545,7 +1545,7 @@
     </message>
     <message>
         <location line="-69"/>
-        <source>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</source>
+        <source>The start tile glows to show where a word starts. The game shows two letters at most.</source>
         <translation>はじめのタイルがひかって、ことばのはじまりをおしえます。ゲームがみせるのは、さいだい2もじまでです。</translation>
     </message>
     <message>
@@ -1568,7 +1568,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>The source code is public. This version is the release and the commit shown above, at:</source>
+        <source>The source code is public. The release and the commit of this version are shown above. The code is at:</source>
         <extracomment>Under the licence notice. The release and the commit of this build are shown above it; the address is shown after it.</extracomment>
         <translation>ソースコードは公開されています。このバージョンは、上に表示されているリリースとコミットで、次の場所にあります:</translation>
     </message>
@@ -1579,7 +1579,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network. Nothing moves between devices.</source>
+        <source>Data stays on this device. No recording, no network. Nothing moves between devices.</source>
         <translation>このデバイスに保存されます。録画もネットワークもありません。デバイス間では何も移動しません。</translation>
     </message>
     <message>
@@ -1594,28 +1594,28 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>It is built with Qt. The English word list is ENABLE, a public-domain list. The licences of everything in a package are listed with the package.</source>
+        <source>The app uses Qt. The English word list is ENABLE, a public-domain list. Each package includes the licences of all its parts.</source>
         <translation>Qt でつくられています。英語の単語リストは ENABLE で、パブリックドメインのリストです。パッケージにはいっているもののライセンスは、パッケージといっしょにあります。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Everything this build includes, and the licence of each part:</source>
+        <source>These are all the parts of this build and the licence of each part:</source>
         <extracomment>Above the full notices, in the Licences page&apos;s own scroll box.</extracomment>
         <translation>このビルドに含まれるすべてと、各部分のライセンス：</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>This app keeps what this screen shows, on this device only: the words found, the size of each board, the day, whether a start tile was shown, the stars and stickers, the last twenty boards and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found, the size and the day of each board, and if it showed a start tile. It also keeps the stars, the stickers, the last twenty boards and your settings.</source>
         <translation>このアプリは、このがめんに表示されるものを、この端末のなかだけにほぞんします: みつけたことば、ボードのおおきさ、日づけ、はじめのタイルを出したかどうか、ほしとシール、さいきんの20まいのボード、それにせっていです。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>It does not record sound or pictures, does not use the network and sends nothing anywhere. It does not keep how long anyone plays.</source>
+        <source>It does not record sound or pictures. It does not use the network and sends nothing. It does not keep a record of play time.</source>
         <translation>おとやしゃしんはろくがしません。ネットワークもつかわず、どこにもおくりません。どのくらい遊んだかもほぞんしません。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Nothing moves between devices. A new device starts fresh.</source>
+        <source>Nothing moves between devices. A new device starts with no progress.</source>
         <translation>端末のあいだで何もうつりません。あたらしい端末では、さいしょからはじまります。</translation>
     </message>
 </context>
@@ -1633,7 +1633,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <source>Hold the device above the board so that the picture shows all of it. Make sure that light does not reflect from the dice.</source>
         <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
         <translation>ボードがぜんぶ入るように、デバイスをボードの上に持って、サイコロに光がうつらないようにしてください。</translation>
     </message>
@@ -1654,7 +1654,7 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>I could not read the board. Try again, or type it in.</source>
+        <source>I could not read the board. Try again, or type the letters.</source>
         <translation>ボードをよみとれませんでした。もういちどためすか、てで入力してください。</translation>
     </message>
     <message>
@@ -1675,33 +1675,33 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A ringed tile may be wrong. Tap it to change the letter.</source>
+        <source>A tile with a ring can be wrong. Tap it to change the letter.</source>
         <translation>わのついたタイルは、まちがっているかもしれません。タップしてもじをかえてください。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Every tile needs a letter before the board can play.</source>
+        <source>Each tile must have a letter before you can play.</source>
         <translation>ボードであそぶには、どのタイルにももじがひつようです。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>The board could not be started. Try again.</source>
+        <source>The app could not start the board. Try again.</source>
         <translation>ボードをはじめられませんでした。もういちどためしてください。</translation>
     </message>
     <message>
         <location line="-63"/>
-        <source>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</source>
+        <source>The app did not find a camera. If this device has one, make sure that it is not covered and that no other app uses it. You can also type in your board.</source>
         <extracomment>A camera that was not found may still be there: covered, busy or plugged in after the screen opened. The retry button is the way to look again.</extracomment>
         <translation>カメラが見つかりませんでした。この端末にカメラがある場合、おおわれているか、ほかのアプリが使用中かもしれません。ボードを入力することもできます。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <source>The app does not have permission to use the camera, so it cannot read the board. A grown-up can give permission in the device settings. Then try again. The app does not keep or send pictures. You can also type in your board.</source>
         <translation>カメラが許可されていないので、ボードを読めません。大人が設定で許可すると、もう一度できます。カメラで見たものは保存されず、外に出ません。ボードを入力することもできます。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
+        <source>The camera did not start. Close other apps that use it. Then try again, or type in your board.</source>
         <translation>カメラがきどうしませんでした。ほかのアプリをとじてから、もういちどためすか、ボードを入力してください。</translation>
     </message>
     <message>
@@ -1754,7 +1754,7 @@
     </message>
     <message>
         <location line="+39"/>
-        <source>The board has to be square. Choose its size, 3 to 6 each way.</source>
+        <source>The board must be square. Choose a size from 3 to 6 tiles for each side.</source>
         <translation>ボードは、たてとよこを おなじ すうに してください。おおきさを 3 から 6 までえらんでください。</translation>
     </message>
     <message>
@@ -1777,24 +1777,24 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Tap a square to choose its letter. Start playing opens when every square has one.</source>
+        <source>Tap a square to choose its letter. You can choose Start playing when each square has a letter.</source>
         <extracomment>Shown over a blank typed board, so the empty grid says what to do.</extracomment>
         <translation>マスをタップして、もじをえらびます。すべてのマスにもじがはいると「あそびをはじめる」がつかえます。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Every square has a letter. Is it the board in front of you?</source>
+        <source>Each square has a letter. Is this the same as your board?</source>
         <extracomment>Under the typed board once every square has a letter.</extracomment>
         <translation>すべてのマスにもじがはいっています。めのまえのボードとおなじですか？</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Check the ringed tiles?</source>
+        <source>Check the tiles with a ring?</source>
         <translation>わのついたタイルをかくにんしますか？</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader was not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
+        <source>The app is not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
         <translation>わのついたタイルは、よみとりがたしかではありませんでした。さきにかくにんするか、このままあそびます。</translation>
     </message>
     <message>
@@ -1824,7 +1824,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader&apos;s other thoughts</source>
+        <source>Possible letters</source>
         <translation>よみとりのほかのよそう</translation>
     </message>
     <message>
@@ -1887,13 +1887,13 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>%1, row %2, column %3, may be wrong</source>
+        <source>%1, row %2, column %3, can be wrong</source>
         <extracomment>A tile the reader doubted, for a screen reader: the ring is a picture.</extracomment>
         <translation>%1、%2ぎょうめ、%3れつめ、まちがっているかもしれません</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Trace a word on the board and it lands here.</source>
+        <source>Trace a word on the board. Then the word shows here.</source>
         <translation>ボードのうえでことばをなぞると、ここにはいります。</translation>
     </message>
     <message>

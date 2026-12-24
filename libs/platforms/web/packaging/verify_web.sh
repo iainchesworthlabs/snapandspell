@@ -69,7 +69,7 @@ done < <(grep -oE '(src|href)="[^"#]+"' "$bundle/index.html" | sed -E 's/^(src|h
 # Nothing in what the bundle writes itself reaches another site. (The program's own .js is
 # Emscripten's, and carries documentation URLs in comments; it is not read for this.)
 for file in index.html sns-boot.js manifest.webmanifest; do
-  if grep -E "https?://" "$bundle/$file" | grep -vE 'www\.w3\.org' | grep -q .; then
+  if grep -E "https?://" "$bundle/$file" | grep -vE 'www\.w3\.org' | grep . > /dev/null; then
     bad "$file contains a URL"
   else
     ok "$file fetches nothing from another site"
