@@ -7,7 +7,7 @@ layout: prose
 ---
 # Privacy policy
 
-Snap and Spell (in the App Store, **ICL Snap and Spell**) is a word game for children aged 5 to 6. Iain Chesworth Labs makes it. This policy covers the app and the web version.
+Snap and Spell is a word game for children aged 5 to 6. Iain Chesworth Labs makes it. This policy covers the app and the web version.
 
 This policy applies from 11 December 2026.
 
