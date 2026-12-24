@@ -239,9 +239,10 @@ foreach(SNS_QUICK_TEST_FILE IN LISTS SNS_QUICK_TEST_FILES)
     # A size matrix makes every screen at every shape, and the accessibility sweep walks the reader's whole tree
     # of each: on a hosted Windows runner that is minutes, not seconds. The two screens-in-play suites take
     # 140-220 s there on an ordinary run, and the same run on a busy runner took twice as long (merge queue,
-    # 2026-12-16: both timed out at 300 s with nothing changed in them), so they have the same headroom.
+    # 2026-12-16: both timed out at 300 s with nothing changed in them), so they have the same headroom (the name `lagoon_play` takes
+    # `lagoon_play_fit` too).
     set(SNS_QUICK_TEST_TIMEOUT 300)
-    if(SNS_QUICK_TEST_SUITE MATCHES "^(sizematrix|accessibility$|lagoon_play$|lagoon_real_board$)")
+    if(SNS_QUICK_TEST_SUITE MATCHES "^(sizematrix|accessibility$|lagoon_play|lagoon_real_board$)")
         set(SNS_QUICK_TEST_TIMEOUT 900)
     endif()
     set_tests_properties("quick.${SNS_QUICK_TEST_SUITE}" PROPERTIES
