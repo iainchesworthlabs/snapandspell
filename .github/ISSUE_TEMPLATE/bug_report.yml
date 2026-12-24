@@ -1,22 +1,22 @@
 name: Bug report
-description: Something in the solver or the build is broken
+description: Report a problem with the game, the solver or the build
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a bug. If this is a security
-        vulnerability, please use
-        [private reporting](https://github.com/iainchesworthlabs/snapandspell/security/advisories/new)
-        instead of a public issue.
+        Thank you for your report. Do not report a security vulnerability here.
+        Use [private reporting](https://github.com/iainchesworthlabs/snapandspell/security/advisories/new).
+
+        All issues are public. Do not include information about a child.
 
   - type: input
     id: version
     attributes:
       label: Version
       description: >
-        From `sns-cli --version`. If you built from source, include the commit
-        hash instead.
+        In the game, the About page shows the version. For the solver, use
+        `sns-cli --version`. If you built from source, give the commit hash.
       placeholder: "sns-cli 0.1.0 (Windows)"
     validations:
       required: true
@@ -37,7 +37,7 @@ body:
     id: what-happened
     attributes:
       label: What happened?
-      description: What you expected instead, too. A board and dictionary that reproduce it help most.
+      description: Tell us what you saw and what you expected. If you can, give the board and the word list.
     validations:
       required: true
 
@@ -57,5 +57,5 @@ body:
     attributes:
       label: Build output / logs
       description: >
-        If this is a build failure, paste the CMake or compiler output.
+        If the build failed, paste the CMake output or the compiler output.
       render: shell

@@ -123,17 +123,17 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Let’s find your first jewel!</source>
+        <source>Find your first jewel!</source>
         <translation>来找第一颗珠宝吧！</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Your jewel box is waiting</source>
+        <source>Your jewel box is ready</source>
         <translation>你的珠宝盒在等着你</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Play a board and the words you find will fill this shelf.</source>
+        <source>Play a board. The words you find go on this shelf.</source>
         <translation>玩一个棋盘，你找到的词就会摆满这个架子。</translation>
     </message>
     <message>
@@ -205,7 +205,7 @@
     <name>LagoonHomeWording</name>
     <message>
         <location line="-19"/>
-        <source>Hello! Shall we play?</source>
+        <source>Hello! Do you want to play?</source>
         <translation>你好！我们玩吧？</translation>
     </message>
     <message>
@@ -234,7 +234,7 @@
     <name>LagoonParentWording</name>
     <message>
         <location filename="../qml/parent/lagoon/LagoonParentWording.qml" line="+10"/>
-        <source>One more thing for grown-ups</source>
+        <source>A question for grown-ups</source>
         <extracomment>The heading of the question after the hold, which only a grown-up can answer.</extracomment>
         <translation>还有一步，请大人完成</translation>
     </message>
@@ -246,7 +246,7 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Keep holding until the ring is full</source>
+        <source>Hold until the ring is full</source>
         <extracomment>Under the gate&apos;s button while it is held.</extracomment>
         <translation>按住直到圆环填满</translation>
     </message>
@@ -258,7 +258,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Which words the game starts with. Your child can change it before a board.</source>
+        <source>The game starts with these words. Your child can change the level before each board.</source>
         <translation>游戏从哪些词开始。孩子可以在下一块棋盘前更改。</translation>
     </message>
     <message>
@@ -287,12 +287,12 @@
     </message>
     <message>
         <location line="+7"/>
-        <source>Words of 3 letters, or 3 and 4 on big boards, each with a slot to fill.</source>
+        <source>Words of 3 letters (3 and 4 on big boards). Each word has a slot to fill.</source>
         <translation>3 个字母的词，大棋盘上是 3 或 4 个字母，每个都有一个空格要填。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Words of 4 and 5 letters, or 4 to 6 on big boards, each with a slot to fill.</source>
+        <source>Words of 4 and 5 letters (4 to 6 on big boards). Each word has a slot to fill.</source>
         <translation>4 和 5 个字母的词，大棋盘上是 4 到 6 个字母，每个都有一个空格要填。</translation>
     </message>
     <message>
@@ -403,7 +403,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>Help was shown for %1 of %2 goal words.</source>
+        <source>The game gave help for %1 of %2 goal words.</source>
         <translation>%2 个目标词中有 %1 个显示过帮助。</translation>
     </message>
     <message>
@@ -438,9 +438,9 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>This app keeps these on this device only: the words found and the days they were found, the jewels and stars, how many boards were played, how often help was used and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found and their dates, the jewels, the stars and the earlier boards. It also keeps the number of boards played, how often the game gave help, and your settings.</source>
         <extracomment>In About, under Privacy.</extracomment>
-        <translation>此应用仅在此设备上保存：找到的词语和找到它们的日期、珠宝和星星、玩过多少个棋盘、使用帮助的次数以及您的设置。</translation>
+        <translation>此应用仅在此设备上保存：找到的词语和找到它们的日期、珠宝和星星、之前的棋盘、玩过多少个棋盘、使用帮助的次数以及您的设置。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -459,7 +459,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Add a clearer Enhanced or Premium English voice in the device&apos;s accessibility settings, then reopen the game.</source>
+        <source>For a clearer voice, add an Enhanced or Premium English voice in the accessibility settings of the device. Then open the game again.</source>
         <translation>请在设备设置中找到更好听的 Enhanced 或 Premium 英语声音，然后重新打开游戏。</translation>
     </message>
     <message>
@@ -547,7 +547,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Pick one. Then shake!</source>
+        <source>Choose one. Then shake!</source>
         <translation>选一个，然后摇一摇！</translation>
     </message>
     <message>
@@ -582,7 +582,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Let&apos;s shake again!</source>
+        <source>Shake the box again!</source>
         <translation>我们再摇一次！</translation>
     </message>
     <message>
@@ -872,7 +872,7 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Shall we try another one?</source>
+        <source>Do you want a new board?</source>
         <translation>我们再试一个吧？</translation>
     </message>
     <message>
@@ -892,7 +892,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Your boards will wait here.</source>
+        <source>Your boards will be here.</source>
         <translation>你的棋盘会在这里等你。</translation>
     </message>
     <message>
@@ -952,7 +952,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Start at the shining tile.</source>
+        <source>Start at the tile that glows.</source>
         <extracomment>The help lit the tile a word starts on.</extracomment>
         <translation>从发光的方块开始。</translation>
     </message>
@@ -982,7 +982,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A word-finding game for young readers, played with a grown-up.</source>
+        <source>A word game for young readers to play with a grown-up.</source>
         <translation>适合小读者的找词游戏，与成年人一起玩。</translation>
     </message>
     <message>
@@ -997,7 +997,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network.</source>
+        <source>Data stays on this device. No recording, no network.</source>
         <translation>保留在此设备上。没有录音，没有网络。</translation>
     </message>
     <message>
@@ -1018,22 +1018,22 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>Nothing to show yet.</source>
+        <source>There is nothing to show yet.</source>
         <translation>还没有可显示的内容。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>The saved progress could not be read, so a new one was started. The old file was kept on this device.</source>
+        <source>The app could not read the saved progress, so it started a new file. The old file is still on this device.</source>
         <translation>无法读取已保存的进度，因此已开始新的进度。旧文件保留在此设备上。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The saved progress was made by a newer version of this app. It has been left as it is, and nothing will be saved this time.</source>
+        <source>A newer version of this app made the saved progress. This version did not change it, and will not save new progress.</source>
         <translation>已保存的进度来自此应用的较新版本。它保持原样，这次不会保存任何内容。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Progress could not be saved on this device. Check that the app can write to your user folder, then choose Retry.</source>
+        <source>The app could not save the progress on this device. Make sure that the app can write to your user folder. Then choose Retry.</source>
         <translation>无法在此设备上保存进度。请检查应用是否可以写入您的用户文件夹，然后选择“重试”。</translation>
     </message>
     <message>
@@ -1048,7 +1048,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Still not saved. The board can still be played; progress may not last after the app closes.</source>
+        <source>The progress is still not saved. You can continue to play, but you can lose the progress when the app closes.</source>
         <translation>仍未保存。棋盘仍可继续玩，但应用关闭后进度可能不会保留。</translation>
     </message>
     <message>
@@ -1063,7 +1063,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>This keeps little fingers out of the settings and the progress.</source>
+        <source>This makes sure that only a grown-up can open the settings and the progress.</source>
         <translation>这样可以避免小手碰到设置和进度。</translation>
     </message>
     <message>
@@ -1084,7 +1084,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Set the tablet beside the board. A grown-up checks the letters before the child plays.</source>
+        <source>Put the tablet beside the board. A grown-up checks the letters before the child plays.</source>
         <translation>请把平板电脑放在棋盘旁边。孩子玩之前，由成年人检查字母。</translation>
     </message>
     <message>
@@ -1115,7 +1115,7 @@
     </message>
     <message>
         <location line="+3"/>
-        <source>How the play is going</source>
+        <source>Play records</source>
         <extracomment>The heading over the dashboard&apos;s records (the week, the sounds, the vault, the best), marking them off from the action above them.</extracomment>
         <translation>游戏进展</translation>
     </message>
@@ -1206,7 +1206,7 @@
     </message>
     <message>
         <location line="+6"/>
-        <source>The start tile was shown for %1 of %2 words.</source>
+        <source>The game showed the start tile for %1 of %2 words.</source>
         <translation>%2 个单词中，有 %1 个显示了起始格。</translation>
     </message>
     <message>
@@ -1216,7 +1216,7 @@
     </message>
     <message>
         <location line="+20"/>
-        <source>How the game behaves for your child.</source>
+        <source>These settings change how the game works for your child.</source>
         <translation>对于您的孩子来说，游戏的表现如何。</translation>
     </message>
     <message>
@@ -1232,7 +1232,7 @@
     </message>
     <message>
         <location filename="../qml/parent/ParentWording.qml" line="+1"/>
-        <source>The size the box offers first.</source>
+        <source>The box shows this size first.</source>
         <translation>盒子首先提供的棋盘大小。</translation>
     </message>
     <message>
@@ -1268,7 +1268,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own setting.</source>
+        <source>System uses the setting of the device.</source>
         <translation>系统会跟随设备自身的设置。</translation>
     </message>
     <message>
@@ -1278,7 +1278,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>System follows the device&apos;s own light or dark setting.</source>
+        <source>System uses the light or dark setting of the device.</source>
         <translation>系统会跟随设备的浅色或深色设置。</translation>
     </message>
     <message>
@@ -1331,7 +1331,7 @@
     </message>
     <message>
         <location line="+24"/>
-        <source>The words on the screens. The board and its letters stay English.</source>
+        <source>This changes the words on the screens. The board and its letters stay in English.</source>
         <translation>屏幕上的文字。棋盘及其字母保持英文。</translation>
     </message>
     <message>
@@ -1453,7 +1453,7 @@
     </message>
     <message>
         <location line="-69"/>
-        <source>The start tile glows to show where a word begins. Two letters is the most the game ever shows.</source>
+        <source>The start tile glows to show where a word starts. The game shows two letters at most.</source>
         <translation>起始格会发光，显示词语从哪里开始。游戏最多只会显示两个字母。</translation>
     </message>
     <message>
@@ -1476,7 +1476,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>The source code is public. This version is the release and the commit shown above, at:</source>
+        <source>The source code is public. The release and the commit of this version are shown above. The code is at:</source>
         <extracomment>Under the licence notice. The release and the commit of this build are shown above it; the address is shown after it.</extracomment>
         <translation>源代码是公开的。此版本即上面显示的发布版本和提交，位于：</translation>
     </message>
@@ -1487,7 +1487,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Kept on this device. No recording, no network. Nothing moves between devices.</source>
+        <source>Data stays on this device. No recording, no network. Nothing moves between devices.</source>
         <translation>保留在此设备上。没有录音，没有网络。设备之间没有任何移动。</translation>
     </message>
     <message>
@@ -1502,28 +1502,28 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>It is built with Qt. The English word list is ENABLE, a public-domain list. The licences of everything in a package are listed with the package.</source>
+        <source>The app uses Qt. The English word list is ENABLE, a public-domain list. Each package includes the licences of all its parts.</source>
         <translation>它使用 Qt 构建。英文词表是 ENABLE，一个公有领域词表。软件包中所有内容的许可随软件包一同提供。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Everything this build includes, and the licence of each part:</source>
+        <source>These are all the parts of this build and the licence of each part:</source>
         <extracomment>Above the full notices, in the Licences page&apos;s own scroll box.</extracomment>
         <translation>此版本包含的所有内容，以及每一部分的许可证：</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>This app keeps what this screen shows, on this device only: the words found, the size of each board, the day, whether a start tile was shown, the stars and stickers, the last twenty boards and your settings.</source>
+        <source>This app keeps data only on this device. It keeps the words found, the size and the day of each board, and if it showed a start tile. It also keeps the stars, the stickers, the last twenty boards and your settings.</source>
         <translation>此应用仅在此设备上保存本屏幕显示的内容：找到的词语、每个棋盘的大小、日期、是否显示了起始格、星星和贴纸、最近二十个棋盘以及您的设置。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>It does not record sound or pictures, does not use the network and sends nothing anywhere. It does not keep how long anyone plays.</source>
+        <source>It does not record sound or pictures. It does not use the network and sends nothing. It does not keep a record of play time.</source>
         <translation>它不会录制声音或图像，不使用网络，也不会向任何地方发送内容。它不会记录任何人玩了多久。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Nothing moves between devices. A new device starts fresh.</source>
+        <source>Nothing moves between devices. A new device starts with no progress.</source>
         <translation>任何内容都不会在设备之间移动。新设备从头开始。</translation>
     </message>
 </context>
@@ -1541,7 +1541,7 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Hold the device above the board so that all of it is in the picture, and keep the light from shining off the dice.</source>
+        <source>Hold the device above the board so that the picture shows all of it. Make sure that light does not reflect from the dice.</source>
         <extracomment>Under the frame: how to hold the board so that the letters can be read.</extracomment>
         <translation>请把设备放在棋盘上方，让整个棋盘都在框里，别让亮光照在骰子上发亮。</translation>
     </message>
@@ -1562,7 +1562,7 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>I could not read the board. Try again, or type it in.</source>
+        <source>I could not read the board. Try again, or type the letters.</source>
         <translation>我无法读取棋盘。请重试，或手动输入。</translation>
     </message>
     <message>
@@ -1583,33 +1583,33 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A ringed tile may be wrong. Tap it to change the letter.</source>
+        <source>A tile with a ring can be wrong. Tap it to change the letter.</source>
         <translation>带圈的格子可能有误。点按它以更改字母。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Every tile needs a letter before the board can play.</source>
+        <source>Each tile must have a letter before you can play.</source>
         <translation>每个格子都需要一个字母，棋盘才能开始游戏。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>The board could not be started. Try again.</source>
+        <source>The app could not start the board. Try again.</source>
         <translation>无法开始棋盘。请重试。</translation>
     </message>
     <message>
         <location line="-63"/>
-        <source>No camera was found. If this device has one, it may be covered or in use by another app. You can type in your board.</source>
+        <source>The app did not find a camera. If this device has one, make sure that it is not covered and that no other app uses it. You can also type in your board.</source>
         <extracomment>A camera that was not found may still be there: covered, busy or plugged in after the screen opened. The retry button is the way to look again.</extracomment>
         <translation>未找到摄像头。如果此设备有摄像头，它可能被遮挡或正被其他应用使用。您可以输入您的棋盘。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera is not allowed, so the board cannot be read. A grown-up can allow it in the device settings, then you can try again. Pictures are never kept or sent. You can also type in your board.</source>
+        <source>The app does not have permission to use the camera, so it cannot read the board. A grown-up can give permission in the device settings. Then try again. The app does not keep or send pictures. You can also type in your board.</source>
         <translation>相机未被允许，所以无法读取棋盘。大人可以在设备设置中允许相机，然后再试一次。拍到的内容不会被保存或发送。你也可以手动输入棋盘。</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The camera did not start. Close other apps that use it and try again, or type in your board.</source>
+        <source>The camera did not start. Close other apps that use it. Then try again, or type in your board.</source>
         <translation>摄像头没有启动。请关闭正在使用它的其他应用后重试，或输入您的棋盘。</translation>
     </message>
     <message>
@@ -1662,7 +1662,7 @@
     </message>
     <message>
         <location line="+39"/>
-        <source>The board has to be square. Choose its size, 3 to 6 each way.</source>
+        <source>The board must be square. Choose a size from 3 to 6 tiles for each side.</source>
         <translation>棋盘要是方的。请选择大小,3 到 6 格。</translation>
     </message>
     <message>
@@ -1685,24 +1685,24 @@
     </message>
     <message>
         <location line="+2"/>
-        <source>Tap a square to choose its letter. Start playing opens when every square has one.</source>
+        <source>Tap a square to choose its letter. You can choose Start playing when each square has a letter.</source>
         <extracomment>Shown over a blank typed board, so the empty grid says what to do.</extracomment>
         <translation>点按一个格子以选择它的字母。每个格子都有字母后，才能点“开始游戏”。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Every square has a letter. Is it the board in front of you?</source>
+        <source>Each square has a letter. Is this the same as your board?</source>
         <extracomment>Under the typed board once every square has a letter.</extracomment>
         <translation>每个格子都有字母了。这是您面前的棋盘吗？</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Check the ringed tiles?</source>
+        <source>Check the tiles with a ring?</source>
         <translation>检查带圈的格子吗？</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader was not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
+        <source>The app is not sure about the tiles with a ring. Check them first, or play with the board as it is.</source>
         <translation>读取器对带圈的格子没有把握。请先检查它们，或按现有棋盘直接开始。</translation>
     </message>
     <message>
@@ -1732,7 +1732,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>The reader&apos;s other thoughts</source>
+        <source>Possible letters</source>
         <translation>识别器的其他猜测</translation>
     </message>
     <message>
@@ -1795,13 +1795,13 @@
     </message>
     <message>
         <location line="+5"/>
-        <source>%1, row %2, column %3, may be wrong</source>
+        <source>%1, row %2, column %3, can be wrong</source>
         <extracomment>A tile the reader doubted, for a screen reader: the ring is a picture.</extracomment>
         <translation>%1，第 %2 行，第 %3 列，可能有误</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Trace a word on the board and it lands here.</source>
+        <source>Trace a word on the board. Then the word shows here.</source>
         <translation>在棋盘上划出一个词，它就会出现在这里。</translation>
     </message>
     <message>

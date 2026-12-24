@@ -47,5 +47,5 @@ hand will also find it a short list of what the checks expect; [CONTRIBUTING.md]
 | A CMake option or preset | `docs/building.md` |
 | Test labels or phases | `docs/testing.md` |
 | A workflow in `.github/workflows` | `docs/ci.md`; pin every `uses:` to a full SHA with a version comment |
-| A string the user sees | `tr` or `qsTr`, then refresh the catalogues in `apps/app/translations` |
+| A string the user sees | `tr` or `qsTr`, then refresh the catalogues in `apps/app/translations`. Use Simplified Technical English ([Text style](CONTRIBUTING.md#text-style)) |
 | A file under `data/` | `data/README.md`: source and licence of the list |

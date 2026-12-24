@@ -5,7 +5,7 @@
 <component type="desktop-application">
   <id>com.iainchesworthlabs.snapandspell</id>
   <name>Snap and Spell</name>
-  <summary>Finds every word on a Boggle board</summary>
+  <summary>A word game that helps children learn to spell</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <developer id="com.iainchesworthlabs">
@@ -13,10 +13,10 @@
   </developer>
   <description>
     <p>
-      Snap and Spell finds every word that can be made on a board of letters by
-      moving from one tile to a neighbouring one without using a tile twice. Play
-      the game on a board of dice you shake, or let the solver show you all the
-      words you missed.
+      Snap and Spell is a word game for children aged 5 to 6. Shake the box to
+      make a board of letters. Then move from letter to letter to spell the hidden
+      words, and collect a jewel for each one. The package also includes sns-cli,
+      a command-line program that finds every word on a board.
     </p>
   </description>
   <launchable type="desktop-id">com.iainchesworthlabs.snapandspell.desktop</launchable>

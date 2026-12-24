@@ -543,7 +543,7 @@ Item {
                     tail: "down"
                     compact: gallery.compact
                     maximumWidth: pipPage.width
-                    text: "Hello! Shall we play?"
+                    text: "Hello! Do you want to play?"
                 }
                 LagoonButton { kind: "primary"; text: "Cheer"; onClicked: lively.cheer() }
             }
