@@ -31,7 +31,7 @@ check_tree() {  # directory
   local out
   out="$("$cli" CAT ORE DGS 2>&1)" || fail "sns-cli exited non-zero: $out"
   for word in CAT CARE TAR; do
-    printf '%s\n' "$out" | grep -Eq "^${word}[[:space:]]" || fail "sns-cli did not find $word using the packaged dictionary"
+    printf '%s\n' "$out" | grep -E "^${word}[[:space:]]" > /dev/null || fail "sns-cli did not find $word using the packaged dictionary"
   done
   echo "    ok: $(basename "$cli") solved a board with its own dictionary"
 }
