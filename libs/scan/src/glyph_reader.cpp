@@ -6,6 +6,7 @@
 #include <numbers>
 #include <optional>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "sns/scan/outline_face.hpp"
@@ -215,7 +216,7 @@ Point ink_middle(const PatchMap& ink) {
     Point sum{0.0, 0.0};
     for (int j = 0; j < kPatch; ++j) {
         for (int i = 0; i < kPatch; ++i) {
-            const double w = static_cast<double>(
+            const auto w = static_cast<double>(
                 ink[static_cast<std::size_t>(j) * kPatch + static_cast<std::size_t>(i)]);
             weight += w;
             sum.x += w * (i + 0.5 - kPatch / 2.0);
@@ -401,7 +402,9 @@ bool underlines(const Shape& bar, const Shape& letter) {
 
 // A window map at a place in window pixels; nothing outside it.
 float window_at(const WindowMap& map, double x, double y) {
-    if (!(x >= 0.0 && y >= 0.0 && x < kWindow - 1 && y < kWindow - 1)) {
+    // Asked this way round, so that a place that is not a number is outside too.
+    const bool inside = x >= 0.0 && y >= 0.0 && x < kWindow - 1 && y < kWindow - 1;
+    if (!inside) {
         return 0.0F;
     }
     const auto x0 = static_cast<int>(x);
@@ -457,10 +460,10 @@ Cut cut_letter(Work& work, const GrayImage& board, Point centre, double half_sid
             }
         }
     }
-    const auto begin = work.sorted.begin();
-    std::ranges::nth_element(begin, begin + static_cast<std::ptrdiff_t>(count / 2),
-                             begin + static_cast<std::ptrdiff_t>(count));
-    const double median = work.sorted[count / 2];
+    const std::span<double> circle = std::span(work.sorted).first(count);
+    const auto halfway = circle.begin() + static_cast<std::ptrdiff_t>(count / 2);
+    std::ranges::nth_element(circle, halfway);
+    const double median = *halfway;
 
     // The die's own light: a plane through the brighter half of the circle. The
     // glyph is well under half of it, so that half is die.
@@ -469,7 +472,7 @@ Cut cut_letter(Work& work, const GrayImage& board, Point centre, double half_sid
         for (int i = 0; i < kWindow; ++i) {
             const double u = place(i);
             const double v = place(j);
-            const double value = static_cast<double>(
+            const auto value = static_cast<double>(
                 work.grey[static_cast<std::size_t>(j) * kWindow + static_cast<std::size_t>(i)]);
             if (u * u + v * v <= 1.0 && value >= median) {
                 work.pu[bright] = u;
@@ -496,9 +499,10 @@ Cut cut_letter(Work& work, const GrayImage& board, Point centre, double half_sid
         }
     }
     const auto rank = static_cast<std::size_t>(kInkPercentile * static_cast<double>(count - 1));
-    std::ranges::nth_element(begin, begin + static_cast<std::ptrdiff_t>(rank),
-                             begin + static_cast<std::ptrdiff_t>(count));
-    const double ink_depth = work.sorted[rank];
+    const std::span<double> depths = std::span(work.sorted).first(count);
+    const auto inkiest = depths.begin() + static_cast<std::ptrdiff_t>(rank);
+    std::ranges::nth_element(depths, inkiest);
+    const double ink_depth = *inkiest;
     cut.contrast = std::max(ink_depth, 0.0);
     // A contrast of zero asked for would let a patch with no ink in it through to
     // divide by its depth; there is no glyph in a patch that is flat.
@@ -554,7 +558,7 @@ Cut cut_letter(Work& work, const GrayImage& board, Point centre, double half_sid
                     }
                     const std::uint8_t m = work.mask[static_cast<std::size_t>(y) * kWindow +
                                                      static_cast<std::size_t>(x)];
-                    return m != 0 && m <= pass;
+                    return m != 0 && std::cmp_less_equal(m, pass);
                 };
                 if (set(i - 1, j) || set(i + 1, j) || set(i, j - 1) || set(i, j + 1)) {
                     work.mask[k] = static_cast<std::uint8_t>(pass + 1);

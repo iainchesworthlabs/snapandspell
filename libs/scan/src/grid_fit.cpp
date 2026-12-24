@@ -6,6 +6,7 @@
 #include <cmath>
 #include <deque>
 #include <map>
+#include <span>
 #include <utility>
 
 namespace sns::scan::detail {
@@ -149,7 +150,7 @@ std::optional<Homography> fit(std::span<const Place> places, std::span<const Die
         mean = mean + spots[p.spot].centre;
         side += spots[p.spot].side;
     }
-    const double n = static_cast<double>(places.size());
+    const auto n = static_cast<double>(places.size());
     mean = mean * (1.0 / n);
     side /= n;
     if (!(side > 0.0)) {
@@ -178,16 +179,15 @@ std::optional<Homography> fit(std::span<const Place> places, std::span<const Die
     add({0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0}, 0.0, 0.5);
 
     for (std::size_t column = 0; column < 8; ++column) {
-        std::size_t pivot = column;
-        for (std::size_t r = column + 1; r < 8; ++r) {
-            if (std::abs(normal[r][column]) > std::abs(normal[pivot][column])) {
-                pivot = r;
-            }
-        }
-        if (std::abs(normal[pivot][column]) < 1e-9) {
+        const auto size_in_column = [column](const std::array<double, 9>& row) {
+            return std::abs(row[column]);
+        };
+        const auto pivot =
+            std::ranges::max_element(std::span(normal).subspan(column), {}, size_in_column);
+        if (size_in_column(*pivot) < 1e-9) {
             return std::nullopt;
         }
-        std::swap(normal[column], normal[pivot]);
+        std::swap(normal[column], *pivot);
         for (std::size_t r = 0; r < 8; ++r) {
             if (r == column) {
                 continue;
@@ -230,7 +230,9 @@ std::vector<Place> gather(const Homography& h, std::span<const DieSpot> spots, d
             continue;
         }
         const Point at = back->apply(spots[k].centre);
-        if (!(std::abs(at.x) < 14.0 && std::abs(at.y) < 14.0)) {
+        // Asked this way round, so that a place that is not a number is far off too.
+        const bool near = std::abs(at.x) < 14.0 && std::abs(at.y) < 14.0;
+        if (!near) {
             continue;
         }
         const int i = static_cast<int>(std::lround(at.x));
@@ -289,8 +291,9 @@ Contrast contrast_at(const GrayImage& image, const Homography& h, int i, int j) 
 
     std::array<double, 25> middle{};
     for (std::size_t k = 0; k < middle.size(); ++k) {
-        middle[k] = at(-0.18 + 0.09 * static_cast<double>(k % 5),
-                       -0.18 + 0.09 * static_cast<double>(k / 5));
+        const std::size_t down = k / 5;
+        middle[k] =
+            at(-0.18 + 0.09 * static_cast<double>(k % 5), -0.18 + 0.09 * static_cast<double>(down));
     }
     std::ranges::sort(middle);
     contrast.mark = contrast.face - middle[2];
@@ -304,8 +307,9 @@ bool marked(const GrayImage& image, const DieSpot& spot) {
     std::array<double, 49> values{};
     const double reach = 0.30 * spot.side;
     for (std::size_t k = 0; k < values.size(); ++k) {
+        const std::size_t down = k / 7;
         values[k] = sample(image, spot.centre.x + reach * (static_cast<double>(k % 7) / 3.0 - 1.0),
-                           spot.centre.y + reach * (static_cast<double>(k / 7) / 3.0 - 1.0));
+                           spot.centre.y + reach * (static_cast<double>(down) / 3.0 - 1.0));
     }
     std::ranges::sort(values);
     // A fifth of the way from the darkest and from the brightest.
@@ -330,6 +334,7 @@ std::optional<Candidate> board_of(const GrayImage& image, std::span<const DieSpo
                                   std::vector<Place> lattice, std::size_t min_size,
                                   std::size_t max_size) {
     std::vector<double> sides;
+    sides.reserve(lattice.size());
     for (const Place& p : lattice) {
         sides.push_back(spots[p.spot].side);
     }
@@ -428,7 +433,7 @@ std::optional<Candidate> board_of(const GrayImage& image, std::span<const DieSpo
     int best_n = 0;
     std::size_t best_dice = 0;
     double best_filled = 0.0;
-    for (int n = static_cast<int>(min_size); n <= static_cast<int>(max_size); ++n) {
+    for (int n = static_cast<int>(min_size); std::cmp_less_equal(n, max_size); ++n) {
         for (int y = 0; y + n <= down; ++y) {
             for (int x = 0; x + n <= across; ++x) {
                 double score = 0.0;
