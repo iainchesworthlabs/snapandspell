@@ -190,7 +190,10 @@ jobs:
             app: "OFF"
           - leg: linux-app
             name: Linux x64 (GCC, with the application, AppImage)
-            os: ubuntu-26.04
+            # The oldest system the package is for, not the newest runner: an AppImage
+            # carries libraries of the system it is made on (glib, for example), and those
+            # of ubuntu-26.04 need glibc 2.43 (docs/releasing.md, "What a release holds").
+            os: ubuntu-24.04
             preset: linux-gcc-release
             package-preset: package-linux-gcc-release
             triplet: x64-linux
@@ -228,6 +231,12 @@ jobs:
         with:
           cmakeVersion: "4.4.2"
           ninjaVersion: "1.13.2"
+
+      # GCC 16, the floor in the standard: ubuntu-24.04's own g++ is GCC 13. The
+      # presets name `g++`, which the action makes this compiler.
+      - name: Install GCC (Linux, application)
+        if: matrix.leg == 'linux-app'
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
       - name: Set up MSVC environment (Windows)
         if: matrix.leg == 'windows'
@@ -500,7 +509,7 @@ jobs:
         with:
           folder: ${{ runner.temp }}/glibc-floor-app
 
-      # The runner is the newest there is (glibc 2.43 on ubuntu-26.04), the smoke
+      # This leg's runner is the newest there is (glibc 2.43 on ubuntu-26.04), the smoke
       # tests start the program on that same runner, and Ubuntu 24.04 has glibc 2.39:
       # a function that glibc gave a new version makes a package that starts here and
       # on nothing older (standard 13.2). The check reads the symbol versions of every
@@ -1050,10 +1059,61 @@ jobs:
       artifact-name: package-web
       suffix: ${{ needs.prepare.outputs.suffix }}
 
+  # Both Linux packages, started on the oldest system they are for. The build legs cannot
+  # show this: the command line's is a newer Ubuntu, and the application's has the C++
+  # library of GCC 16, which its AppImage does not carry and Ubuntu 24.04 does not have.
+  # So nothing is installed here but what a desktop has: the GL and EGL loaders, a
+  # software renderer and fontconfig (and rpm2cpio and cpio, to open the .rpm).
+  linux-floor:
+    name: Start the Linux packages on Ubuntu 24.04
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the Linux packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-linux*
+          merge-multiple: true
+          path: dist
+
+      - name: Install what a desktop has
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libopengl0 libgl1-mesa-dri libfontconfig1 rpm cpio
+          dpkg-query -W libc6 libstdc++6
+
+      - name: Start the command line from every package
+        shell: bash
+        run: |
+          shopt -s nullglob
+          tools/release/smoke_package.sh dist/*.{zip,tar.gz,deb,rpm}
+
+      - name: Start the application from the AppImage
+        shell: bash
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          QT_QPA_PLATFORM: offscreen
+          QSG_RHI_BACKEND: opengl
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          images=(dist/*.AppImage)
+          test "${#images[@]}" -eq 1
+          chmod +x "${images[0]}"
+          "${images[0]}" --smoke 10 --store "$RUNNER_TEMP/smoke-store.txt" | tee "$RUNNER_TEMP/smoke.txt"
+          grep -E 'smoke: frames=[0-9]+' "$RUNNER_TEMP/smoke.txt" > /dev/null
+
   assemble:
     name: Source archive and SBOM
-    needs: [prepare, build, web, ios, android]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.web.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.ios.result) && contains(fromJSON('["success","skipped"]'), needs.android.result) }}
+    needs: [prepare, build, linux-floor, web, ios, android]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.linux-floor.result == 'success' && needs.web.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.ios.result) && contains(fromJSON('["success","skipped"]'), needs.android.result) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

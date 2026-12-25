@@ -1368,8 +1368,9 @@ Packaging is built by `ci.yml` on the Windows leg only (above), as a Debug
 development build, plus the `Package (Windows, Release)` job, and for real by
 `release.yml` on all three desktops ([Releases](#releases)): the Windows ZIP and
 NSIS installer, the Linux AppImage of the application and the Linux solver's ZIP,
-tar.gz, deb and rpm, and the macOS disk image. The Linux and macOS application
-builds, the AppImage, the bundle and the signing path have not yet run on GitHub.
+tar.gz, deb and rpm, and the macOS disk image. The AppImage is made on Ubuntu 24.04,
+the oldest system it is for, and a job of its own then starts every Linux package on a
+second Ubuntu 24.04 runner.
 iOS has a platform section, an unsigned compile check (which passes on GitHub) and a
 TestFlight release job (its signing ran for an ad-hoc profile, the App Store export and the upload have not run); nothing has run on a device
 ([iOS](#ios)). Android has none of these in this tree.
