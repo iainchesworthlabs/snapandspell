@@ -1063,8 +1063,8 @@ jobs:
   # Both Linux packages, started on the oldest system they are for. The build legs cannot
   # show this: the command line's is a newer Ubuntu, and the application's has the C++
   # library of GCC 16, which its AppImage does not carry and Ubuntu 24.04 does not have.
-  # So nothing is installed here but what a desktop has: the GL and EGL loaders, a
-  # software renderer and fontconfig (and rpm2archive, to open the .rpm).
+  # So nothing is installed here but what a desktop has: an X server, the GL and EGL
+  # loaders, a software renderer and fontconfig (and rpm2archive, to open the .rpm).
   linux-floor:
     name: Start the Linux packages on Ubuntu 24.04
     needs: prepare
@@ -1090,7 +1090,7 @@ jobs:
       - name: Install what a desktop has
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libopengl0 libgl1-mesa-dri libfontconfig1 rpm
+          sudo apt-get install -y libegl1 libgl1 libopengl0 libgl1-mesa-dri libfontconfig1 xvfb xauth rpm
           dpkg-query -W libc6 libstdc++6
 
       - name: Start the command line from every package
@@ -1099,11 +1099,13 @@ jobs:
           shopt -s nullglob
           tools/release/smoke_package.sh dist/*.{zip,tar.gz,deb,rpm}
 
+      # On an X server and not offscreen: the AppImage carries Qt's X11 plugin alone. The build
+      # leg's own smoke is offscreen because Qt finds that plugin in the kit of the runner.
       - name: Start the application from the AppImage
         shell: bash
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
-          QT_QPA_PLATFORM: offscreen
+          QT_QPA_PLATFORM: xcb
           QSG_RHI_BACKEND: opengl
         run: |
           set -euo pipefail
@@ -1111,7 +1113,7 @@ jobs:
           images=(dist/*.AppImage)
           test "${#images[@]}" -eq 1
           chmod +x "${images[0]}"
-          "${images[0]}" --smoke 10 --store "$RUNNER_TEMP/smoke-store.txt" | tee "$RUNNER_TEMP/smoke.txt"
+          xvfb-run -a -s "-screen 0 1280x800x24" "${images[0]}" --smoke 10 --store "$RUNNER_TEMP/smoke-store.txt" | tee "$RUNNER_TEMP/smoke.txt"
           grep -E 'smoke: frames=[0-9]+' "$RUNNER_TEMP/smoke.txt" > /dev/null
 
   assemble:
