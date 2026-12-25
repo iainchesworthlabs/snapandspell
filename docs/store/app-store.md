@@ -12,10 +12,7 @@ App Review Guideline 5.1.1(i) asks for the privacy policy in App Store Connect *
 For grown-ups, About writes out `iainchesworthlabs.com/snap-and-spell/privacy/` and the support page's address,
 behind the grown-up gate.
 
-One thing outside this listing:
-
-1. **The privacy and support pages must be live.** The website publishes on the first final release
-   ([Releasing](../releasing.md#the-website)).
+The privacy and support pages are live since 2026-12-24.
 
 ## Names and text
 
@@ -32,7 +29,8 @@ Settings do not offer it (free play was removed), and **on 2026-12-16 it was lef
 
 ## What is entered in App Store Connect (checked 2026-12-24)
 
-The record is **saved, not submitted**. It was filled in on 2026-12-16 and read back in full on 2026-12-24:
+The record is **saved, not submitted**. It was filled in on 2026-12-16 and read back in full on 2026-12-24.
+The build and the pictures were added on 2026-12-25:
 
 - Name, subtitle, promotional text, description, keywords, URLs and App Review notes as on this page.
 - Primary language English (Australia). Copyright `2026 Iain Chesworth`. Price free. Sign-in not required; the review
@@ -47,14 +45,15 @@ The record is **saved, not submitted**. It was filled in on 2026-12-16 and read 
   no security assessment, ICP filing or game licence can be supplied for them.
 - Not offered on Apple silicon Macs or Apple Vision Pro (turned off on 2026-12-24): the app has not been tried on
   either. Turn each box on in Pricing and Availability after a test.
-- Seven screenshots each for iPhone (medium display) and iPad 13".
+- Build 43, version 1.0.0, made from commit `933d059`. Apple accepted it with no errors and one warning: from April
+  2027 an upload must be built with the iOS 27 SDK (Xcode 27).
+- Seven screenshots each for iPhone (medium display) and iPad 13", and the product page header, all made from the same
+  commit ([Store screenshots](screenshots.md)).
 
 Still to do before "Add for Review":
 
-1. **Build.** Build 32 is attached, and its version is 0.1.0. Upload a 1.0.0 build and choose that one.
-2. **Pictures.** The screens changed after the screenshots were taken. Take them again from the version being submitted,
-   and add the product page header, which is empty ([Store screenshots](screenshots.md)).
-3. **Accessibility.** Nothing is entered. It is voluntary ([App Accessibility](#app-accessibility)).
+1. **Device check.** Try build 43 from TestFlight on an iPhone and an iPad, and compare the screens with the pictures.
+2. **Accessibility.** Nothing is entered. It is voluntary ([App Accessibility](#app-accessibility)).
 
 ## Description
 
