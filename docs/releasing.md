@@ -37,7 +37,7 @@ that is no longer there.
 | Platform | Built on | Packages |
 | --- | --- | --- |
 | Windows x64 | `windows-2025-vs2026`, MSVC, Qt 6.12.0 | `SnapAndSpell-<v>-win64<s>.zip`, `...-win64<s>.exe` (NSIS installer): the application and `sns-cli`. `<s>` is `-unsigned`, `-testsigned` or nothing ([Windows signing](#windows-signing)) |
-| Linux x64, the application | `ubuntu-26.04`, GCC, Qt 6.12.0 | `SnapAndSpell-<v>-x86_64.AppImage`, with Qt inside |
+| Linux x64, the application | `ubuntu-24.04`, GCC 16, Qt 6.12.0 | `SnapAndSpell-<v>-x86_64.AppImage`, with Qt inside |
 | Linux x64, the solver | `ubuntu-26.04`, GCC | `.zip`, `.tar.gz`, `.deb`, `.rpm` of `sns-cli` only |
 | macOS arm64 | `macos-26`, AppleClang, Qt 6.12.0 | `SnapAndSpell-<v>-Darwin.dmg`: the application bundle and `sns-cli`; signed and notarised when the Apple secrets are set |
 | Web | `ubuntu-24.04`, Emscripten, Qt 6.12.0's WebAssembly kit | `SnapAndSpell-<v>-web.zip`: the static files of the page ([Playing in a browser](web.md)); GPL-3.0-only, because the page carries Qt's `qtloader.js` |
@@ -53,13 +53,15 @@ Release builds have Tracy off: the Release presets turn it off (`tests/profiling
 holds that), and every build job fails if `CMakeCache.txt` has it on or a package it can list holds a
 file with Tracy or a sanitizer runtime in its name.
 
-Linux packages start on the oldest system the project supports, Ubuntu 24.04 (glibc 2.39). The release
-builds on `ubuntu-26.04`, whose compiler links against the newest symbol versions (glibc 2.43), and the
-smoke test starts the program on that same runner, so it cannot see the difference. Both Linux legs
-therefore run the shared `check-glibc-floor` action: the command-line leg on the install tree its deb,
-rpm and archives are made from, the application leg on the unpacked AppImage. It fails, naming the file
-and the symbol, when a program or library needs more than 2.39. To raise the floor, pass `allowed` to the
-action and give the reason here.
+Linux packages start on the oldest system the project supports, Ubuntu 24.04 (glibc 2.39). The application
+is built on that system: an AppImage carries libraries of the system it is made on, and those of
+`ubuntu-26.04` (glib and mp3lame, and the program itself) need glibc 2.43. GCC 16 comes from `setup-gcc`;
+the program needs nothing of its C++ library that Ubuntu 24.04's does not have. The solver is built on
+`ubuntu-26.04`, and carries no library. Two checks hold the promise. `Start the Linux packages on Ubuntu
+24.04` runs every package on a runner that had no part in the build. Both Linux legs also run the shared
+`check-glibc-floor` action: the command-line leg on the install tree its deb, rpm and archives are made
+from, the application leg on the unpacked AppImage. It fails, naming the file and the symbol, when a program
+or library needs more than 2.39. To raise the floor, pass `allowed` to the action and give the reason here.
 
 Not built: a deb or rpm of the application (it needs a Qt 6.12 that no distribution packages; the
 AppImage is the application), a production Authenticode signature on the Windows files (SmartScreen
@@ -72,6 +74,7 @@ warns on first run; the GPG signature and the attestation prove who built a file
 | --- | --- |
 | `Prepare the release` | Decides the mode. For a tag, `tools/release/check_release_ref.sh` requires `vMAJOR.MINOR.PATCH[-prerelease]` and the same version in `CMakeLists.txt` and `vcpkg.json`. |
 | `Build ...` (Windows, Linux solver, Linux application, macOS) | Configures the Release preset, builds, runs all of ctest, packages, smoke-tests what it packaged and checks what is in it (`check_release_build.ps1`: Tracy and sanitizers off, the expected packages present). |
+| `Start the Linux packages on Ubuntu 24.04` | Solves a board with `sns-cli` from each solver package and runs the AppImage's `--smoke 10`, on a new `ubuntu-24.04` runner without the build's compiler or Qt kit. |
 | `Build the iOS App Store IPA for TestFlight`, `Build the signed Android packages` | A tag, or a manual run unless its input is unticked (the iOS one only when `SIGN_IOS_UPLOAD` is true; a manual run uploads to TestFlight only with `upload_testflight`). |
 | `Web bundle` | `web-build.yml`, called by the release: builds the page with Emscripten and Qt's WebAssembly kit, checks what is in it (`verify_web.sh`), starts it in Chrome (`smoke_web.sh`) and uploads the zip as `package-web`. The weekly rehearsal builds it too. |
 | `Source archive and SBOM` | Downloads the packages, archives the source, writes the SBOM. A rehearsal ends here. |

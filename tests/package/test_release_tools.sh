@@ -184,11 +184,20 @@ sign_modes="$(grep -Fc 'mode: ${{ vars.SIGN_WINDOWS || '"'"'false'"'"' }}' "$wor
 if [ "$sign_uses" -ge 1 ] && [ "$sign_uses" = "$sign_modes" ]; then ok "every sign-windows step takes its mode from SIGN_WINDOWS, false when unset"; else bad "a sign-windows step does not take its mode from vars.SIGN_WINDOWS || 'false' ($sign_uses steps, $sign_modes with the mode)"; fi
 
 # --- the Linux glibc floor (standard 13.2) --------------------------------------------
-# The release builds on the newest runner and starts the program there, so only a check of the symbol
-# versions sees that a package needs more glibc than the oldest system it is for. Both Linux legs run it.
+# A build leg starts the program on the runner that built it, so only a check of the symbol versions
+# sees there that a package needs more glibc than the oldest system it is for. Both Linux legs run it.
 glibc_legs="$(awk '/^[ \t]*- /{c=""} /if: matrix.leg ==/{c=$NF} /uses:.*actions\/check-glibc-floor@/{print c}' "$workflow" | LC_ALL=C sort | tr '
 ' ' ')"
 if [ "$glibc_legs" = "'linux' 'linux-app' " ]; then ok "both Linux legs check the glibc floor of their package with the shared action"; else bad "the Linux legs do not both check the glibc floor (found: ${glibc_legs:-none})"; fi
+# The AppImage carries libraries of the system it is made on, so that system is the oldest one it is for;
+# and a job starts every Linux package on a runner that did not build it.
+job() { awk -v job="  $1:" '$0 == job {f=1; next} f && /^  [a-z]/ {exit} f' "$workflow"; }
+app_os="$(awk '/- leg: linux-app$/{f=1} f && /^ *os:/{print $2; exit}' "$workflow")"
+if [ "$app_os" = ubuntu-24.04 ]; then ok "the AppImage is made on Ubuntu 24.04"; else bad "the AppImage is made on ${app_os:-an unknown runner}, not on Ubuntu 24.04"; fi
+floor_job="$(job linux-floor)"
+assemble_job="$(job assemble)"
+if grep -q 'runs-on: ubuntu-24.04' <<< "$floor_job" && grep -q 'tools/release/smoke_package.sh dist/' <<< "$floor_job" && grep -q -- '--smoke 10' <<< "$floor_job" \
+  && grep -q "needs.linux-floor.result == 'success'" <<< "$assemble_job"; then ok "the Linux packages start on Ubuntu 24.04 before the release files are assembled"; else bad "no job starts the Linux packages on Ubuntu 24.04 before the release files are assembled"; fi
 
 # --- the web bundle: web-build.yml's own job, called by the release, handed on as package-web -----
 web_workflow="$repo/.github/workflows/web-build.yml"
