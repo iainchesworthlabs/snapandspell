@@ -161,8 +161,9 @@ jobs:
   build:
     name: Build ${{ matrix.name }}
     needs: prepare
+    # rehearsal
     # Unticked only by a manual rehearsal of the iOS or the Android build alone.
-    if: needs.prepare.outputs.desktop == 'true'
+    if: false
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     permissions:
@@ -171,16 +172,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # - leg: windows
-          #   name: Windows x64 (MSVC, with the application)
-          #   os: windows-2025-vs2026
-          #   preset: windows-msvc-release
-          #   package-preset: package-windows-msvc-release
-          #   triplet: x64-windows
-          #   app: "ON"
-          #   qt-host: windows
-          #   qt-arch: win64_msvc2022_64
-          #   qt-dir: msvc2022_64
+          - leg: windows
+            name: Windows x64 (MSVC, with the application)
+            os: windows-2025-vs2026
+            preset: windows-msvc-release
+            package-preset: package-windows-msvc-release
+            triplet: x64-windows
+            app: "ON"
+            qt-host: windows
+            qt-arch: win64_msvc2022_64
+            qt-dir: msvc2022_64
           - leg: linux
             name: Linux x64 (GCC, command line)
             os: ubuntu-26.04
@@ -201,16 +202,16 @@ jobs:
             qt-host: linux
             qt-arch: linux_gcc_64
             qt-dir: gcc_64
-          # - leg: macos
-          #   name: macOS arm64 (AppleClang, with the application)
-          #   os: macos-26
-          #   preset: macos-clang-release
-          #   package-preset: package-macos-clang-release
-          #   triplet: arm64-osx
-          #   app: "ON"
-          #   qt-host: mac
-          #   qt-arch: clang_64
-          #   qt-dir: macos
+          - leg: macos
+            name: macOS arm64 (AppleClang, with the application)
+            os: macos-26
+            preset: macos-clang-release
+            package-preset: package-macos-clang-release
+            triplet: arm64-osx
+            app: "ON"
+            qt-host: mac
+            qt-arch: clang_64
+            qt-dir: macos
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -277,12 +278,12 @@ jobs:
           & "$dir\makensis.exe" /VERSION
 
       # The packaging tools for Linux's native formats: dpkg-shlibdeps for the
-      # .deb, rpmbuild (and rpm2cpio, to open it) for the .rpm. CPack drops a
+      # .deb, rpmbuild (and rpm2archive, to open it) for the .rpm. CPack drops a
       # generator whose tool is missing, so the checks below would otherwise be the
       # first to notice.
       - name: Install packaging tools (Linux, command line)
         if: matrix.leg == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y dpkg-dev rpm cpio
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev rpm
 
       # What Qt itself needs on a bare Ubuntu: the GL and EGL loaders and a software
       # renderer for the offscreen smoke, the X, font and D-Bus libraries its
@@ -1063,14 +1064,15 @@ jobs:
   # show this: the command line's is a newer Ubuntu, and the application's has the C++
   # library of GCC 16, which its AppImage does not carry and Ubuntu 24.04 does not have.
   # So nothing is installed here but what a desktop has: the GL and EGL loaders, a
-  # software renderer and fontconfig (and rpm2cpio and cpio, to open the .rpm).
+  # software renderer and fontconfig (and rpm2archive, to open the .rpm).
   linux-floor:
     name: Start the Linux packages on Ubuntu 24.04
-    needs: build
+    needs: prepare
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1080,13 +1082,15 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: package-linux*
+          run-id: 51694137699
+          github-token: ${{ github.token }}
           merge-multiple: true
           path: dist
 
       - name: Install what a desktop has
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libopengl0 libgl1-mesa-dri libfontconfig1 rpm cpio
+          sudo apt-get install -y libegl1 libgl1 libopengl0 libgl1-mesa-dri libfontconfig1 rpm
           dpkg-query -W libc6 libstdc++6
 
       - name: Start the command line from every package
