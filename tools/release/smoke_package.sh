@@ -60,10 +60,10 @@ for package in "$@"; do
       dpkg-deb -x "$package" "$work"
       check_tree "$work" ;;
     *.rpm)
-      { command -v rpm2cpio >/dev/null 2>&1 && command -v cpio >/dev/null 2>&1; } || fail "rpm2cpio and cpio are needed to open $name"
-      # rpm2cpio reads the package from where the script was started, so a relative path is
-      # still right; only cpio runs in the work directory.
-      rpm2cpio "$package" | (cd "$work" && cpio -idm --quiet)
+      command -v rpm2archive >/dev/null 2>&1 || fail "rpm2archive is needed to open $name"
+      # Not rpm2cpio: the package is in the format of RPM 6 (Ubuntu 26.04), which RPM 4.18
+      # (Ubuntu 24.04) installs but whose files its rpm2cpio refuses to write as a cpio archive.
+      rpm2archive - < "$package" | tar -xzf - -C "$work"
       check_tree "$work" ;;
     *.dmg)
       command -v hdiutil >/dev/null 2>&1 || fail "hdiutil is needed to open $name (macOS only)"

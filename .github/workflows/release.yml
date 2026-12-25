@@ -277,12 +277,12 @@ jobs:
           & "$dir\makensis.exe" /VERSION
 
       # The packaging tools for Linux's native formats: dpkg-shlibdeps for the
-      # .deb, rpmbuild (and rpm2cpio, to open it) for the .rpm. CPack drops a
+      # .deb, rpmbuild (and rpm2archive, to open it) for the .rpm. CPack drops a
       # generator whose tool is missing, so the checks below would otherwise be the
       # first to notice.
       - name: Install packaging tools (Linux, command line)
         if: matrix.leg == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y dpkg-dev rpm cpio
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev rpm
 
       # What Qt itself needs on a bare Ubuntu: the GL and EGL loaders and a software
       # renderer for the offscreen smoke, the X, font and D-Bus libraries its
@@ -1063,7 +1063,7 @@ jobs:
   # show this: the command line's is a newer Ubuntu, and the application's has the C++
   # library of GCC 16, which its AppImage does not carry and Ubuntu 24.04 does not have.
   # So nothing is installed here but what a desktop has: the GL and EGL loaders, a
-  # software renderer and fontconfig (and rpm2cpio and cpio, to open the .rpm).
+  # software renderer and fontconfig (and rpm2archive, to open the .rpm).
   linux-floor:
     name: Start the Linux packages on Ubuntu 24.04
     needs: build
@@ -1086,7 +1086,7 @@ jobs:
       - name: Install what a desktop has
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libopengl0 libgl1-mesa-dri libfontconfig1 rpm cpio
+          sudo apt-get install -y libegl1 libgl1 libopengl0 libgl1-mesa-dri libfontconfig1 rpm
           dpkg-query -W libc6 libstdc++6
 
       - name: Start the command line from every package
