@@ -23,8 +23,8 @@ Every step to the first TestFlight build and the first Google Play internal test
 The signed iOS job has run with real secrets: three runs of `release.yml` on 2026-12-11 and 12 (from
 `feature/lagoon-finish`) uploaded TestFlight builds 20 to 32 of version 0.1.0, and the owner's testers have installed
 them. The signed Android job has not run (so far as this page knows), and what was seen on a device is not recorded
-here. The App Store record for 1.0 needs a build whose marketing version is 1.0.x, which `CMakeLists.txt` and `vcpkg.json`
-now say. No such build is uploaded yet.
+here. Build 43 of version 1.0.0 (commit `933d059`) was uploaded on 2026-12-25 and is attached to version 1.0 in the App
+Store record.
 
 ## The owner does: first TestFlight build
 
