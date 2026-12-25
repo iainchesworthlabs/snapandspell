@@ -171,16 +171,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - leg: windows
-            name: Windows x64 (MSVC, with the application)
-            os: windows-2025-vs2026
-            preset: windows-msvc-release
-            package-preset: package-windows-msvc-release
-            triplet: x64-windows
-            app: "ON"
-            qt-host: windows
-            qt-arch: win64_msvc2022_64
-            qt-dir: msvc2022_64
           - leg: linux
             name: Linux x64 (GCC, command line)
             os: ubuntu-26.04
@@ -201,16 +191,6 @@ jobs:
             qt-host: linux
             qt-arch: linux_gcc_64
             qt-dir: gcc_64
-          - leg: macos
-            name: macOS arm64 (AppleClang, with the application)
-            os: macos-26
-            preset: macos-clang-release
-            package-preset: package-macos-clang-release
-            triplet: arm64-osx
-            app: "ON"
-            qt-host: mac
-            qt-arch: clang_64
-            qt-dir: macos
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1051,7 +1031,7 @@ jobs:
   web:
     name: Web bundle
     needs: prepare
-    if: needs.prepare.outputs.desktop == 'true'
+    if: false
     permissions:
       contents: read
     uses: ./.github/workflows/web-build.yml
