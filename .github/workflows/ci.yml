@@ -250,7 +250,7 @@ jobs:
           triplet: ${{ env.SNS_TRIPLET }}
 
       - name: Install CMake 4 + Ninja
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # v4.5.2
         with:
           cmakeVersion: "4.4.2"
           ninjaVersion: "1.13.2"
@@ -533,7 +533,7 @@ jobs:
         uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
       - name: Install CMake 4 + Ninja
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # v4.5.2
         with:
           cmakeVersion: "4.4.2"
           ninjaVersion: "1.13.2"
@@ -594,7 +594,7 @@ jobs:
           triplet: x64-linux
 
       - name: Install CMake 4 + Ninja
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # v4.5.2
         with:
           cmakeVersion: "4.4.2"
           ninjaVersion: "1.13.2"
@@ -657,7 +657,7 @@ jobs:
         uses: ./.github/actions/vcpkg-setup
 
       - name: Install CMake 4 + Ninja
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # v4.5.2
         with:
           cmakeVersion: "4.4.2"
           ninjaVersion: "1.13.2"
@@ -717,7 +717,7 @@ jobs:
           triplet: x64-windows
 
       - name: Install CMake 4 + Ninja
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # v4.5.2
         with:
           cmakeVersion: "4.4.2"
           ninjaVersion: "1.13.2"
@@ -822,7 +822,7 @@ jobs:
         uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
       - name: Install CMake 4 + Ninja
-        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
+        uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # v4.5.2
         with:
           cmakeVersion: "4.4.2"
           ninjaVersion: "1.13.2"
