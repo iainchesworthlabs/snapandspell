@@ -214,7 +214,8 @@ connection check.
 `tracy[on-demand]`, crash handler off) with MSVC 19.51, GCC 15.2 and Apple
 clang 21 (Xcode), each running the tests of its profiling preset (43 of them
 then): the dispatch-only `profiling-*` legs of `ci.yml`, and the first two also locally.
-The disabled variant is what every Debug leg compiles. Three things the plan
+The disabled variant is what every Debug leg compiles. The pin is 0.15.1 now; the calls above
+are the same in its headers. Three things the plan
 did not have:
 
 - **A collision, found.** Tracy's header defines a macro `ZoneName`, which is
