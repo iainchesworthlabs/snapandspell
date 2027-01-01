@@ -146,7 +146,7 @@ on 18087) do this, so they cannot attach to a program that is not theirs.
 
 Use the tools at the **same version as the client** (the wire protocol changes
 between releases). The pin is an explicit `overrides` entry in `vcpkg.json`:
-0.14.1 (port-version 1).
+0.15.1. A 0.14.1 profiler cannot read a 0.15.1 program, or the reverse.
 
 Headless, from the tools vcpkg built into the build tree:
 

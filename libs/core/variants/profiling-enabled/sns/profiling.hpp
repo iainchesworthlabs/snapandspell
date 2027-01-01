@@ -124,7 +124,7 @@ void plot(Literal name, Number value) {
 
 // A discrete event on the timeline. The text is copied.
 inline void message(std::string_view text) {
-    // Tracy 0.14.1's message entry point (its TracyMessage macro):
+    // Tracy 0.15.1's message entry point (its TracyMessage macro):
     // LogString(source, severity, color, callstack depth, length, text). Depth 0
     // keeps the callstack out of it, which is what a message needs.
     tracy::Profiler::LogString(tracy::MessageSourceType::User, tracy::MessageSeverity::Info, 0, 0,

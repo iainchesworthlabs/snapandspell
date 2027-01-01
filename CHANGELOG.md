@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/). Release notes are the
 section of the version released. The detail of how and why is in the git
 history and the pull requests.
 
-## [1.0.0] - 2026-12-25
+## [1.0.0] - 2027-01-01
 
 This is the first version of Snap and Spell, a word game for children aged 5 to 6. A child shakes a box of letters,
 finds words and collects jewels. The game is free. It has no adverts, no accounts and nothing to buy.
